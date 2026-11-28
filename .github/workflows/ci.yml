@@ -234,7 +234,9 @@ jobs:
       - name: Probar altas y canjes en flujos automáticos reales
         run: node tests/native/automation-flow.mjs
       - name: Verificar idempotencia offline y premios intermedios recurrentes
-        run: node tests/native/offline-milestones.mjs
+        run: |
+          node tests/native/offline-milestones.mjs
+          node tests/native/growth-campaigns.mjs
       - name: Probar catálogo completo de disparadores en PostgreSQL
         run: node tests/native/automation-trigger-catalog.mjs
       - name: Validar muestra de Café Noma en PostgreSQL

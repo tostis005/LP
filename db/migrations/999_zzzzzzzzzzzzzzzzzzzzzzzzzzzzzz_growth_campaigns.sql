@@ -1,7 +1,7 @@
 -- Complementary promotional campaigns. Private tables; only scoped functions are exposed.
 CREATE TABLE public.growth_campaigns(
- id uuid PRIMARY KEY DEFAULT gen_random_uuid(), business_id uuid NOT NULL REFERENCES public.businesses(id),
- offer_id uuid NOT NULL UNIQUE REFERENCES public.business_offers(id),
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+ offer_id uuid NOT NULL UNIQUE REFERENCES public.business_offers(id) ON DELETE CASCADE,
  kind text NOT NULL CHECK(kind IN ('coupon','multiplier','wheel','scratch','surprise','birthday','referral','challenge')),
  title text NOT NULL CHECK(length(title) BETWEEN 3 AND 50), prize text NOT NULL CHECK(length(prize) BETWEEN 3 AND 120),
  starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL CHECK(ends_at>starts_at),
@@ -14,20 +14,22 @@ CREATE TABLE public.growth_campaigns(
  validity_days integer NOT NULL DEFAULT 7 CHECK(validity_days BETWEEN 1 AND 90),
  created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE public.loyalty_transactions ADD COLUMN IF NOT EXISTS growth_campaign_id uuid REFERENCES public.growth_campaigns(id) ON DELETE SET NULL;
+CREATE INDEX growth_campaign_transactions_idx ON public.loyalty_transactions(growth_campaign_id) WHERE growth_campaign_id IS NOT NULL;
 CREATE INDEX growth_campaign_business_idx ON public.growth_campaigns(business_id,starts_at,ends_at);
 CREATE TABLE public.growth_entries(
- campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id), membership_id uuid NOT NULL REFERENCES public.loyalty_memberships(id),
+ campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id) ON DELETE CASCADE, membership_id uuid NOT NULL REFERENCES public.loyalty_memberships(id) ON DELETE CASCADE,
  token uuid UNIQUE NOT NULL DEFAULT gen_random_uuid(), won boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
  expires_at timestamptz NOT NULL, redeemed_at timestamptz, redeemed_by uuid REFERENCES auth.users(id),
  PRIMARY KEY(campaign_id,membership_id)
 );
 CREATE TABLE public.growth_referral_codes(
- campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id), membership_id uuid NOT NULL REFERENCES public.loyalty_memberships(id),
+ campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id) ON DELETE CASCADE, membership_id uuid NOT NULL REFERENCES public.loyalty_memberships(id) ON DELETE CASCADE,
  code uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(), PRIMARY KEY(campaign_id,membership_id)
 );
 CREATE TABLE public.growth_referrals(
- campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id), inviter uuid NOT NULL REFERENCES public.loyalty_memberships(id),
- invitee uuid NOT NULL REFERENCES public.loyalty_memberships(id), created_at timestamptz NOT NULL DEFAULT now(),
+ campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id) ON DELETE CASCADE, inviter uuid NOT NULL REFERENCES public.loyalty_memberships(id) ON DELETE CASCADE,
+ invitee uuid NOT NULL REFERENCES public.loyalty_memberships(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(campaign_id,invitee), CHECK(inviter<>invitee)
 );
 ALTER TABLE public.growth_campaigns ENABLE ROW LEVEL SECURITY;
@@ -39,7 +41,7 @@ CREATE FUNCTION public.growth_progress(c public.growth_campaigns,m uuid) RETURNS
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
  SELECT count(*)::int FROM public.loyalty_transactions t
  WHERE t.membership_id=m AND t.kind='earn' AND t.reversal_of IS NULL
- AND coalesce(t.captured_at,t.created_at)>=c.starts_at AND coalesce(t.captured_at,t.created_at)<c.ends_at
+ AND coalesce(t.captured_at,t.created_at)>=greatest(c.starts_at,c.created_at) AND coalesce(t.captured_at,t.created_at)<c.ends_at
  AND NOT EXISTS(SELECT 1 FROM public.loyalty_transactions x WHERE x.reversal_of=t.id)
 $$;
 CREATE FUNCTION public.growth_eligible(c public.growth_campaigns,m public.loyalty_memberships) RETURNS boolean
@@ -47,7 +49,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
  SELECT c.business_id=m.business_id AND c.disabled_at IS NULL AND now()>=c.starts_at AND now()<c.ends_at AND
  CASE c.kind
  WHEN 'birthday' THEN EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=m.customer_id AND
- to_char(p.birth_date,'MM-DD')=to_char(now() AT TIME ZONE c.zone,'MM-DD'))
+ EXISTS(SELECT 1 FROM generate_series(0,c.validity_days-1) AS d(n) WHERE to_char(p.birth_date,'MM-DD')=to_char((now() AT TIME ZONE c.zone)::date-d.n,'MM-DD')))
  WHEN 'challenge' THEN public.growth_progress(c,m.id)>=c.target
  WHEN 'referral' THEN EXISTS(SELECT 1 FROM public.growth_referrals r WHERE r.campaign_id=c.id AND (r.inviter=m.id OR r.invitee=m.id)
  AND EXISTS(SELECT 1 FROM public.loyalty_transactions t WHERE t.membership_id=r.invitee AND t.kind='earn'
@@ -109,10 +111,10 @@ BEGIN
  ELSIF p_action<>'list' THEN RAISE EXCEPTION 'Acción inválida'; END IF;
  RETURN coalesce((SELECT jsonb_agg(jsonb_build_object('id',c0.id,'kind',c0.kind,'title',c0.title,'prize',c0.prize,'target',c0.target,
  'progress',CASE WHEN c0.kind='challenge' THEN public.growth_progress(c0,m.id) ELSE 0 END,
- 'eligible',public.growth_eligible(c0,m),'entry',CASE WHEN g0.token IS NULL THEN NULL ELSE to_jsonb(g0)-'redeemed_by'-'membership_id' END)
+ 'eligible',public.growth_eligible(c0,m),'win_percent',c0.win_percent,'zone',c0.zone,'weekdays',c0.weekdays,'start_time',c0.start_time,'end_time',c0.end_time,'entry',CASE WHEN g0.token IS NULL THEN NULL ELSE to_jsonb(g0)-'redeemed_by'-'membership_id' END)
  ORDER BY c0.created_at DESC)
  FROM public.growth_campaigns c0 LEFT JOIN public.growth_entries g0 ON g0.campaign_id=c0.id AND g0.membership_id=m.id
- WHERE c0.business_id=m.business_id AND c0.kind<>'multiplier' AND ((c0.disabled_at IS NULL AND now()>=c0.starts_at AND now()<c0.ends_at) OR (g0.won AND g0.redeemed_at IS NULL AND g0.expires_at>now()))),'[]'::jsonb);
+ WHERE c0.business_id=m.business_id AND ((c0.disabled_at IS NULL AND now()>=c0.starts_at AND now()<c0.ends_at) OR (g0.won AND g0.redeemed_at IS NULL AND g0.expires_at>now()))),'[]'::jsonb);
 END $$;
 CREATE FUNCTION public.growth_join(p_business uuid,p_code uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
@@ -148,8 +150,9 @@ BEGIN
  (SELECT count(*) FROM public.growth_entries g WHERE g.campaign_id=c.id AND g.created_at>=now()-make_interval(days=>p_days)) AS participants,
  (SELECT count(*) FROM public.growth_entries g WHERE g.campaign_id=c.id AND g.won AND g.created_at>=now()-make_interval(days=>p_days)) AS prizes,
  (SELECT count(*) FROM public.growth_entries g WHERE g.campaign_id=c.id AND g.redeemed_at>=now()-make_interval(days=>p_days)) AS redeemed,
- (SELECT count(*) FROM public.growth_referrals r WHERE r.campaign_id=c.id AND r.created_at>=now()-make_interval(days=>p_days)) AS referrals
- FROM public.growth_campaigns c WHERE c.business_id=p_business AND c.kind<>'multiplier' AND c.ends_at>=now()-make_interval(days=>p_days) ORDER BY c.created_at DESC LIMIT 100) q),'[]'::jsonb);
+ (SELECT count(*) FROM public.growth_referrals r WHERE r.campaign_id=c.id AND r.created_at>=now()-make_interval(days=>p_days)) AS referrals,
+ (SELECT count(*) FROM public.loyalty_transactions t WHERE t.growth_campaign_id=c.id AND coalesce(t.captured_at,t.created_at)>=now()-make_interval(days=>p_days) AND NOT EXISTS(SELECT 1 FROM public.loyalty_transactions rev WHERE rev.reversal_of=t.id)) AS boosted
+ FROM public.growth_campaigns c WHERE c.business_id=p_business AND c.ends_at>=now()-make_interval(days=>p_days) ORDER BY c.created_at DESC LIMIT 100) q),'[]'::jsonb);
 END $$;
 CREATE FUNCTION public.growth_deliver() RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
@@ -171,7 +174,7 @@ GRANT EXECUTE ON FUNCTION public.growth_deliver() TO lp_auth;
 CREATE OR REPLACE FUNCTION public.apply_staff_award(p_token uuid,p_purchase_cents integer,p_stamps integer,p_ticket_ref text,p_captured_at timestamptz,p_revision uuid)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE v_m public.loyalty_memberships%rowtype; v_p public.loyalty_programs%rowtype;
- v_delta integer; v_ref text;
+ v_delta integer; v_ref text; v_growth uuid; v_factor integer;
 BEGIN
  SELECT * INTO v_m FROM public.loyalty_memberships WHERE card_token=p_token FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Tarjeta no encontrada'; END IF;
@@ -194,16 +197,18 @@ BEGIN
    ELSE floor(p_purchase_cents::numeric*v_p.points_per_euro/100)::int END;
   IF v_delta<1 THEN RAISE EXCEPTION 'Importe demasiado pequeño para generar saldo'; END IF;
  END IF;
- SELECT v_delta*coalesce(max(c.multiplier),1) INTO v_delta FROM public.growth_campaigns c
+ SELECT c.id,c.multiplier INTO v_growth,v_factor FROM public.growth_campaigns c
  WHERE c.business_id=v_m.business_id AND c.kind='multiplier'
- AND coalesce(p_captured_at,now())>=c.starts_at AND coalesce(p_captured_at,now())<least(c.ends_at,coalesce(c.disabled_at,c.ends_at))
+ AND coalesce(p_captured_at,now())>=greatest(c.starts_at,c.created_at) AND coalesce(p_captured_at,now())<least(c.ends_at,coalesce(c.disabled_at,c.ends_at))
  AND extract(isodow FROM coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::int=ANY(c.weekdays)
  AND (coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::time>=c.start_time
- AND (coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::time<c.end_time;
+ AND (coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::time<c.end_time
+ ORDER BY c.multiplier DESC,c.created_at,c.id LIMIT 1;
+ v_delta:=v_delta*coalesce(v_factor,1);
  v_ref:=nullif(left(btrim(coalesce(p_ticket_ref,'')),100),'');
- INSERT INTO public.loyalty_transactions(business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,captured_at,offline_access_revision)
+ INSERT INTO public.loyalty_transactions(business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,captured_at,offline_access_revision,growth_campaign_id)
  VALUES(v_m.business_id,v_m.id,auth.uid(),'earn',v_delta,
-   nullif(p_purchase_cents,0),v_ref,p_captured_at,p_revision);
+   nullif(p_purchase_cents,0),v_ref,p_captured_at,p_revision,v_growth);
  UPDATE public.loyalty_memberships
   SET balance=balance+v_delta,total_earned=total_earned+v_delta WHERE id=v_m.id;
  RETURN v_m.balance+v_delta;
