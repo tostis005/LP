@@ -31,7 +31,7 @@ export function queueAward(input:Omit<Award,"id"|"at"|"error"|"revision">){const
  const award:Award={...input,ticket,revision:b.revision,id:crypto.randomUUID(),at:now};localStorage.setItem(queuePrefix+award.id,JSON.stringify(award));return award}
 export function removeAward(a:Award){localStorage.removeItem(queuePrefix+a.id)}
 export async function submitAward(a:Award):Promise<{state:"confirmed"|"pending"|"rejected";balance?:number;message?:string}>{
- try{const response=await fetch("/api/local/rpc",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"staff_sync_award",args:{p_operation:a.id,p_actor:a.actor,p_business:a.business,p_token:a.token,p_purchase_cents:a.amount,p_stamps:a.stamps,p_ticket_ref:a.ticket,p_captured_at:new Date(a.at).toISOString(),p_revision:a.revision}})});
+ try{const response=await fetch("/api/local/rpc",{signal:AbortSignal.timeout(8000),method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"staff_sync_award",args:{p_operation:a.id,p_actor:a.actor,p_business:a.business,p_token:a.token,p_purchase_cents:a.amount,p_stamps:a.stamps,p_ticket_ref:a.ticket,p_captured_at:new Date(a.at).toISOString(),p_revision:a.revision}})});
  if(response.status>=500||response.status===401||response.status===429)return {state:"pending"};
  const result=await response.json();
  if(!response.ok||result.error){const message=String(result.error||"Operación rechazada");localStorage.setItem(queuePrefix+a.id,JSON.stringify({...a,error:message}));return {state:"rejected",message}}
