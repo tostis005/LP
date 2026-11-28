@@ -50,7 +50,7 @@ function StaffMain({account}:{account:Account}){
   setCard({provisional:true,membership_id:token,business_id:b.id,business_name:b.name,customer_name:"Tarjeta escaneada",program_type:program.type,balance:0,reward_label:program.reward_label,reward_cost:program.reward_cost,require_purchase_amount:program.type!=="stamps"||!!program.require_purchase_amount,require_ticket_reference:program.require_ticket_reference,max_stamps_per_action:program.max_stamps_per_action});
  }
  const lookup=useCallback(async(raw:string)=>{const voucherUrl=raw.match(/\/p\/([a-f0-9-]{36})/i);
-  const version=++lookupVersion.current;
+  setPendingToken("");const version=++lookupVersion.current;
   const token=voucherUrl?.[1]||normalizeToken(raw);setError("");setSuccess("");setMilestones(emptyMilestones);setCard(null);activeToken.current="";setScanner(false);
   if(!token){setError("El código QR o identificador no es válido.");return}
   setInput(token);setLooking(true);

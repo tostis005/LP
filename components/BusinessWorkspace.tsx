@@ -491,7 +491,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
      </nav>
      {dataArea==="summary"&&<>
-      <BusinessAnalytics currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
+      <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}

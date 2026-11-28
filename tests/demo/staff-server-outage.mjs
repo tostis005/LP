@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
+const staff=read("app/empleado/page.tsx"),shell=read("app/offline/page.tsx"),frame=read("components/AppFrame.tsx"),queue=read("lib/client/offline.ts");
+assert.match(shell,/<StaffPage\/>/);
+assert.match(frame,/useStaffCache/);
+assert.doesNotMatch(staff,/href="\/offline"|location.assign\("\/offline"\)/);
+assert.match(staff,/setInterval\(refresh,15000\)/);
+assert.match(staff,/openProvisional\(token\)/);
+assert.match(staff,/!card.provisional&&/);
+assert.match(queue,/AbortSignal.timeout\(8000\)/);
+assert.match(read("components/BusinessAnalytics.tsx"),/<CampaignPerformance/);
+assert.match(read("app/api/local/reports/campaigns/route.ts"),/manager_campaign_performance/);
+console.log("Scanner continuity and campaign reports");

@@ -14,7 +14,7 @@ import {CachedCustomerSpace} from "@/components/CachedCustomerSpace";
 import {saveAccount,offlineAccount,clearOfflineAccount,awards,syncAwards} from "@/lib/client/offline";
 import type {Program} from "@/lib/types";
 import {syncExistingPushSubscription} from "@/lib/client/push-sync";
-export type BusinessRole = { business_id:string; role:"owner"|"manager"|"employee"; active:boolean; businesses:{id:string;name:string;slug:string} | null };
+export type BusinessRole = { business_id:string; role:"owner"|"manager"|"employee"; active:boolean; businesses:{id:string;name:string;slug:string;currency?:string} | null };
 export type Account = { user: User; businesses: BusinessRole[]; admin: boolean; refresh: () => void };
 type Area = "customer" | "business" | "staff" | "admin";
 const menus: Record<Area,{href:string;label:string;icon:ReactNode}[]> = {
@@ -69,7 +69,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
     if(area==="customer")void syncExistingPushSubscription(auth.data.user.id);
     try { await db().rpc("claim_invitations"); } catch { /* invitaciones opcionales */ }
     const [members,admins]=await Promise.all([
-      db().from("business_members").select("business_id,role,active,businesses(id,name,slug)").eq("user_id",auth.data.user.id).eq("active",true),
+      db().from("business_members").select("business_id,role,active,businesses(id,name,slug,currency)").eq("user_id",auth.data.user.id).eq("active",true),
       db().from("platform_admins").select("user_id").eq("user_id",auth.data.user.id).maybeSingle()
     ]);
     if(members.error) throw members.error;
@@ -81,7 +81,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
      if(area==="customer"&&!admins.data&&rs.length===0)saveAccount({id:u.id,area:"customer",at:Date.now(),businesses:[],name:u.user_metadata?.full_name});
      else if(area==="staff"&&rs.some(r=>r.role==="employee")){
       const staff=rs.filter(r=>r.role==="employee"),[p,access]=await Promise.all([db().from("loyalty_programs").select("*").in("business_id",staff.map(r=>r.business_id)),db().rpc("staff_offline_access")]);
-      if(!p.error&&!access.error&&live)saveAccount({id:u.id,area:"staff",at:Date.now(),name:u.user_metadata?.full_name,businesses:staff.map(r=>({id:r.business_id,name:r.businesses?.name||"Negocio",program:(p.data as Program[]||[]).find(x=>x.business_id===r.business_id),revision:((access.data||[]) as {business_id:string;revision:string}[]).find(x=>x.business_id===r.business_id)?.revision}))});
+      if(!p.error&&!access.error&&live)saveAccount({id:u.id,area:"staff",at:Date.now(),name:u.user_metadata?.full_name,businesses:staff.map(r=>({id:r.business_id,name:r.businesses?.name||"Negocio",currency:r.businesses?.currency,program:(p.data as Program[]||[]).find(x=>x.business_id===r.business_id),revision:((access.data||[]) as {business_id:string;revision:string}[]).find(x=>x.business_id===r.business_id)?.revision}))});
       // StaffMain synchronizes the queue and refreshes its visible status.
      }else clearOfflineAccount();
      if(live){setUser(u);setRoles(rs);setAdmin(!!admins.data);setError("");setCached(false);setLoading(false)}

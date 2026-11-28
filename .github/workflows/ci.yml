@@ -80,6 +80,7 @@ jobs:
         run: |
           node tests/demo/customer-resilience.mjs
           node tests/demo/customer-offline-continuity.mjs
+          node tests/demo/staff-server-outage.mjs
       - name: Validar app simplificada, confirmaciones y tres canales de avisos
         run: node tests/demo/simplified-business-app.mjs
       - name: Validar inscripción con único permiso y ajustes individuales por tarjeta
