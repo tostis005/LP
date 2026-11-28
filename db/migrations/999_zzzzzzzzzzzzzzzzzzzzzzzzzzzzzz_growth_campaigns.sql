@@ -1,4 +1,5 @@
 -- Complementary promotional campaigns. Private tables; only scoped functions are exposed.
+ALTER TABLE public.business_offers ADD COLUMN IF NOT EXISTS growth_managed boolean NOT NULL DEFAULT false;
 CREATE TABLE public.growth_campaigns(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
  offer_id uuid NOT NULL UNIQUE REFERENCES public.business_offers(id) ON DELETE CASCADE,
@@ -20,7 +21,7 @@ CREATE INDEX growth_campaign_business_idx ON public.growth_campaigns(business_id
 CREATE TABLE public.growth_entries(
  campaign_id uuid NOT NULL REFERENCES public.growth_campaigns(id) ON DELETE CASCADE, membership_id uuid NOT NULL REFERENCES public.loyalty_memberships(id) ON DELETE CASCADE,
  token uuid UNIQUE NOT NULL DEFAULT gen_random_uuid(), won boolean NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
- expires_at timestamptz NOT NULL, redeemed_at timestamptz, redeemed_by uuid REFERENCES auth.users(id),
+ expires_at timestamptz NOT NULL, redeemed_at timestamptz, redeemed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
  PRIMARY KEY(campaign_id,membership_id)
 );
 CREATE TABLE public.growth_referral_codes(
@@ -59,25 +60,25 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
 $$;
 CREATE FUNCTION public.growth_manage(p_business uuid,p_input jsonb) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
-DECLARE c public.growth_campaigns%rowtype; o uuid; k text; n text; prize text; z text; s timestamptz; e timestamptz;
+DECLARE c public.growth_campaigns%rowtype; o uuid; k text; n text; v_prize text; z text; s timestamptz; e timestamptz;
 BEGIN
  IF NOT coalesce(public.is_business_manager(p_business),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  IF p_input->>'action'='stop' THEN
  UPDATE public.growth_campaigns SET disabled_at=coalesce(disabled_at,now()) WHERE id=(p_input->>'id')::uuid AND business_id=p_business;
  IF NOT FOUND THEN RAISE EXCEPTION 'Campaña no encontrada'; END IF;
  ELSIF p_input->>'action'='create' THEN
- k:=p_input->>'kind';n:=btrim(p_input->>'title');prize:=btrim(p_input->>'prize');z:=p_input->>'zone';
+ k:=p_input->>'kind';n:=btrim(p_input->>'title');v_prize:=btrim(p_input->>'prize');z:=p_input->>'zone';
  IF k NOT IN ('coupon','multiplier','wheel','scratch','surprise','birthday','referral','challenge') OR k IS NULL
- OR coalesce(length(n),0) NOT BETWEEN 3 AND 50 OR coalesce(length(prize),0) NOT BETWEEN 3 AND 120
+ OR coalesce(length(n),0) NOT BETWEEN 3 AND 50 OR coalesce(length(v_prize),0) NOT BETWEEN 3 AND 120
  OR NOT EXISTS(SELECT 1 FROM pg_timezone_names WHERE name=z) THEN RAISE EXCEPTION 'Revisa el tipo, título, premio y zona horaria'; END IF;
  s:=((p_input->>'start')::date::timestamp AT TIME ZONE z);e:=(((p_input->>'end')::date+1)::timestamp AT TIME ZONE z);
  IF s IS NULL OR e IS NULL OR e<=greatest(s,now()) OR e-s>interval '366 days' THEN RAISE EXCEPTION 'Revisa la vigencia'; END IF;
  PERFORM pg_advisory_xact_lock(hashtext(p_business::text),934);
  IF (SELECT count(*) FROM public.growth_campaigns WHERE business_id=p_business AND disabled_at IS NULL AND ends_at>now())>=30 THEN RAISE EXCEPTION 'Máximo 30 campañas activas'; END IF;
- INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind,valid_from,valid_until)
- VALUES(p_business,auth.uid(),n,left(prize,120),'Consulta las condiciones y participa desde el detalle de tu tarjeta.','offer',(p_input->>'start')::date,(p_input->>'end')::date) RETURNING id INTO o;
+ INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind,valid_from,valid_until,growth_managed)
+ VALUES(p_business,auth.uid(),n,left(v_prize,120),'Consulta las condiciones y participa desde el detalle de tu tarjeta.','offer',(p_input->>'start')::date,(p_input->>'end')::date,true) RETURNING id INTO o;
  INSERT INTO public.growth_campaigns(business_id,offer_id,kind,title,prize,starts_at,ends_at,zone,weekdays,start_time,end_time,multiplier,win_percent,target,cap,validity_days)
- VALUES(p_business,o,k,n,prize,s,e,z,ARRAY(SELECT jsonb_array_elements_text(coalesce(p_input->'weekdays','[1,2,3,4,5,6,7]'::jsonb))::int),
+ VALUES(p_business,o,k,n,v_prize,s,e,z,ARRAY(SELECT jsonb_array_elements_text(coalesce(p_input->'weekdays','[1,2,3,4,5,6,7]'::jsonb))::int),
  coalesce((p_input->>'start_time')::time,'00:00'),coalesce((p_input->>'end_time')::time,'24:00'),
  coalesce((p_input->>'multiplier')::int,2),coalesce((p_input->>'win_percent')::int,50),coalesce((p_input->>'target')::int,5),
  coalesce((p_input->>'cap')::int,100),coalesce((p_input->>'validity_days')::int,7)) RETURNING * INTO c;
