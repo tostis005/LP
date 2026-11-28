@@ -16,6 +16,7 @@ const stop=()=>{running=false;};
 process.on("SIGTERM",stop);
 process.on("SIGINT",stop);
 async function cycle(){
+ await pool.query("SELECT public.growth_deliver()");
  let sent=0,skipped=0;
  for(let page=0;page<10&&running;page++){
   const r=await pool.query("SELECT * FROM public.dispatch_due_automations($1::integer)",[100]);

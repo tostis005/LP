@@ -25,6 +25,7 @@ import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
 import {EmployeeChart,CustomerPanel,TransactionsPanel,type EmployeeActivity} from "@/components/OwnerDataPanels";
+import {GrowthOwner,GrowthReports} from "@/components/GrowthCampaigns";
 import {BusinessAutomationPanel} from "@/components/BusinessAutomationPanel";
 import {StampMilestoneSettings} from "@/components/StampMilestoneSettings";
 import {RewardCatalog,type RewardOption} from "@/components/RewardCatalog";
@@ -492,6 +493,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </nav>
      {dataArea==="summary"&&<>
       <BusinessAnalytics currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
+       <GrowthReports business={selected} days={periodDays}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
@@ -503,7 +505,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
      <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>
     </div>
-    {campaignMode==="automatic"?<BusinessAutomationPanel businessId={selected} programType={prog.type} currency={currency}/>:campaignView==="list"?<>
+    {campaignMode==="automatic"?<><BusinessAutomationPanel businessId={selected} programType={prog.type} currency={currency}/><GrowthOwner key={selected+"auto"} business={selected} automatic/></>:campaignView==="list"?<>
+      <GrowthOwner key={selected+"manual"} business={selected} automatic={false}/>
       {!!selected&&<BusinessOffersPanel businessId={selected} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
 
 

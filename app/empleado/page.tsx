@@ -1,4 +1,5 @@
 "use client";
+import {growth} from "@/lib/client/growth";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {useSearchParams} from "next/navigation";
 import {Suspense} from "react";
@@ -18,6 +19,7 @@ function StaffMain({account}:{account:Account}){
  const [rewards,setRewards]=useState<RewardChoice[]>([]),[chosen,setChosen]=useState(""),[currency,setCurrency]=useState("MXN");
  const [milestones,setMilestones]=useState<MilestoneDetails>(emptyMilestones);
  const [queue,setQueue]=useState(()=>awards(account.user.id));
+ const [coupon,setCoupon]=useState<{token:string;title:string;prize:string}|null>(null);
  const [looking,setLooking]=useState(false),[confirmed,setConfirmed]=useState(false);
  const lookupVersion=useRef(0),activeToken=useRef(""),operationBusy=useRef(false),confirmationTimer=useRef<ReturnType<typeof setTimeout>|null>(null),lastLink=useRef("");
  const scanButton=useRef<HTMLButtonElement>(null),clientHeading=useRef<HTMLHeadingElement>(null);
@@ -29,7 +31,7 @@ function StaffMain({account}:{account:Account}){
   if(url.searchParams.has("code")||url.searchParams.has("reward")){url.searchParams.delete("code");url.searchParams.delete("reward");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}
  }
  function resetCard(){
-  lookupVersion.current++;activeToken.current="";setLooking(false);setScanner(false);setCard(null);setInput("");setReceipt("");setAmount("");setCash("");setChosen("");setRewards([]);setMilestones(emptyMilestones);setStamps(1);setError("");clearLink();
+  lookupVersion.current++;activeToken.current="";setCoupon(null);setLooking(false);setScanner(false);setCard(null);setInput("");setReceipt("");setAmount("");setCash("");setChosen("");setRewards([]);setMilestones(emptyMilestones);setStamps(1);setError("");clearLink();
  }
  function closeClient(){if(operationBusy.current||confirmed)return;resetCard();setSuccess("");window.scrollTo({top:0,behavior:"instant"});requestAnimationFrame(()=>scanButton.current?.focus({preventScroll:true}));}
  function complete(message:string){
@@ -41,6 +43,9 @@ function StaffMain({account}:{account:Account}){
  const video=useRef<HTMLVideoElement>(null),controls=useRef<IScannerControls|null>(null);
  const lookup=useCallback(async(raw:string)=>{const voucherUrl=raw.match(/\/p\/([a-f0-9-]{36})/i);
   const version=++lookupVersion.current;
+  setCoupon(null);
+  const couponToken=raw.match(/^kreyvi:coupon:([a-f0-9-]{36})$/i)?.[1];
+  if(couponToken){setCard(null);setScanner(false);setLooking(true);setError("");setSuccess("");try{const r=await growth<{title:string;prize:string}>({scope:"staff",action:"lookup",token:couponToken});if(version===lookupVersion.current)setCoupon({...r,token:couponToken})}catch(e){if(version===lookupVersion.current)setError((e as Error).message)}finally{if(version===lookupVersion.current)setLooking(false)}return;}
   const token=voucherUrl?.[1]||normalizeToken(raw);setError("");setSuccess("");setMilestones(emptyMilestones);setCard(null);activeToken.current="";setScanner(false);
   if(!token){setError("El código QR o identificador no es válido.");return}
   setInput(token);setLooking(true);
@@ -118,7 +123,7 @@ function StaffMain({account}:{account:Account}){
   }finally{operationBusy.current=false;setBusy(false)}
  }
  return <div className="staff-app staff-fast-flow">
-  {confirmed?<section className="staff-confirmation" role="status" aria-live="polite"><div className="staff-confirmation-icon"><Check size={48}/></div><h2>¡Todo listo!</h2><p>{success}</p><small>Volviendo al escáner…</small><button type="button" className="button button-outline" onClick={()=>{if(confirmationTimer.current)clearTimeout(confirmationTimer.current);setConfirmed(false);setSuccess("");}}>Escanear otra tarjeta</button></section>:card?
+  {confirmed?<section className="staff-confirmation" role="status" aria-live="polite"><div className="staff-confirmation-icon"><Check size={48}/></div><h2>¡Todo listo!</h2><p>{success}</p><small>Volviendo al escáner…</small><button type="button" className="button button-outline" onClick={()=>{if(confirmationTimer.current)clearTimeout(confirmationTimer.current);setConfirmed(false);setSuccess("");}}>Escanear otra tarjeta</button></section>:coupon?<section className="panel-card staff-action-panel staff-client-screen"><div className="staff-client-top"><h2>Cupón promocional</h2><button type="button" className="staff-close" aria-label="Cerrar cupón" onClick={closeClient} disabled={busy}><X size={24}/></button></div><h3>{coupon.title}</h3><p>{coupon.prize}</p>{error&&<p role="alert">{error}</p>}<button type="button" className="button button-dark button-full" disabled={busy} onClick={async()=>{if(operationBusy.current||!confirm("¿Confirmas la entrega del premio?"))return;operationBusy.current=true;setBusy(true);try{await growth({scope:"staff",action:"redeem",token:coupon.token});complete("¡Cupón canjeado correctamente!")}catch(e){setError((e as Error).message)}finally{operationBusy.current=false;setBusy(false)}}}>Canjear cupón</button></section>:card?
   <section className="panel-card staff-action-panel staff-client-screen" aria-label="Gestionar tarjeta del cliente">
    <div className="staff-client-top"><h2 ref={clientHeading} tabIndex={-1}>Tarjeta del cliente</h2><button type="button" className="staff-close" aria-label="Cerrar tarjeta" disabled={busy} onClick={closeClient}><X size={24}/></button></div>
    {error&&<div className="alert error" role="alert">{error}</div>}

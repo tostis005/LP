@@ -108,6 +108,7 @@ jobs:
         run: node tests/demo/noma-163-customer-ux.mjs
       - name: Validar informes y campañas automáticas del dueño
         run: node tests/demo/owner-growth-automation.mjs
+          node tests/demo/growth-campaigns.mjs
       - name: Validar roles, crecimiento y flujos automáticos
         run: node tests/demo/owner-growth-automation.mjs
       - name: Verificar rutas independientes de administración
