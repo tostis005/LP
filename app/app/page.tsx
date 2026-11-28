@@ -2,7 +2,7 @@
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {ArrowUpRight,Compass,Gift,Plus,Eye,EyeOff} from "lucide-react";
+import {ArrowUpRight,Compass,Plus,Eye,EyeOff} from "lucide-react";
 import {AppFrame, type Account} from "@/components/AppFrame";
 import {CustomerCardDeck} from "@/components/CustomerCardDeck";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
@@ -14,16 +14,15 @@ import type {MilestoneDetails} from "@/lib/milestones";
 import {offlineCards,saveCards} from "@/lib/client/offline";
 import {CachedCustomerSpace} from "@/components/CachedCustomerSpace";
 import type {Membership,Business,Program} from "@/lib/types";
-import {dateShort,units} from "@/lib/format";
+import {units} from "@/lib/format";
 type CardRow=Membership&{businesses:Business|null};
 type CompleteCard=Membership&{businesses:Business};
 function completeCard(card:CardRow):card is CompleteCard {
  return !!card.businesses&&typeof card.businesses.name==="string"&&card.businesses.name.trim().length>0
   &&typeof card.card_token==="string"&&card.card_token.length>0;
 }
-type Movement={id:string;amount_delta:number;kind:string;created_at:string;business_id:string;};
 function CustomerHome({account}:{account:Account}){
- const [cards,setCards]=useState<CompleteCard[]>([]),[programs,setPrograms]=useState<Program[]>([]),[movements,setMovements]=useState<Movement[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
+ const [cards,setCards]=useState<CompleteCard[]>([]),[programs,setPrograms]=useState<Program[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const [cached,setCached]=useState(false);
  const [restoring,setRestoring]=useState<string|null>(null),[hiddenOpen,setHiddenOpen]=useState<string|null>(null),[notice,setNotice]=useState("");
  const [milestones,setMilestones]=useState<Record<string,MilestoneDetails>>({});
@@ -45,7 +44,7 @@ function CustomerHome({account}:{account:Account}){
   if(loadingRef.current)return;
   loadingRef.current=true;
   const saved=offlineCards();
-  if(!quiet&&saved?.id===account.user.id){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setMovements(saved.movements||[]);setLoading(false);if(!navigator.onLine){setCached(true);loadingRef.current=false;return;}}
+  if(!quiet&&saved?.id===account.user.id){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setLoading(false);if(!navigator.onLine){setCached(true);loadingRef.current=false;return;}}
   else if(!quiet)setLoading(true);if(!quiet)setError("");
   try{
    const res=await db().from("loyalty_memberships").select("*,businesses(*)")
@@ -67,26 +66,24 @@ function CustomerHome({account}:{account:Account}){
     setError("No hemos podido mostrar algunas tarjetas. Vuelve a intentarlo.");
    }
    if(complete.length){
-    const [p,m,ms]=await Promise.all([
+    const [p,ms]=await Promise.all([
      db().from("loyalty_programs").select("*").in("business_id",complete.map(c=>c.business_id)),
-     db().from("loyalty_transactions").select("id,amount_delta,kind,created_at,business_id")
-      .in("membership_id",complete.map(c=>c.id)).order("created_at",{ascending:false}).limit(10),db().rpc("customer_stamp_milestones")
+     db().rpc("customer_stamp_milestones")
     ]);
-    if((p.error||m.error||ms.error)&&saved?.id===account.user.id)throw Error("Tarjetas no actualizadas");
+    if((p.error||ms.error)&&saved?.id===account.user.id)throw Error("Tarjetas no actualizadas");
     setPrograms((p.data||[]) as Program[]);
-    setMovements((m.data||[]) as Movement[]);
     const md:Record<string,MilestoneDetails>=Object.fromEntries(((ms.data||[]) as {membership_id:string;details:MilestoneDetails}[]).map(x=>[x.membership_id,x.details]));setMilestones(md);
-    if(!p.error&&!m.error&&!ms.error&&complete.length===rows.length)saveCards({id:account.user.id,at:Date.now(),cards:complete,programs:(p.data||[]) as Program[],milestones:md,movements:(m.data||[]) as Movement[]});
-    if(p.error||m.error)setError("Algunas operaciones no están disponibles. Puedes actualizar para intentarlo de nuevo.");
+    if(!p.error&&!ms.error&&complete.length===rows.length)saveCards({id:account.user.id,at:Date.now(),cards:complete,programs:(p.data||[]) as Program[],milestones:md});
+    if(p.error||ms.error)setError("Algunas operaciones no están disponibles. Puedes actualizar para intentarlo de nuevo.");
    }else{
-    setPrograms([]);setMovements([]);setMilestones({});if(!rows.length)saveCards({id:account.user.id,at:Date.now(),cards:[],programs:[]});
+    setPrograms([]);setMilestones({});if(!rows.length)saveCards({id:account.user.id,at:Date.now(),cards:[],programs:[]});
    }
    setCached(false);
   }catch{
    if(quiet)return;
-   if(saved?.id===account.user.id){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setMovements(saved.movements||[]);setCached(true);return;}
+   if(saved?.id===account.user.id){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setCached(true);return;}
    setError("No hemos podido cargar tus tarjetas. Comprueba la conexión e inténtalo de nuevo.");
-   setCards([]);setPrograms([]);setMovements([]);
+   setCards([]);setPrograms([]);
   }finally{loadingRef.current=false;setLoading(false);}
  },[account.user.id]);
  useEffect(()=>{load();const refresh=()=>{void load()};window.addEventListener("online",refresh);window.addEventListener("offline",refresh);return()=>{window.removeEventListener("online",refresh);window.removeEventListener("offline",refresh)}},[load]);
@@ -110,14 +107,6 @@ function CustomerHome({account}:{account:Account}){
  const prog=(id:string)=>programs.find(x=>x.business_id===id);
  const readyRewards=visibleCards.filter(c=>prog(c.business_id)&&c.balance>=(prog(c.business_id)?.reward_cost||Infinity)).length;
  const firstName=String(account.user.user_metadata?.full_name||"").trim().split(/\s+/)[0];
- // La recompensa destacada sólo aparece cuando existe progreso real y relevante.
- const rewardCards=visibleCards.filter(c=>{const p=prog(c.business_id);return p?.type==="stamps"&&p.reward_cost>0&&c.balance>0&&(c.balance>=Math.ceil(p.reward_cost*.7)||Number(c.total_earned||0)>=p.reward_cost);});
- const closest=rewardCards.sort((a,b)=>{
-  const pa=prog(a.business_id)!,pb=prog(b.business_id)!;
-  return Math.max(0,pa.reward_cost-a.balance)-Math.max(0,pb.reward_cost-b.balance);
- })[0];
- const closestProgram=closest?prog(closest.business_id):undefined;
- const remaining=closest&&closestProgram?Math.max(0,closestProgram.reward_cost-closest.balance):0;
  if(cached)return <CachedCustomerSpace embedded/>;
  return <div className="customer-first-layout">
   <div className="customer-home-greeting customer-list-heading customer-home-compact">
@@ -126,19 +115,10 @@ function CustomerHome({account}:{account:Account}){
   </div>
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
-  {loading?<KreyviLoading compact label="Cargando tus tarjetas"/>:visibleCards.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas más abajo, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts}/>}
   {!loading&&hiddenCards.length>0&&<details className="customer-hidden-cards"><summary><EyeOff size={16}/> Tarjetas retiradas ({hiddenCards.length})</summary><p>Tu saldo, premios e historial se conservan.</p>{hiddenCards.map(c=><div className="customer-hidden-row" key={c.id}><div><strong>{c.businesses.name}</strong><small>{units(c.balance,prog(c.business_id)?.type,c.businesses.currency)}</small></div><button type="button" className="button button-outline button-sm" disabled={restoring!==null} onClick={()=>void restore(c.id)}><Eye size={16}/> Recuperar</button></div>)}</details>}
+  {loading?<KreyviLoading compact label="Cargando tus tarjetas"/>:visibleCards.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts}/>}
 
-  {closest&&closestProgram&&<section className="customer-spotlight" aria-label="Tu próxima recompensa">
-   <div className="customer-spotlight-head"><span>{remaining===0?"PREMIO LISTO":remaining===1?"CASI LO TIENES":"SIGUE SUMANDO"}</span><Gift size={21}/></div>
-   <h3>{remaining===0?"¡Ya puedes canjear tu premio!":remaining===1?"Te falta solo 1 sello":"Te faltan "+remaining+" sellos"} en {closest.businesses.name}</h3>
-   <p>{closestProgram.reward_label}</p>
-   <div className="customer-spotlight-foot"><span>{Math.min(closest.balance,closestProgram.reward_cost)}/{closestProgram.reward_cost} sellos</span><Link href={"/app?card="+encodeURIComponent(closest.id)} onClick={()=>window.dispatchEvent(new CustomEvent("kreyv:open-card",{detail:closest.id}))}>Ver tarjeta <ArrowUpRight size={17}/></Link></div>
-  </section>}
-  {movements.some(m=>visibleCards.some(c=>c.business_id===m.business_id))&&<section className="customer-activity-section" aria-label="Últimos movimientos">
-   <h2>Actividad reciente</h2>
-   <div className="customer-activity-list">{movements.filter(m=>visibleCards.some(c=>c.business_id===m.business_id)).map(m=><div className="activity-row" key={m.id}><div className={"activity-icon "+(m.kind==="earn"?"positive":"negative")}>{m.kind==="earn"?<Plus size={19}/>:<Gift size={19}/>}</div><div><strong>{cards.find(c=>c.business_id===m.business_id)?.businesses.name||"Negocio"}</strong><span>{m.kind==="earn"?"Compra registrada":m.kind==="redeem"?"Recompensa canjeada":"Corrección de movimiento"} · {dateShort(m.created_at)}</span></div><b className={m.amount_delta>0?"positive-text":"negative-text"}>{m.amount_delta>0?"+":""}{units(m.amount_delta,prog(m.business_id)?.type,cards.find(c=>c.business_id===m.business_id)?.businesses.currency)}</b></div>)}</div>
-  </section>}
+
   {hiddenMembership&&<LoyaltyCard key={hiddenMembership.id} membership={hiddenMembership} business={hiddenMembership.businesses} program={prog(hiddenMembership.business_id)} milestones={milestones[hiddenMembership.id]} autoOpen modalOnly onClose={()=>setHiddenOpen(null)}/>}
  </div>;
 }

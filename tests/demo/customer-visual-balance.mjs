@@ -95,10 +95,14 @@ for(const slug of ["brunch-club","barba-norte","studio-verde","taco-lumbre","pan
 assert.match(read("components/StampCard.tsx"),/gallery-\(food\|vivid\)-/);
 assert.match(read("components/CustomerCardDeck.tsx"),/gallery-\(food\|vivid\)-/);
 
-// Compact home keeps one count, with reward promotion below the cards.
+// Compact home ends at the card deck; recovery remains accessible above it.
 assert.match(home,/customer-home-compact/);
 assert.doesNotMatch(home,/TUS RECOMPENSAS|Desliza para girar/);
-assert.ok(home.indexOf("<CustomerCardDeck")<home.indexOf('className="customer-spotlight"'));
+assert.doesNotMatch(home,/customer-spotlight|customer-activity-section|Actividad reciente/);
+assert.ok(home.indexOf('className="customer-hidden-cards"')<home.indexOf("<CustomerCardDeck"),"Retired cards can be recovered above the deck");
+assert.match(css,/\.customer-card-detail-header\{position:relative;/,"Favorite and close scroll with the detail");
+assert.doesNotMatch(css,/\.customer-card-detail-header\{[^}]*position:(?:sticky|fixed)/);
+assert.doesNotMatch(home,/\.from\("loyalty_transactions"\)/,"Home no longer fetches its removed activity feed");
 assert.match(deckCss,/height:clamp\(300px/);
 // Project every visible edge through perspective, for short and tall screens.
 for(const height of [300,320,360,390,430,470])for(const cardHeight of [205,218])for(let offset=-3.5;offset<=3.5;offset+=.025){
