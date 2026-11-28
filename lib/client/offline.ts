@@ -30,14 +30,17 @@ export function queueAward(input:Omit<Award,"id"|"at"|"error"|"revision">){const
  if(all.filter(x=>x.actor===input.actor&&new Date(x.at).toISOString().slice(0,10)===new Date(now).toISOString().slice(0,10)).length>=p.max_daily_awards_per_employee)throw Error("Límite diario de compras alcanzado.");
  const award:Award={...input,ticket,revision:b.revision,id:crypto.randomUUID(),at:now};localStorage.setItem(queuePrefix+award.id,JSON.stringify(award));return award}
 export function removeAward(a:Award){localStorage.removeItem(queuePrefix+a.id)}
+let unavailableUntil=0;
+export function markServerUnavailable(){unavailableUntil=Date.now()+15000;}
+export function serverTemporarilyUnavailable(){return Date.now()<unavailableUntil;}
 export async function submitAward(a:Award):Promise<{state:"confirmed"|"pending"|"rejected";balance?:number;message?:string}>{
  try{const response=await fetch("/api/local/rpc",{signal:AbortSignal.timeout(8000),method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"staff_sync_award",args:{p_operation:a.id,p_actor:a.actor,p_business:a.business,p_token:a.token,p_purchase_cents:a.amount,p_stamps:a.stamps,p_ticket_ref:a.ticket,p_captured_at:new Date(a.at).toISOString(),p_revision:a.revision}})});
- if(response.status>=500||response.status===401||response.status===429)return {state:"pending"};
- const result=await response.json();
+ if(response.status>=500){markServerUnavailable();return {state:"pending"};}if(response.status===401||response.status===429)return {state:"pending"};
+ const result=await response.json();unavailableUntil=0;
  if(!response.ok||result.error){const message=String(result.error||"Operación rechazada");localStorage.setItem(queuePrefix+a.id,JSON.stringify({...a,error:message}));return {state:"rejected",message}}
  try{localStorage.setItem(confirmedPrefix+a.id,JSON.stringify(a));for(const k of Object.keys(localStorage).filter(k=>k.startsWith(confirmedPrefix))){const old=read<Award>(k);if(old&&Date.now()-old.at>2*86400000)localStorage.removeItem(k)}}catch{}
  removeAward(a);return {state:"confirmed",balance:Number(result.data)};
- }catch{return {state:"pending"}}
+ }catch{markServerUnavailable();return {state:"pending"}}
 }
 let syncing=false;
 export async function syncAwards(actor:string){if(syncing||!navigator.onLine)return;syncing=true;try{for(const a of awards(actor)){if(a.error)continue;const r=await submitAward(a);if(r.state==="pending")break}}finally{syncing=false}}

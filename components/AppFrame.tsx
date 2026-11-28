@@ -50,18 +50,18 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  },[walletHome]);
  const activePath=area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio/settings","/negocio/locations","/negocio/overview","/negocio/poster"].includes(pathname)?"/negocio":pathname;
  const [user,setUser]=useState<User|null>(null),[roles,setRoles]=useState<BusinessRole[]>([]),[admin,setAdmin]=useState(false);
- const [loading,setLoading]=useState(true),[error,setError]=useState(""),[version,setVersion]=useState(0),[cached,setCached]=useState(false);
+ const [loading,setLoading]=useState(true),[error,setError]=useState(""),[version,setVersion]=useState(0),[cached,setCached]=useState(false),[staffCached,setStaffCached]=useState(false);
  useEffect(()=>{let live=true;
   async function load(){
    const saved=offlineAccount();const canUseCache=area==="customer"&&saved?.area==="customer";
    const useStaffCache=()=>{if(!live||area!=="staff"||saved?.area!=="staff"||!saved.businesses.some(b=>b.revision&&b.program))return false;
-    setUser({id:saved.id,user_metadata:{full_name:saved.name}});setRoles(saved.businesses.filter(b=>b.program&&b.revision).map(b=>({business_id:b.id,role:"employee",active:true,businesses:{id:b.id,name:b.name,slug:""}})));setAdmin(false);setError("");setLoading(false);return true;};
+    setUser({id:saved.id,user_metadata:{full_name:saved.name}});setRoles(saved.businesses.filter(b=>b.program&&b.revision).map(b=>({business_id:b.id,role:"employee",active:true,businesses:{id:b.id,name:b.name,slug:""}})));setAdmin(false);setError("");setStaffCached(true);setLoading(false);return true;};
    if(!navigator.onLine&&useStaffCache())return;
    if(canUseCache&&!navigator.onLine){if(live){setCached(true);setLoading(false);}return;}
    if(!configured()){if(live){setError("No podemos abrir tu cuenta ahora mismo. Inténtalo de nuevo.");setLoading(false)}return}
    try{
     const auth=await db().auth.getUser(); if(auth.error) throw auth.error;
-    if(!auth.data.user){clearOfflineAccount();if(live){setCached(false);setUser(null);setLoading(true);router.replace("/acceder?next="+encodeURIComponent(pathname))}return}
+    if(!auth.data.user){clearOfflineAccount();setStaffCached(false);if(live){setCached(false);setUser(null);setLoading(true);router.replace("/acceder?next="+encodeURIComponent(pathname))}return}
     if(saved&&saved.id!==auth.data.user.id){clearOfflineAccount();if(live){setCached(false);setUser(null);setLoading(true);}}
     const roleCheck=await fetch("/api/local/admin/marketing-users?self=1",{cache:"no-store",signal:AbortSignal.timeout(8000)});
     if(!roleCheck.ok)throw Error("No se pudieron comprobar los permisos.");
@@ -80,17 +80,18 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
      if(awards(u.id).some(a=>!a.error))await syncAwards(u.id);
      if(area==="customer"&&!admins.data&&rs.length===0)saveAccount({id:u.id,area:"customer",at:Date.now(),businesses:[],name:u.user_metadata?.full_name});
      else if(area==="staff"&&rs.some(r=>r.role==="employee")){
+      if(typeof navigator.storage?.persist==="function")void navigator.storage.persist().catch(()=>false);
       const staff=rs.filter(r=>r.role==="employee"),[p,access]=await Promise.all([db().from("loyalty_programs").select("*").in("business_id",staff.map(r=>r.business_id)),db().rpc("staff_offline_access")]);
       if(!p.error&&!access.error&&live)saveAccount({id:u.id,area:"staff",at:Date.now(),name:u.user_metadata?.full_name,businesses:staff.map(r=>({id:r.business_id,name:r.businesses?.name||"Negocio",currency:r.businesses?.currency,program:(p.data as Program[]||[]).find(x=>x.business_id===r.business_id),revision:((access.data||[]) as {business_id:string;revision:string}[]).find(x=>x.business_id===r.business_id)?.revision}))});
       // StaffMain synchronizes the queue and refreshes its visible status.
      }else clearOfflineAccount();
-     if(live){setUser(u);setRoles(rs);setAdmin(!!admins.data);setError("");setCached(false);setLoading(false)}
+     if(live){setUser(u);setRoles(rs);setAdmin(!!admins.data);setError("");setCached(false);setStaffCached(false);setLoading(false)}
     }
    }catch(e){if(live){if(useStaffCache())return;if(area==="customer"&&offlineAccount()?.area==="customer"){setCached(true);setError("");}else setError((e as Error).message);setLoading(false)}}
   }
   load();return()=>{live=false}
  },[router,version,pathname,area]);
- useEffect(()=>{if(!cached)return;const retry=()=>{if(navigator.onLine&&document.visibilityState!=="hidden")setVersion(v=>v+1);};window.addEventListener("online",retry);window.addEventListener("focus",retry);const timer=window.setInterval(retry,15000);return()=>{window.removeEventListener("online",retry);window.removeEventListener("focus",retry);window.clearInterval(timer)}},[cached]);
+ useEffect(()=>{if(!cached&&!staffCached)return;const retry=()=>{if(navigator.onLine&&document.visibilityState!=="hidden")setVersion(v=>v+1);};window.addEventListener("online",retry);window.addEventListener("focus",retry);const timer=window.setInterval(retry,15000);return()=>{window.removeEventListener("online",retry);window.removeEventListener("focus",retry);window.clearInterval(timer)}},[cached,staffCached]);
  async function logout(){if(!window.confirm("¿Quieres cerrar tu sesión en KREYVI?"))return;if(user&&awards(user.id).length&&!window.confirm("Hay compras pendientes que solo podrás sincronizar al volver a iniciar sesión. ¿Continuar?"))return;const result=await db().auth.signOut();if(result.error){setError(result.error.message);return}clearOfflineAccount();router.replace("/acceder")}
  const hasBusiness=roles.some(x=>x.role==="owner"||x.role==="manager");
  const allowed=area==="customer"?!admin&&roles.length===0:area==="admin"?admin:area==="business"?hasBusiness:roles.some(x=>x.role==="employee");

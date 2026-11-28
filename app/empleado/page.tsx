@@ -7,7 +7,7 @@ import {Check,Gift,Keyboard,Minus,Plus,ScanLine,X,LoaderCircle} from "lucide-rea
 import {AppFrame,type Account} from "@/components/AppFrame";
 import {emptyMilestones,type MilestoneDetails} from "@/lib/milestones";
 import {db} from "@/lib/supabase";
-import {queueAward,submitAward,awards,syncAwards,removeAward,offlineAccount} from "@/lib/client/offline";
+import {queueAward,submitAward,awards,syncAwards,removeAward,offlineAccount,serverTemporarilyUnavailable,markServerUnavailable} from "@/lib/client/offline";
 import {dateShort,normalizeToken,units,customerDisplayName} from "@/lib/format";
 import {displayCurrency} from "@/lib/currency";
 type RewardChoice={id:string;label:string;retail_cents:number|null};
@@ -42,10 +42,10 @@ function StaffMain({account}:{account:Account}){
  useEffect(()=>{let live=true;const refresh=()=>{if(!navigator.onLine||document.visibilityState==="hidden"||operationBusy.current||!awards(account.user.id).some(a=>!a.error))return;void syncAwards(account.user.id).finally(()=>{if(live)setQueue(awards(account.user.id))})};refresh();window.addEventListener("online",refresh);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);const timer=window.setInterval(refresh,15000);return()=>{live=false;window.clearInterval(timer);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh)}},[account.user.id]);
  const video=useRef<HTMLVideoElement>(null),controls=useRef<IScannerControls|null>(null);
  function openProvisional(token:string,businessId?:string){
-  const businesses=cachedBusinesses(),b=businesses.find(x=>x.id===businessId)||(businesses.length===1?businesses[0]:undefined);
+  const businesses=cachedBusinesses(),b=businessId?businesses.find(x=>x.id===businessId):(businesses.length===1?businesses[0]:undefined);
   setLooking(false);
   if(!businesses.length){setError("No hay permisos de caja guardados. Vuelve a acceder cuando el servicio esté disponible.");return;}
-  if(!b){setPendingToken(token);return;}
+  if(!b){if(businessId){setError("No hay reglas guardadas para este establecimiento.");return;}setPendingToken(token);return;}
   const program=b.program!;setPendingToken("");activeToken.current=token;setCurrency(displayCurrency(b.currency));setRewards([]);setMilestones(emptyMilestones);setAmount("");setReceipt("");setCash("");setChosen("");setStamps(1);
   setCard({provisional:true,membership_id:token,business_id:b.id,business_name:b.name,customer_name:"Tarjeta escaneada",program_type:program.type,balance:0,reward_label:program.reward_label,reward_cost:program.reward_cost,require_purchase_amount:program.type!=="stamps"||!!program.require_purchase_amount,require_ticket_reference:program.require_ticket_reference,max_stamps_per_action:program.max_stamps_per_action});
  }
@@ -54,11 +54,11 @@ function StaffMain({account}:{account:Account}){
   const token=voucherUrl?.[1]||normalizeToken(raw);setError("");setSuccess("");setMilestones(emptyMilestones);setCard(null);activeToken.current="";setScanner(false);
   if(!token){setError("El código QR o identificador no es válido.");return}
   setInput(token);setLooking(true);
-  if(!navigator.onLine){if(voucherUrl){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");}else openProvisional(token);return;}
+  if(!navigator.onLine||serverTemporarilyUnavailable()){if(voucherUrl){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");}else openProvisional(token);return;}
   let {data,error}=voucherUrl?await db().rpc("staff_lookup_voucher",{p_token:token}):await db().rpc("staff_lookup_card",{p_token:token});
   if(!voucherUrl&&!error&&(!data||!data.length)){const voucher=await db().rpc("staff_lookup_voucher",{p_token:token});if(!voucher.error&&voucher.data?.length){data=voucher.data;error=null;}}
   if(version!==lookupVersion.current)return;
-  if(error){setLooking(false);if(!voucherUrl&&error.message==="No se pudo conectar con el servidor."){openProvisional(token);return}setError(error.message);setCard(null)}else if(!data?.length){setLooking(false);setError("Tarjeta no encontrada o sin permiso para este negocio.");setCard(null)}else {
+  if(error){setLooking(false);if(!voucherUrl&&error.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token);return}setError(error.message);setCard(null)}else if(!data?.length){setLooking(false);setError("Tarjeta no encontrada o sin permiso para este negocio.");setCard(null)}else {
    const found=data[0] as Found;
    const [limit,choices,business,context,ms]=await Promise.all([
     db().from("loyalty_programs").select("max_stamps_per_action,require_purchase_amount,require_ticket_reference").eq("business_id",found.business_id).maybeSingle(),
@@ -67,7 +67,7 @@ function StaffMain({account}:{account:Account}){
     db().rpc("staff_card_context",{p_membership:found.membership_id}),db().rpc("stamp_milestone_details",{p_membership:found.membership_id})
    ]);
    if(version!==lookupVersion.current)return;
-   if(!voucherUrl&&limit.error?.message==="No se pudo conectar con el servidor."){openProvisional(token,found.business_id);return;}
+   if(!voucherUrl&&limit.error?.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token,found.business_id);return;}
    setLooking(false);activeToken.current=token;
    setMilestones(ms.data||emptyMilestones);
    setCurrency(displayCurrency(business.data?.currency));
@@ -101,7 +101,7 @@ function StaffMain({account}:{account:Account}){
   try{
   let result;
   if(kind==="earn"&&!card.voucher_id){
-   try{const a=queueAward({actor:account.user.id,business:card.business_id,token,amount:card.require_purchase_amount?Math.round(Number(amount)*100):0,stamps,ticket:receipt.trim()||null});const r:Awaited<ReturnType<typeof submitAward>>=navigator.onLine?await submitAward(a):{state:"pending"};
+   try{const a=queueAward({actor:account.user.id,business:card.business_id,token,amount:card.require_purchase_amount?Math.round(Number(amount)*100):0,stamps,ticket:receipt.trim()||null});const r:Awaited<ReturnType<typeof submitAward>>=navigator.onLine&&!serverTemporarilyUnavailable()?await submitAward(a):{state:"pending"};
     setQueue(awards(account.user.id));
     if(r.state==="pending"){complete("Compra guardada · pendiente de confirmar.");return}if(r.state==="rejected"){setError(r.message||"Compra rechazada");return}
     result={data:r.balance,error:null};
