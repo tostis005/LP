@@ -26,5 +26,32 @@ try{
  await actor(ids.staff);assert.equal((await q("SELECT public.growth_staff($1,false) AS v",[a.token])).rows[0].v.prize,"Café gratis");
  await q("SELECT public.growth_staff($1,true)",[a.token]);await deny("SELECT public.growth_staff($1,true)",[a.token]);
  await actor(ids.owner);const report=(await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v[0];assert.equal(report.redeemed,1);
- await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon and reports");
+ // Create a promotion and challenge, and record exactly one purchase via the existing cashier function.
+ await actor(ids.owner);
+ const config=async(kind,title,extra={})=>(await q(manage,[ids.business,JSON.stringify({...input,kind,title,cap:100,...extra})])).rows[0].v.find(x=>x.title===title).id;
+ const promo=await config("multiplier","QA doble",{multiplier:2});
+ const challenge=await config("challenge","QA reto",{target:1});
+ const birthday=await config("birthday","QA cumpleaños");
+ const referral=await config("referral","QA referidos");
+ await q("RESET ROLE");await q("UPDATE public.profiles SET birth_date=current_date-interval '25 years' WHERE id=$1",[ids.customer]);
+ await actor(ids.customer);
+ const code=(await q("SELECT public.growth_customer($1,'invite',$2) AS v",[m.id,referral])).rows[0].v.code;
+ const birthdayEntry=(await q(claim,[m.id,birthday])).rows[0].v;assert.equal(birthdayEntry.won,true);
+ await deny(claim,[m.id,challenge]);await deny(claim,[m.id,referral]);
+ await actor(ids.outsider);const invitee=(await q("SELECT public.growth_join($1,$2) AS id",[ids.business,code])).rows[0].id;
+ await q("RESET ROLE");const invitedToken=(await q("SELECT card_token FROM public.loyalty_memberships WHERE id=$1",[invitee])).rows[0].card_token;
+ await actor(ids.staff);const access=(await q("SELECT * FROM public.staff_offline_access()")).rows.find(x=>x.business_id===ids.business);
+ const award="SELECT public.staff_sync_award($1,$2,$3,$4,$5,$6,$7,$8,$9) AS balance";
+ const args=[randomUUID(),ids.staff,ids.business,m.card_token,0,1,"growth-ticket",new Date().toISOString(),access.revision];
+ assert.equal((await q(award,args)).rows[0].balance,2);
+ assert.equal((await q(award,args)).rows[0].balance,2);
+ const invited=[randomUUID(),ids.staff,ids.business,invitedToken,0,1,"growth-invited",new Date().toISOString(),access.revision];
+ assert.equal((await q(award,invited)).rows[0].balance,2);
+ await actor(ids.customer);assert.equal((await q(claim,[m.id,challenge])).rows[0].v.won,true);
+ assert.equal((await q(claim,[m.id,referral])).rows[0].v.won,true);
+ await actor(ids.outsider);assert.equal((await q(claim,[invitee,referral])).rows[0].v.won,true);
+ await actor(ids.owner);const stats=(await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v;
+ assert.equal(stats.find(x=>x.id===promo).boosted,2);
+ assert.equal(stats.find(x=>x.id===referral).referrals,1);
+ await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
