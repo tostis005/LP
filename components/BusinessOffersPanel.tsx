@@ -30,8 +30,8 @@ function post(path:string,body:object){
 }
 function readyPrice(rate?:Rate){return !!rate?.enabled&&rate.unit_price_cents!==null&&rate.total_cents!==null&&rate.recipients>0;}
 function isPending(c:Campaign){return c.status==="queued"||c.status==="sending";}
-export function BusinessOffersPanel({businessId,onCreated,onCampaignsLoaded}:{
- businessId:string;onCreated:()=>void;onCampaignsLoaded:(ids:string[],count:number)=>void;
+export function BusinessOffersPanel({businessId,programType,onCreated,onCampaignsLoaded}:{
+ businessId:string;programType?:string;onCreated:()=>void;onCampaignsLoaded:(ids:string[],count:number)=>void;
 }){
  const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [offers,setOffers]=useState<Offer[]>([]),[showEditor,setShowEditor]=useState(false);
@@ -198,7 +198,7 @@ export function BusinessOffersPanel({businessId,onCreated,onCampaignsLoaded}:{
     <label>Condiciones (opcional)<textarea maxLength={1500} rows={3} value={terms}
      onChange={e=>setTerms(e.target.value)} placeholder="Por ejemplo, no acumulable con otras promociones."/></label>
    </div>}
-   <CampaignIncentiveEditor value={incentive} onChange={setIncentive} disabled={busy}/>
+   <CampaignIncentiveEditor programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>

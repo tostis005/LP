@@ -505,9 +505,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
      <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>
     </div>
-    {campaignMode==="automatic"?<><BusinessAutomationPanel businessId={selected} programType={prog.type} currency={currency}/><GrowthOwner key={selected+"auto"} business={selected} automatic/></>:campaignView==="list"?<>
-      <GrowthOwner key={selected+"manual"} business={selected} automatic={false}/>
-      {!!selected&&<BusinessOffersPanel businessId={selected} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
+    {campaignMode==="automatic"?<><BusinessAutomationPanel businessId={selected} programType={prog.type} currency={currency}/><GrowthOwner key={selected+"auto"} business={selected} programType={prog.type} automatic/></>:campaignView==="list"?<>
+      <GrowthOwner key={selected+"manual"} business={selected} programType={prog.type} automatic={false}/>
+      {!!selected&&<BusinessOffersPanel businessId={selected} programType={prog.type} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
 
 
      <div className="campaign-overview-grid">

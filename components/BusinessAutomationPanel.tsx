@@ -153,7 +153,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       <label>Título para el cliente<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Título del aviso"/></label>
       <label>Resumen<input required minLength={3} maxLength={120} value={preview} onChange={e=>setPreview(e.target.value)} placeholder="Resumen breve"/></label>
       <label>Mensaje completo<textarea required minLength={3} maxLength={6000} rows={4} value={details} onChange={e=>setDetails(e.target.value)} placeholder="Escribe el contenido de la campaña"/></label>
-      {mode==="new"&&<CampaignIncentiveEditor value={incentive} onChange={v=>{setIncentive(v);if(v)setInstruction("")}} disabled={busy}/>}
+      {mode==="new"&&<CampaignIncentiveEditor programType={programType} value={incentive} onChange={v=>{setIncentive(v);if(v)setInstruction("")}} disabled={busy}/>}
       {mode==="new"&&trigger==="stamps"&&!incentive&&<label>Instrucción especial para caja (opcional)
        <textarea maxLength={250} rows={3} value={instruction} onChange={e=>setInstruction(e.target.value)}
         placeholder="Describe qué obsequio debe entregar el empleado y cómo verificarlo"/>

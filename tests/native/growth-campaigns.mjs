@@ -62,12 +62,14 @@ try{
  await q("RESET ROLE");await q("INSERT INTO public.offer_receipts(offer_id,customer_id) VALUES($1,$2)",[offer,ids.customer]);
  await actor(ids.customer);assert.equal((await q(claim,[m.id,linked])).rows[0].v.won,true);
  await actor(ids.outsider);await deny(claim,[invitee,linked]);
- await actor(ids.owner);const bonus=await config("coupon","QA saldo",{bonus_kind:"stamps",bonus_units:3,prize:""});
+ await actor(ids.owner);await deny(manage,[ids.business,JSON.stringify({...input,kind:"coupon",title:"QA incompatible",bonus_kind:"cashback",bonus_units:100})]);const bonus=await config("coupon","QA saldo",{bonus_kind:"stamps",bonus_units:3,prize:""});
  await actor(ids.customer);const credit=(await q(claim,[m.id,bonus])).rows[0].v;assert.equal(credit.bonus_units,3);assert.ok(credit.bonus_transaction_id);
  assert.equal((await q(claim,[m.id,bonus])).rows[0].v.bonus_transaction_id,credit.bonus_transaction_id);
  await q("RESET ROLE");const ledger=(await q("SELECT kind,amount_delta FROM public.loyalty_transactions WHERE id=$1",[credit.bonus_transaction_id])).rows[0];assert.deepEqual(ledger,{kind:"bonus",amount_delta:3});
  const actual=(await q("SELECT count(*)::int AS n FROM public.loyalty_transactions WHERE membership_id=$1 AND kind='earn'",[m.id])).rows[0].n;assert.equal(actual,1);
  await actor(ids.owner);assert.equal((await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v.find(x=>x.id===bonus).credited,1);
  await q("SELECT public.manager_reverse_transaction($1,'Corrección de prueba')",[credit.bonus_transaction_id]);
+ assert.equal((await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v.find(x=>x.id===bonus).credited,0);
+ await actor(ids.customer);assert.equal((await q(claim,[m.id,bonus])).rows[0].v.bonus_transaction_id,credit.bonus_transaction_id);
  await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
