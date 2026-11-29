@@ -79,7 +79,9 @@ jobs:
       - name: Verificar tarjetas optimizadas e informes de Café Noma
         run: node tests/demo/owner-noma-polish.mjs
       - name: Verificar selector visual de campañas
-        run: node tests/demo/visual-campaign-picker.mjs
+        run: |
+          node tests/demo/visual-campaign-picker.mjs
+          node --experimental-strip-types tests/demo/address-and-prize-wheel.mjs
       - name: TypeScript
         run: npm run typecheck
       - name: Build de Next.js
