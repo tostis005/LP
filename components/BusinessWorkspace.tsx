@@ -470,21 +470,16 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </form>
     </>}
    </div>}
-   {tab==="locations"&&<div className="business-location-layout">
-    <section className="panel-card business-location-intro">
+   {tab==="locations"&&<div className="business-location-layout integrated-location-layout">
+    {locations.length>0?<form className="panel-card integrated-address-card" onSubmit={saveLocation}>
      <div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2>
-
-     {locations.length?<><strong>{locations[0].name}</strong><p>{locations[0].address}<br/>{locations[0].city}, {locations[0].country}</p></>:
-      <div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div>}
-     <div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div>
-    </section>
-    {locations.length>0&&<form className="panel-card" onSubmit={saveLocation}>
-     <h2>Editar dirección</h2>
-     <div className="form-stack"><label>Nombre del establecimiento<input required minLength={2} value={locationName} onChange={e=>setLocationName(e.target.value)}/></label>
-      <AddressPicker address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
+     <div className="form-stack">
+      <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
+      <label>Nombre del establecimiento<input required minLength={2} value={locationName} onChange={e=>setLocationName(e.target.value)}/></label>
       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
      </div>
-    </form>}
+    </form>:<section className="panel-card integrated-address-card"><div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
+    <section className="panel-card business-location-intro"><div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div></section>
    </div>}
     {tab==="reports"&&<div className="owner-reports-stack">
      <nav className="business-card-tabs owner-data-tabs" aria-label="Datos del negocio">

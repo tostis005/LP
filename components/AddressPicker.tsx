@@ -6,12 +6,12 @@ const AddressMap=dynamic(()=>import("@/components/AddressMap"),{ssr:false,loadin
 
 type Point={lat:number;lng:number};
 type Props={
- address:string;city:string;country:string;lat:string;lng:string;
+ mapFirst?:boolean;address:string;city:string;country:string;lat:string;lng:string;
  onAddressChange:(x:string)=>void;onCityChange:(x:string)=>void;onCountryChange:(x:string)=>void;
  onCoordinatesChange:(lat:string,lng:string)=>void;
 };
 type Result={lat:number;lng:number;label:string;address?:string;city?:string;country?:string};
-export function AddressPicker({address,city,country,lat,lng,onAddressChange,onCityChange,onCountryChange,onCoordinatesChange}:Props){
+export function AddressPicker({mapFirst=false,address,city,country,lat,lng,onAddressChange,onCityChange,onCountryChange,onCoordinatesChange}:Props){
  const [loading,setLoading]=useState(false),[error,setError]=useState(""),[results,setResults]=useState<Result[]>([]);
  const [coordinates,setCoordinates]=useState("");
  const [autocomplete,setAutocomplete]=useState(false),[typing,setTyping]=useState(false),[provider,setProvider]=useState("");
@@ -41,7 +41,10 @@ export function AddressPicker({address,city,country,lat,lng,onAddressChange,onCi
    else if(d.results.length===1)selectResult(d.results[0]);
   }catch(e){setError((e as Error).message)}finally{setLoading(false)}
  }
+ const mapPanel=<div className="lp-address-map-group">  <AddressMap point={point} onChange={next=>{setTyping(false);setResults([]);choose(next)}}/>
+  <div className={"lp-address-map-caption"+(point?" selected":"")}><span><MapPin size={16}/>{point?"Ubicación seleccionada":"Selecciona la ubicación del local"}</span><small>{point?"Puedes mover el pin si la posición no es exacta.":"Busca la dirección, pulsa sobre el mapa o arrastra el pin."}</small>{point&&<Check size={17}/>}</div></div>;
  return <div className="lp-address-picker">
+  {mapFirst&&mapPanel}
   <div className="lp-address-search">
    <div className="form-stack">
     <label>Dirección<input required minLength={4} value={address} onChange={e=>{onAddressChange(e.target.value);clearPoint()}} placeholder="Calle, número y colonia"/></label>
@@ -56,7 +59,6 @@ export function AddressPicker({address,city,country,lat,lng,onAddressChange,onCi
   {results.length>0&&<div className="lp-address-results" role="listbox" aria-label="Direcciones encontradas">{results.map((r,i)=><button type="button" role="option" aria-selected={point?.lat===r.lat&&point?.lng===r.lng} key={i} onClick={()=>selectResult(r)}><MapPin size={17}/><span>{r.label}</span></button>)}</div>}
   <div className="address-provider-help"><a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([address,city,country].filter(Boolean).join(", "))} target="_blank" rel="noopener noreferrer">Comprobar dirección en Google Maps</a>{provider==="geoapify"&&<small>Resultados de <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a> y OpenStreetMap</small>}</div>
   <details className="manual-coordinates"><summary>Introducir coordenadas exactas</summary><label>Latitud, longitud<input value={coordinates} onChange={e=>setCoordinates(e.target.value)} placeholder="32.500000, -117.010000"/></label><button type="button" className="button button-outline button-sm" onClick={pastePoint}>Usar coordenadas</button><small>En Google Maps, mantén pulsado el punto o haz clic derecho y copia las coordenadas.</small></details>
-  <AddressMap point={point} onChange={next=>{setTyping(false);setResults([]);choose(next)}}/>
-  <div className={"lp-address-map-caption"+(point?" selected":"")}><span><MapPin size={16}/>{point?"Ubicación seleccionada":"Selecciona la ubicación del local"}</span><small>{point?"Puedes mover el pin si la posición no es exacta.":"Busca la dirección, pulsa sobre el mapa o arrastra el pin."}</small>{point&&<Check size={17}/>}</div>
+  {!mapFirst&&mapPanel}
  </div>;
 }
