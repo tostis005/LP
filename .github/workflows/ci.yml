@@ -111,6 +111,7 @@ jobs:
         run: |
           node tests/demo/owner-growth-automation.mjs
           node tests/demo/growth-campaigns.mjs
+          node tests/demo/visual-campaign-picker.mjs
       - name: Validar roles, crecimiento y flujos automáticos
         run: node tests/demo/owner-growth-automation.mjs
       - name: Verificar rutas independientes de administración
