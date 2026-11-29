@@ -8,7 +8,7 @@ export type EmployeeActivity={user_id:string;employee_name:string;operations:num
 type Staff={user_id:string;full_name:string;email:string;active:boolean};
 type Customer={user_id:string;full_name:string;email:string;balance:number;total_earned:number;visits:number;marketing_ok:boolean;joined_at:string};
 type CustomerActivity={user_id:string;last_visit:string|null;period_visits:number};
-type Tx={id:string;kind:"earn"|"redeem"|"reversal";amount_delta:number;purchase_cents:number|null;ticket_ref:string|null;created_at:string;employee_id:string|null;employee_name:string|null;customer_name:string|null;reversal_of:string|null;reversal_reason:string|null;reversed:boolean;reward_label:string|null;reward_cost_cents:number|null;total_count:number};
+type Tx={id:string;kind:"earn"|"redeem"|"reversal"|"bonus";amount_delta:number;purchase_cents:number|null;ticket_ref:string|null;created_at:string;employee_id:string|null;employee_name:string|null;customer_name:string|null;reversal_of:string|null;reversal_reason:string|null;reversed:boolean;reward_label:string|null;reward_cost_cents:number|null;total_count:number};
 const count=(v:number)=>Number(v||0).toLocaleString("es-MX");
 const localDate=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 function previousDate(days:number){const d=new Date();d.setDate(d.getDate()-days+1);return localDate(d)}
@@ -40,7 +40,7 @@ function downloadCsv(rows:Tx[],currency:string,showMoney:boolean){
  const csv="\uFEFF"+[header,...data].map(r=>(showMoney?r:r.filter((_,i)=>i!==6&&i!==8)).map(csvCell).join(";")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="transacciones-"+localDate(new Date())+".csv";a.click();URL.revokeObjectURL(url);
 }
-const txLabel=(t:Tx)=>t.kind==="earn"?"Compra":t.kind==="redeem"?"Canje":"Corrección";
+const txLabel=(t:Tx)=>t.kind==="earn"?"Compra":t.kind==="redeem"?"Canje":t.kind==="bonus"?"Premio de campaña":"Corrección";
 export function TransactionsPanel({businessId,staff,formatBalance,currency,showMoney}:{showMoney:boolean;businessId:string;staff:Staff[];formatBalance:(v:number)=>string;currency:string}){
  const [from,setFrom]=useState(previousDate(30)),[to,setTo]=useState(localDate(new Date())),[employee,setEmployee]=useState(""),[kind,setKind]=useState(""),[search,setSearch]=useState(""),[query,setQuery]=useState("");
  const [page,setPage]=useState(0),[rows,setRows]=useState<Tx[]>([]),[total,setTotal]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(""),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[expanded,setExpanded]=useState<string|null>(null);
@@ -75,7 +75,7 @@ export function TransactionsPanel({businessId,staff,formatBalance,currency,showM
    <label>Desde<input type="date" value={from} onChange={e=>{setPage(0);setFrom(e.target.value)}}/></label>
    <label>Hasta<input type="date" value={to} onChange={e=>{setPage(0);setTo(e.target.value)}}/></label>
    <label>Empleado<select value={employee} onChange={e=>{setPage(0);setEmployee(e.target.value)}}><option value="">Todos</option>{staff.map(s=><option key={s.user_id} value={s.user_id}>{s.full_name||s.email}{s.active?"":" (inactivo)"}</option>)}</select></label>
-   <label>Operación<select value={kind} onChange={e=>{setPage(0);setKind(e.target.value)}}><option value="">Todas</option><option value="earn">Compras</option><option value="redeem">Canjes</option><option value="reversal">Correcciones</option></select></label>
+   <label>Operación<select value={kind} onChange={e=>{setPage(0);setKind(e.target.value)}}><option value="">Todas</option><option value="earn">Compras</option><option value="redeem">Canjes</option><option value="bonus">Premios de campaña</option><option value="reversal">Correcciones</option></select></label>
    <label className="owner-filter-search"><span><Search size={15}/> Cliente o ticket</span><input value={search} maxLength={120} placeholder="Ej. Carlos G. o ticket" onChange={e=>setSearch(e.target.value)}/></label>
   </div>
   {error&&<div className="alert error" role="alert">{error}</div>}
