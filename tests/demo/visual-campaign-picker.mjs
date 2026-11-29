@@ -7,3 +7,10 @@ assert.match(owner,/<CampaignTypePicker/);assert.match(editor,/<CampaignTypePick
 assert.match(owner,/<CampaignPreview/);assert.match(editor,/<CampaignPreview/);assert.doesNotMatch(owner,/<select value=\{kind\}/);assert.doesNotMatch(editor,/<select value=\{value.kind\}/);
 assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);assert.match(css,/prefers-reduced-motion/);
 console.log("Visual campaign picker and accessible responsive preview");
+
+const workspace=read("components/BusinessWorkspace.tsx");
+const auto=workspace.slice(workspace.indexOf('{campaignMode==="automatic"?<>'));
+assert.ok(auto.indexOf("<GrowthOwner")>=0&&auto.indexOf("<GrowthOwner")<auto.indexOf("<BusinessAutomationPanel"),"Birthday, referral and challenge appear first");
+assert.match(owner,/\{automatic&&<CampaignTypePicker kinds=\{automaticKinds\}/,"Automatic choices visible even before opening form");
+assert.match(picker,/referral:\{label:"Referidos"/);assert.match(picker,/automaticKinds=\["birthday","referral","challenge"\]/);
+console.log("Automatic campaigns directly discoverable");

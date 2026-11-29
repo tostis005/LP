@@ -99,8 +99,8 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  }
  return <section className="automation-page">
   <div className="automation-intro">
-   <div><span className="page-eyebrow">CAMPAÑAS AUTOMÁTICAS</span>
-    <h2>Automatizaciones</h2>
+   <div><span className="page-eyebrow">MÁS CAMPAÑAS AUTOMÁTICAS</span>
+    <h2>Bienvenida, objetivos y recuperación</h2><p>Configura avisos según altas, compras, objetivos, canjes o inactividad.</p>
     </div>
    {!mode&&<button type="button" className="button button-dark" onClick={begin}><Plus size={17}/> Nueva campaña automática</button>}
   </div>
