@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Channel="email"|"whatsapp"|"push";
 type NewOffer={action?:string;business_id?:string;title?:string;preview?:string;details?:string;
- terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number};
+ terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number;incentive?:unknown};
 function imagePath(raw:string|null|undefined,origin:string,business:string){
  if(!raw)return null;
  let url:URL;
@@ -51,7 +51,7 @@ export async function GET(request:Request){
   const rows=await asActor(actor,async client=>{
    return (await client.query(
     "SELECT o.id,o.business_id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at, "+
-    "r.received_at,r.seen_at,b.name AS business_name,b.logo_url AS business_logo,b.slug AS business_slug,o.growth_managed, "+
+    "r.received_at,r.seen_at,b.name AS business_name,b.logo_url AS business_logo,b.slug AS business_slug,(o.growth_managed OR o.growth_attached) AS growth_managed, "+
     "(SELECT m.id FROM public.loyalty_memberships m WHERE m.business_id=o.business_id AND m.customer_id=r.customer_id LIMIT 1) AS membership_id "+
     "FROM public.offer_receipts r JOIN public.business_offers o ON o.id=r.offer_id "+
     "JOIN public.businesses b ON b.id=o.business_id "+
@@ -118,6 +118,13 @@ export async function POST(request:Request){
     "VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8::date,$9::date,$10) RETURNING id",
     [input.business_id,actor.id,title,preview,details,terms,image,beginning,expiry,kind]);
    const id=o.rows[0].id;
+   if(input.incentive!=null){
+    if(typeof input.incentive!=="object"||Array.isArray(input.incentive))throw new ApiError("Incentivo inválido.");
+    const inc=input.incentive as Record<string,unknown>;
+    const start=beginning||new Date().toISOString().slice(0,10);
+    const end=expiry||new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+    await client.query("SELECT public.growth_manage($1::uuid,$2::jsonb)",[input.business_id,JSON.stringify({...inc,action:"create",title,offer_id:id,start,end})]);
+   }
    const prepared:Channel[]=[];
    for(const channel of channels){
     if(channel==="push"){

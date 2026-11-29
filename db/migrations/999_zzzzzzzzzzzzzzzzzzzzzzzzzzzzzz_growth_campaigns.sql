@@ -1,5 +1,6 @@
 -- Complementary promotional campaigns. Private tables; only scoped functions are exposed.
 ALTER TABLE public.business_offers ADD COLUMN IF NOT EXISTS growth_managed boolean NOT NULL DEFAULT false;
+ALTER TABLE public.business_offers ADD COLUMN IF NOT EXISTS growth_attached boolean NOT NULL DEFAULT false;
 CREATE TABLE public.growth_campaigns(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
  offer_id uuid NOT NULL UNIQUE REFERENCES public.business_offers(id) ON DELETE CASCADE,
@@ -11,6 +12,7 @@ CREATE TABLE public.growth_campaigns(
  multiplier integer NOT NULL DEFAULT 2 CHECK(multiplier BETWEEN 2 AND 3),
  win_percent integer NOT NULL DEFAULT 50 CHECK(win_percent BETWEEN 1 AND 100),
  prize_options jsonb NOT NULL DEFAULT '[]'::jsonb,
+ receipt_required boolean NOT NULL DEFAULT false,
  target integer NOT NULL DEFAULT 5 CHECK(target BETWEEN 1 AND 100),
  cap integer NOT NULL DEFAULT 100 CHECK(cap BETWEEN 1 AND 100000),
  validity_days integer NOT NULL DEFAULT 7 CHECK(validity_days BETWEEN 1 AND 90),
@@ -51,6 +53,7 @@ $$;
 CREATE FUNCTION public.growth_eligible(c public.growth_campaigns,m public.loyalty_memberships) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
  SELECT c.business_id=m.business_id AND c.disabled_at IS NULL AND now()>=c.starts_at AND now()<c.ends_at AND
+ (NOT c.receipt_required OR EXISTS(SELECT 1 FROM public.offer_receipts r WHERE r.offer_id=c.offer_id AND r.customer_id=m.customer_id)) AND
  CASE c.kind
  WHEN 'birthday' THEN EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=m.customer_id AND
  EXISTS(SELECT 1 FROM generate_series(0,c.validity_days-1) AS d(n) WHERE to_char(p.birth_date,'MM-DD')=to_char((now() AT TIME ZONE c.zone)::date-d.n,'MM-DD')))
@@ -63,7 +66,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
 $$;
 CREATE FUNCTION public.growth_manage(p_business uuid,p_input jsonb) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
-DECLARE c public.growth_campaigns%rowtype; o uuid; k text; n text; v_prize text; z text; s timestamptz; e timestamptz; opts jsonb; opt jsonb; total integer:=0; i integer;
+DECLARE c public.growth_campaigns%rowtype; o uuid; k text; n text; v_prize text; z text; s timestamptz; e timestamptz; opts jsonb; opt jsonb; total integer:=0; i integer; linked boolean:=false;
 BEGIN
  IF NOT coalesce(public.is_business_manager(p_business),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  IF p_input->>'action'='stop' THEN
@@ -84,17 +87,25 @@ BEGIN
  IF s IS NULL OR e IS NULL OR e<=greatest(s,now()) OR e-s>interval '366 days' THEN RAISE EXCEPTION 'Revisa la vigencia'; END IF;
  PERFORM pg_advisory_xact_lock(hashtext(p_business::text),934);
  IF (SELECT count(*) FROM public.growth_campaigns WHERE business_id=p_business AND disabled_at IS NULL AND ends_at>now())>=30 THEN RAISE EXCEPTION 'Máximo 30 campañas activas'; END IF;
- INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind,valid_from,valid_until,growth_managed)
- VALUES(p_business,auth.uid(),n,left(v_prize,120),'Consulta las condiciones y participa desde el detalle de tu tarjeta.','offer',(p_input->>'start')::date,(p_input->>'end')::date,true) RETURNING id INTO o;
- INSERT INTO public.growth_campaigns(business_id,offer_id,kind,title,prize,starts_at,ends_at,zone,weekdays,start_time,end_time,multiplier,win_percent,prize_options,target,cap,validity_days)
+ IF nullif(p_input->>'offer_id','') IS NOT NULL THEN
+  IF k NOT IN ('coupon','wheel','scratch','surprise') THEN RAISE EXCEPTION 'Incentivo no compatible'; END IF;
+  SELECT id INTO o FROM public.business_offers WHERE id=(p_input->>'offer_id')::uuid AND business_id=p_business AND archived_at IS NULL AND NOT growth_managed AND NOT growth_attached FOR UPDATE;
+  IF NOT FOUND OR EXISTS(SELECT 1 FROM public.offer_receipts r WHERE r.offer_id=o) THEN RAISE EXCEPTION 'El incentivo requiere una campaña nueva sin entregas'; END IF;
+  UPDATE public.business_offers SET growth_attached=true WHERE id=o;
+  linked:=true;
+ ELSE
+  INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind,valid_from,valid_until,growth_managed)
+  VALUES(p_business,auth.uid(),n,left(v_prize,120),'Consulta las condiciones y participa desde el detalle de tu tarjeta.','offer',(p_input->>'start')::date,(p_input->>'end')::date,true) RETURNING id INTO o;
+ END IF;
+ INSERT INTO public.growth_campaigns(business_id,offer_id,kind,title,prize,starts_at,ends_at,zone,weekdays,start_time,end_time,multiplier,win_percent,prize_options,receipt_required,target,cap,validity_days)
  VALUES(p_business,o,k,n,v_prize,s,e,z,ARRAY(SELECT jsonb_array_elements_text(coalesce(p_input->'weekdays','[1,2,3,4,5,6,7]'::jsonb))::int),
  coalesce((p_input->>'start_time')::time,'00:00'),coalesce((p_input->>'end_time')::time,'24:00'),
- coalesce((p_input->>'multiplier')::int,2),CASE WHEN jsonb_array_length(opts)>0 THEN total ELSE coalesce((p_input->>'win_percent')::int,50) END,opts,coalesce((p_input->>'target')::int,5),
+ coalesce((p_input->>'multiplier')::int,2),CASE WHEN jsonb_array_length(opts)>0 THEN total ELSE coalesce((p_input->>'win_percent')::int,50) END,opts,linked,coalesce((p_input->>'target')::int,5),
  coalesce((p_input->>'cap')::int,100),coalesce((p_input->>'validity_days')::int,7)) RETURNING * INTO c;
  IF c.start_time>=c.end_time OR cardinality(c.weekdays)=0 OR NOT c.weekdays<@ARRAY[1,2,3,4,5,6,7] THEN RAISE EXCEPTION 'Horario no válido'; END IF;
  ELSIF p_input->>'action' IS DISTINCT FROM 'list' THEN RAISE EXCEPTION 'Acción inválida'; END IF;
  RETURN coalesce((SELECT jsonb_agg(to_jsonb(q) ORDER BY q.created_at DESC) FROM
- (SELECT id,kind,title,prize,prize_options,win_percent,starts_at,ends_at,disabled_at,zone,cap,created_at FROM public.growth_campaigns WHERE business_id=p_business ORDER BY created_at DESC LIMIT 100) q),'[]'::jsonb);
+ (SELECT id,kind,title,prize,prize_options,win_percent,receipt_required,starts_at,ends_at,disabled_at,zone,cap,created_at FROM public.growth_campaigns WHERE business_id=p_business ORDER BY created_at DESC LIMIT 100) q),'[]'::jsonb);
 END $$;
 CREATE FUNCTION public.growth_customer(p_membership uuid,p_action text,p_campaign uuid DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
@@ -139,7 +150,7 @@ BEGIN
  'eligible',public.growth_eligible(c0,m),'win_percent',c0.win_percent,'zone',c0.zone,'weekdays',c0.weekdays,'start_time',c0.start_time,'end_time',c0.end_time,'entry',CASE WHEN g0.token IS NULL THEN NULL ELSE to_jsonb(g0)-'redeemed_by'-'membership_id' END)
  ORDER BY c0.created_at DESC)
  FROM public.growth_campaigns c0 LEFT JOIN public.growth_entries g0 ON g0.campaign_id=c0.id AND g0.membership_id=m.id
- WHERE c0.business_id=m.business_id AND ((c0.disabled_at IS NULL AND now()>=c0.starts_at AND now()<c0.ends_at) OR (g0.won AND g0.redeemed_at IS NULL AND g0.expires_at>now()))),'[]'::jsonb);
+ WHERE c0.business_id=m.business_id AND (NOT c0.receipt_required OR EXISTS(SELECT 1 FROM public.offer_receipts rr WHERE rr.offer_id=c0.offer_id AND rr.customer_id=m.customer_id) OR g0.token IS NOT NULL) AND ((c0.disabled_at IS NULL AND now()>=c0.starts_at AND now()<c0.ends_at) OR (g0.won AND g0.redeemed_at IS NULL AND g0.expires_at>now()))),'[]'::jsonb);
 END $$;
 CREATE FUNCTION public.growth_join(p_business uuid,p_code uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
@@ -186,7 +197,7 @@ BEGIN
  INSERT INTO public.offer_receipts(offer_id,customer_id)
  SELECT c.offer_id,m.customer_id FROM public.growth_campaigns c JOIN public.loyalty_memberships m ON m.business_id=c.business_id
  JOIN public.businesses b ON b.id=c.business_id AND b.active
- WHERE c.disabled_at IS NULL AND now()>=c.starts_at AND now()<c.ends_at
+ WHERE NOT c.receipt_required AND c.disabled_at IS NULL AND now()>=c.starts_at AND now()<c.ends_at
  AND (c.kind IN ('multiplier','referral','challenge') OR public.growth_eligible(c,m))
  AND EXISTS(SELECT 1 FROM public.marketing_consents x WHERE x.business_id=m.business_id AND x.customer_id=m.customer_id AND (x.opted_in OR x.push_opted_in OR x.whatsapp_opted_in))
  AND NOT EXISTS(SELECT 1 FROM public.offer_receipts r WHERE r.offer_id=c.offer_id AND r.customer_id=m.customer_id)

@@ -6,7 +6,7 @@ type Input={
  action?:"create"|"toggle"|"edit"; business_id?:string;rule_id?:string;active?:boolean;
  name?:string;trigger_kind?:"signup"|"stamps"|"visits"|"no_visit"|"inactivity"|"first_redeem";delay_days?:number;
  target_stamps?:number;window_days?:number;target_visits?:number;inactivity_days?:number;staff_instruction?:string;
- title?:string;preview?:string;details?:string
+ title?:string;preview?:string;details?:string;incentive?:unknown
 };
 const trim=(s:unknown)=>typeof s==="string"?s.trim():"";
 export async function GET(request:Request){
@@ -20,7 +20,7 @@ export async function GET(request:Request){
    if(!allowed.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
    return (await client.query(
     "SELECT r.id,r.name,r.trigger_kind,r.delay_days,r.target_stamps,r.window_days,r.target_visits,r.inactivity_days,r.staff_instruction,r.active,r.created_at,"+
-    "o.title,o.preview,o.details FROM public.automation_rules r "+
+    "o.title,o.preview,o.details,o.growth_attached FROM public.automation_rules r "+
     "JOIN public.business_offers o ON o.id=r.offer_id "+
     "WHERE r.business_id=$1::uuid ORDER BY r.created_at DESC LIMIT 75",[business])).rows;
   });
@@ -107,6 +107,13 @@ export async function POST(request:Request){
     [business,actor.id,o.rows[0].id,name,trigger,days,trigger==="stamps"?stamps:null,
      trigger==="stamps"?window:null,trigger==="visits"?visits:null,
      trigger==="no_visit"||trigger==="inactivity"?inactivity:null,trigger==="stamps"?instruction:""]);
+   if(input.incentive!=null){
+    if(typeof input.incentive!=="object"||Array.isArray(input.incentive))throw new ApiError("Incentivo inválido.");
+    if(instruction)throw new ApiError("Usa un incentivo digital o una instrucción de caja, no ambos.");
+    const inc=input.incentive as Record<string,unknown>;
+    const start=new Date().toISOString().slice(0,10),end=new Date(Date.now()+364*86400000).toISOString().slice(0,10);
+    await client.query("SELECT public.growth_manage($1::uuid,$2::jsonb)",[business,JSON.stringify({...inc,action:"create",title,offer_id:o.rows[0].id,start,end})]);
+   }
    return rule.rows[0].id;
   });
   return Response.json({id},{status:201,headers:{"Cache-Control":"no-store"}});

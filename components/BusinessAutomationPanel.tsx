@@ -1,4 +1,5 @@
 "use client";
+import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {BellRing,Check,Clock3,Gift,PauseCircle,PlayCircle,Plus,Save,SlidersHorizontal,Ticket,Users,Repeat,ShoppingBag,CalendarClock,Pencil} from "lucide-react";
 type Trigger="signup"|"no_visit"|"visits"|"stamps"|"inactivity"|"first_redeem";
@@ -33,6 +34,7 @@ function conditionLabel(rule:Pick<Rule,"trigger_kind"|"target_visits"|"target_st
  }
 }
 export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:{businessId:string;programType:string;currency?:string}){
+ const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [rules,setRules]=useState<Rule[]>([]),[mode,setMode]=useState<Mode>(null),[editing,setEditing]=useState<Rule|null>(null);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [name,setName]=useState(""),[trigger,setTrigger]=useState<Trigger| "">("");
@@ -49,7 +51,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  function reset(){
   setMode(null);setEditing(null);setName("");setTrigger("");setDelay("0");
   setThreshold("");setWindowDays("");setVisits("");setInactivityDays("");setInstruction("");
-  setTitle("");setPreview("");setDetails("");
+  setIncentive(null);setTitle("");setPreview("");setDetails("");
  }
  function begin(){
   reset();setError("");setNotice("");setMode("new");
@@ -77,7 +79,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       window_days:trigger==="stamps"?numberOrNull(windowDays):null,
       target_visits:trigger==="visits"?numberOrNull(visits):null,
       inactivity_days:trigger==="no_visit"||trigger==="inactivity"?numberOrNull(inactivityDays):null,
-      staff_instruction:trigger==="stamps"?instruction:"",title,preview,details
+      staff_instruction:trigger==="stamps"?instruction:"",title,preview,details,incentive:incentivePayload(incentive)
      })});
     if(!response.id)throw Error("No se ha confirmado la creación de la campaña.");
     setNotice("Campaña automática creada. Se activará cuando se cumpla la regla con nuevos eventos.");
@@ -151,7 +153,8 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       <label>Título para el cliente<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Título del aviso"/></label>
       <label>Resumen<input required minLength={3} maxLength={120} value={preview} onChange={e=>setPreview(e.target.value)} placeholder="Resumen breve"/></label>
       <label>Mensaje completo<textarea required minLength={3} maxLength={6000} rows={4} value={details} onChange={e=>setDetails(e.target.value)} placeholder="Escribe el contenido de la campaña"/></label>
-      {mode==="new"&&trigger==="stamps"&&<label>Instrucción especial para caja (opcional)
+      {mode==="new"&&<CampaignIncentiveEditor value={incentive} onChange={v=>{setIncentive(v);if(v)setInstruction("")}} disabled={busy}/>}
+      {mode==="new"&&trigger==="stamps"&&!incentive&&<label>Instrucción especial para caja (opcional)
        <textarea maxLength={250} rows={3} value={instruction} onChange={e=>setInstruction(e.target.value)}
         placeholder="Describe qué obsequio debe entregar el empleado y cómo verificarlo"/>
        <small>Se muestra al empleado al escanear la tarjeta. No afecta al saldo.</small>

@@ -56,5 +56,11 @@ try{
  await actor(ids.owner);const stats=(await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v;
  assert.equal(stats.find(x=>x.id===promo).boosted,2);
  assert.equal(stats.find(x=>x.id===referral).referrals,1);
+ await q("RESET ROLE");const offer=(await q("INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind) VALUES($1,$2,\'QA aviso\',\'Resumen\',\'Detalle\',\'notice\') RETURNING id",[ids.business,ids.owner])).rows[0].id;
+ await actor(ids.owner);const linked=(await q(manage,[ids.business,JSON.stringify({...input,kind:"coupon",title:"QA vinculado",offer_id:offer})])).rows[0].v.find(x=>x.title==="QA vinculado").id;
+ await actor(ids.customer);await deny(claim,[m.id,linked]);
+ await q("RESET ROLE");await q("INSERT INTO public.offer_receipts(offer_id,customer_id) VALUES($1,$2)",[offer,ids.customer]);
+ await actor(ids.customer);assert.equal((await q(claim,[m.id,linked])).rows[0].v.won,true);
+ await actor(ids.outsider);await deny(claim,[invitee,linked]);
  await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

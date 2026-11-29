@@ -1,0 +1,17 @@
+"use client";
+export type IncentiveOption={label:string;chance:number;stock:number};
+export type Incentive={kind:"coupon"|"wheel"|"scratch"|"surprise";prize:string;prize_options:IncentiveOption[];cap:number;validity_days:number;zone:string};
+export const defaultIncentive=():Incentive=>({kind:"coupon",prize:"",prize_options:[{label:"",chance:50,stock:10}],cap:100,validity_days:7,zone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"});
+export function incentivePayload(value:Incentive|null){if(!value)return undefined;return {...value,prize:value.kind==="coupon"?value.prize:"Premios del juego",prize_options:value.kind==="coupon"?[]:value.prize_options}}
+export function CampaignIncentiveEditor({value,onChange,disabled=false}:{value:Incentive|null;onChange:(v:Incentive|null)=>void;disabled?:boolean}){
+ const patch=(part:Partial<Incentive>)=>{if(value)onChange({...value,...part})};
+ const total=value?.prize_options.reduce((n,o)=>n+o.chance,0)||0;
+ return <fieldset className="growth-prize-editor" disabled={disabled}><legend>Incentivo digital (opcional)</legend>
+ <label><input type="checkbox" checked={!!value} onChange={e=>onChange(e.target.checked?defaultIncentive():null)}/> Añadir un premio o juego a esta campaña</label>
+ {value&&<><label>Tipo<select value={value.kind} onChange={e=>patch({kind:e.target.value as Incentive["kind"]})}><option value="coupon">Cupón</option><option value="wheel">Ruleta</option><option value="scratch">Rasca y gana</option><option value="surprise">Regalo sorpresa</option></select></label>
+ {value.kind==="coupon"?<label>Premio o descuento<input required minLength={3} maxLength={120} value={value.prize} onChange={e=>patch({prize:e.target.value})}/></label>:<>{value.prize_options.map((o,i)=><div className="growth-prize-row" key={i}><label>Premio {i+1}<input required minLength={3} maxLength={120} value={o.label} onChange={e=>patch({prize_options:value.prize_options.map((a,j)=>j===i?{...a,label:e.target.value}:a)})}/></label><label>Probabilidad (%)<input required type="number" min={1} max={100} value={o.chance} onChange={e=>patch({prize_options:value.prize_options.map((a,j)=>j===i?{...a,chance:Number(e.target.value)}:a)})}/></label><label>Unidades<input required type="number" min={1} max={100000} value={o.stock} onChange={e=>patch({prize_options:value.prize_options.map((a,j)=>j===i?{...a,stock:Number(e.target.value)}:a)})}/></label>{value.prize_options.length>1&&<button type="button" className="button button-outline" onClick={()=>patch({prize_options:value.prize_options.filter((_,j)=>j!==i)})}>Quitar</button>}</div>)}{value.prize_options.length<8&&<button type="button" className="button button-outline" onClick={()=>patch({prize_options:[...value.prize_options,{label:"",chance:10,stock:10}]})}>Añadir premio</button>}<small className={total>100?"alert error":"muted"}>Probabilidad total: {total}% · Sin premio: {Math.max(0,100-total)}%</small></>}
+ <label>Límite total de premios<input required type="number" min={1} max={100000} value={value.cap} onChange={e=>patch({cap:Number(e.target.value)})}/></label>
+ <label>Días de validez del cupón<input required type="number" min={1} max={90} value={value.validity_days} onChange={e=>patch({validity_days:Number(e.target.value)})}/></label>
+ <small>Solo pueden participar quienes reciban esta campaña. Un intento gratuito por tarjeta. El premio no descuenta saldo.</small></>}
+ </fieldset>;
+}
