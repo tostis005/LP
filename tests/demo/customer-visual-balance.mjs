@@ -146,7 +146,7 @@ const extModal=read("components/ExternalCardModal.tsx"),extBarcode=read("lib/cli
 assert.match(home,/className="external-add-link"/);assert.match(home,/external=\{personal\}/);
 assert.match(deck,/item\.personal/);assert.match(deck,/<ExternalCardDetail/);
 assert.match(extModal,/decodeFromConstraints/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
-assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeCanvas\(canvas\)/);
+assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeCanvas\(canvas,true\)/);
 assert.doesNotMatch(extBarcode,/fetch\(|localStorage|toDataURL/);assert.doesNotMatch(extClient,/File|Blob|FormData/);
 assert.match(read("components/CachedCustomerSpace.tsx"),/<ExternalCardDetail card=\{chosen\} user=\{account.id\} offline/);
 console.log("External card acquisition, local code verification, shared deck and offline access.");
@@ -170,3 +170,9 @@ for(const y of [130,530,1120]){
  assert.equal(result.getText(),"001234");assert.equal(result.getBarcodeFormat(),createRequire(import.meta.url)("@zxing/library").BarcodeFormat.CODE_128);
 }
 console.log("Code128 screenshots at different heights preserve leading zeros.");
+
+const independent={exports:{}};runInNewContext(ts.transpileModule(read("lib/external-code128.ts"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:independent,exports:independent.exports,Uint8ClampedArray});
+const {readPlainCode128,plainCode128Runs}=independent.exports;
+for(const value of ["0001234567890","6000000000000001","9710000000000002","Abc-012345"]){const runs=plainCode128Runs(value);const width=709,height=1536;const gray=new Uint8ClampedArray(width*height).fill(238);for(let y=1100;y<1210;y++){gray.fill(255,y*width+50,y*width+660);let x=100;for(let i=0;i<runs.length;i++){let n=runs[i]*3;if(i%2===0)gray.fill(10,y*width+x,y*width+x+n);x+=n;}}assert.equal(readPlainCode128(gray,width,height),value);}
+assert.match(extModal,/type="color"/);assert.match(extModal,/Color personalizado/);assert.match(extBarcode,/plainCode128Runs/);
+console.log("Independent Code128 checksum, odd/even numeric IDs, ASCII and custom card colors.");
