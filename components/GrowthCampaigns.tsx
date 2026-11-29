@@ -1,6 +1,7 @@
 "use client";
 import {AutomaticExternal} from "@/components/AutomaticExternal";
 import {useEffect,useRef,useState} from "react";
+import {flushSync} from "react-dom";
 import {wheelSegments,wheelResultSegment,wheelStopAngle} from "@/lib/campaign-wheel";
 import {growth} from "@/lib/client/growth";
 import {QRCodeSVG} from "qrcode.react";
@@ -64,32 +65,42 @@ export function GrowthCustomer({membership,slug,offerId}:{membership:string;slug
  {c.kind==="multiplier"&&<small>{c.weekdays.map(d=>["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"][d-1]).join(", ")} · {c.start_time.slice(0,5)}–{c.end_time.slice(0,5)} ({c.zone})</small>}
  {c.kind==="challenge"&&<><progress max={c.target} value={Math.min(c.progress,c.target)}/><small>{c.progress} de {c.target} compras</small></>}
  {c.kind==="referral"&&<button type="button" className="button button-outline" disabled={!!busy} onClick={()=>void act(c,"invite")}>Invitar a un amigo</button>}
- {c.kind==="wheel"&&(c.eligible||c.entry)&&<PrizeWheel chance={c.win_percent} options={c.prize_options} entry={c.entry} busy={!!busy} play={reveal=>void act(c,"claim",reveal)}/>}
+ {c.kind==="wheel"&&(c.eligible||c.entry)&&<PrizeWheel chance={c.win_percent} options={c.prize_options} prize={c.prize} entry={c.entry} busy={!!busy} play={reveal=>void act(c,"claim",reveal)}/>}
  {c.kind==="multiplier"||(c.kind==="wheel"&&!c.entry)?null:["scratch","surprise"].includes(c.kind)&&!c.entry&&c.eligible?<GrowthGame kind={c.kind} chance={c.win_percent} options={c.prize_options} busy={!!busy} play={()=>void act(c,"claim")}/>:c.entry?c.entry.won?c.entry.bonus_transaction_id?<div className="reward-claim-panel" role="status"><strong>{c.entry.prize_label}</strong><p>Premio añadido a tu tarjeta.</p></div>:c.entry.redeemed_at?<p>Premio canjeado</p>:new Date(c.entry.expires_at)<=new Date()?<p>Premio caducado</p>:<div className="reward-claim-panel"><strong>{c.entry.prize_label||c.prize}</strong><p>Muestra el cupón en caja antes de {new Date(c.entry.expires_at).toLocaleDateString("es-ES")}.</p><div className="qr-box"><QRCodeSVG value={"kreyvi:coupon:"+c.entry.token} size={200} marginSize={4}/></div></div>:<p role="status">Esta vez no has ganado.</p>:c.eligible?<button type="button" className="button button-dark" disabled={!!busy} onClick={()=>void act(c,"claim")}>{busy===c.id?"Preparando…":c.kind==="wheel"?"Girar ruleta":c.kind==="scratch"?"Revelar premio":c.kind==="surprise"?"Abrir regalo":"Conseguir premio"}</button>:<small>{c.kind==="birthday"?"Disponible durante la ventana de tu cumpleaños.":"Completa las condiciones para obtener tu premio."}</small>}
  </article>)}{invite&&<label>Enlace para compartir<input readOnly value={invite} onFocus={e=>e.target.select()}/></label>}</section>;
 }
-function PrizeWheel({chance,options,entry,busy,play}:{chance:number;options:PrizeOption[];entry:Entry|null;busy:boolean;play:(reveal:(entry:Entry)=>Promise<void>)=>void}){
+function PrizeWheel({chance,options,prize,entry,busy,play}:{chance:number;options:PrizeOption[];prize:string;entry:Entry|null;busy:boolean;play:(reveal:(entry:Entry)=>Promise<void>)=>void}){
  const disc=useRef<HTMLDivElement>(null),motion=useRef<Animation|null>(null);
- const segments=wheelSegments(options||[],chance),count=segments.length;
- const colors=["#b58436","#77394d","#438579","#b46162","#446eab","#9172a6","#758947","#bd784e","#d8c8bd"];
- const gradient=segments.map((s,i)=>(s.index===-1?"#756c70":colors[i])+" "+i*100/count+"% "+(i+1)*100/count+"%").join(",");
+ const [stockLoss,setStockLoss]=useState(false);
+ const segments=wheelSegments(options||[],chance,stockLoss||entry?.won===false,prize||"Premio"),count=segments.length;
+ const outcomes=segments.filter((s,i)=>segments.findIndex(x=>x.index===s.index)===i).sort((a,b)=>(a.index<0?Infinity:a.index)-(b.index<0?Infinity:b.index));
+ const colors=["#b58436","#77394d","#438579","#b46162","#446eab","#9172a6","#758947","#bd784e"];
+ const color=(index:number)=>index<0?"#756c70":colors[index%colors.length];
+ // Thin dividers keep repeated prizes visibly separate, even with one guaranteed prize.
+ const gradient=segments.map((s,i)=>color(s.index)+" "+i*100/count+"% "+(i+1)*100/count+"%").join(",");
+ const dividers="repeating-conic-gradient(from -.55deg,#fff9f0 0deg 1.1deg,transparent 1.1deg "+360/count+"deg)";
  const selected=entry?wheelResultSegment(segments,entry):-1;
  useEffect(()=>()=>{motion.current?.cancel()},[]);
  async function reveal(result:Entry){
-  const angle=wheelStopAngle(wheelResultSegment(segments,result),count);
   const el=disc.current;if(!el)return;
+  // A 100% campaign can still lose if the server reports depleted stock.
+  const needsLoss=!result.won&&!segments.some(s=>s.index===-1);
+  const landing=needsLoss?wheelSegments(options||[],chance,true,prize||"Premio"):segments;
+  if(needsLoss)flushSync(()=>setStockLoss(true));
+  const angle=wheelStopAngle(wheelResultSegment(landing,result),landing.length);
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||typeof el.animate!=="function"){el.style.transform="rotate("+angle+"deg)";return;}
   motion.current?.cancel();
   const animation=el.animate([{transform:"rotate(0deg)"},{transform:"rotate("+angle+"deg)"}],{duration:5200,easing:"cubic-bezier(.12,.68,.16,1)",fill:"forwards"});
   motion.current=animation;
   try{await animation.finished;el.style.transform="rotate("+angle+"deg)";animation.cancel();}catch{/* Component closed or animation unavailable; result remains server-authoritative. */}
  }
- return <div className="growth-game prize-wheel-game"><p>Participación gratuita · un intento · {chance}% de probabilidad inicial de premio.</p>
-  <div className="growth-wheel-stage prize-wheel-stage"><div className="growth-wheel-pointer"/><div ref={disc} className="growth-wheel prize-wheel-disc" aria-hidden="true" style={{background:"conic-gradient("+gradient+")",transform:selected>=0?"rotate("+wheelStopAngle(selected,count,0)+"deg)":undefined}}>
-   {segments.map((s,i)=>{const angle=(i+.5)*2*Math.PI/count;return <div key={s.index} className="prize-wheel-number" style={{left:50+32*Math.sin(angle)+"%",top:50-32*Math.cos(angle)+"%"}}>{s.index<0?"—":i+1}</div>})}<span>★</span>
+ return <div className="growth-game prize-wheel-game"><p>Participación gratuita · un intento.</p>
+  <div className="growth-wheel-stage prize-wheel-stage"><div className="growth-wheel-pointer"/><div ref={disc} className="growth-wheel prize-wheel-disc" aria-hidden="true" style={{background:dividers+",conic-gradient("+gradient+")",transform:selected>=0?"rotate("+wheelStopAngle(selected,count,0)+"deg)":undefined}}>
+   {segments.map((s,i)=>{const angle=(i+.5)*2*Math.PI/count;return <div key={i} className="prize-wheel-number" style={{left:50+32*Math.sin(angle)+"%",top:50-32*Math.cos(angle)+"%"}}>{s.index<0?"—":s.index+1}</div>})}<span>★</span>
   </div></div>
-  <div className="growth-game-odds prize-wheel-legend">{segments.map((s,i)=><span key={s.index} className={selected===i?"is-result":""}><i style={{background:s.index===-1?"#756c70":colors[i]}}/>{s.index<0?"—":i+1}. {s.label} · {s.chance}%</span>)}</div>
-  <small>Los sectores identifican los resultados; las probabilidades son las indicadas. Si se agota un premio, puede salir «Sin premio».</small>
+  <div className="growth-game-odds prize-wheel-legend">{outcomes.map(s=><span key={s.index} className={selected>=0&&segments[selected].index===s.index?"is-result":""}><i style={{background:color(s.index)}}/>{s.index<0?"—":s.index+1}. {s.label}</span>)}</div>
+  <small>Los sectores son ilustrativos y no representan las probabilidades reales. Los premios están sujetos a disponibilidad.</small>
+  <details><summary>Condiciones y probabilidades</summary><div className="growth-game-odds prize-wheel-legend">{outcomes.map(s=><span key={s.index}>{s.label} · {s.chance}% inicial</span>)}</div></details>
   {entry?<strong role="status" className="prize-wheel-result">{entry.won?"¡Has ganado "+(entry.prize_label||segments[selected].label)+"!":"Sin premio esta vez"}</strong>:<button type="button" className="button button-dark" disabled={busy} onClick={()=>play(reveal)}>{busy?"Girando…":"Girar ruleta"}</button>}
  </div>;
 }
