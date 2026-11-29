@@ -7,7 +7,7 @@ import {QRCodeSVG} from "qrcode.react";
 import "./growth-campaigns.css";
 import {BonusFields,type BonusKind,type IncentiveOption} from "./CampaignIncentiveEditor";
 import {CampaignTypePicker,CampaignPreview,manualKinds,automaticKinds,type CampaignKind} from "./CampaignTypePicker";
-const names:Record<string,string>={coupon:"Cupón",multiplier:"Promoción de saldo",wheel:"Ruleta",scratch:"Rasca y gana",surprise:"Regalo sorpresa",birthday:"Cumpleaños",referral:"Invita a un amigo",challenge:"Reto de compras"};
+const names:Record<string,string>={coupon:"Cupón",multiplier:"Promoción de saldo",wheel:"Ruleta",scratch:"Rasca y gana",surprise:"Regalo sorpresa",birthday:"Cumpleaños",referral:"Referidos",challenge:"Reto de compras"};
 type PrizeOption=IncentiveOption;
 const gameKinds=["wheel","scratch","surprise"];
 const initialPrize=():PrizeOption=>({label:"",chance:25,stock:10});
@@ -24,17 +24,18 @@ export function GrowthOwner({business,automatic,programType}:{business:string;au
  const isGame=gameKinds.includes(kind),totalChance=options.reduce((n,o)=>n+o.chance,0);
  const patchPrize=(index:number,patch:Partial<PrizeOption>)=>setOptions(old=>old.map((o,i)=>i===index?{...o,...patch}:o));
  const action=async(input:Record<string,unknown>)=>{setBusy(true);setError("");try{setRows(await growth<OwnerRow[]>({scope:"owner",business,...input}));if(input.action==="create"){setTitle("");setPrize("");setBonusKind("coupon");setBonusUnits(0);setOptions([initialPrize()]);}setOpen(false)}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
- return <section className="panel-card form-stack"><div className="content-heading"><div><h3>{automatic?"Incentivos automáticos":"Promociones y juegos"}</h3><p>Premios de un solo uso y avisos internos de Kreyvi.</p></div><button type="button" className="button button-outline" onClick={()=>setOpen(v=>!v)}>{open?"Cerrar":"Crear incentivo"}</button></div>
+ return <section className={"panel-card form-stack"+(automatic?" automatic-campaign-quickstart":"")}><div className="content-heading"><div><h3>{automatic?"Crea tu campaña automática":"Promociones y juegos"}</h3><p>{automatic?"Elige una de estas campañas para premiar a tus clientes.":"Premios de un solo uso y avisos internos de Kreyvi."}</p></div>{(!automatic||open)&&<button type="button" className="button button-outline" disabled={busy} onClick={()=>setOpen(v=>!v)}>{open?"Cerrar":"Crear incentivo"}</button>}</div>
+ {automatic&&<CampaignTypePicker kinds={automaticKinds} value={open&&automaticKinds.some(k=>k===kind)?kind:null} onChange={k=>{setKind(k);setOpen(true);setError("")}} disabled={busy}/> }
  {error&&<p role="alert" className="alert error">{error}</p>}
  {open&&<form className="form-stack" onSubmit={e=>{e.preventDefault();void action({action:"create",kind,title,prize:kind==="multiplier"?multiplier+"× saldo en compras":isGame?"Premios del juego":prize,prize_options:isGame?options:[],bonus_kind:bonusKind,bonus_units:bonusUnits,start,end,zone,weekdays:days,start_time:from,end_time:to,multiplier,win_percent:chance,target,cap,validity_days:valid})}}>
- <section className="campaign-form-section"><h4>1. ¿Qué quieres crear?</h4><p className="muted">Selecciona una opción para personalizar tu campaña.</p><CampaignTypePicker kinds={kinds} value={kind} onChange={setKind} disabled={busy}/><CampaignPreview kind={kind} title={title} prize={prize} multiplier={multiplier} target={target}/></section>
- <section className="campaign-form-section"><h4>2. Nombre y vigencia</h4>
+ <section className="campaign-form-section">{!automatic&&<><h4>1. ¿Qué quieres crear?</h4><p className="muted">Selecciona una opción para personalizar tu campaña.</p><CampaignTypePicker kinds={kinds} value={kind} onChange={setKind} disabled={busy}/></>}<CampaignPreview kind={kind} title={title} prize={prize} multiplier={multiplier} target={target}/></section>
+ <section className="campaign-form-section"><h4>{automatic?"1.":"2."} Nombre y vigencia</h4>
  <label>Nombre<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)}/></label>
 
  <label>Inicio<input required type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Fin (inclusive)<input required type="date" min={start} value={end} onChange={e=>setEnd(e.target.value)}/></label>
  <label>Zona horaria<select value={zone} onChange={e=>setZone(e.target.value)}>{Array.from(new Set([zone,"America/Mexico_City","America/Tijuana","America/Cancun","America/Monterrey","America/New_York","America/Los_Angeles","Europe/Madrid","America/Caracas","America/Costa_Rica","America/Argentina/Buenos_Aires","UTC"])).map(z=><option key={z}>{z}</option>)}</select></label>
  </section>
- <section className="campaign-form-section"><h4>3. {kind==="multiplier"?"Condiciones de la promoción":"Premios y condiciones"}</h4>
+ <section className="campaign-form-section"><h4>{automatic?"2.":"3."} {kind==="multiplier"?"Condiciones de la promoción":"Premios y condiciones"}</h4>
  {kind!=="multiplier"&&!isGame&&<BonusFields programType={programType} kind={bonusKind} units={bonusUnits} label={prize} onChange={v=>{setBonusKind(v.bonus_kind);setBonusUnits(v.bonus_units);setPrize(v.label)}}/>}
  {kind==="multiplier"?<><label>Multiplicador<select value={multiplier} onChange={e=>setMultiplier(Number(e.target.value))}><option value={2}>Doble saldo</option><option value={3}>Triple saldo</option></select></label><fieldset><legend>Días</legend>{["L","M","X","J","V","S","D"].map((d,i)=><label key={i} style={{display:"inline-flex",gap:4,margin:5}}><input type="checkbox" checked={days.includes(i+1)} onChange={e=>setDays(old=>e.target.checked?[...old,i+1]:old.filter(x=>x!==i+1))}/>{d}</label>)}</fieldset><label>Desde<input type="time" required value={from} onChange={e=>setFrom(e.target.value)}/></label><label>Hasta<input type="time" required value={to} onChange={e=>setTo(e.target.value)}/></label><p className="muted">Si coinciden promociones se aplica el multiplicador mayor, no se acumulan.</p></>:<>
  <label>Máximo total de premios<input required type="number" min={1} max={100000} value={cap} onChange={e=>setCap(Number(e.target.value))}/></label><label>Días para canjear después de conseguirlo<input required type="number" min={1} max={90} value={valid} onChange={e=>setValid(Number(e.target.value))}/></label></>}
@@ -46,6 +47,7 @@ export function GrowthOwner({business,automatic,programType}:{business:string;au
  {kind==="referral"&&<p className="muted">Ambos pueden reclamar el premio tras la primera compra válida del nuevo cliente. Un premio por tarjeta y campaña.</p>}
  </section>
  <button disabled={busy||(isGame&&(totalChance>100||totalChance<1))} className="button button-dark" type="submit">Activar campaña</button></form>}
+ {automatic&&rows.some(r=>!r.receipt_required&&kinds.some(k=>k===r.kind))&&<h4>Campañas de cumpleaños, referidos y retos</h4>}
  {rows.filter(r=>!r.receipt_required&&kinds.some(k=>k===r.kind)).map(r=><article key={r.id} className="campaign-management-row"><div className="campaign-management-main"><strong>{r.title}</strong><p>{names[r.kind]} · {r.prize_options?.length?r.prize_options.map(p=>p.label+" ("+p.chance+"%)").join(" · "):r.prize}</p><small>{r.disabled_at?"Finalizada":new Date(r.ends_at)<=new Date()?"Caducada":"Programada o activa"}</small>{automatic&&<AutomaticExternal business={business} offer={r.offer_id}/>}</div>{!r.disabled_at&&new Date(r.ends_at)>new Date()&&<button type="button" disabled={busy} className="button button-outline button-sm" onClick={()=>{if(confirm("¿Finalizar esta campaña? Los premios ya emitidos se conservan."))void action({action:"stop",id:r.id})}}>Finalizar</button>}</article>)}
  </section>;
 }

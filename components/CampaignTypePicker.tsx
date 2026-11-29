@@ -9,7 +9,7 @@ const meta={
  scratch:{label:"Rasca y gana",description:"Rasca una tarjeta para descubrir el resultado.",action:"Rascar y revelar"},
  surprise:{label:"Regalo sorpresa",description:"Abre un regalo y descubre qué hay dentro.",action:"Abrir regalo"},
  birthday:{label:"Cumpleaños",description:"Celebra el cumpleaños de tus clientes con un premio.",action:"Recibir mi regalo"},
- referral:{label:"Invita a un amigo",description:"Premia a ambos cuando el amigo haga su primera compra.",action:"Invitar a un amigo"},
+ referral:{label:"Referidos",description:"Premia a ambos cuando el amigo haga su primera compra.",action:"Invitar a un amigo"},
  challenge:{label:"Reto de compras",description:"Recompensa a quienes completen un objetivo de compras.",action:"Ver mi progreso"},
 } as const;
 export type CampaignKind=keyof typeof meta;
@@ -23,7 +23,7 @@ export function CampaignArt({kind}:{kind:CampaignKind}){
  const Icon=kind==="coupon"?Ticket:kind==="multiplier"?Zap:kind==="surprise"?Gift:kind==="birthday"?Cake:kind==="referral"?Users:Target;
  return <span className={"campaign-art-icon campaign-art-"+kind} aria-hidden="true"><Icon size={32} strokeWidth={1.7}/>{kind==="surprise"&&<Sparkles className="campaign-art-spark" size={16}/>}</span>;
 }
-export function CampaignTypePicker<T extends CampaignKind>({kinds,value,onChange,disabled=false}:{kinds:readonly T[];value:T;onChange:(kind:T)=>void;disabled?:boolean}){
+export function CampaignTypePicker<T extends CampaignKind>({kinds,value,onChange,disabled=false}:{kinds:readonly T[];value:T|null;onChange:(kind:T)=>void;disabled?:boolean}){
  return <div className="campaign-type-picker" role="group" aria-label="Tipo de campaña">{kinds.map(kind=><button key={kind} type="button" disabled={disabled} aria-pressed={kind===value} className={"campaign-type-card"+(kind===value?" is-active":"")} onClick={()=>onChange(kind)}><span className="campaign-type-check" aria-hidden="true">{kind===value&&<Check size={13} strokeWidth={3}/>}</span><CampaignArt kind={kind}/><span className="campaign-type-copy"><strong>{meta[kind].label}</strong><span>{meta[kind].description}</span></span></button>)}</div>;
 }
 export function CampaignPreview({kind,multiplier=2,target=5,prize,title}:{kind:CampaignKind;multiplier?:number;target?:number;prize?:string;title?:string}){
