@@ -26,12 +26,13 @@ export function validateEmail(email:string) {
 export function smtpReady() {
   return !!(process.env.SMTP_HOST&&process.env.SMTP_FROM);
 }
-export async function sendMail(to:string,subject:string,body:string,html?:string,cc?:string) {
+export async function sendMail(to:string,subject:string,body:string,html?:string,cc?:string,timeoutMs?:number) {
   if(!smtpReady())throw new ApiError("Falta configurar el correo SMTP del servidor para verificar cuentas.",503);
   const transport=nodemailer.createTransport({
     host:process.env.SMTP_HOST,
     port:Number(process.env.SMTP_PORT||587),
     secure:process.env.SMTP_SECURE==="true",
+    ...(timeoutMs?{connectionTimeout:timeoutMs,greetingTimeout:timeoutMs,socketTimeout:timeoutMs}:{}),
     ...(process.env.SMTP_USER?{auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASSWORD||""}}:{})
   });
   await transport.sendMail({from:process.env.SMTP_FROM,to,subject,text:body,...(html?{html}:{}),...(cc?{cc}:{})});

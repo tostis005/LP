@@ -12,7 +12,8 @@ export async function dispatchAutomaticExternal(){
  let accepted=0,unknown=0;
  if(!channels.length)return {accepted,unknown};
  const site=(process.env.NEXT_PUBLIC_SITE_URL||"").replace(/\/$/,"");
- for(let i=0;i<12;i++){
+ const deadline=Date.now()+30000;
+ for(let i=0;i<12&&Date.now()<deadline;i++){
   const r=await authPool.query<{value:Delivery|null}>("SELECT public.automation_external_claim($1::text[]) AS value",[channels]);
   const d=r.rows[0]?.value;if(!d)break;
   let ok=false,expired=false;
@@ -21,7 +22,7 @@ export async function dispatchAutomaticExternal(){
    if(d.channel==="push")await sendWebPush({...d,body_text:d.preview});
    else if(d.channel==="email"){
     const body=d.details+"\n\n[Ver aviso en KREYVI]("+link+")";
-    await sendMail(d.email,d.title,campaignPlainText(body)+"\n\nDejar de recibir promociones: "+unsubscribe,campaignEmailHtml(body,d.business_name,unsubscribe));
+    await sendMail(d.email,d.title,campaignPlainText(body)+"\n\nDejar de recibir promociones: "+unsubscribe,campaignEmailHtml(body,d.business_name,unsubscribe),undefined,10000);
    }else{
     if(!/^\+[1-9][0-9]{7,14}$/.test(d.phone))throw Error("phone");
     const message=campaignWhatsAppText(d.preview+"\n\nVer aviso: "+link+"\nBaja: "+unsubscribe);

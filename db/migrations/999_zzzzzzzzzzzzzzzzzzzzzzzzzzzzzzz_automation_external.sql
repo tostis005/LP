@@ -49,9 +49,9 @@ BEGIN
  AND (EXISTS(SELECT 1 FROM public.automation_rules a WHERE a.offer_id=o.id)
  OR EXISTS(SELECT 1 FROM public.growth_campaigns g WHERE g.offer_id=o.id AND NOT g.receipt_required AND g.kind IN ('birthday','referral','challenge'))))
  THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
+ SELECT * INTO s FROM public.automation_external_settings WHERE offer_id=p_offer FOR UPDATE;
  SELECT jsonb_build_object('email',r.price_cents,'whatsapp',r.whatsapp_price_cents,'push',r.push_price_cents),r.currency INTO rates,cur
  FROM public.business_marketing_rates r WHERE r.business_id=p_business FOR SHARE;
- SELECT * INTO s FROM public.automation_external_settings WHERE offer_id=p_offer FOR UPDATE;
  IF action='save' THEN
   IF cur IS NULL OR p_input->>'currency' IS DISTINCT FROM cur THEN RAISE EXCEPTION 'Actualiza la tarifa antes de autorizar'; END IF;
   channels:=ARRAY(SELECT DISTINCT jsonb_array_elements_text(p_input->'channels'));
@@ -78,7 +78,7 @@ BEGIN
  UPDATE public.automation_external_deliveries SET status='unknown' WHERE status='sending' AND reserved_at<now()-interval '10 minutes';
  FOR s IN SELECT cfg.* FROM public.automation_external_settings cfg
  WHERE cfg.enabled AND cfg.channels && p_channels AND public.automation_external_active(cfg.offer_id)
- ORDER BY cfg.offer_id FOR UPDATE OF cfg SKIP LOCKED
+ ORDER BY cfg.updated_at,cfg.offer_id FOR UPDATE OF cfg SKIP LOCKED
  LOOP
   SELECT coalesce(sum(x.price_cents),0) INTO used FROM public.automation_external_deliveries x WHERE x.offer_id=s.offer_id AND x.reserved_at>=v_period;
   IF used>=s.monthly_budget_cents THEN CONTINUE; END IF;
@@ -106,7 +106,7 @@ BEGIN
   IF NOT FOUND THEN CONTINUE; END IF;
   INSERT INTO public.automation_external_deliveries(offer_id,business_id,customer_id,channel,subscription_id,price_cents,currency,status)
   VALUES(s.offer_id,s.business_id,item.customer_id,item.channel,item.subscription_id,item.unit_price,s.currency,'sending') ON CONFLICT DO NOTHING RETURNING * INTO d;
-  IF FOUND THEN RETURN to_jsonb(item)-'customer_id'||jsonb_build_object('delivery_id',d.id,'offer_id',d.offer_id,'unsubscribe_token',d.unsubscribe_token); END IF;
+  IF FOUND THEN UPDATE public.automation_external_settings SET updated_at=now() WHERE offer_id=s.offer_id;RETURN (to_jsonb(item)-'customer_id')||jsonb_build_object('delivery_id',d.id,'offer_id',d.offer_id,'unsubscribe_token',d.unsubscribe_token); END IF;
  END LOOP;
  RETURN NULL;
 END $$;

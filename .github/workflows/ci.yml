@@ -237,6 +237,7 @@ jobs:
         run: |
           node tests/native/offline-milestones.mjs
           node tests/native/growth-campaigns.mjs
+          node tests/native/automation-external.mjs
       - name: Probar catálogo completo de disparadores en PostgreSQL
         run: node tests/native/automation-trigger-catalog.mjs
       - name: Validar muestra de Café Noma en PostgreSQL
