@@ -1,4 +1,6 @@
 "use client";
+import {ActionLinkEditor} from "@/components/ActionLinkEditor";
+import {platforms,parseAction,type ActionLink} from "@/lib/action-links";
 import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {offerImageUrl} from "@/lib/offer-images";
@@ -33,6 +35,7 @@ function isPending(c:Campaign){return c.status==="queued"||c.status==="sending";
 export function BusinessOffersPanel({businessId,programType,onCreated,onCampaignsLoaded}:{
  businessId:string;programType?:string;onCreated:()=>void;onCampaignsLoaded:(ids:string[],count:number)=>void;
 }){
+ const [actionLink,setActionLink]=useState<ActionLink|null>(null);
  const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [offers,setOffers]=useState<Offer[]>([]),[showEditor,setShowEditor]=useState(false);
  const [title,setTitle]=useState(""),[preview,setPreview]=useState(""),[details,setDetails]=useState("");
@@ -128,7 +131,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   e.preventDefault();setError("");setNotice("");
   if(!pricing||busy)return;
   let amount:number;
-  try{amount=totalFor(selected,pricing)}catch(e){setError((e as Error).message);return;}
+  try{parseAction(actionLink);amount=totalFor(selected,pricing)}catch(e){setError((e as Error).message);return;}
   const detail=selected.map(ch=>{
    const r=pricing.channels[ch];
    return channels.find(x=>x[0]===ch)?.[1]+": "+r.recipients+" × "+
@@ -156,10 +159,10 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     details:details.trim(),terms:kind==="offer"?terms.trim():"",kind,
     valid_from:kind==="offer"?validFrom||null:null,
     valid_until:kind==="offer"?validUntil||null:null,
-    image_url:image||null,channels:selected,expected_total_cents:amount,incentive:incentivePayload(incentive)
+    image_url:image||null,channels:selected,expected_total_cents:amount,incentive:actionLink?null:incentivePayload(incentive),action_link:actionLink
    }) as {id?:string;campaigns?:Campaign[]};
    if(!created.id||!created.campaigns)throw new Error("No se pudo iniciar el envío.");
-   setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");
+   setActionLink(null);setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");
    if(imageRef.current)imageRef.current.value="";
    setShowEditor(false);
    onCreated();
@@ -176,10 +179,11 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   {showEditor&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create}>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">01</span><div><strong>¿Qué quieres comunicar?</strong><p>El aviso comunica una novedad; la oferta añade vigencia y condiciones.</p></div></div>
    <label>Tipo de campaña
-    <select className="kreyv-campaign-kind" value={kind} onChange={e=>setKind(e.target.value as Kind)}>
+    <select className="kreyv-campaign-kind" value={kind} onChange={e=>{setKind(e.target.value as Kind);if(e.target.value==="offer")setActionLink(null)}}>
      <option value="notice">Enviar aviso</option><option value="offer">Crear oferta</option>
     </select>
    </label>
+   <ActionLinkEditor value={actionLink} disabled={busy} onChange={v=>{if(v&&v.platform!==actionLink?.platform){const m=platforms[v.platform];setKind("notice");setIncentive(null);setTitle(m[1]);setPreview(m[2]);setDetails(m[2])}setActionLink(v)}}/>
    <label>Título <small>({title.length}/50)</small>
     <input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)}
      placeholder="¡2x1 en cafés este viernes!"/></label>
@@ -198,7 +202,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     <label>Condiciones (opcional)<textarea maxLength={1500} rows={3} value={terms}
      onChange={e=>setTerms(e.target.value)} placeholder="Por ejemplo, no acumulable con otras promociones."/></label>
    </div>}
-   <CampaignIncentiveEditor programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>
+   {!actionLink&&<CampaignIncentiveEditor programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/> }
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>

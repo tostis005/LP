@@ -1,13 +1,14 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,CalendarDays,Gift} from "lucide-react";
+import {parseAction,type ActionLink} from "@/lib/action-links";
+import {ArrowLeft,CalendarDays,Gift,ExternalLink} from "lucide-react";
 import {usePathname} from "next/navigation";
 import {AppFrame} from "@/components/AppFrame";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {offerImageUrl} from "@/lib/offer-images";
 type Offer={id:string;business_id:string;business_name:string;business_slug?:string;membership_id?:string;growth_managed?:boolean;title:string;preview:string;details:string;terms:string;
- image_url:string|null;kind:"offer"|"news"|"notice";valid_from:string|null;valid_until:string|null;received_at:string;seen_at:string|null};
+ action_link?:ActionLink|null;image_url:string|null;kind:"offer"|"news"|"notice";valid_from:string|null;valid_until:string|null;received_at:string;seen_at:string|null};
 export default function OfferDetailPage(){
  const pathname=usePathname(),id=pathname.split("/").filter(Boolean).at(-1)||"";
  const [offer,setOffer]=useState<Offer|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true);
@@ -23,6 +24,7 @@ export default function OfferDetailPage(){
   }catch(e){setError((e as Error).message)}finally{setLoading(false)}
  },[id]);
  useEffect(()=>{void load()},[load]);
+ let action:ActionLink|null=null;try{action=parseAction(offer?.action_link)}catch{}
  const expired=!!offer?.valid_until&&offer.valid_until<new Date().toISOString().slice(0,10);
  return <AppFrame area="customer" title="Detalle del aviso" subtitle="Toda la información en un mismo lugar.">
   {()=> <div className="kreyv-offer-detail">
@@ -37,6 +39,7 @@ export default function OfferDetailPage(){
     {offer.valid_until&&<div className="kreyv-offer-validity"><CalendarDays size={17}/>
      {expired?"Esta oferta ha caducado":"Válida hasta el "+new Date(offer.valid_until+"T12:00:00").toLocaleDateString("es-ES")}</div>}
     <h3>{offer.kind==="offer"?"Detalle de la promoción":offer.kind==="news"?"La novedad":"Información"}</h3><p className="kreyv-offer-copy">{offer.details}</p>
+    {action&&<a className="button button-dark" href={action.url} target="_blank" rel="noopener noreferrer">{action.label} <ExternalLink size={17}/></a>}
     {offer.terms&&<><h3>Condiciones</h3><p className="kreyv-offer-copy">{offer.terms}</p></>}
     {offer.growth_managed&&offer.membership_id&&offer.business_slug&&<GrowthCustomer membership={offer.membership_id} slug={offer.business_slug} offerId={offer.id}/>}
     <Link className="button button-dark" href={offer.growth_managed&&offer.membership_id?"/app?card="+encodeURIComponent(offer.membership_id):"/app"}><Gift size={17}/> Ver mis tarjetas</Link>

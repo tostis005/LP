@@ -1,3 +1,4 @@
+import {actionText,type ActionLink} from "@/lib/action-links";
 import {authPool} from "@/lib/server/db";
 import {sendMail,smtpReady} from "@/lib/server/auth";
 import {pushConfigured,sendWebPush} from "@/lib/server/web-push";
@@ -6,7 +7,7 @@ export function automaticChannels(){
  const site=!!process.env.NEXT_PUBLIC_SITE_URL;
  return {email:site&&process.env.LP_ENABLE_MARKETING_SEND==="true"&&smtpReady(),whatsapp:site&&process.env.LP_ENABLE_WHATSAPP_SEND==="true"&&!!process.env.WHATSAPP_ACCESS_TOKEN&&/^\d{5,30}$/.test(process.env.WHATSAPP_PHONE_NUMBER_ID||"")&&!!process.env.WHATSAPP_MARKETING_TEMPLATE,push:pushConfigured()};
 }
-type Delivery={delivery_id:string;offer_id:string;channel:string;title:string;preview:string;details:string;business_name:string;email:string;phone:string;unsubscribe_token:string;endpoint:string;p256dh:string;auth:string};
+type Delivery={delivery_id:string;offer_id:string;channel:string;title:string;preview:string;details:string;action_link?:ActionLink|null;business_name:string;email:string;phone:string;unsubscribe_token:string;endpoint:string;p256dh:string;auth:string};
 export async function dispatchAutomaticExternal(){
  const channels=Object.entries(automaticChannels()).filter(([,ready])=>ready).map(([channel])=>channel);
  let accepted=0,unknown=0;
@@ -21,7 +22,7 @@ export async function dispatchAutomaticExternal(){
    const link=site+"/app/novedades/"+d.offer_id,unsubscribe=site+"/baja/"+d.unsubscribe_token;
    if(d.channel==="push")await sendWebPush({...d,body_text:d.preview});
    else if(d.channel==="email"){
-    const body=d.details+"\n\n[Ver aviso en KREYVI]("+link+")";
+    const body=d.details+actionText(d.action_link)+"\n\n[Ver aviso en KREYVI]("+link+")";
     await sendMail(d.email,d.title,campaignPlainText(body)+"\n\nDejar de recibir promociones: "+unsubscribe,campaignEmailHtml(body,d.business_name,unsubscribe),undefined,10000);
    }else{
     if(!/^\+[1-9][0-9]{7,14}$/.test(d.phone))throw Error("phone");
