@@ -1,12 +1,13 @@
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
+import {parseAction} from "@/lib/action-links";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 type Input={
  action?:"create"|"toggle"|"edit"; business_id?:string;rule_id?:string;active?:boolean;
- name?:string;trigger_kind?:"signup"|"stamps"|"visits"|"no_visit"|"inactivity"|"first_redeem";delay_days?:number;
+ name?:string;trigger_kind?:"signup"|"stamps"|"visits"|"no_visit"|"inactivity"|"first_redeem"|"stamp_action";delay_days?:number;
  target_stamps?:number;window_days?:number;target_visits?:number;inactivity_days?:number;staff_instruction?:string;
- title?:string;preview?:string;details?:string;incentive?:unknown
+ title?:string;preview?:string;details?:string;incentive?:unknown;action_link?:unknown
 };
 const trim=(s:unknown)=>typeof s==="string"?s.trim():"";
 export async function GET(request:Request){
@@ -20,7 +21,7 @@ export async function GET(request:Request){
    if(!allowed.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
    return (await client.query(
     "SELECT r.id,r.offer_id,r.name,r.trigger_kind,r.delay_days,r.target_stamps,r.window_days,r.target_visits,r.inactivity_days,r.staff_instruction,r.active,r.created_at,"+
-    "o.title,o.preview,o.details,o.growth_attached FROM public.automation_rules r "+
+    "o.title,o.preview,o.details,o.action_link,o.growth_attached FROM public.automation_rules r "+
     "JOIN public.business_offers o ON o.id=r.offer_id "+
     "WHERE r.business_id=$1::uuid ORDER BY r.created_at DESC LIMIT 75",[business])).rows;
   });
@@ -35,6 +36,7 @@ export async function POST(request:Request){
   const raw=await request.text();
   if(raw.length>10000)throw new ApiError("Solicitud demasiado larga.",413);
   const input=JSON.parse(raw) as Input;
+  let actionLink;try{actionLink=parseAction(input.action_link)}catch(e){throw new ApiError((e as Error).message)}
   const business=input.business_id||"";
   if(!uuid.test(business))throw new ApiError("Negocio inválido.");
   if(!["create","toggle","edit"].includes(input.action||""))throw new ApiError("Acción inválida.");
@@ -70,7 +72,7 @@ export async function POST(request:Request){
   const name=trim(input.name),title=trim(input.title),preview=trim(input.preview),
    details=trim(input.details),instruction=trim(input.staff_instruction);
   const trigger=input.trigger_kind,days=Number(input.delay_days),stamps=Number(input.target_stamps),window=Number(input.window_days),visits=Number(input.target_visits),inactivity=Number(input.inactivity_days);
-  const kinds=["signup","stamps","visits","no_visit","inactivity","first_redeem"];
+  const kinds=["signup","stamps","visits","no_visit","inactivity","first_redeem","stamp_action"];
   if(name.length<3||name.length>70||title.length<3||title.length>50||
    preview.length<3||preview.length>120||details.length<3||details.length>6000||
    !kinds.includes(trigger||"")||!Number.isInteger(days)||days<0||days>90)
@@ -78,6 +80,8 @@ export async function POST(request:Request){
   if(trigger==="stamps"&&(!Number.isInteger(stamps)||stamps<1||stamps>1000000||
    !Number.isInteger(window)||window<1||window>365||instruction.length>250))
    throw new ApiError("Indica cuántos sellos y en qué plazo debe conseguirlos el cliente.");
+  if(trigger==="stamp_action"&&(!actionLink||!Number.isInteger(stamps)||stamps<1||stamps>100))throw new ApiError("Selecciona un sello y una invitación válidos.");
+  if(actionLink&&(input.incentive!=null||instruction))throw new ApiError("Las invitaciones no admiten premios ni instrucciones de caja.");
   if(trigger==="visits"&&(!Number.isInteger(visits)||visits<1||visits>500))
    throw new ApiError("Selecciona un objetivo de entre 1 y 500 compras.");
   if((trigger==="inactivity"||trigger==="no_visit")&&
@@ -88,23 +92,24 @@ export async function POST(request:Request){
    const allowed=await client.query<{allowed:boolean}>(
     "SELECT public.is_business_manager($1::uuid) AS allowed",[business]);
    if(!allowed.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
-   if(trigger==="stamps"){
-    const p=await client.query<{type:string}>(
-     "SELECT type FROM public.loyalty_programs WHERE business_id=$1::uuid",[business]);
+   if(trigger==="stamps"||trigger==="stamp_action"){
+    const p=await client.query<{type:string;reward_cost:number}>(
+     "SELECT type,reward_cost FROM public.loyalty_programs WHERE business_id=$1::uuid",[business]);
     if(!p.rowCount)throw new ApiError("Configura primero el programa de fidelización.");
+    if(trigger==="stamp_action"&&(p.rows[0].type!=="stamps"||stamps>Number(p.rows[0].reward_cost)))throw new ApiError("El sello no existe en la tarjeta actual.");
     if(p.rows[0].type==="stamps"&&stamps>100)throw new ApiError("El objetivo máximo es 100 sellos.");
    }
    const count=await client.query<{n:number}>(
     "SELECT count(*)::integer n FROM public.automation_rules WHERE business_id=$1::uuid",[business]);
    if(count.rows[0].n>=30)throw new ApiError("Puedes crear hasta 30 automatizaciones por negocio.");
    const o=await client.query<{id:string}>(
-    "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind) "+
-    "VALUES($1::uuid,$2::uuid,$3,$4,$5,'notice') RETURNING id",
-    [business,actor.id,title,preview,details]);
+    "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind,action_link) "+
+    "VALUES($1::uuid,$2::uuid,$3,$4,$5,'notice',$6::jsonb) RETURNING id",
+    [business,actor.id,title,preview,details,actionLink?JSON.stringify(actionLink):null]);
    const rule=await client.query<{id:string}>(
     "INSERT INTO public.automation_rules(business_id,created_by,offer_id,name,trigger_kind,delay_days,target_stamps,window_days,target_visits,inactivity_days,staff_instruction) "+
     "VALUES($1::uuid,$2::uuid,$3::uuid,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
-    [business,actor.id,o.rows[0].id,name,trigger,days,trigger==="stamps"?stamps:null,
+    [business,actor.id,o.rows[0].id,name,trigger,days,(trigger==="stamps"||trigger==="stamp_action")?stamps:null,
      trigger==="stamps"?window:null,trigger==="visits"?visits:null,
      trigger==="no_visit"||trigger==="inactivity"?inactivity:null,trigger==="stamps"?instruction:""]);
    if(input.incentive!=null){

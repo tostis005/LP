@@ -1,0 +1,19 @@
+"use client";
+import {useCallback,useEffect,useState} from "react";
+import {ActionLinkEditor} from "./ActionLinkEditor";
+import {AutomaticExternal} from "./AutomaticExternal";
+import {platforms,parseAction,type ActionLink} from "@/lib/action-links";
+type Rule={id:string;offer_id:string;trigger_kind:string;target_stamps:number;title:string;active:boolean;action_link:ActionLink|null};
+export function StampActionSettings({businessId,total}:{businessId:string;total:number}){
+ const [rules,setRules]=useState<Rule[]>([]),[position,setPosition]=useState(""),[action,setAction]=useState<ActionLink|null>(null),[title,setTitle]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[status,setStatus]=useState(""),[open,setOpen]=useState(false);
+ const call=useCallback(async(body?:object)=>{const r=await fetch("/api/local/automations"+(body?"":"?business="+encodeURIComponent(businessId)),{credentials:"same-origin",cache:"no-store",...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,business_id:businessId})}:{})});const j=await r.json();if(!r.ok)throw Error(j.error||"No se pudo completar.");return j},[businessId]);
+ const load=useCallback(async()=>{try{const j=await call();setRules((j.rules||[]).filter((r:Rule)=>r.trigger_kind==="stamp_action"))}catch(e){setStatus((e as Error).message)}},[call]);
+ useEffect(()=>{void load()},[load]);
+ async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setStatus("");try{const a=parseAction(action);if(!a)throw Error("Selecciona una invitación.");await call({action:"create",name:title,title,preview:message,details:message,trigger_kind:"stamp_action",target_stamps:Number(position),delay_days:0,action_link:a});setAction(null);setTitle("");setMessage("");setPosition("");setOpen(false);setStatus("Invitación creada.");await load()}catch(e){setStatus((e as Error).message)}finally{setBusy(false)}}
+ async function toggle(r:Rule){setBusy(true);setStatus("");try{await call({action:"toggle",rule_id:r.id,active:!r.active});await load()}catch(e){setStatus((e as Error).message)}finally{setBusy(false)}}
+ return <section className="panel-card form-stack" style={{marginTop:22}}><h2>Invitaciones por sello</h2><p className="muted">Solicita una reseña o invita a seguir tus redes. No sustituye premios ni modifica el saldo. Una invitación por cliente y regla.</p>
+ {rules.map(r=><div className="activity-row" key={r.id}><div><strong>{r.title}</strong><small>Sello {r.target_stamps} · {r.active?"Activa":"Pausada"}</small><AutomaticExternal business={businessId} offer={r.offer_id}/></div><button type="button" className="button button-outline" disabled={busy} onClick={()=>void toggle(r)}>{r.active?"Pausar":"Activar"}</button></div>)}
+ <button type="button" className="button button-outline" onClick={()=>setOpen(!open)}>{open?"Cancelar":"Añadir invitación"}</button>
+ {open&&<form className="form-stack" onSubmit={save}><label>Al llegar al sello<select required value={position} onChange={e=>setPosition(e.target.value)}><option value="">Selecciona un sello</option>{Array.from({length:Math.max(0,Math.min(100,total))},(_,i)=><option key={i+1} value={i+1}>Sello {i+1}</option>)}</select></label><ActionLinkEditor required value={action} disabled={busy} onChange={v=>{if(v&&v.platform!==action?.platform){const m=platforms[v.platform];setTitle(m[1]);setMessage(m[2])}setAction(v)}}/><label>Título<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Mensaje<textarea required minLength={3} maxLength={120} value={message} onChange={e=>setMessage(e.target.value)}/></label><small>El aviso se entrega mediante KREYVI. Después puedes autorizar correo, WhatsApp o push con las tarifas existentes.</small><button className="button button-dark" disabled={busy}>Guardar invitación</button></form>}
+ {status&&<p role="status">{status}</p>}</section>;
+}

@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
+import {StampActionSettings} from "./StampActionSettings";
 import {Gift} from "lucide-react";
 import {attachedKinds} from "./CampaignTypePicker";
 import {ExperienceConfigurator,initialGamePrize,type ExperienceSettings,type IncentiveOption} from "./CampaignIncentiveEditor";
@@ -45,5 +46,5 @@ export function StampMilestoneSettings({businessId,total,currency,onChanged}:{bu
  <div style={{display:"flex",flexWrap:"wrap",gap:10}}>{Array.from({length:Math.max(0,Math.min(30,total))},(_,i)=>i+1).map(p=>{const used=rows.find(r=>r.active&&r.position===p);return <label key={p} style={{display:"flex",gap:5,alignItems:"center",flexDirection:"row"}} title={used?.label||(!freePositions.includes(p)?"Reservado al premio final":undefined)}><input type="checkbox" checked={selected.includes(p)} disabled={!freePositions.includes(p)} onChange={e=>setPositions(old=>e.target.checked?[...old,p]:old.filter(n=>n!==p))}/> Sello {p}{used?" (ocupado)":""}</label>})}</div>
  <small>{selected.length} seleccionados. Un intento por sello asignado y ciclo. Los regalos directos intermedios excluyen el último sello; los juegos pueden incluirlo sin sustituir el premio final.</small></fieldset></ExperienceConfigurator>
  <button className="button button-dark" disabled={busy||!selected.length||selected.length!==positions.length||(kind==="coupon"?!reward:totalChance<1||totalChance>100)}>Añadir experiencia</button></form>}
- {enabled&&!freePositions.length&&total>=2&&total<=30&&<p>No quedan posiciones libres para esta experiencia.</p>}{total>30&&<p>Disponible en tarjetas de hasta 30 sellos.</p>}{message&&<p role="alert">{message}</p>}</div></section></>
+ {enabled&&!freePositions.length&&total>=2&&total<=30&&<p>No quedan posiciones libres para esta experiencia.</p>}{total>30&&<p>Disponible en tarjetas de hasta 30 sellos.</p>}{message&&<p role="alert">{message}</p>}</div></section><StampActionSettings businessId={businessId} total={total}/></>
 }

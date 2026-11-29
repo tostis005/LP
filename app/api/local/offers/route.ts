@@ -1,4 +1,5 @@
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
+import {parseAction,actionText} from "@/lib/action-links";
 import {smtpReady} from "@/lib/server/auth";
 import {pushConfigured} from "@/lib/server/web-push";
 export const runtime="nodejs";
@@ -6,7 +7,7 @@ export const dynamic="force-dynamic";
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Channel="email"|"whatsapp"|"push";
 type NewOffer={action?:string;business_id?:string;title?:string;preview?:string;details?:string;
- terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number;incentive?:unknown};
+ terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number;incentive?:unknown;action_link?:unknown};
 function imagePath(raw:string|null|undefined,origin:string,business:string){
  if(!raw)return null;
  let url:URL;
@@ -28,7 +29,7 @@ export async function GET(request:Request){
     const ok=await client.query<{allowed:boolean}>("SELECT (public.is_business_manager($1::uuid) OR public.is_platform_admin()) AS allowed",[business]);
     if(!ok.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
     const offers=(await client.query(
-     "SELECT o.id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at,o.push_campaign_id, "+
+     "SELECT o.id,o.title,o.preview,o.details,o.action_link,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at,o.push_campaign_id, "+
      "(SELECT count(*)::int FROM public.offer_receipts r WHERE r.offer_id=o.id) AS delivered, "+
      "(SELECT coalesce(json_agg(json_build_object('id',q.id,'channel',q.channel,'status',q.status,"+
      "'recipient_count',q.recipient_count,'sent_count',q.sent_count,'failed_count',q.failed_count)), '[]'::json) "+
@@ -50,7 +51,7 @@ export async function GET(request:Request){
   if(id&&!uuid.test(id))throw new ApiError("Oferta inválida.");
   const rows=await asActor(actor,async client=>{
    return (await client.query(
-    "SELECT o.id,o.business_id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at, "+
+    "SELECT o.id,o.business_id,o.title,o.preview,o.details,o.action_link,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at, "+
     "r.received_at,r.seen_at,b.name AS business_name,b.logo_url AS business_logo,b.slug AS business_slug,(o.growth_managed OR o.growth_attached) AS growth_managed, "+
     "(SELECT m.id FROM public.loyalty_memberships m WHERE m.business_id=o.business_id AND m.customer_id=r.customer_id LIMIT 1) AS membership_id "+
     "FROM public.offer_receipts r JOIN public.business_offers o ON o.id=r.offer_id "+
@@ -93,6 +94,8 @@ export async function POST(request:Request){
   }
   const title=input.title?.trim()||"",preview=input.preview?.trim()||"",details=input.details?.trim()||"";
   const terms=input.terms?.trim()||"";const kind=input.kind||"offer";
+  let actionLink;try{actionLink=parseAction(input.action_link)}catch(e){throw new ApiError((e as Error).message)}
+  if(actionLink&&(kind!=="notice"||input.incentive!=null))throw new ApiError("Las invitaciones son avisos voluntarios sin incentivos.");
   const channels=[...new Set(input.channels||[])];
   if(title.length<3||title.length>50||preview.length<3||preview.length>120||
     details.length<3||details.length>6000||terms.length>1500||
@@ -114,9 +117,9 @@ export async function POST(request:Request){
     "SELECT public.is_business_manager($1::uuid) AS allowed",[input.business_id]);
    if(!can.rows[0]?.allowed)throw new ApiError("No tienes permiso para crear ofertas de este negocio.",403);
    const o=await client.query<{id:string}>(
-    "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,terms,image_url,valid_from,valid_until,kind) "+
-    "VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8::date,$9::date,$10) RETURNING id",
-    [input.business_id,actor.id,title,preview,details,terms,image,beginning,expiry,kind]);
+    "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,terms,image_url,valid_from,valid_until,kind,action_link) "+
+    "VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8::date,$9::date,$10,$11::jsonb) RETURNING id",
+    [input.business_id,actor.id,title,preview,details,terms,image,beginning,expiry,kind,actionLink?JSON.stringify(actionLink):null]);
    const id=o.rows[0].id;
    if(input.incentive!=null){
     if(typeof input.incentive!=="object"||Array.isArray(input.incentive))throw new ApiError("Incentivo inválido.");
@@ -134,7 +137,7 @@ export async function POST(request:Request){
      await client.query("UPDATE public.business_offers SET push_campaign_id=$1::uuid WHERE id=$2::uuid",
       [p.rows[0].value,id]);
     }else{
-     const body=channel==="email"?(details+(terms?"\n\nCondiciones: "+terms:"")):preview;
+     const body=channel==="email"?(details+actionText(actionLink)+(terms?"\n\nCondiciones: "+terms:"")):preview;
      await client.query(
       "INSERT INTO public.marketing_campaigns(business_id,created_by,subject,body_text,channel,status,template_name,template_language,offer_id) "+
       "VALUES($1::uuid,$2::uuid,$3,$4,$5,'draft',$6,$7,$8::uuid)",

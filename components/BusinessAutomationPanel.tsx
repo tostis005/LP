@@ -3,7 +3,7 @@ import {AutomaticExternal} from "@/components/AutomaticExternal";
 import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {BellRing,Check,Clock3,Gift,PauseCircle,PlayCircle,Plus,Save,SlidersHorizontal,Ticket,Users,Repeat,ShoppingBag,CalendarClock,Pencil} from "lucide-react";
-type Trigger="signup"|"no_visit"|"visits"|"stamps"|"inactivity"|"first_redeem";
+type Trigger="signup"|"no_visit"|"visits"|"stamps"|"inactivity"|"first_redeem"|"stamp_action";
 type Rule={id:string;offer_id:string;name:string;trigger_kind:Trigger;delay_days:number;target_stamps:number|null;
  window_days:number|null;target_visits:number|null;inactivity_days:number|null;
  staff_instruction:string;active:boolean;created_at:string;title:string;preview:string;details:string};
@@ -29,6 +29,7 @@ function conditionLabel(rule:Pick<Rule,"trigger_kind"|"target_visits"|"target_st
   case "signup":return "Al guardar la tarjeta"+(rule.delay_days?" · después de "+rule.delay_days+" días":" · en cuanto se registra");
   case "no_visit":return "Sin primera compra durante "+rule.inactivity_days+" días";
   case "visits":return "Al completar "+rule.target_visits+" "+(rule.target_visits===1?"visita":"visitas")+(rule.delay_days?" · esperar "+rule.delay_days+" días":"");
+  case "stamp_action":return "Al llegar al sello "+rule.target_stamps+" · una vez por cliente";
   case "stamps":return "Al alcanzar "+amount+" en los primeros "+rule.window_days+" días"+(rule.delay_days?" · esperar "+rule.delay_days+" días":"");
   case "inactivity":return "Tras "+rule.inactivity_days+" días sin volver después de una compra";
   case "first_redeem":return "Después del primer canje"+(rule.delay_days?" · esperar "+rule.delay_days+" días":"");
@@ -138,7 +139,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
         onChange={e=>setInactivityDays(e.target.value)} placeholder="Indica el número de días"/>
        <small>{trigger==="no_visit"?"Desde que guardó la tarjeta. Se cancela el aviso si hace una compra.":"Desde la última compra. Si vuelve antes, se reinicia el plazo. Máximo un aviso por cliente y campaña."}</small>
       </label>}
-     </div>:<div className="automation-fixed-rule"><strong>{selectedTrigger?.label}</strong>
+     </div>:<div className="automation-fixed-rule"><strong>{selectedTrigger?.label||(editing?.trigger_kind==="stamp_action"?"Invitación por sello":"")}</strong>
       <p>{editing&&conditionLabel(editing,programType,currency)}</p></div>}
     </section>
     {mode==="new"&&trigger!=="no_visit"&&trigger!=="inactivity"&&<section className="automation-builder-step">
