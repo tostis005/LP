@@ -12,5 +12,7 @@ assert.match(read("components/StampMarks.tsx"),/stamp-milestone-mark/);
 assert.match(read("components/CustomerCardDeck.tsx"),/p.reward_cost<=30&&details\(card\).rules.length>0/);
 assert.match(read("components/BusinessWorkspace.tsx"),/milestones=\{previewMilestones\}/);
 assert.match(read("app/unirse/[slug]/page.tsx"),/public_stamp_milestones/);
-assert.match(read("components/StampMilestoneSettings.tsx"),/freePositions.includes\(Number\(position\)\)/);
+assert.match(read("components/StampMilestoneSettings.tsx"),/freePositions.includes\(p\)/);
+assert.equal(milestoneAt([{position:6,label:"Ruleta",kind:"wheel"}],6,6).label,"Ruleta");
+assert.deepEqual(availableMilestonePositions(6,[{position:2,active:true}],true),[1,3,4,5,6]);
 console.log("Intermediate stamp markers preserve earned icons, prevent duplicate positions and retain compact card proportions.");

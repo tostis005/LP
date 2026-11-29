@@ -147,7 +147,10 @@ jobs:
       - name: Verificar permisos geográficos de marketing
         run: node tests/native/crm-marketing-scopes.mjs
       - name: Validar modo offline y premios intermedios
-        run: node tests/native/offline-milestones.mjs
+        run: |
+          node tests/native/offline-milestones.mjs
+          node tests/native/stamp-games.mjs
+          node tests/native/growth-campaigns.mjs
       - name: Validar permisos del historial comercial
         run: node tests/native/crm-mail-history.mjs
       - name: Validar iconos rellenos Kreyv en PostgreSQL

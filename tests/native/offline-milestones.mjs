@@ -20,7 +20,7 @@ try{
  await rejected("SELECT public.manager_add_stamp_milestone($1,3,$2)",[id.business,intermediate],/ya tiene un premio intermedio/);
  await rejected("SELECT public.manager_add_stamp_milestone($1,6,$2)",[id.business,intermediate],/anterior al premio final/);
  await q("RESET ROLE");await q("SET LOCAL ROLE anon");
- assert.deepEqual((await q("SELECT * FROM public.public_stamp_milestones($1)",["milestone-"+id.business.slice(0,8)])).rows,[{position:3,label:"Galleta intermedia"}]);
+ assert.deepEqual((await q("SELECT * FROM public.public_stamp_milestones($1)",["milestone-"+id.business.slice(0,8)])).rows,[{position:3,label:"Galleta intermedia",kind:"coupon"}]);
  // Two active phones, one customer, and a completely unrelated phone.
  await q("RESET ROLE");
  const endpoints=["https://fcm.googleapis.com/fcm/send/"+randomUUID(),"https://fcm.googleapis.com/fcm/send/"+randomUUID(),"https://fcm.googleapis.com/fcm/send/"+randomUUID()];

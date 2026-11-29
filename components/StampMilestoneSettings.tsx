@@ -1,27 +1,48 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import {Gift} from "lucide-react";
+import {CampaignTypePicker,CampaignPreview,attachedKinds} from "./CampaignTypePicker";
+import {GamePrizeFields,type IncentiveOption} from "./CampaignIncentiveEditor";
 import {availableMilestonePositions} from "@/lib/milestones";
 import {StampGrid} from "@/components/StampMarks";
 import {db} from "@/lib/supabase";
 import {RewardCatalog,type RewardOption} from "@/components/RewardCatalog";
-type Row={id:string;position:number;cycle_size:number;label:string;active:boolean};
-export function StampMilestoneSettings({businessId,total,currency}:{businessId:string;total:number;currency:string}){
+type ExperienceKind="coupon"|"wheel"|"scratch"|"surprise";
+type Row={id:string;position:number;cycle_size:number;label:string;active:boolean;kind?:ExperienceKind;prize_options?:IncentiveOption[];cap?:number;validity_days?:number;awarded?:number;game_campaign_id?:string|null;game_title?:string|null};
+export function StampMilestoneSettings({businessId,total,currency,onChanged}:{businessId:string;total:number;currency:string;onChanged?:(rules:Row[])=>void}){
  const [options,setOptions]=useState<RewardOption[]>([]);
- const [rows,setRows]=useState<Row[]>([]),[position,setPosition]=useState(""),[reward,setReward]=useState(""),[enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
- const reload=useCallback(async()=>{const [r,catalog]=await Promise.all([db().rpc("manager_stamp_milestones",{p_business:businessId}),db().from("milestone_reward_options").select("*").eq("business_id",businessId).order("position",{ascending:true})]);if(catalog.error)setMessage(catalog.error.message);else setOptions(catalog.data||[]);if(r.error)setMessage(r.error.message);else{setRows(r.data||[]);setEnabled((r.data||[]).some((x:Row)=>x.active))}},[businessId]);
+ const [kind,setKind]=useState<ExperienceKind>("coupon"),[prizes,setPrizes]=useState<IncentiveOption[]>([{label:"",chance:10,stock:100}]),[validity,setValidity]=useState(7),[title,setTitle]=useState("");
+ const totalChance=prizes.reduce((n,p)=>n+p.chance,0);
+ const [rows,setRows]=useState<Row[]>([]),[positions,setPositions]=useState<number[]>([]),[reward,setReward]=useState(""),[enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const reload=useCallback(async()=>{const [r,catalog]=await Promise.all([db().rpc("manager_stamp_milestones",{p_business:businessId}),db().from("milestone_reward_options").select("*").eq("business_id",businessId).order("position",{ascending:true})]);if(catalog.error)setMessage(catalog.error.message);else setOptions(catalog.data||[]);if(r.error)setMessage(r.error.message);else{setRows(r.data||[]);onChanged?.((r.data||[]).filter((x:Row)=>x.active));if((r.data||[]).some((x:Row)=>x.active))setEnabled(true)}},[businessId,onChanged]);
  useEffect(()=>{void reload()},[reload]);
- const freePositions=availableMilestonePositions(total,rows);
- const activeRules=rows.filter(r=>r.active).map(r=>({position:r.position,label:r.label}));
- async function add(e:React.FormEvent){e.preventDefault();if(!freePositions.includes(Number(position))){setMessage("Ese sello ya tiene un premio o no está disponible. Elige otro.");return;}setBusy(true);setMessage("");const r=await db().rpc("manager_add_stamp_milestone",{p_business:businessId,p_position:Number(position),p_reward:reward});setBusy(false);if(r.error){setMessage(r.error.message);await reload();}else{setPosition("");setReward("");await reload()}}
- async function disable(id:string){if(!confirm("¿Desactivar este premio para futuros ciclos? Los premios ya desbloqueados se conservan."))return;setBusy(true);const r=await db().rpc("manager_disable_stamp_milestone",{p_rule:id});setBusy(false);if(r.error)setMessage(r.error.message);else await reload()}
- return <><RewardCatalog businessId={businessId} options={options} currency={currency} intermediate onSaved={reload}/><section className="panel-card" style={{marginTop:22}}><h2><Gift size={20}/> Asignar regalos a los sellos</h2><p className="muted">Opcionales. Se desbloquean al llegar a una posición de la tarjeta, se repiten en cada ciclo y no descuentan sellos. Solo cuentan los umbrales alcanzados después de configurarlos. Solo puede haber un premio activo por sello; el último se reserva al premio final.</p>
- {total>=2&&total<=30&&<div className="milestone-settings-preview"><StampGrid total={total} earned={0} milestones={activeRules}/><small>Así se indican los regalos intermedios en la tarjeta.</small></div>}
- <div className="form-stack">{rows.filter(r=>r.active).map(r=><div key={r.id} className="activity-row"><div><strong>Sello {r.position} · {r.label}</strong><small>Cada {r.cycle_size} sellos</small></div><button disabled={busy} className="button button-outline" onClick={()=>void disable(r.id)}>Desactivar</button></div>)}
- {!enabled?<button type="button" className="button button-outline" disabled={total<2||total>30} onClick={()=>setEnabled(true)}>Configurar premios intermedios</button>:<form className="form-stack" onSubmit={add}>
- <label>Posición del premio<select required value={position} onChange={e=>setPosition(e.target.value)}><option value="">Selecciona sello</option>{freePositions.map(i=><option key={i} value={i}>Sello {i}</option>)}</select></label>
- <label>Regalo intermedio<select required value={reward} onChange={e=>setReward(e.target.value)}><option value="">Selecciona regalo</option>{options.filter(o=>o.active).map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
- {!options.some(o=>o.active)&&<p>Crea primero un regalo activo en el catálogo de regalos intermedios.</p>}
- <button className="button button-dark" disabled={busy||!freePositions.includes(Number(position))||!reward}>Añadir premio intermedio</button></form>}
- {enabled&&!freePositions.length&&total>=2&&total<=30&&<p>Todos los sellos intermedios tienen un premio asignado.</p>}{total>30&&<p>Disponible en tarjetas de hasta 30 sellos.</p>}{message&&<p role="alert">{message}</p>}</div></section></>
+ const freePositions=availableMilestonePositions(total,rows,kind!=="coupon");
+ const selected=positions.filter(p=>freePositions.includes(p));
+ const activeRules=rows.filter(r=>r.active).map(r=>({position:r.position,label:r.label,kind:r.kind}));
+ const groups=new Map<string,Row[]>();
+ for(const r of rows.filter(r=>r.active)){const key=r.game_campaign_id||r.id;groups.set(key,[...(groups.get(key)||[]),r]);}
+ async function add(e:React.FormEvent){
+  e.preventDefault();if(!selected.length||selected.length!==positions.length){setMessage("Selecciona sellos libres.");return;}
+  setBusy(true);setMessage("");
+  try{
+   const r=kind==="coupon"?await db().rpc("manager_add_stamp_gifts",{p_business:businessId,p_positions:JSON.stringify(selected),p_reward:reward}):await db().rpc("manager_add_stamp_game",{p_business:businessId,p_positions:JSON.stringify(selected),p_config:JSON.stringify({kind,title,prize_options:prizes,validity_days:validity})});
+   if(r.error){setMessage(r.error.message);await reload();return;}
+   setPositions([]);setReward("");setTitle("");setPrizes([{label:"",chance:10,stock:100}]);await reload();
+  }catch(e){setMessage((e as Error).message)}finally{setBusy(false)}
+ }
+ async function disable(r:Row){if(!confirm("¿Desactivar esta experiencia para futuros ciclos? Los juegos y premios ya desbloqueados se conservan."))return;setBusy(true);setMessage("");try{const res=r.game_campaign_id?await db().rpc("manager_disable_stamp_game",{p_campaign:r.game_campaign_id}):await db().rpc("manager_disable_stamp_milestone",{p_rule:r.id});if(res.error)setMessage(res.error.message);else await reload()}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
+ return <><RewardCatalog businessId={businessId} options={options} currency={currency} intermediate onSaved={reload}/><section className="panel-card" style={{marginTop:22}}><h2><Gift size={20}/> Experiencias por sello</h2>
+ <p className="muted">Configura una experiencia una sola vez y asígnala a uno, varios o todos los sellos. Cada sello admite una sola experiencia; las unidades de un juego se comparten entre todas sus posiciones, clientes y ciclos. El premio final garantizado se mantiene.</p>
+ {total>=2&&total<=30&&<div className="milestone-settings-preview"><StampGrid total={total} earned={0} milestones={activeRules}/><small>Así se indican las experiencias en la tarjeta.</small></div>}
+ <div className="form-stack">{Array.from(groups.entries()).map(([key,group])=>{const r=group[0];return <div key={key} className="activity-row"><div><strong>{r.game_title||r.label}</strong><small>Sellos {group.map(x=>x.position).sort((a,b)=>a-b).join(", ")} · Cada ciclo{r.game_campaign_id?" · "+(r.awarded||0)+" de "+r.cap+" premios emitidos":""}</small>{r.prize_options?.map((p,i)=><small key={i}>{p.label} · {p.chance}% · {p.stock} unidades</small>)}</div><button disabled={busy} className="button button-outline" onClick={()=>void disable(r)}>Desactivar</button></div>})}
+ {!enabled?<button type="button" className="button button-outline" disabled={total<2||total>30} onClick={()=>setEnabled(true)}>Configurar experiencias</button>:<form className="form-stack" onSubmit={add}>
+ <CampaignTypePicker kinds={attachedKinds} value={kind} onChange={k=>{setKind(k);setPositions([])}} disabled={busy}/>
+ {kind==="coupon"?<><label>Regalo intermedio<select required value={reward} onChange={e=>setReward(e.target.value)}><option value="">Selecciona regalo</option>{options.filter(o=>o.active).map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
+ {!options.some(o=>o.active)&&<p>Crea primero un regalo activo en el catálogo de regalos intermedios.</p>}</>:<><CampaignPreview kind={kind}/><label>Nombre de la experiencia (opcional)<input value={title} maxLength={50} minLength={3} onChange={e=>setTitle(e.target.value)} placeholder="Ruleta de cada visita"/></label><GamePrizeFields options={prizes} onChange={setPrizes} programType="stamps" disabled={busy}/><label>Días para canjear el premio<input required type="number" min={1} max={90} value={validity||""} onChange={e=>setValidity(Number(e.target.value))}/></label></>}
+ <fieldset className="growth-prize-editor" disabled={busy}><legend>¿En qué sellos se desbloquea?</legend>
+ <button type="button" className="button button-outline" disabled={!freePositions.length} onClick={()=>setPositions(selected.length===freePositions.length?[]:freePositions)}>{freePositions.length&&selected.length===freePositions.length?"Quitar selección":freePositions.length===(kind==="coupon"?total-1:total)?"Todos los sellos":"Todos los sellos libres"}</button>
+ <div style={{display:"flex",flexWrap:"wrap",gap:10}}>{Array.from({length:Math.max(0,Math.min(30,total))},(_,i)=>i+1).map(p=>{const used=rows.find(r=>r.active&&r.position===p);return <label key={p} style={{display:"flex",gap:5,alignItems:"center",flexDirection:"row"}} title={used?.label||(!freePositions.includes(p)?"Reservado al premio final":undefined)}><input type="checkbox" checked={selected.includes(p)} disabled={!freePositions.includes(p)} onChange={e=>setPositions(old=>e.target.checked?[...old,p]:old.filter(n=>n!==p))}/> Sello {p}{used?" (ocupado)":""}</label>})}</div>
+ <small>{selected.length} seleccionados. Un intento por sello asignado y ciclo. Los regalos directos intermedios excluyen el último sello; los juegos pueden incluirlo sin sustituir el premio final.</small></fieldset>
+ <button className="button button-dark" disabled={busy||!selected.length||selected.length!==positions.length||(kind==="coupon"?!reward:totalChance<1||totalChance>100)}>Añadir experiencia</button></form>}
+ {enabled&&!freePositions.length&&total>=2&&total<=30&&<p>No quedan posiciones libres para esta experiencia.</p>}{total>30&&<p>Disponible en tarjetas de hasta 30 sellos.</p>}{message&&<p role="alert">{message}</p>}</div></section></>
 }

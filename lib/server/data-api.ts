@@ -125,6 +125,9 @@ type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
  manager_stamp_milestones:{args:[["p_business","uuid"]],returns:"table"},
+ manager_add_stamp_game:{args:[["p_business","uuid"],["p_positions","text"],["p_config","text"]],returns:"scalar"},
+ manager_add_stamp_gifts:{args:[["p_business","uuid"],["p_positions","text"],["p_reward","uuid"]],returns:"scalar"},
+ manager_disable_stamp_game:{args:[["p_campaign","uuid"]],returns:"scalar"},
  manager_add_stamp_milestone:{args:[["p_business","uuid"],["p_position","integer"],["p_reward","uuid"]],returns:"scalar"},
  manager_disable_stamp_milestone:{args:[["p_rule","uuid"]],returns:"scalar"},
  stamp_milestone_details:{args:[["p_membership","uuid"]],returns:"scalar"},

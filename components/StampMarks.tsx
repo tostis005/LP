@@ -1,5 +1,5 @@
 "use client";
-import {Gift} from "lucide-react";
+import {Gift,Disc3,Ticket,PackageOpen} from "lucide-react";
 import {milestoneAt,type MilestoneRule} from "@/lib/milestones";
 import "./stamp-milestones.css";
 import type {CSSProperties,ReactNode} from "react";
@@ -27,7 +27,7 @@ export function StampGrid({total,earned,kind=DEFAULT_STAMP,imageUrl,color,classN
    const milestone=rewardSlots[i],earnedStamp=i<filled,fresh=from!==undefined&&newStampIndex(i,from,filled);
    return <div className={"stamp-slot"+(earnedStamp?" is-filled":"")+(milestone?" has-milestone":"")+(fresh?" is-newly-earned":"")} key={i} title={milestone?(locale==="en"?"Stamp ":"Sello ")+(i+1)+" · "+milestone.label:undefined} style={{...(earnedStamp&&color?{color}:{}),...(fresh?{"--stamp-arrival-delay":Math.min(7,Math.max(0,i-Math.floor(from??0)))*85+"ms"}:{})} as CSSProperties}>
     {earnedStamp&&(imageUrl?<img src={stampImageUrl(imageUrl,96)} alt="" loading="lazy" decoding="async" draggable={false}/>:<StampMark kind={kind} size={24}/>)}
-    {milestone&&<span className={"stamp-milestone-mark"+(earnedStamp?" is-earned":"")} aria-hidden="true"><Gift size={21} strokeWidth={1.8}/></span>}
+    {milestone&&<span className={"stamp-milestone-mark"+(earnedStamp?" is-earned":"")} aria-hidden="true">{milestone.kind==="wheel"?<Disc3 size={21} strokeWidth={1.8}/>:milestone.kind==="scratch"?<Ticket size={21} strokeWidth={1.8}/>:milestone.kind==="surprise"?<PackageOpen size={21} strokeWidth={1.8}/>:<Gift size={21} strokeWidth={1.8}/> }</span>}
    </div>;
   })}
  </div>;

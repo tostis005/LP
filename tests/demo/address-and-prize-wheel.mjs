@@ -31,6 +31,6 @@ assert.ok(card.indexOf("<CustomerBusinessInfo key=")<card.indexOf("Historial de 
 assert.ok(card.indexOf("Gestionar notificaciones de esta tarjeta")>card.indexOf("customer-card-visibility"));
 for(const src of [card,pub]){const section=src.slice(src.indexOf("integrated-address-card"));assert.ok(section.indexOf("join-mini-map")<section.indexOf('className="join-address"'));}
 assert.match(owner,/<AddressPicker mapFirst/);assert.match(picker,/\{mapFirst&&mapPanel\}/);
-for(const src of [growth,editor])assert.match(src,/value=\{o.chance\|\|""\}/);
+assert.match(editor,/value=\{o.chance\|\|""\}/);assert.match(growth,/<GamePrizeFields/);assert.match(read("components/StampMilestoneSettings.tsx"),/<GamePrizeFields/);
 assert.match(growth,/await reveal\(entry\)/);assert.match(growth,/duration:5200,easing:"cubic-bezier/);assert.match(growth,/wheelResultSegment\(landing,result\)/);assert.match(growth,/key=\{i\} className="prize-wheel-number"/);assert.match(growth,/no representan las probabilidades reales/);
 console.log("Integrated address, customer priority, editable percentages and deterministic wheel landing.");
