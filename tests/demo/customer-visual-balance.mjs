@@ -146,7 +146,27 @@ const extModal=read("components/ExternalCardModal.tsx"),extBarcode=read("lib/cli
 assert.match(home,/className="external-add-link"/);assert.match(home,/external=\{personal\}/);
 assert.match(deck,/item\.personal/);assert.match(deck,/<ExternalCardDetail/);
 assert.match(extModal,/decodeFromConstraints/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
-assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeFromCanvas\(canvas\)/);
+assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeCanvas\(canvas\)/);
 assert.doesNotMatch(extBarcode,/fetch\(|localStorage|toDataURL/);assert.doesNotMatch(extClient,/File|Blob|FormData/);
 assert.match(read("components/CachedCustomerSpace.tsx"),/<ExternalCardDetail card=\{chosen\} user=\{account.id\} offline/);
 console.log("External card acquisition, local code verification, shared deck and offline access.");
+
+// Decode synthetic anonymous Code128-C fixtures placed away from the center of a screenshot.
+const pixelSource=read("lib/external-barcode-pixels.ts");
+const pixelModule={exports:{}};
+const {createRequire}=await import("node:module");
+runInNewContext(ts.transpileModule(pixelSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:pixelModule,exports:pixelModule.exports,require:createRequire(import.meta.url),Uint8ClampedArray});
+const {decodePixels}=pixelModule.exports;
+// Code128 C start 105, pairs 00, 12, 34, checksum 25, stop 106.
+const patterns=["211232","212222","112232","131123","321122","2331112"];
+for(const y of [130,530,1120]){
+ const width=709,height=1536,gray=new Uint8ClampedArray(width*height).fill(238);
+ for(let yy=y;yy<y+70;yy++)gray.fill(255,yy*width+70,yy*width+639);
+ for(let yy=y+8;yy<y+62;yy++){
+  let x=120,black=true;
+  for(const pattern of patterns)for(const digit of pattern){const n=Number(digit)*5;if(black)gray.fill(12,yy*width+x,yy*width+x+n);x+=n;black=!black}
+ }
+ const result=decodePixels(gray,width,height);
+ assert.equal(result.getText(),"001234");assert.equal(result.getBarcodeFormat(),createRequire(import.meta.url)("@zxing/library").BarcodeFormat.CODE_128);
+}
+console.log("Code128 screenshots at different heights preserve leading zeros.");

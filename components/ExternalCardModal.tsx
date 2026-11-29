@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2} from "lucide-react";
 import type {IScannerControls} from "@zxing/browser";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
-import {barcodeReader,verifiedExternalCode,scanExternalPhoto,renderExternalCode,incompatible} from "@/lib/client/external-barcode";
+import {barcodeReader,verifiedExternalCode,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {externalCards} from "@/lib/client/external-cards";
 export function ExternalCodeView({code}:{code:ExternalCode}){
@@ -29,12 +29,12 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
   const element=video.current;
   barcodeReader().decodeFromConstraints({audio:false,video:{facingMode:{ideal:"environment"}}},element,(result,_error,control)=>{
    if(!result||cancelled||accepted)return;accepted=true;control.stop();
-   try{setCode(verifiedExternalCode(result));setMode("design");setError("")}catch(e){setError(e instanceof Error&&e.message.startsWith("Esta es una tarjeta")?e.message:incompatible);setMode("choose")}
+   try{setCode(verifiedExternalCode(result));setMode("design");setError("")}catch(e){setError(e instanceof Error&&(e.message.startsWith("Esta es una tarjeta")||e.message===regenerationFailed)?e.message:incompatible);setMode("choose")}
   }).then(c=>{controls=c;if(cancelled||accepted)c.stop()}).catch(()=>{if(!cancelled){setError("No se ha podido abrir la cámara. Comprueba los permisos o importa una fotografía.");setMode("choose")}});
   const timer=window.setTimeout(()=>{if(!cancelled&&!accepted){setError(incompatible);setMode("choose")}},30000);
   return()=>{cancelled=true;window.clearTimeout(timer);controls?.stop();const stream=element.srcObject;if(typeof MediaStream!=="undefined"&&stream instanceof MediaStream)stream.getTracks().forEach(t=>t.stop())}
  },[mode]);
- async function photo(file:File){setBusy(true);setError("");try{const next=await scanExternalPhoto(file);if(mounted.current){setCode(next);setMode("design")}}catch(e){if(mounted.current)setError(e instanceof Error&&(e.message.startsWith("Elige")||e.message.startsWith("Esta es una tarjeta"))?e.message:incompatible)}finally{if(mounted.current)setBusy(false)}}
+ async function photo(file:File){setBusy(true);setError("");try{const next=await scanExternalPhoto(file);if(mounted.current){setCode(next);setMode("design")}}catch(e){if(mounted.current)setError(e instanceof Error&&(e.message.startsWith("Elige")||e.message.startsWith("Esta es una tarjeta")||e.message===regenerationFailed)?e.message:incompatible)}finally{if(mounted.current)setBusy(false)}}
  async function save(){if(!code||busy)return;setBusy(true);setError("");try{const data=await externalCards(user,"create",{...code,name:name.trim(),color});if(mounted.current){onSaved(data.cards,data.id);onClose()}}catch(e){if(mounted.current)setError((e as Error).message)}finally{if(mounted.current)setBusy(false)}}
  return <Modal title="Añadir tarjeta externa" onClose={()=>{if(!busy||mode!=="design")onClose()}}>
  {error&&<p role="alert" className="alert error">{error}</p>}
