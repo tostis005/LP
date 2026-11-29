@@ -472,13 +472,13 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    </div>}
    {tab==="locations"&&<div className="business-location-layout integrated-location-layout">
     {locations.length>0?<form className="panel-card integrated-address-card" onSubmit={saveLocation}>
-     <div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2>
+     <div className="integrated-address-heading"><div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2></div>
      <div className="form-stack">
       <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
       <label>Nombre del establecimiento<input required minLength={2} value={locationName} onChange={e=>setLocationName(e.target.value)}/></label>
       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
      </div>
-    </form>:<section className="panel-card integrated-address-card"><div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
+    </form>:<section className="panel-card integrated-address-card"><div className="integrated-address-heading"><div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2></div><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
     <section className="panel-card business-location-intro"><div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div></section>
    </div>}
     {tab==="reports"&&<div className="owner-reports-stack">

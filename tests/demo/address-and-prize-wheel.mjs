@@ -17,3 +17,7 @@ assert.match(owner,/<AddressPicker mapFirst/);assert.match(picker,/\{mapFirst&&m
 for(const src of [growth,editor])assert.match(src,/value=\{o.chance\|\|""\}/);
 assert.match(growth,/await reveal\(entry\)/);assert.match(growth,/duration:5200,easing:"cubic-bezier/);assert.match(growth,/wheelResultSegment\(segments,result\)/);
 console.log("Integrated address, customer priority, editable percentages and deterministic wheel landing.");
+
+assert.match(card,/integrated-address-heading/);assert.match(owner,/integrated-address-heading/);assert.match(pub,/integrated-address-heading/);
+assert.match(card,/<GrowthCustomer[^>]+rewardItems=/);assert.match(card,/currentMilestones.grants.filter\(g=>g.available&&!g.redeemed\)/);assert.match(growth,/const rewards=displayed.filter\(c=>c.entry\?\.won&&!c.entry.redeemed_at&&!c.entry.bonus_transaction_id/);assert.match(growth,/const opportunities=displayed.filter\(c=>!c.entry/);assert.match(growth,/aria-label="Premios disponibles"/);assert.match(growth,/setOutcome\(null\)/);assert.doesNotMatch(growth,/Participación gratuita · un intento · \{chance\}/);
+console.log("Unified rewards, completed games removed and compact address header.");
