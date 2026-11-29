@@ -1,11 +1,11 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {ArrowDownRight,ArrowUpRight,Gift,Users,UserRoundCheck,Percent} from "lucide-react";
 import {reportDateLabel} from "@/lib/report-date";
 export type MetricRow={metric:string;current_value:number;previous_value:number};
 export type RankingRow={reward_label:string;redemptions:number;retail_cents:number;cost_cents:number;unpriced:number};
 export type GrowthRow={bucket_start:string;new_customers:number;habitual_customers:number;awarded_units:number;average_units:number;verified_visits:number};
-type Props={currency:string;showMoney:boolean;metrics:MetricRow[];summary:MetricRow[];growth:GrowthRow[];ranking:RankingRow[];days:number;
+type Props={businessId:string;currency:string;showMoney:boolean;metrics:MetricRow[];summary:MetricRow[];growth:GrowthRow[];ranking:RankingRow[];days:number;
  onDays:(days:number)=>void;repeatCustomers:number;totalCustomers:number;programType?:string;maxStampsPerAction?:number};
 const integer=(n:number)=>n.toLocaleString("es-MX");
 function Change({value,previous}:{value:number;previous:number}){
@@ -49,7 +49,7 @@ function MiniChart({title,description,rows,field}:{title:string;description:stri
   {!rows.length&&<p className="muted">Todavía no hay datos disponibles.</p>}
  </section>;
 }
-export function BusinessAnalytics({currency,showMoney,metrics,summary,growth,ranking,days,onDays,repeatCustomers,totalCustomers,programType,maxStampsPerAction}:Props){
+export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary,growth,ranking,days,onDays,repeatCustomers,totalCustomers,programType,maxStampsPerAction}:Props){
  const lookup=(key:string,previous=false)=>Number(summary.find(x=>x.metric===key)?.[previous?"previous_value":"current_value"]||0);
  const legacy=(key:string)=>Number(metrics.find(x=>x.metric===key)?.current_value||0);
  const unit=programType==="stamps"?"sellos":programType==="points"?"puntos":"saldo";
@@ -87,6 +87,7 @@ export function BusinessAnalytics({currency,showMoney,metrics,summary,growth,ran
    <article className="owner-kpi"><span>Ventas por cada {currency} invertido en premios</span><strong>{complete&&cost>0?(sales/cost).toFixed(2)+"×":"—"}</strong><small>Ratio descriptivo, no ROI incremental</small></article>
    </div>{(missingSales>0||missingCosts>0)&&<p className="muted">Histórico incompleto: {integer(missingSales)} compras sin importe y {integer(missingCosts)} premios sin coste. No se estiman valores desconocidos.</p>}
    <p className="muted">No representa facturación total, beneficio ni retorno causal: faltan margen comercial, otros costes y ventas que habrían ocurrido sin el programa.</p></section>}
+  <CampaignPerformance businessId={businessId} days={days} currency={currency} showMoney={showMoney}/>
   <div className="owner-growth-grid">
    <MiniChart title="Nuevos clientes" description="Altas por periodo" rows={growth} field="new_customers"/>
    <MiniChart title="Clientes habituales activos" description="Con compras recurrentes" rows={growth} field="habitual_customers"/>
@@ -104,6 +105,17 @@ export function BusinessAnalytics({currency,showMoney,metrics,summary,growth,ran
  </section>;
 }
 
+type CampaignRow={id:string;title:string;delivered:number;seen:number;returned:number;purchases:number;sales_cents:number;priced:number};
+function CampaignPerformance({businessId,days,currency,showMoney}:{businessId:string;days:number;currency:string;showMoney:boolean}){
+ const [rows,setRows]=useState<CampaignRow[]|null>(null),[error,setError]=useState(false);
+ useEffect(()=>{let live=true;const controller=new AbortController();setRows(null);setError(false);
+  fetch("/api/local/reports/campaigns?business="+encodeURIComponent(businessId)+"&days="+days,{cache:"no-store",credentials:"same-origin",signal:controller.signal}).then(async r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{if(live)setRows(r.rows||[])}).catch(()=>{if(live)setError(true)});
+  return()=>{live=false;controller.abort()};
+ },[businessId,days]);
+ return <section className="panel-card"><h3>Rendimiento de campañas</h3><p className="muted">Avisos recibidos en los últimos {days} días. Visitas posteriores durante los 7 días siguientes a la recepción.</p>
+ {error?<p role="alert">No se han podido cargar los resultados.</p>:!rows?<p>Cargando resultados…</p>:!rows.length?<p className="muted">Todavía no hay campañas con avisos recibidos en este periodo.</p>:<div className="table-wrap"><table className="data-table"><thead><tr><th>Campaña</th><th>Recibidos</th><th>Vistos</th><th>Clientes que volvieron</th><th>Tasa de retorno</th><th>Compras posteriores</th>{showMoney&&<th>Importe registrado</th>}</tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{r.title}</td><td>{integer(Number(r.delivered))}</td><td>{integer(Number(r.seen))}</td><td>{integer(Number(r.returned))}</td><td>{Number(r.delivered)?(100*Number(r.returned)/Number(r.delivered)).toFixed(1)+" %":"—"}</td><td>{integer(Number(r.purchases))}</td>{showMoney&&<td>{Number(r.priced)?new Intl.NumberFormat("es-MX",{style:"currency",currency}).format(Number(r.sales_cents)/100)+(Number(r.priced)<Number(r.purchases)?" (parcial)":""):"—"}</td>}</tr>)}</tbody></table></div>}
+ <p className="muted">Coincidencia temporal, no ventas causadas por la campaña. Una compra puede coincidir con varias campañas; no sumes sus importes. Las campañas recientes aún pueden recibir visitas.</p></section>
+}
 const rewardColors=["#67263e","#187b83","#cf8b22","#5264b3","#a44585","#55813c","#cb5c44","#657585"];
 function RewardDonut({ranking}:{ranking:RankingRow[]}){
  const [active,setActive]=useState<string|null>(null);

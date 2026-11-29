@@ -1,4 +1,5 @@
 "use client";
+import {growth} from "@/lib/client/growth";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
 import Link from "next/link";
@@ -57,11 +58,12 @@ export default function JoinPage(){
  async function join(){
   if(!offer||busy)return;
   if(isBusinessAccount){setError("Para guardar tarjetas necesitas una cuenta de cliente.");return;}
-  if(!signed){window.localStorage.setItem("lp_pending_join",offer.business_id);router.push("/acceder?next="+encodeURIComponent("/unirse/"+params.slug+"?alta=1"));return;}
+  const ref=new URLSearchParams(window.location.search).get("ref");
+  if(!signed){window.localStorage.setItem("lp_pending_join",offer.business_id);router.push("/acceder?next="+encodeURIComponent("/unirse/"+params.slug+"?alta=1"+(ref?"&ref="+encodeURIComponent(ref):"")));return;}
   // New cards use the account-level default; existing individual preferences are never reset.
   setBusy(true);setError("");
   try{
-   const result=existingHidden&&membershipId?await db().rpc("customer_set_card_display",{p_membership:membershipId,p_favorite:null,p_hidden:false}):await db().rpc("join_program_with_notifications",{
+   const result=existingHidden&&membershipId?await db().rpc("customer_set_card_display",{p_membership:membershipId,p_favorite:null,p_hidden:false}):ref&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(ref)?{data:await growth<string>({scope:"join",business:offer.business_id,code:ref}),error:null}:await db().rpc("join_program_with_notifications",{
     p_business:offer.business_id,p_opted_in:true
    });
    if(result.error)throw result.error;

@@ -1,5 +1,5 @@
 /* KREYVI PWA: shell público y recursos estáticos; no se guardan respuestas privadas de API. */
-const CACHE="kreyv-offline-v11";
+const CACHE="kreyv-offline-v12";
 const PUSH_ICON="/kreyv-notification-icon-v2-192.png";
 const PUSH_BADGE="/kreyv-notification-badge-v2-96.png";
 self.addEventListener("install",event=>{
@@ -44,7 +44,7 @@ self.addEventListener("fetch",event=>{
  // Never change the customer URL to /offline; the cached shell is only a fallback.
  const privateSpace=path.pathname==="/entrar"||path.pathname==="/offline"||path.pathname==="/app"||path.pathname.startsWith("/app/")||path.pathname==="/empleado"||path.pathname.startsWith("/empleado/")||path.pathname.startsWith("/t/")||path.pathname.startsWith("/p/");
  if(!privateSpace)return;
- event.respondWith((async()=>{try{const response=await fetch(event.request,{cache:"no-store"});if(response.status<500)return response;}catch{}const shell=await caches.match("/offline");if(!shell)return Response.error();return new Response(shell.body,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});})());
+ event.respondWith((async()=>{try{const response=await fetch(event.request,{cache:"no-store",signal:AbortSignal.timeout(6000)});if(response.status<500)return response;}catch{}const shell=await caches.match("/offline");if(!shell)return Response.error();return new Response(shell.body,{status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});})());
 });
 
 /* Notificaciones Web Push: visibles incluso con la PWA cerrada. */

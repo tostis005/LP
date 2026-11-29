@@ -25,6 +25,8 @@ import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
 import {EmployeeChart,CustomerPanel,TransactionsPanel,type EmployeeActivity} from "@/components/OwnerDataPanels";
+import {AutomaticExternalReport} from "@/components/AutomaticExternal";
+import {GrowthOwner,GrowthReports} from "@/components/GrowthCampaigns";
 import {BusinessAutomationPanel} from "@/components/BusinessAutomationPanel";
 import {StampMilestoneSettings} from "@/components/StampMilestoneSettings";
 import {RewardCatalog,type RewardOption} from "@/components/RewardCatalog";
@@ -491,7 +493,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
      </nav>
      {dataArea==="summary"&&<>
-      <BusinessAnalytics currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
+      <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
+       <GrowthReports business={selected} days={periodDays}/>
+       <AutomaticExternalReport business={selected} days={periodDays}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
@@ -503,8 +507,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
      <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>
     </div>
-    {campaignMode==="automatic"?<BusinessAutomationPanel businessId={selected} programType={prog.type} currency={currency}/>:campaignView==="list"?<>
-      {!!selected&&<BusinessOffersPanel businessId={selected} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
+    {campaignMode==="automatic"?<><BusinessAutomationPanel businessId={selected} programType={prog.type} currency={currency}/><GrowthOwner key={selected+"auto"} business={selected} programType={prog.type} automatic/></>:campaignView==="list"?<>
+      <GrowthOwner key={selected+"manual"} business={selected} programType={prog.type} automatic={false}/>
+      {!!selected&&<BusinessOffersPanel businessId={selected} programType={prog.type} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
 
 
      <div className="campaign-overview-grid">

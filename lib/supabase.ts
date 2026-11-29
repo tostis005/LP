@@ -19,7 +19,10 @@ type Filter={op:"eq"|"is"|"in";field:string;value:unknown};
 function err(message:string):Error{return new Error(message)}
 async function post<T=any>(endpoint:string,payload:object):Promise<Result<T>>{
  try{
-  const response=await fetch(endpoint,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  const request=payload as {operation?:string;name?:string;action?:string};
+  const readOnly=(endpoint==="/api/local/query"&&request.operation==="select")||(endpoint==="/api/local/auth"&&request.action==="getUser")||(endpoint==="/api/local/rpc"&&["staff_lookup_card","staff_lookup_voucher","available_rewards","staff_card_context","stamp_milestone_details","staff_offline_access"].includes(request.name||""));
+  const response=await fetch(endpoint,{...(readOnly?{signal:AbortSignal.timeout(8000)}:{}),method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  if(response.status>=500&&readOnly)return {data:(null as T),error:err("No se pudo conectar con el servidor.")};
   const body=await response.json() as {data?:T;error?:string;count?:number};
   const input=payload as {operation?:string;name?:string;action?:string};
   const mutation=endpoint==="/api/local/query"&&["insert","update","delete"].includes(input.operation||"")

@@ -7,8 +7,7 @@ const flow=read("components/BusinessAutomationPanel.tsx"),css=read("app/role-app
 const api=read("app/api/local/automations/route.ts");
 const migration=read("db/migrations/360_growth_automation.sql");
 const bonus=read("db/migrations/380_automation_bonus_claims.sql");
-assert.match(home,/c\.balance>0&&/,"No reward banner for zero-progress customers");
-assert.match(home,/Math\.ceil\(p\.reward_cost\*\.7\)/,"Highlight must mean near reward");
+assert.doesNotMatch(home,/customer-spotlight|customer-activity-section/,"The wallet home ends at the cards");
 assert.doesNotMatch(owner.match(/\{tab==="overview"&&[\s\S]*?\{tab==="settings"&&/)?.[0]||"",/kpi-grid|<KPI/,"No duplicate KPIs in owner home");
 for(const route of ["card","team","reports","marketing"])
  assert.match(owner,new RegExp('\\{id:"'+route+'"'),"Business navigation must keep "+route);

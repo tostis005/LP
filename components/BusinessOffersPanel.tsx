@@ -1,4 +1,5 @@
 "use client";
+import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {offerImageUrl} from "@/lib/offer-images";
 import {ArrowUpRight,BellRing,Check,ImagePlus,Mail,Plus,RefreshCcw,Users} from "lucide-react";
@@ -29,9 +30,10 @@ function post(path:string,body:object){
 }
 function readyPrice(rate?:Rate){return !!rate?.enabled&&rate.unit_price_cents!==null&&rate.total_cents!==null&&rate.recipients>0;}
 function isPending(c:Campaign){return c.status==="queued"||c.status==="sending";}
-export function BusinessOffersPanel({businessId,onCreated,onCampaignsLoaded}:{
- businessId:string;onCreated:()=>void;onCampaignsLoaded:(ids:string[],count:number)=>void;
+export function BusinessOffersPanel({businessId,programType,onCreated,onCampaignsLoaded}:{
+ businessId:string;programType?:string;onCreated:()=>void;onCampaignsLoaded:(ids:string[],count:number)=>void;
 }){
+ const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [offers,setOffers]=useState<Offer[]>([]),[showEditor,setShowEditor]=useState(false);
  const [title,setTitle]=useState(""),[preview,setPreview]=useState(""),[details,setDetails]=useState("");
  const [kind,setKind]=useState<Kind>("offer"),[terms,setTerms]=useState(""),[validFrom,setValidFrom]=useState(""),[validUntil,setValidUntil]=useState("");
@@ -154,10 +156,10 @@ export function BusinessOffersPanel({businessId,onCreated,onCampaignsLoaded}:{
     details:details.trim(),terms:kind==="offer"?terms.trim():"",kind,
     valid_from:kind==="offer"?validFrom||null:null,
     valid_until:kind==="offer"?validUntil||null:null,
-    image_url:image||null,channels:selected,expected_total_cents:amount
+    image_url:image||null,channels:selected,expected_total_cents:amount,incentive:incentivePayload(incentive)
    }) as {id?:string;campaigns?:Campaign[]};
    if(!created.id||!created.campaigns)throw new Error("No se pudo iniciar el envío.");
-   setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");
+   setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");
    if(imageRef.current)imageRef.current.value="";
    setShowEditor(false);
    onCreated();
@@ -196,6 +198,7 @@ export function BusinessOffersPanel({businessId,onCreated,onCampaignsLoaded}:{
     <label>Condiciones (opcional)<textarea maxLength={1500} rows={3} value={terms}
      onChange={e=>setTerms(e.target.value)} placeholder="Por ejemplo, no acumulable con otras promociones."/></label>
    </div>}
+   <CampaignIncentiveEditor programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>

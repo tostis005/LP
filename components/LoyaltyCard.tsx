@@ -1,4 +1,5 @@
 "use client";
+import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {QRCodeSVG} from "qrcode.react";
@@ -197,9 +198,10 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
   <span className="qr-box"><QRCodeSVG value={rewardQrUrl} size={180} level="M" marginSize={2}/></span>
   <span className="qr-enlarge-hint"><Maximize2 size={16}/> Ampliar QR del premio</span>
  </button></div>}
+ <GrowthCustomer membership={membership.id} slug={business.slug}/>
  <section className="customer-card-visits"><h3>Historial de movimientos</h3>
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
-   <span><strong>{visit.kind==="earn"?"Compra registrada":visit.kind==="redeem"?"Recompensa canjeada":"Corrección"}{visit.reversed?" · Revertida":""}</strong><br/>{visit.amount_delta>0?"+":""}{units(visit.amount_delta,program?.type,business.currency)}{visit.reward_label?" · "+visit.reward_label:""}{visit.purchase_cents!=null?" · "+money(visit.purchase_cents,business.currency):""}</span>
+   <span><strong>{visit.kind==="earn"?"Compra registrada":visit.kind==="redeem"?"Recompensa canjeada":visit.kind==="bonus"?"Premio de campaña":"Corrección"}{visit.reversed?" · Revertida":""}</strong><br/>{visit.amount_delta>0?"+":""}{units(visit.amount_delta,program?.type,business.currency)}{visit.reward_label?" · "+visit.reward_label:""}{visit.purchase_cents!=null?" · "+money(visit.purchase_cents,business.currency):""}</span>
    <span>{new Date(visit.created_at).toLocaleString("es-ES",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
   </div>)}</div>}
   {(historyPage>0||historyMore)&&<div className="owner-data-pagination"><button type="button" className="button button-outline button-sm" disabled={historyPage===0||historyLoading} onClick={()=>setHistoryPage(n=>n-1)}>Anterior</button><span>Página {historyPage+1}</span><button type="button" className="button button-outline button-sm" disabled={!historyMore||historyLoading} onClick={()=>setHistoryPage(n=>n+1)}>Siguiente</button></div>}
