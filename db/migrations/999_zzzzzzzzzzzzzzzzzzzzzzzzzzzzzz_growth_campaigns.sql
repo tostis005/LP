@@ -84,7 +84,7 @@ BEGIN
    IF (opt->>'chance')::int NOT BETWEEN 1 AND 100 OR (opt->>'stock')::int NOT BETWEEN 1 AND 100000 THEN RAISE EXCEPTION 'Probabilidad o unidades incorrectas'; END IF;
    total:=total+(opt->>'chance')::int;
   END LOOP;
-  IF total>100 THEN RAISE EXCEPTION 'Las probabilidades no pueden superar el 100%'; END IF;
+  IF total>100 THEN RAISE EXCEPTION 'Las probabilidades no pueden superar el 100 por ciento'; END IF;
   IF (SELECT count(DISTINCT lower(btrim(value->>'label'))) FROM jsonb_array_elements(opts))<>jsonb_array_length(opts) THEN RAISE EXCEPTION 'Usa nombres diferentes para cada premio'; END IF;
   v_prize:='Premios del juego';
  END IF;
