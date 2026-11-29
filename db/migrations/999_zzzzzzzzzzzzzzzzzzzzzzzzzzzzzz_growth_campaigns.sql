@@ -78,7 +78,7 @@ BEGIN
   RETURN btrim(p_label);
  END IF;
  SELECT p.type,b.currency INTO p_type,cur FROM public.loyalty_programs p JOIN public.businesses b ON b.id=p.business_id WHERE p.business_id=p_business;
- IF p_kind NOT IN ('stamps','points','cashback') OR p_type IS DISTINCT FROM p_kind OR p_units IS NULL OR p_units<1 OR p_units>CASE WHEN p_kind='stamps' THEN 100 ELSE 100000 END THEN RAISE EXCEPTION 'El premio debe ser compatible con el programa y sus límites'; END IF;
+ IF p_kind NOT IN ('stamps','points','cashback') OR p_type IS DISTINCT FROM p_kind OR p_units IS NULL OR p_units<1 OR p_units>(CASE WHEN p_kind='stamps' THEN 100 ELSE 100000 END) THEN RAISE EXCEPTION 'El premio debe ser compatible con el programa y sus límites'; END IF;
  RETURN CASE p_kind WHEN 'stamps' THEN p_units||' sellos extra' WHEN 'points' THEN p_units||' puntos extra' ELSE to_char(p_units::numeric/100,'FM999999990.00')||' '||coalesce(cur,'MXN')||' de cashback extra' END;
 END $$;
 REVOKE ALL ON FUNCTION public.growth_bonus_label(uuid,text,integer,text) FROM PUBLIC,anon,authenticated,lp_api;
