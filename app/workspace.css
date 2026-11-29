@@ -1250,3 +1250,5 @@
 
 /* Address and map form one surface; keep map interactions inside its card. */
 .integrated-address-card{min-width:0;display:grid;gap:12px}.integrated-address-card .join-mini-map{width:100%;min-width:0;isolation:isolate;border-radius:15px}.integrated-address-card .join-address:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}.integrated-address-card h2{margin:0}.lp-address-map-group{display:grid;gap:8px;min-width:0}.business-location-layout.integrated-location-layout{grid-template-columns:minmax(0,1fr);max-width:980px}.integrated-location-layout .lp-address-picker{margin:0}.integrated-address-card .join-address{overflow-wrap:anywhere}
+
+.integrated-address-heading{display:flex;align-items:center;gap:10px;min-width:0}.integrated-address-heading .panel-icon{flex:0 0 34px;width:34px;height:34px;margin:0;display:grid;place-items:center}.integrated-address-card .integrated-address-heading h2{margin:0;line-height:1.25;font-size:18px}
