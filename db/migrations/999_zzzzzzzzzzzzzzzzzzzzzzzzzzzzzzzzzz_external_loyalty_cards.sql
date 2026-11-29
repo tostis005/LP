@@ -20,7 +20,11 @@ BEGIN
  IF p_action='create' THEN
   PERFORM pg_advisory_xact_lock(hashtext(uid::text),7801);
   IF (SELECT count(*) FROM public.customer_external_card WHERE customer_id=uid)>=200 THEN RAISE EXCEPTION 'Máximo 200 tarjetas personales'; END IF;
-  IF p_format IN ('ean13','ean8','upca','upce') AND p_value !~ CASE p_format WHEN 'ean13' THEN '^[0-9]{13}$' WHEN 'upca' THEN '^[0-9]{12}$' ELSE '^[0-9]{8}$' END THEN RAISE EXCEPTION 'Código no compatible'; END IF;
+  IF (p_format='ean13' AND p_value !~ '^[0-9]{13}$')
+     OR (p_format='upca' AND p_value !~ '^[0-9]{12}$')
+     OR (p_format IN ('ean8','upce') AND p_value !~ '^[0-9]{8}$') THEN
+    RAISE EXCEPTION 'Código no compatible';
+  END IF;
   IF p_format IN ('code128','code39','code93','itf','codabar') AND (length(p_value)>100 OR p_value !~ '^[ -~]+$') THEN RAISE EXCEPTION 'Código no compatible'; END IF;
   IF EXISTS(SELECT 1 FROM public.customer_external_card WHERE customer_id=uid AND format=p_format AND value=p_value AND lower(name)=lower(btrim(p_name))) THEN RAISE EXCEPTION 'Esta tarjeta ya está guardada'; END IF;
   INSERT INTO public.customer_external_card(customer_id,name,format,value,color,customer_favorite) VALUES(uid,btrim(p_name),p_format,p_value,p_color,coalesce(p_favorite,false)) RETURNING id INTO result_id;
