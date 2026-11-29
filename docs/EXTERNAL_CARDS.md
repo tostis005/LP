@@ -4,3 +4,5 @@ Desde Mis tarjetas, enlace secundario Tarjeta externa. Cámara o foto local medi
 Lectura reforzada para capturas verticales: TRY_HARDER, búsqueda por franjas, contraste múltiple, rotación y verificación de Code128 por checksum. Se distinguen errores de lectura y de regeneración. No se conserva ninguna captura.
 
 Para Code128 estático se incorpora un decodificador independiente de anchuras con checksum y confirmación en dos filas, y un generador de barras negras con márgenes blancos. Los códigos impresos nunca se usan como sustituto. Paleta ampliada y selector nativo de color personalizado, tanto en alta como edición.
+
+El selector de color personalizado es un panel visual directo de Kreyvi, con tonos neutros, vista previa inmediata y sin controles nativos de saturación ni campos técnicos.

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette} from "lucide-react";
 import type {IScannerControls} from "@zxing/browser";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
@@ -16,8 +16,24 @@ function Modal({title,onClose,children}:{title:string;onClose:()=>void;children:
  useEffect(()=>{const d=dialog.current;d?.showModal();return()=>{d?.close()}},[]);
  return <dialog className="external-card-dialog" ref={dialog} onCancel={e=>{e.preventDefault();onClose()}}><div className="external-dialog-head"><h2>{title}</h2><button type="button" className="external-icon-button" onClick={onClose} aria-label="Cerrar"><X size={22}/></button></div>{children}</dialog>;
 }
+// A single visual panel: pick a point directly, with no separate sliders or numeric inputs.
+function panelColor(x:number,y:number){
+ const clamp=(v:number)=>Math.max(0,Math.min(1,v));x=clamp(x);y=clamp(y);
+ const stops=[[255,0,0],[255,255,0],[0,255,0],[0,255,255],[0,0,255],[255,0,255],[255,0,0]];
+ const segment=Math.min(5,Math.floor(x*6)),t=x*6-segment;
+ return "#"+stops[segment].map((v,i)=>{const base=v+(stops[segment+1][i]-v)*t;return Math.round(y<.5?255+(base-255)*y*2:base*(2-2*y)).toString(16).padStart(2,"0")}).join("");
+}
 function ColorFields({color,onChange}:{color:string;onChange:(v:string)=>void}){
- return <div className="external-color-field"><div className="external-colors" aria-label="Color de la tarjeta">{externalColors.map(c=><button key={c} type="button" style={{background:c,color:readableCardText(c,"#fff")}} aria-label={"Color "+c} aria-pressed={color.toLowerCase()===c.toLowerCase()} onClick={()=>onChange(c)}>{color.toLowerCase()===c.toLowerCase()?"✓":""}</button>)}</div><label className="external-custom-color"><Pipette size={18}/><span>Color personalizado <small>{color.toUpperCase()}</small></span><input aria-label="Seleccionar color personalizado" type="color" value={color} onChange={e=>onChange(e.target.value)}/></label></div>;
+ const [expanded,setExpanded]=useState(false),[point,setPoint]=useState<{x:number;y:number}|null>(null);
+ function choose(x:number,y:number){const p={x:Math.max(0,Math.min(1,x)),y:Math.max(0,Math.min(1,y))};setPoint(p);onChange(panelColor(p.x,p.y))}
+ function pick(e:ReactPointerEvent<HTMLDivElement>){const r=e.currentTarget.getBoundingClientRect();choose((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}
+ return <div className="external-color-field">
+ <div className="external-colors" aria-label="Color de la tarjeta">{externalColors.map(c=><button key={c} type="button" style={{background:c,color:readableCardText(c,"#fff")}} aria-label={"Color "+c} aria-pressed={color.toLowerCase()===c.toLowerCase()} onClick={()=>{setPoint(null);onChange(c)}}>{color.toLowerCase()===c.toLowerCase()?"✓":""}</button>)}</div>
+ <button type="button" className="external-custom-color" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><Pipette size={18}/><span>Color personalizado</span><span className="external-current-color" style={{background:color}}/><span aria-hidden="true">{expanded?"−":"+"}</span></button>
+ {expanded&&<div className="external-color-panel"><div className="external-color-spectrum" role="button" tabIndex={0} aria-label="Elegir color en el panel. Usa las flechas del teclado para desplazarte." onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);pick(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pick(e)}} onKeyDown={e=>{const moves:Record<string,[number,number]>={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]};const move=moves[e.key];if(move){e.preventDefault();choose((point?.x??.5)+move[0],(point?.y??.5)+move[1])}}}>{point&&<span className="external-color-marker" style={{left:point.x*100+"%",top:point.y*100+"%",background:color}}/>}</div>
+ <div className="external-neutral-colors" aria-label="Colores neutros">{["#ffffff","#eeeeee","#cccccc","#999999","#666666","#333333","#000000"].map(c=><button key={c} type="button" aria-label={"Color "+c} aria-pressed={color.toLowerCase()===c} style={{background:c,color:readableCardText(c,"#fff")}} onClick={()=>{setPoint(null);onChange(c)}}>{color.toLowerCase()===c?"✓":""}</button>)}</div>
+ <button type="button" className="button button-outline button-sm" onClick={()=>setExpanded(false)}>Listo</button></div>}
+ </div>;
 }
 export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>void;onSaved:(cards:ExternalCard[],id:string|null)=>void}){
  const [mode,setMode]=useState<"choose"|"camera"|"design">("choose"),[code,setCode]=useState<ExternalCode|null>(null),[name,setName]=useState(""),[color,setColor]=useState<string>(externalColors[0]),[busy,setBusy]=useState(false),[error,setError]=useState("");
