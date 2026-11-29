@@ -1,4 +1,5 @@
 "use client";
+import {AutomaticExternal} from "@/components/AutomaticExternal";
 import {useEffect,useRef,useState} from "react";
 import {growth} from "@/lib/client/growth";
 import {QRCodeSVG} from "qrcode.react";
@@ -8,7 +9,7 @@ const names:Record<string,string>={coupon:"Cupón",multiplier:"Promoción de sal
 type PrizeOption=IncentiveOption;
 const gameKinds=["wheel","scratch","surprise"];
 const initialPrize=():PrizeOption=>({label:"",chance:25,stock:10});
-type OwnerRow={id:string;kind:string;title:string;prize:string;prize_options:PrizeOption[];receipt_required?:boolean;starts_at:string;ends_at:string;disabled_at:string|null};
+type OwnerRow={id:string;offer_id:string;kind:string;title:string;prize:string;prize_options:PrizeOption[];receipt_required?:boolean;starts_at:string;ends_at:string;disabled_at:string|null};
 const today=()=>new Date().toISOString().slice(0,10);
 export function GrowthOwner({business,automatic,programType}:{business:string;automatic:boolean;programType?:string}){
  const kinds=automatic?["birthday","referral","challenge"]:["coupon","multiplier","wheel","scratch","surprise"];
@@ -36,7 +37,7 @@ export function GrowthOwner({business,automatic,programType}:{business:string;au
  {kind==="birthday"&&<p className="muted">Disponible desde el cumpleaños hasta el final de la ventana de días indicada. Una vez por tarjeta y campaña.</p>}
  {kind==="referral"&&<p className="muted">Ambos pueden reclamar el premio tras la primera compra válida del nuevo cliente. Un premio por tarjeta y campaña.</p>}
  <button disabled={busy||(isGame&&(totalChance>100||totalChance<1))} className="button button-dark" type="submit">Activar campaña</button></form>}
- {rows.filter(r=>!r.receipt_required&&kinds.includes(r.kind)).map(r=><article key={r.id} className="campaign-management-row"><div className="campaign-management-main"><strong>{r.title}</strong><p>{names[r.kind]} · {r.prize_options?.length?r.prize_options.map(p=>p.label+" ("+p.chance+"%)").join(" · "):r.prize}</p><small>{r.disabled_at?"Finalizada":new Date(r.ends_at)<=new Date()?"Caducada":"Programada o activa"}</small></div>{!r.disabled_at&&new Date(r.ends_at)>new Date()&&<button type="button" disabled={busy} className="button button-outline button-sm" onClick={()=>{if(confirm("¿Finalizar esta campaña? Los premios ya emitidos se conservan."))void action({action:"stop",id:r.id})}}>Finalizar</button>}</article>)}
+ {rows.filter(r=>!r.receipt_required&&kinds.includes(r.kind)).map(r=><article key={r.id} className="campaign-management-row"><div className="campaign-management-main"><strong>{r.title}</strong><p>{names[r.kind]} · {r.prize_options?.length?r.prize_options.map(p=>p.label+" ("+p.chance+"%)").join(" · "):r.prize}</p><small>{r.disabled_at?"Finalizada":new Date(r.ends_at)<=new Date()?"Caducada":"Programada o activa"}</small>{automatic&&<AutomaticExternal business={business} offer={r.offer_id}/>}</div>{!r.disabled_at&&new Date(r.ends_at)>new Date()&&<button type="button" disabled={busy} className="button button-outline button-sm" onClick={()=>{if(confirm("¿Finalizar esta campaña? Los premios ya emitidos se conservan."))void action({action:"stop",id:r.id})}}>Finalizar</button>}</article>)}
  </section>;
 }
 type Entry={token:string;won:boolean;bonus_kind?:BonusKind;bonus_units?:number;bonus_transaction_id?:string|null;prize_label?:string|null;prize_index?:number|null;expires_at:string;redeemed_at:string|null};

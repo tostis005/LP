@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from "react";
 import {Check,Download,ReceiptText,RefreshCcw} from "lucide-react";
 type Charge={offer_id:string;business_id:string;business_name:string;offer_title:string;
  channel:"email"|"whatsapp"|"push";recipients:number;unit_price_cents:number;amount_cents:string;
- currency:string;confirmed_at:string;invoiced_at:string|null;invoice_reference:string|null};
+ currency:string;confirmed_at:string;invoiced_at:string|null;invoice_reference:string|null;automatic?:boolean;can_invoice?:boolean};
 async function json(path:string,init?:RequestInit){
  const r=await fetch(path,{credentials:"same-origin",cache:"no-store",...init});
  const data=await r.json() as {charges?:Charge[];error?:string;ok?:boolean};
@@ -23,7 +23,7 @@ export function AdminCampaignCharges(){
   catch(e){setError((e as Error).message)}finally{setLoading(false)}
  },[all]);
  useEffect(()=>{void refresh()},[refresh]);
- async function mark(id:string){
+ async function mark(id:string,automatic:boolean){
   const reference=window.prompt("Introduce el número de factura externa emitida para esta campaña:");
   if(!reference)return;
   if(reference.trim().length<3||reference.trim().length>100){setError("La referencia debe tener entre 3 y 100 caracteres.");return}
@@ -31,15 +31,15 @@ export function AdminCampaignCharges(){
   setBusy(true);setError("");setNotice("");
   try{
    await json("/api/local/admin/campaign-charges",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({offer_id:id,invoice_reference:reference.trim()})});
+    body:JSON.stringify({offer_id:id,invoice_reference:reference.trim(),automatic})});
    setNotice("Cargos marcados como facturados con la referencia "+reference.trim()+".");
    await refresh();
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
  const groups=Object.values(rows.reduce<Record<string,{id:string;name:string;title:string;currency:string;date:string;
-  total:number;lines:Charge[];invoiced:boolean}>>((map,c)=>{
+  total:number;lines:Charge[];invoiced:boolean;automatic:boolean;canInvoice:boolean}>>((map,c)=>{
   const group=map[c.offer_id]??{id:c.offer_id,name:c.business_name,title:c.offer_title,
-   currency:c.currency,date:c.confirmed_at,total:0,lines:[],invoiced:!!c.invoiced_at};
+   currency:c.currency,date:c.confirmed_at,total:0,lines:[],invoiced:!!c.invoiced_at,automatic:!!c.automatic,canInvoice:c.can_invoice!==false};
   group.total+=Number(c.amount_cents);group.lines.push(c);map[c.offer_id]=group;return map;
  },{}));
  const totalByCurrency=rows.reduce<Record<string,number>>((map,r)=>{
@@ -62,13 +62,13 @@ export function AdminCampaignCharges(){
    <div className="kreyv-invoice-group" key={group.id}>
     <div><strong>{group.name}</strong><p>{group.title}</p>
      <small>{new Date(group.date).toLocaleDateString("es-ES")} · {group.invoiced?"Facturado":"Pendiente de facturar"}</small></div>
-    <div className="kreyv-invoice-lines">{group.lines.map(c=><div key={c.channel}>
+    <div className="kreyv-invoice-lines">{group.lines.map(c=><div key={c.channel+"-"+c.unit_price_cents}>
      <span>{c.channel==="email"?"Correo":c.channel==="push"?"Push":"WhatsApp"} · {c.recipients} × {money(c.unit_price_cents,c.currency)}</span>
      <strong>{money(Number(c.amount_cents),c.currency)}</strong>
     </div>)}</div>
     <div className="kreyv-invoice-total"><strong>Total {money(group.total,group.currency)}</strong>
-     {!group.invoiced&&<button className="button button-outline button-sm" disabled={busy} type="button"
-      onClick={()=>void mark(group.id)}><ReceiptText size={16}/> Marcar facturado</button>}</div>
+     {!group.invoiced&&!group.canInvoice&&<small>Disponible al cerrar el mes</small>}{!group.invoiced&&group.canInvoice&&<button className="button button-outline button-sm" disabled={busy} type="button"
+      onClick={()=>void mark(group.id,group.automatic)}><ReceiptText size={16}/> Marcar facturado</button>}</div>
    </div>
   ):<p className="muted">No hay cargos {all?"registrados":"pendientes de facturar"}.</p>}
   <p className="tiny-note">Exportar o marcar un cargo no emite una factura fiscal ni realiza un cobro automático. Registra aquí la referencia de la factura que hayas emitido externamente.</p>

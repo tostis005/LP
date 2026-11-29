@@ -25,6 +25,7 @@ import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
 import {EmployeeChart,CustomerPanel,TransactionsPanel,type EmployeeActivity} from "@/components/OwnerDataPanels";
+import {AutomaticExternalReport} from "@/components/AutomaticExternal";
 import {GrowthOwner,GrowthReports} from "@/components/GrowthCampaigns";
 import {BusinessAutomationPanel} from "@/components/BusinessAutomationPanel";
 import {StampMilestoneSettings} from "@/components/StampMilestoneSettings";
@@ -494,6 +495,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      {dataArea==="summary"&&<>
       <BusinessAnalytics currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
        <GrowthReports business={selected} days={periodDays}/>
+       <AutomaticExternalReport business={selected} days={periodDays}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}

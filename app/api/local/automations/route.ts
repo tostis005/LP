@@ -19,7 +19,7 @@ export async function GET(request:Request){
    const allowed=await client.query<{allowed:boolean}>("SELECT public.is_business_manager($1::uuid) AS allowed",[business]);
    if(!allowed.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
    return (await client.query(
-    "SELECT r.id,r.name,r.trigger_kind,r.delay_days,r.target_stamps,r.window_days,r.target_visits,r.inactivity_days,r.staff_instruction,r.active,r.created_at,"+
+    "SELECT r.id,r.offer_id,r.name,r.trigger_kind,r.delay_days,r.target_stamps,r.window_days,r.target_visits,r.inactivity_days,r.staff_instruction,r.active,r.created_at,"+
     "o.title,o.preview,o.details,o.growth_attached FROM public.automation_rules r "+
     "JOIN public.business_offers o ON o.id=r.offer_id "+
     "WHERE r.business_id=$1::uuid ORDER BY r.created_at DESC LIMIT 75",[business])).rows;

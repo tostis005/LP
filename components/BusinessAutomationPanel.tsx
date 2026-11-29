@@ -1,9 +1,10 @@
 "use client";
+import {AutomaticExternal} from "@/components/AutomaticExternal";
 import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {BellRing,Check,Clock3,Gift,PauseCircle,PlayCircle,Plus,Save,SlidersHorizontal,Ticket,Users,Repeat,ShoppingBag,CalendarClock,Pencil} from "lucide-react";
 type Trigger="signup"|"no_visit"|"visits"|"stamps"|"inactivity"|"first_redeem";
-type Rule={id:string;name:string;trigger_kind:Trigger;delay_days:number;target_stamps:number|null;
+type Rule={id:string;offer_id:string;name:string;trigger_kind:Trigger;delay_days:number;target_stamps:number|null;
  window_days:number|null;target_visits:number|null;inactivity_days:number|null;
  staff_instruction:string;active:boolean;created_at:string;title:string;preview:string;details:string};
 type Mode="new"|"edit"|null;
@@ -184,6 +185,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
     <div className="automation-rule-info"><h4>{rule.name}</h4><p>{conditionLabel(rule,programType,currency)}</p>
      <small>Mensaje: {rule.title} · {rule.preview}</small>
      {rule.staff_instruction&&<small className="automation-rule-note">Nota para caja: {rule.staff_instruction}</small>}
+     <AutomaticExternal business={businessId} offer={rule.offer_id}/>
     </div>
     <div className="automation-rule-actions">
      <button type="button" className="automation-edit-action" disabled={busy} onClick={()=>edit(rule)}

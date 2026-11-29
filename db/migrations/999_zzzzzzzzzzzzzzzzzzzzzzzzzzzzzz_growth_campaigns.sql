@@ -137,7 +137,7 @@ BEGIN
  IF c.start_time>=c.end_time OR cardinality(c.weekdays)=0 OR NOT c.weekdays<@ARRAY[1,2,3,4,5,6,7] THEN RAISE EXCEPTION 'Horario no válido'; END IF;
  ELSIF p_input->>'action' IS DISTINCT FROM 'list' THEN RAISE EXCEPTION 'Acción inválida'; END IF;
  RETURN coalesce((SELECT jsonb_agg(to_jsonb(q) ORDER BY q.created_at DESC) FROM
- (SELECT id,kind,title,prize,prize_options,win_percent,receipt_required,starts_at,ends_at,disabled_at,zone,cap,created_at FROM public.growth_campaigns WHERE business_id=p_business ORDER BY created_at DESC LIMIT 100) q),'[]'::jsonb);
+ (SELECT id,offer_id,kind,title,prize,prize_options,win_percent,receipt_required,starts_at,ends_at,disabled_at,zone,cap,created_at FROM public.growth_campaigns WHERE business_id=p_business ORDER BY created_at DESC LIMIT 100) q),'[]'::jsonb);
 END $$;
 CREATE FUNCTION public.growth_customer(p_membership uuid,p_action text,p_campaign uuid DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$

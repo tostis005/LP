@@ -38,6 +38,12 @@ async function mailCycle(){
  }));
  if(results.some(r=>r.status==="rejected"))console.warn("CRM: sincronización no disponible; se reintentará en el siguiente ciclo.");
 }
+async function externalCycle(){
+ const time=String(Date.now()),signature=createHmac("sha256",process.env.PGPASSWORD).update("automation-external-v1:"+time).digest("hex");
+ const response=await fetch("http://web:3000/api/local/automations/external-worker",{method:"POST",headers:{"x-automation-worker-time":time,"x-automation-worker-signature":signature},redirect:"error",signal:AbortSignal.timeout(55000)});
+ if(!response.ok)throw Error("Automatic external HTTP "+response.status);
+ const data=await response.json();if(data.accepted||data.unknown)console.log("Campañas automáticas externas:",data.accepted,"aceptadas,",data.unknown,"sin confirmar");
+}
 async function transactionCycle(){
  const time=String(Date.now()),signature=createHmac("sha256",process.env.PGPASSWORD).update("transaction-push-v1:"+time).digest("hex");
  const response=await fetch("http://web:3000/api/local/push/transaction-worker",{method:"POST",headers:{"x-transaction-worker-time":time,"x-transaction-worker-signature":signature},redirect:"error",signal:AbortSignal.timeout(55000)});
@@ -47,7 +53,7 @@ async function transactionCycle(){
 try{
  console.log("Procesador de avisos de KREYV activo");
  while(running){
-  await Promise.allSettled([cycle().catch(error=>{console.error("No se ha podido procesar el lote de automatizaciones",error?.code||"error");}),mailCycle(),transactionCycle().catch(()=>console.warn("Avisos de compras: reintento en el siguiente ciclo."))]);
+  await Promise.allSettled([cycle().catch(error=>{console.error("No se ha podido procesar el lote de automatizaciones",error?.code||"error");}),mailCycle(),externalCycle().catch(()=>console.warn("Campañas externas: error de procesamiento.")),transactionCycle().catch(()=>console.warn("Avisos de compras: reintento en el siguiente ciclo."))]);
   if(running)await pause(60_000);
  }
 }finally{await pool.end();}
