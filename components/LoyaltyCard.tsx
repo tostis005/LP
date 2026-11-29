@@ -2,9 +2,11 @@
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
-import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2} from "lucide-react";
-import type {Business,Program,Membership} from "@/lib/types";
+import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, Heart} from "lucide-react";
+import type {Business,Program,Membership,Location} from "@/lib/types";
+import {programPromise,programExplanation} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
 import {db} from "@/lib/supabase";
 import {emptyMilestones,type MilestoneDetails} from "@/lib/milestones";
@@ -13,6 +15,41 @@ import {deviceCardQr} from "@/lib/client/device-card-qr";
 import {cacheCardDisplay} from "@/lib/client/offline";
 import {useBalancePulse} from "@/lib/client/balance-pulse";
 import {StampGrid} from "@/components/StampMarks";
+const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="map-placeholder">Preparando el mapa...</div>});
+
+/** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
+function CustomerBusinessInfo({business,program,onExplore}:{business:Business;program?:Program;onExplore:()=>void}){
+ const [locations,setLocations]=useState<Location[]|null>(null),[locationError,setLocationError]=useState(false);
+ useEffect(()=>{
+  let live=true;setLocations(null);setLocationError(false);
+  db().rpc("public_business_details",{p_slug:business.slug}).then(({data,error})=>{
+   if(!live)return;
+   if(error||!Array.isArray(data)||data[0]?.business_id!==business.id){setLocationError(true);return;}
+   const rows=data[0].locations_json;
+   setLocations(Array.isArray(rows)?rows.filter((l:Location)=>l.business_id===business.id):[]);
+  }).catch(()=>{if(live)setLocationError(true);});
+  return()=>{live=false};
+ },[business.id,business.slug]);
+ const pins=(locations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
+ return <>
+  <section className="join-info-panel" aria-label="Información del programa">
+   <span className="eyebrow">UNA BUENA VISITA MERECE UN PREMIO</span>
+   <h2>Así funciona su programa</h2>
+   {business.description&&<p className="join-business-description">{business.description}</p>}
+   {program&&<div className="join-reward-large"><Gift size={21}/><strong>{programPromise(program)}</strong></div>}
+   <p>{programExplanation(program)}</p>
+  </section>
+  <section className="join-side-card" aria-label="Ubicaciones del negocio">
+   <div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2>
+   {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:locations===null?<p role="status">Cargando ubicaciones…</p>:locations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:locations.map(l=><div className="join-address" key={l.id}>
+    <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
+    {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
+   </div>)}
+  </section>
+  {pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard:true}))} center={[pins[0].lat,pins[0].lng]}/></div>}
+  <section className="join-side-card"><Heart size={23}/><h3>Cada visita tiene algo bueno</h3><p>Descubre negocios, elige tus favoritos y lleva todas tus tarjetas en Kreyvi.</p><Link href="/app/descubrir" onClick={onExplore}>Seguir explorando <ArrowUpRight size={15}/></Link></section>
+ </>;
+}
 export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget}:{membership:Membership;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
  const [open,setOpen]=useState(autoOpen),[consentError,setConsentError]=useState(""),[voucher,setVoucher]=useState<{token:string;reward_label:string}|null>(null);
  const [expandedQr,setExpandedQr]=useState<"card"|"reward"|null>(null);
@@ -206,6 +243,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
   </div>)}</div>}
   {(historyPage>0||historyMore)&&<div className="owner-data-pagination"><button type="button" className="button button-outline button-sm" disabled={historyPage===0||historyLoading} onClick={()=>setHistoryPage(n=>n-1)}>Anterior</button><span>Página {historyPage+1}</span><button type="button" className="button button-outline button-sm" disabled={!historyMore||historyLoading} onClick={()=>setHistoryPage(n=>n+1)}>Siguiente</button></div>}
  </section>
+ <CustomerBusinessInfo key={business.id} business={business} program={program} onExplore={()=>closeCard(true)}/>
  <Link className="button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}>Gestionar notificaciones de esta tarjeta</Link>
  <div className="customer-card-visibility">
   {hidden?<button className="button button-outline button-full" disabled={displayBusy} type="button" onClick={()=>void changeDisplay({customer_hidden:false})}><Eye size={18}/> Volver a añadir tarjeta</button>:
