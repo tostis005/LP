@@ -4,6 +4,9 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {ArrowUpRight,Compass,Plus,Eye,EyeOff} from "lucide-react";
 import {AppFrame, type Account} from "@/components/AppFrame";
+import {ExternalCardAdd} from "@/components/ExternalCardModal";
+import {externalCards,cachedExternalCards} from "@/lib/client/external-cards";
+import type {ExternalCard} from "@/lib/external-card-types";
 import {CustomerCardDeck} from "@/components/CustomerCardDeck";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {visibleWalletCards} from "@/lib/customer-card-order";
@@ -24,6 +27,8 @@ function completeCard(card:CardRow):card is CompleteCard {
 function CustomerHome({account}:{account:Account}){
  const [cards,setCards]=useState<CompleteCard[]>([]),[programs,setPrograms]=useState<Program[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const [cached,setCached]=useState(false);
+ const [personal,setPersonal]=useState<ExternalCard[]>([]),[personalReady,setPersonalReady]=useState(false),[addingExternal,setAddingExternal]=useState(false),[externalSelected,setExternalSelected]=useState<string|null>(null);
+ useEffect(()=>{let live=true;setPersonal(cachedExternalCards(account.user.id));const refresh=()=>{void externalCards(account.user.id,"list").then(r=>{if(live)setPersonal(r.cards)}).catch(()=>{}).finally(()=>{if(live)setPersonalReady(true)})};refresh();window.addEventListener("online",refresh);return()=>{live=false;window.removeEventListener("online",refresh)}},[account.user.id]);
  const [restoring,setRestoring]=useState<string|null>(null),[hiddenOpen,setHiddenOpen]=useState<string|null>(null),[notice,setNotice]=useState("");
  const [milestones,setMilestones]=useState<Record<string,MilestoneDetails>>({});
  const [offerCounts,setOfferCounts]=useState<Record<string,number>>({}),[unreadOffers,setUnreadOffers]=useState(0);
@@ -111,14 +116,15 @@ function CustomerHome({account}:{account:Account}){
  return <div className="customer-first-layout">
   <div className="customer-home-greeting customer-list-heading customer-home-compact">
    <div><h2>Hola{firstName?", "+firstName:""}<span className="customer-greeting-dot">.</span></h2>{readyRewards>0&&<p>{readyRewards} {readyRewards===1?"premio disponible":"premios disponibles"}</p>}</div>
-   <Link href="/app/descubrir"><Plus size={16}/> Explorar</Link>
+   <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link><button type="button" className="external-add-link" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><Plus size={13}/> Tarjeta externa</button></div>
   </div>
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
   {!loading&&hiddenCards.length>0&&<details className="customer-hidden-cards"><summary><EyeOff size={16}/> Tarjetas retiradas ({hiddenCards.length})</summary><p>Tu saldo, premios e historial se conservan.</p>{hiddenCards.map(c=><div className="customer-hidden-row" key={c.id}><div><strong>{c.businesses.name}</strong><small>{units(c.balance,prog(c.business_id)?.type,c.businesses.currency)}</small></div><button type="button" className="button button-outline button-sm" disabled={restoring!==null} onClick={()=>void restore(c.id)}><Eye size={16}/> Recuperar</button></div>)}</details>}
-  {loading?<KreyviLoading compact label="Cargando tus tarjetas"/>:visibleCards.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts}/>}
+  {loading?<KreyviLoading compact label="Cargando tus tarjetas"/>:visibleCards.length===0&&personal.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts} external={personal} user={account.user.id} externalSelected={externalSelected} onExternalOpened={()=>setExternalSelected(null)} onExternalChanged={setPersonal}/>}
 
 
+  {addingExternal&&<ExternalCardAdd user={account.user.id} onClose={()=>setAddingExternal(false)} onSaved={(rows,id)=>{setPersonal(rows);setExternalSelected(id)}}/>}
   {hiddenMembership&&<LoyaltyCard key={hiddenMembership.id} membership={hiddenMembership} business={hiddenMembership.businesses} program={prog(hiddenMembership.business_id)} milestones={milestones[hiddenMembership.id]} autoOpen modalOnly onClose={()=>setHiddenOpen(null)}/>}
  </div>;
 }

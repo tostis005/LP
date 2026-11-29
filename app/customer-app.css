@@ -806,3 +806,25 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 .qr-fullscreen-content{min-height:100vh;min-height:100dvh}.qr-fullscreen-content.has-live-earned{gap:10px}.qr-fullscreen-content.has-live-earned .qr-fullscreen-image{width:min(88vw,48vh,440px);width:min(88vw,48dvh,440px)}
 @media(prefers-reduced-motion:no-preference){.customer-live-earned{animation:customer-earned-in .36s cubic-bezier(.2,.8,.3,1) both}}
 @keyframes customer-earned-in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Personal cards: the only home addition is a compact secondary text action. */
+.customer-home-actions{display:flex;align-items:flex-end;flex-direction:column;gap:3px;flex:none}
+.customer-home-actions .external-add-link{display:inline-flex;align-items:center;gap:3px;border:0;background:none;color:var(--color-text-2);font:inherit;font-size:11px;font-weight:600;padding:3px 0;white-space:nowrap;cursor:pointer}
+.external-add-link:focus-visible,.external-card-dialog button:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}
+.external-card-dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 28px);margin:auto;overflow:auto;border:1px solid #e4d8d2;border-radius:22px;padding:20px;background:var(--color-surface,#fff);color:var(--color-text,#242424);box-shadow:0 20px 70px #30111b55}
+.external-card-dialog::backdrop{background:#2c19287a;backdrop-filter:blur(3px)}
+.external-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.external-dialog-head h2{font-size:19px;margin:0;overflow-wrap:anywhere}
+.external-icon-button{border:0;background:transparent;color:inherit;display:grid;place-items:center;width:40px;height:40px;flex:none;cursor:pointer}
+.external-import-option{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:15px;margin-bottom:10px;border:1px solid #e4d8d2;border-radius:14px;background:transparent;color:inherit;cursor:pointer}
+.external-import-option span{display:grid;gap:4px}.external-import-option small{opacity:.72}
+.external-scan-video{width:100%;max-height:340px;object-fit:cover;background:#000;border-radius:14px}
+.external-design-preview{padding:16px;border-radius:18px;display:grid;gap:10px;overflow:hidden;margin-bottom:10px}
+.external-design-preview strong{font-size:19px;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.external-code-view{padding:10px;background:white;color:#111;border-radius:10px;display:grid;justify-items:center;gap:5px;overflow:hidden}
+.external-code-view canvas{display:block;max-width:100%;max-height:320px;object-fit:contain;image-rendering:pixelated;height:auto;width:auto}
+.external-code-view canvas[hidden]{display:none}.external-code-view small{overflow-wrap:anywhere;max-width:100%;text-align:center;font-size:12px}
+.external-colors{display:flex;gap:9px;flex-wrap:wrap}.external-colors button{border-radius:50%;width:36px;height:36px;border:2px solid white;color:white;font-size:17px;font-weight:700;cursor:pointer}
+.external-colors button[aria-pressed=true]{outline:2px solid var(--color-brand)}
+.external-detail-actions{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap;margin-top:14px}.external-detail-actions button{display:flex;align-items:center;gap:5px;border:0;background:none;color:inherit;font-size:13px;padding:8px;cursor:pointer}
+.external-cached-card{display:grid;gap:8px;justify-items:center;padding:20px;border-radius:18px;border:0;min-height:125px;width:100%}

@@ -140,3 +140,13 @@ assert.match(live,/schedule\(delay\)/);assert.match(live,/document.visibilitySta
 assert.match(home,/cardStateChanged\(cards,rows\)\)await load\(true\)/);assert.match(home,/if\(quiet\)return/);
 assert.match(read("components/LoyaltyCard.tsx"),/qr-live-balance/);assert.match(read("components/StampMarks.tsx"),/is-newly-earned/);assert.match(read("components/stamp-milestones.css"),/prefers-reduced-motion:no-preference/);
 console.log("OK: foreground balance refresh, push invalidation, newly earned stamps only, fullscreen feedback.");
+
+// External wallet: shared wheel, no image storage or merchant membership.
+const extModal=read("components/ExternalCardModal.tsx"),extBarcode=read("lib/client/external-barcode.ts"),extClient=read("lib/client/external-cards.ts");
+assert.match(home,/className="external-add-link"/);assert.match(home,/external=\{personal\}/);
+assert.match(deck,/item\.personal/);assert.match(deck,/<ExternalCardDetail/);
+assert.match(extModal,/decodeFromConstraints/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
+assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeFromCanvas\(canvas\)/);
+assert.doesNotMatch(extBarcode,/fetch\(|localStorage|toDataURL/);assert.doesNotMatch(extClient,/File|Blob|FormData/);
+assert.match(read("components/CachedCustomerSpace.tsx"),/<ExternalCardDetail card=\{chosen\} user=\{account.id\} offline/);
+console.log("External card acquisition, local code verification, shared deck and offline access.");

@@ -46,3 +46,5 @@ body.kreyvi-wallet-home{padding-bottom:0}
 .customer-wallet-controls{margin-bottom:0;padding-inline:4px}
 .customer-wallet-controls button{border-radius:12px}
 .customer-first-layout .customer-spotlight{margin-top:8px}
+
+.external-tab-body{justify-items:center;gap:7px;font-size:13px;font-weight:700}.customer-wallet-external .customer-wallet-card-foot{justify-content:flex-end}

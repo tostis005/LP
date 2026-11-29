@@ -46,6 +46,15 @@ try{
   "SELECT id,amount_delta,kind,created_at,business_id FROM public.loyalty_transactions t WHERE t.membership_id=ANY($1::uuid[]) ORDER BY t.created_at DESC LIMIT 10",
   [membershipIds]);
  assert.ok(Array.isArray(movements.rows),"The activity query must work for a real customer");
+ const externalCall=(action,id=null,name=null,format=null,value=null,color=null,favorite=null)=>client.query("SELECT public.customer_external_cards($1,$2,$3,$4,$5,$6,$7) AS v",[action,id,name,format,value,color,favorite]);
+ const created=(await externalCall("create",null,"QA personal","ean13","4006381333931","#315B50",false)).rows[0].v;
+ assert.ok(created.id);assert.equal(created.cards.find(x=>x.id===created.id).value,"4006381333931");
+ assert.equal((await externalCall("update",created.id,"QA editada",null,null,"#244D85",true)).rows[0].v.cards.find(x=>x.id===created.id).customer_favorite,true);
+ await client.query("SELECT set_config('request.jwt.claim.sub',gen_random_uuid()::text,true)");
+ assert.equal((await externalCall("list")).rows[0].v.cards.length,0);
+ await client.query("SAVEPOINT external_denied");await assert.rejects(()=>externalCall("delete",created.id));await client.query("ROLLBACK TO SAVEPOINT external_denied");
+ await client.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[customerId]);
+ assert.ok(!(await externalCall("delete",created.id)).rows[0].v.cards.some(x=>x.id===created.id));
  await client.query("ROLLBACK");
  console.log("OK: client access to four live QR cards, merchant details, programs and recent activity.");
 }catch(e){await client.query("ROLLBACK").catch(()=>{});throw e}
