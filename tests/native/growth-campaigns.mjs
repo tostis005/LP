@@ -71,5 +71,25 @@ try{
  await q("SELECT public.manager_reverse_transaction($1,'Corrección de prueba')",[credit.bonus_transaction_id]);
  assert.equal((await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v.find(x=>x.id===bonus).credited,0);
  await actor(ids.customer);assert.equal((await q(claim,[m.id,bonus])).rows[0].v.bonus_transaction_id,credit.bonus_transaction_id);
+
+// Daily games do not need a purchase. Local date is enforced by the server and inventory never resets.
+ await actor(ids.owner);
+ const daily=await config("wheel","QA diario",{participation_frequency:"daily",prize_options:[{label:"Premio diario",chance:100,stock:2}],cap:2});
+ await deny(manage,[ids.business,JSON.stringify({...input,kind:"coupon",title:"Frecuencia inválida",participation_frequency:"daily"})]);
+ await q("RESET ROLE");
+ const noPurchaseUser=randomUUID();
+ await q("INSERT INTO auth.users(id,email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES($1,$2,'test','{}'::jsonb,now())",[noPurchaseUser,noPurchaseUser+"@example.test"]);
+ const noPurchaseMembership=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id",[ids.business,noPurchaseUser])).rows[0].id;
+ assert.equal((await q("SELECT count(*)::int AS n FROM public.loyalty_transactions WHERE membership_id=$1",[noPurchaseMembership])).rows[0].n,0);
+ await actor(noPurchaseUser);const d1=(await q(claim,[noPurchaseMembership,daily])).rows[0].v;
+ assert.equal(d1.participation_day,Math.floor((Date.parse(date+"T00:00:00Z")-Date.parse("2000-01-01T00:00:00Z"))/86400000));
+ assert.equal(d1.won,true);assert.equal((await q(claim,[noPurchaseMembership,daily])).rows[0].v.token,d1.token);
+ await q("RESET ROLE");await q("UPDATE public.growth_entries SET participation_day=participation_day-1,created_at=created_at-interval '1 day' WHERE token=$1",[d1.token]);
+ await actor(noPurchaseUser);
+ const available=(await q("SELECT public.growth_customer($1,'list',NULL) AS v",[noPurchaseMembership])).rows[0].v;
+ assert.ok(available.some(x=>x.id===daily&&!x.entry));assert.ok(available.some(x=>x.entry?.token===d1.token),"Earlier unredeemed coupon remains available");
+ const d2=(await q(claim,[noPurchaseMembership,daily])).rows[0].v;assert.equal(d2.won,true);assert.notEqual(d1.token,d2.token);
+ await actor(ids.customer);assert.equal((await q(claim,[m.id,daily])).rows[0].v.won,false,"Shared inventory across days");
+ await actor(ids.staff);await q("SELECT public.growth_staff($1,true)",[d1.token]);await deny("SELECT public.growth_staff($1,true)",[d1.token]);
  await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
