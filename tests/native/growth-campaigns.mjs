@@ -29,6 +29,7 @@ try{
  // Create a promotion and challenge, and record exactly one purchase via the existing cashier function.
  await actor(ids.owner);
  const config=async(kind,title,extra={})=>(await q(manage,[ids.business,JSON.stringify({...input,kind,title,cap:100,...extra})])).rows[0].v.find(x=>x.title===title).id;
+ const multi=await config("wheel","QA varios",{prize_options:[{label:"Premio seguro",chance:100,stock:1}]});
  const promo=await config("multiplier","QA doble",{multiplier:2});
  const challenge=await config("challenge","QA reto",{target:1});
  const birthday=await config("birthday","QA cumpleaños");
@@ -36,9 +37,11 @@ try{
  await q("RESET ROLE");await q("UPDATE public.profiles SET birth_date=current_date-interval '25 years' WHERE id=$1",[ids.customer]);
  await actor(ids.customer);
  const code=(await q("SELECT public.growth_customer($1,'invite',$2) AS v",[m.id,referral])).rows[0].v.code;
+ const multiEntry=(await q(claim,[m.id,multi])).rows[0].v;assert.equal(multiEntry.prize_label,"Premio seguro");assert.equal(multiEntry.prize_index,0);
  const birthdayEntry=(await q(claim,[m.id,birthday])).rows[0].v;assert.equal(birthdayEntry.won,true);
  await deny(claim,[m.id,challenge]);await deny(claim,[m.id,referral]);
  await actor(ids.outsider);const invitee=(await q("SELECT public.growth_join($1,$2) AS id",[ids.business,code])).rows[0].id;
+ const exhausted=(await q(claim,[invitee,multi])).rows[0].v;assert.equal(exhausted.won,false,"Exhausted prize cannot be awarded again");
  await q("RESET ROLE");const invitedToken=(await q("SELECT card_token FROM public.loyalty_memberships WHERE id=$1",[invitee])).rows[0].card_token;
  await actor(ids.staff);const access=(await q("SELECT * FROM public.staff_offline_access()")).rows.find(x=>x.business_id===ids.business);
  const award="SELECT public.staff_sync_award($1,$2,$3,$4,$5,$6,$7,$8,$9) AS balance";

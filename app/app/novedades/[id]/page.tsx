@@ -4,8 +4,9 @@ import Link from "next/link";
 import {ArrowLeft,CalendarDays,Gift} from "lucide-react";
 import {usePathname} from "next/navigation";
 import {AppFrame} from "@/components/AppFrame";
+import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {offerImageUrl} from "@/lib/offer-images";
-type Offer={id:string;business_id:string;business_name:string;title:string;preview:string;details:string;terms:string;
+type Offer={id:string;business_id:string;business_name:string;business_slug?:string;membership_id?:string;growth_managed?:boolean;title:string;preview:string;details:string;terms:string;
  image_url:string|null;kind:"offer"|"news"|"notice";valid_from:string|null;valid_until:string|null;received_at:string;seen_at:string|null};
 export default function OfferDetailPage(){
  const pathname=usePathname(),id=pathname.split("/").filter(Boolean).at(-1)||"";
@@ -37,7 +38,8 @@ export default function OfferDetailPage(){
      {expired?"Esta oferta ha caducado":"Válida hasta el "+new Date(offer.valid_until+"T12:00:00").toLocaleDateString("es-ES")}</div>}
     <h3>{offer.kind==="offer"?"Detalle de la promoción":offer.kind==="news"?"La novedad":"Información"}</h3><p className="kreyv-offer-copy">{offer.details}</p>
     {offer.terms&&<><h3>Condiciones</h3><p className="kreyv-offer-copy">{offer.terms}</p></>}
-    <Link className="button button-dark" href="/app"><Gift size={17}/> Ver mis tarjetas</Link>
+    {offer.growth_managed&&offer.membership_id&&offer.business_slug&&<GrowthCustomer membership={offer.membership_id} slug={offer.business_slug} offerId={offer.id}/>}
+    <Link className="button button-dark" href={offer.growth_managed&&offer.membership_id?"/app?card="+encodeURIComponent(offer.membership_id):"/app"}><Gift size={17}/> Ver mis tarjetas</Link>
    </article>}
   </div>}
  </AppFrame>;

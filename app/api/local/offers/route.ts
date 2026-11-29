@@ -51,7 +51,8 @@ export async function GET(request:Request){
   const rows=await asActor(actor,async client=>{
    return (await client.query(
     "SELECT o.id,o.business_id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at, "+
-    "r.received_at,r.seen_at,b.name AS business_name,b.logo_url AS business_logo "+
+    "r.received_at,r.seen_at,b.name AS business_name,b.logo_url AS business_logo,b.slug AS business_slug,o.growth_managed, "+
+    "(SELECT m.id FROM public.loyalty_memberships m WHERE m.business_id=o.business_id AND m.customer_id=r.customer_id LIMIT 1) AS membership_id "+
     "FROM public.offer_receipts r JOIN public.business_offers o ON o.id=r.offer_id "+
     "JOIN public.businesses b ON b.id=o.business_id "+
     "WHERE r.customer_id=$1::uuid AND o.archived_at IS NULL "+(id?"AND o.id=$2::uuid ":"")+
