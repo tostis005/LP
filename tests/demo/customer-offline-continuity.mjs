@@ -8,7 +8,7 @@ assert.match(shell,/account\?\.area==="customer"\)return <CachedCustomerSpace re
 assert.doesNotMatch(space,/Conexión recuperada|Los saldos guardados|Sin conexión/);
 assert.match(space,/visibleWalletCards\(snapshot\?\.cards\|\|\[\]\)/);
 assert.match(space,/visible.map/);
-assert.match(space,/QRCodeSVG/);
+assert.match(space,/<ExpandableQr/);
 assert.match(space,/window.location.replace\("\/app"\)/);
 assert.match(frame,/cached\)return <CachedCustomerSpace/);
 assert.match(home,/if\(cached\)return <CachedCustomerSpace embedded/);

@@ -118,14 +118,14 @@ export default function JoinPage(){
       {offer.description&&<p className="join-business-description">{offer.description}</p>}
       <p>{programExplanation(offerProgram)}</p>
       {business&&program&&<div className="join-card-preview">
-       <MerchantCard business={business} program={program} milestones={milestones} balance={existingHidden?existingBalance:0} qrValue={publicJoinUrl(params.slug)}/>
+       <MerchantCard business={business} program={program} milestones={milestones} balance={existingHidden?existingBalance:0} expandableQr qrValue={publicJoinUrl(params.slug)}/>
        <small>{existingHidden?"Tu progreso se ha conservado.":"Así será tu tarjeta al comenzar. Cada visita te acercará a tu premio."}</small>
       </div>}
 
      </section>
     </div>
     <aside className="join-detail-side">
-     <section className="join-side-card integrated-address-card"><div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2>
+     <section className="join-side-card integrated-address-card"><div className="integrated-address-heading"><div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2></div>
      {hasLocation&&<div className="join-mini-map"><DirectoryMapView locations={locations.map(l=>({...l,businesses:{name:offer.business_name,category,slug:params.slug,accent_color:offer.accent_color,stamp_icon:offer.stamp_icon,stamp_color:offer.stamp_color},offerText:programPromise(offerProgram)}))} center={[locations[0].lat,locations[0].lng]}/></div>}
       {hasLocation?locations.map(l=><div className="join-address" key={l.id}><strong>{l.name}</strong><span>{l.address}</span><span>{l.city}, {l.country}</span><a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a></div>):<p>Este negocio todavía no ha añadido una dirección pública.</p>}
      </section>

@@ -4,6 +4,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
+import {ScanCodeDialog} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
 import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, Heart} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
@@ -34,7 +35,7 @@ function CustomerBusinessInfo({business,program}:{business:Business;program?:Pro
  const pins=(locations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   <section className="join-side-card integrated-address-card" aria-label="Ubicaciones del negocio">
-   <div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2>
+   <div className="integrated-address-heading"><div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2></div>
   {pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard:true}))} center={[pins[0].lat,pins[0].lng]}/></div>}
    {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:locations===null?<p role="status">Cargando ubicaciones…</p>:locations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:locations.map(l=><div className="join-address" key={l.id}>
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
@@ -79,7 +80,6 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  },[open,membership.id]);
  type HistoryRow={id:string;kind:string;amount_delta:number;created_at:string;reversed:boolean;reward_label:string|null;purchase_cents:number|null};
  const [visits,setVisits]=useState<HistoryRow[]>([]),[historyPage,setHistoryPage]=useState(0),[historyMore,setHistoryMore]=useState(false),[historyError,setHistoryError]=useState(""),[historyLoading,setHistoryLoading]=useState(false);
- const qrCloseRef=useRef<HTMLButtonElement>(null);
  const detailCloseRef=useRef<HTMLButtonElement>(null),previewRef=useRef<HTMLDivElement>(null),merchantRef=useRef<HTMLDivElement>(null);
  const animationRef=useRef<Animation|null>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null),closingRef=useRef(false);
  const [closing,setClosing]=useState(false);
@@ -120,15 +120,6 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
   db().from("reward_vouchers").select("token,reward_label").eq("membership_id",membership.id).eq("status","issued").maybeSingle().then(({data})=>{if(active)setVoucher(data as {token:string;reward_label:string}|null)});
   return()=>{active=false};
  },[open,membership.id,membership.balance,membership.total_earned]);
- useEffect(()=>{
-  if(!expandedQr)return;
-  const previousOverflow=document.body.style.overflow;
-  document.body.style.overflow="hidden";
-  qrCloseRef.current?.focus();
-  const onEscape=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.stopPropagation();setExpandedQr(null)}};
-  window.addEventListener("keydown",onEscape);
-  return()=>{document.body.style.overflow=previousOverflow;window.removeEventListener("keydown",onEscape)};
- },[expandedQr]);
  function finishClose(){
   setExpandedQr(null);setHistoryPage(0);setOpen(false);setClosing(false);onClose?.();
   const target=source();if(target instanceof HTMLElement){const focusTarget=target.matches("button")?target:target.querySelector("button");focusTarget?.focus({preventScroll:true});}
@@ -234,23 +225,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  {consentError&&<div className="alert error">{consentError}</div>}
  <Link className="button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}>Gestionar notificaciones de esta tarjeta</Link>
  </div></div></div>}
- {open&&expandedQr&&<div className="qr-fullscreen-overlay" onMouseDown={()=>setExpandedQr(null)}>
-  <section className={"qr-fullscreen-content"+(pulse&&expandedQr==="card"?" has-live-earned":"")} role="dialog" aria-modal="true"
-   aria-label={expandedQr==="reward"?"QR de canje de "+business.name:"QR de la tarjeta de "+business.name}
-   onMouseDown={e=>e.stopPropagation()}>
-   <button ref={qrCloseRef} type="button" className="qr-fullscreen-close" onClick={()=>setExpandedQr(null)}>
-    <X size={21}/> Cerrar
-   </button>
-   <div className="qr-fullscreen-heading">
-    <span>{expandedQr==="reward"?"TU PREMIO":"TU TARJETA"}</span>
-    <strong>{business.name}</strong>
-   </div>
-   <div className="qr-fullscreen-image">
+ {open&&expandedQr&&<ScanCodeDialog title={business.name} heading={expandedQr==="reward"?"TU PREMIO":"TU TARJETA"} live={!!pulse&&expandedQr==="card"} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
     <QRCodeSVG value={expandedQr==="reward"?rewardQrUrl:qrUrl} size={480} level="M" marginSize={4}/>
-   </div>
-   {expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}
-   <p className="qr-fullscreen-help">Muestra este QR al personal para escanearlo.</p>
-  </section>
- </div>}
+ </ScanCodeDialog>}
  </>;
 }

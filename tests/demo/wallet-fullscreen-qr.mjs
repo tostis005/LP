@@ -16,9 +16,10 @@ assert.match(card,/Guardar imagen con QR/);
 assert.match(card,/onClick=\{\(\)=>setExpandedQr\("card"\)\}/);
 assert.match(card,/onClick=\{\(\)=>setExpandedQr\("reward"\)\}/);
 assert.match(card,/aria-modal="true"/);
-assert.match(card,/qr-fullscreen-image/);
+const scanDialog=src("components/ScanCodeDialog.tsx");
+assert.match(card,/<ScanCodeDialog/);assert.match(scanDialog,/qr-fullscreen-image/);
 assert.match(card,/event.key==="Escape"/);
-assert.match(card,/document.body.style.overflow="hidden"/);
+assert.match(scanDialog,/document.body.style.overflow="hidden"/);
 assert.match(card,/data-card-qr=\{membership.id\}/,"PNG download keeps a discoverable QR");
 assert.match(style,/\.qr-fullscreen-overlay\{position:fixed;inset:0/);
 assert.match(style,/\.qr-fullscreen-image\{[\s\S]*?width:min\(88vw,66dvh,488px\)/);
@@ -53,5 +54,9 @@ assert.match(deck,/transitionTarget=\{\(\)=>transitionTarget\(selected\.id\)\}/)
 console.log("OK: compact card detail and reversible transition from the selected wheel card.");
 
 const personal=src("components/ExternalCardModal.tsx"),customerCss=src("app/customer-app.css");
-assert.match(personal,/animateCardDetail\(preview,from\)/);assert.match(personal,/animateCardDetail\(preview,target,true\)/);assert.match(personal,/customer-card-detail-backdrop/);assert.match(personal,/qr-fullscreen-overlay external-fullscreen-overlay/);assert.match(personal,/onClick=\{\(\)=>setExpanded\(true\)\}/);assert.match(personal,/<ExternalCodeView code=\{card\}/);assert.match(deck,/transitionTarget=\{\(\)=>transitionTarget\(selectedExternal\.id\)\}/);assert.match(deck,/<ExternalCardFace card=\{c\} compact/);assert.match(customerCss,/external-fullscreen-content\.is-linear \.external-fullscreen-image/);
+assert.match(personal,/animateCardDetail\(preview,from\)/);assert.match(personal,/animateCardDetail\(preview,target,true\)/);assert.match(personal,/customer-card-detail-backdrop/);assert.match(personal,/<ScanCodeDialog title=\{card.name\} linear=\{linear\}/);assert.match(personal,/onClick=\{\(\)=>setExpanded\(true\)\}/);assert.match(personal,/<ExternalCodeView code=\{card\}/);assert.match(deck,/transitionTarget=\{\(\)=>transitionTarget\(selectedExternal\.id\)\}/);assert.match(deck,/<ExternalCardFace card=\{c\} compact/);assert.match(customerCss,/external-fullscreen-content\.is-linear \.external-fullscreen-image/);
 console.log("External cards share the reversible transition, card face and enlarged scan view.");
+
+const growth=src("components/GrowthCampaigns.tsx"),stamp=src("components/StampCard.tsx"),join=src("app/unirse/[slug]/page.tsx"),discover=src("app/app/descubrir/page.tsx");
+assert.match(growth,/<ExpandableQr value=\{"kreyvi:coupon:"\+c.entry.token\}/);assert.doesNotMatch(growth,/<QRCodeSVG/);assert.match(scanDialog,/dialog.showModal\(\)/);assert.match(scanDialog,/onKeyDown=\{e=>\{if\(e.key==="Escape"\)/);assert.match(scanDialog,/size=\{480\} level="M" marginSize=\{4\}/);assert.match(stamp,/expandableQr\?<ExpandableQr/);assert.match(discover,/expandableQr qrValue=/);assert.match(join,/expandableQr qrValue=/);assert.match(card,/integrated-address-heading/);assert.match(join,/integrated-address-heading/);assert.match(style,/\.integrated-address-heading\{display:flex;align-items:center/);
+console.log("All customer scan codes share the top-layer fullscreen dialog, and location headings are compact.");

@@ -1,5 +1,6 @@
 "use client";
 import {QRCodeSVG} from "qrcode.react";
+import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {StampGrid,LiveBalanceValue} from "@/components/StampMarks";
 import {cardTitleFont} from "@/lib/card-fonts";
 import {cardBackgroundUrl} from "@/lib/card-images";
@@ -13,9 +14,9 @@ type StampCardProps={
  name:string;color:string;reward:string;total:number;earned:number;
  balanceLabel?:string;milestones?:MilestoneRule[];animateEarned?:boolean;
  icon?:string|null;imageUrl?:string|null;logoUrl?:string|null;logoScale?:number;logoX?:number;logoY?:number;
- backgroundUrl?:string|null;message?:string|null;qrValue?:string;textColor?:string|null;titleFont?:string|null;stampColor?:string|null;locale?:"es"|"en";
+ backgroundUrl?:string|null;message?:string|null;qrValue?:string;expandableQr?:boolean;textColor?:string|null;titleFont?:string|null;stampColor?:string|null;locale?:"es"|"en";
 };
-export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,logoScale=100,logoX=0,logoY=0,backgroundUrl,message,qrValue,textColor,titleFont,stampColor,balanceLabel,locale="es",milestones,animateEarned=false}:StampCardProps){
+export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,logoScale=100,logoX=0,logoY=0,backgroundUrl,message,qrValue,expandableQr=false,textColor,titleFont,stampColor,balanceLabel,locale="es",milestones,animateEarned=false}:StampCardProps){
  const complete=earned>=total;
  return <div className={"stamp-visual-card stamp-visual-rebalanced"+(qrValue?" has-qr":"")+(total>=21?" is-very-dense":total>12?" is-dense":"")}
   style={{backgroundColor:color,color:textColor||"#ffffff",backgroundImage:backgroundUrl?(/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(backgroundUrl)?"linear-gradient(0deg,transparent,transparent)":/^\/brand\/card-designs\/(showcase|gallery)-/.test(backgroundUrl)?"linear-gradient(120deg,rgba(0,0,0,.12),rgba(0,0,0,.06))":"linear-gradient(120deg,rgba(0,0,0,.44),rgba(0,0,0,.20))")+",url("+cardBackgroundUrl(backgroundUrl,1200)+")":undefined}}>
@@ -34,15 +35,15 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
     <img src={BRAND_THEME==="tinta-maiz"?"/brand/kreyv-pegada-tinta-maiz-claro.svg":"/brand/kreyv-pegada-vino-mostaza-claro.svg"} alt={BRAND_NAME} width={62} height={16} style={{display:"block",width:"62px",maxWidth:"100%",height:"auto",objectFit:"contain"}}/>
    </span>
    {/* Compact card preview; the dedicated customer scan view preserves the full four-module quiet zone. */}
-   {qrValue&&<div className="stamp-qr-white" aria-label="Código QR de la tarjeta"><QRCodeSVG value={qrValue} size={240} marginSize={2} level="M"/></div>}
+   {qrValue&&(expandableQr?<ExpandableQr value={qrValue} title={name} compact size={240} margin={2}/>:<div className="stamp-qr-white" aria-label="Código QR de la tarjeta"><QRCodeSVG value={qrValue} size={240} marginSize={2} level="M"/></div>)}
   </div>
  </div>;
 }
 
 /** All business-facing and customer-facing cards use the same saved appearance. */
-export function MerchantCard({business,program,balance,qrValue,milestones,animateEarned=false}:{business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;milestones?:MilestoneRule[];animateEarned?:boolean}){
+export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false}:{business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
  const isStamps=program?.type==="stamps";
  return <StampCard name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
   balanceLabel={isStamps?undefined:units(balance,program?.type,business.currency)} icon={business.stamp_icon} imageUrl={business.stamp_image_url} logoUrl={business.logo_url} logoScale={business.card_logo_scale} logoX={business.card_logo_x} logoY={business.card_logo_y}
-  backgroundUrl={business.card_background} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
+  backgroundUrl={business.card_background} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} expandableQr={expandableQr} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
 }

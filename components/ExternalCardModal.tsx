@@ -6,6 +6,7 @@ import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from
 import {barcodeReader,verifiedExternalCode,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {externalCards} from "@/lib/client/external-cards";
+import {ScanCodeDialog} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration,reducedCardMotion} from "@/lib/client/card-detail-transition";
 export function ExternalCodeView({code}:{code:ExternalCode}){
  const canvas=useRef<HTMLCanvasElement>(null),[failed,setFailed]=useState(false);
@@ -65,7 +66,7 @@ export function ExternalCardFace({card,compact=false}:{card:ExternalCard;compact
 }
 export function ExternalCardDetail({card,user,onClose,onChanged,offline=false,transitionFrom,transitionTarget}:{card:ExternalCard;user:string;onClose:()=>void;onChanged?:(cards:ExternalCard[])=>void;offline?:boolean;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
  const [editing,setEditing]=useState(false),[name,setName]=useState(card.name),[color,setColor]=useState(card.color),[busy,setBusy]=useState(false),[error,setError]=useState(""),[expanded,setExpanded]=useState(false),[closing,setClosing]=useState(false);
- const previewRef=useRef<HTMLDivElement>(null),closeRef=useRef<HTMLButtonElement>(null),fullCloseRef=useRef<HTMLButtonElement>(null),enlargeRef=useRef<HTMLButtonElement>(null);
+ const previewRef=useRef<HTMLDivElement>(null),closeRef=useRef<HTMLButtonElement>(null),enlargeRef=useRef<HTMLButtonElement>(null);
  const animationRef=useRef<Animation|null>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null),closingRef=useRef(false);
  useLayoutEffect(()=>{
   const preview=previewRef.current,from=transitionFrom||transitionTarget?.()?.getBoundingClientRect();
@@ -74,7 +75,6 @@ export function ExternalCardDetail({card,user,onClose,onChanged,offline=false,tr
   return()=>{animationRef.current?.cancel();if(closeTimer.current!==null)clearTimeout(closeTimer.current)};
  },[card.id]);
  useEffect(()=>{const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous}},[]);
- useEffect(()=>{if(expanded)fullCloseRef.current?.focus({preventScroll:true})},[expanded]);
  function closeExpanded(){setExpanded(false);requestAnimationFrame(()=>enlargeRef.current?.focus({preventScroll:true}))}
  function finishClose(){onClose();transitionTarget?.()?.focus({preventScroll:true})}
  function closeCard(){
@@ -101,6 +101,6 @@ export function ExternalCardDetail({card,user,onClose,onChanged,offline=false,tr
  {error&&<p role="alert" className="alert error">{error}</p>}
  {!offline&&(editing?<form className="form-stack" onSubmit={e=>{e.preventDefault();void change("update",{name:name.trim(),color})}}><label>Nombre<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>Guardar cambios</button><button type="button" className="button button-outline" disabled={busy} onClick={()=>{setName(card.name);setColor(card.color);setEditing(false)}}>Cancelar</button></form>:<div className="external-detail-actions"><button type="button" disabled={busy} onClick={()=>{setName(card.name);setColor(card.color);setEditing(true)}}><Pencil size={17}/> Editar tarjeta</button><button type="button" disabled={busy} onClick={()=>{if(confirm("¿Eliminar esta tarjeta personal de Kreyvi?"))void change("delete",{})}}><Trash2 size={17}/> Eliminar tarjeta</button></div>)}
  </div></div></div>
- {expanded&&<div className="qr-fullscreen-overlay external-fullscreen-overlay" onMouseDown={closeExpanded}><section className={"qr-fullscreen-content external-fullscreen-content"+(linear?" is-linear":"")} role="dialog" aria-modal="true" aria-label={"Código de la tarjeta de "+card.name} onMouseDown={e=>e.stopPropagation()}><button ref={fullCloseRef} type="button" className="qr-fullscreen-close" onClick={closeExpanded}><X size={21}/> Cerrar</button><div className="qr-fullscreen-heading"><span>TU TARJETA</span><strong>{card.name}</strong></div><div className="qr-fullscreen-image external-fullscreen-image"><ExternalCodeView code={card}/></div><p className="qr-fullscreen-help">Muestra este código al personal para escanearlo.</p></section></div>}
+ {expanded&&<ScanCodeDialog title={card.name} linear={linear} onClose={closeExpanded}><div className="external-fullscreen-code"><ExternalCodeView code={card}/></div></ScanCodeDialog>}
  </>;
 }

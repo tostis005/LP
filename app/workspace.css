@@ -1250,3 +1250,21 @@
 
 /* Address and map form one surface; keep map interactions inside its card. */
 .integrated-address-card{min-width:0;display:grid;gap:12px}.integrated-address-card .join-mini-map{width:100%;min-width:0;isolation:isolate;border-radius:15px}.integrated-address-card .join-address:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}.integrated-address-card h2{margin:0}.lp-address-map-group{display:grid;gap:8px;min-width:0}.business-location-layout.integrated-location-layout{grid-template-columns:minmax(0,1fr);max-width:980px}.integrated-location-layout .lp-address-picker{margin:0}.integrated-address-card .join-address{overflow-wrap:anywhere}
+
+/* Keep the location icon and heading on one compact row, including public join pages. */
+.integrated-address-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.integrated-address-heading .panel-icon{flex:none;width:42px;height:42px;min-width:42px;margin:0;display:grid;place-items:center}
+.integrated-address-card .integrated-address-heading h2{margin:0;line-height:1.2;text-align:left}
+.scan-code-dialog.qr-fullscreen-overlay{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;border-radius:0;background:#fff;color:#22201f;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+.scan-code-dialog:not([open]){display:none}.scan-code-dialog[open]{display:block}
+.scan-code-dialog::backdrop{background:#fff}
+.shared-qr-enlarge{border:0;background:transparent;color:var(--color-brand);padding:0;cursor:pointer}
+.shared-qr-enlarge .qr-box{margin:0 auto;width:min(200px,100%)}.shared-qr-enlarge .qr-box svg{display:block;max-width:100%;height:auto}
+.stamp-qr-expandable{border:0;cursor:zoom-in;display:grid;place-items:center}
+.stamp-qr-expandable:focus-visible{outline:3px solid #d69a58;outline-offset:3px}
+.scan-code-dialog .external-fullscreen-code{width:100%}
+.scan-code-dialog .external-fullscreen-code .external-code-view{width:100%;box-sizing:border-box;padding:6px;border-radius:0}
+.scan-code-dialog .external-fullscreen-code canvas{display:block;width:100%;height:auto;max-height:60dvh;object-fit:contain}
+.scan-code-dialog .external-fullscreen-content.is-linear .qr-fullscreen-image{width:min(96vw,820px);max-width:100%;aspect-ratio:auto}
+.scan-code-dialog .external-fullscreen-content.is-linear .external-fullscreen-code canvas{max-height:42dvh}
+.scan-code-dialog .external-fullscreen-code small{font-size:clamp(14px,4vw,23px);letter-spacing:.035em;user-select:all}
