@@ -1,11 +1,12 @@
 "use client";
-import {useEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
-import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette} from "lucide-react";
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
+import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette,Maximize2,ArrowUpRight} from "lucide-react";
 import type {IScannerControls} from "@zxing/browser";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
 import {barcodeReader,verifiedExternalCode,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {externalCards} from "@/lib/client/external-cards";
+import {animateCardDetail,cardCloseDuration,reducedCardMotion} from "@/lib/client/card-detail-transition";
 export function ExternalCodeView({code}:{code:ExternalCode}){
  const canvas=useRef<HTMLCanvasElement>(null),[failed,setFailed]=useState(false);
  useEffect(()=>{try{if(canvas.current)renderExternalCode(canvas.current,code);setFailed(false)}catch{setFailed(true)}},[code.format,code.value]);
@@ -59,8 +60,47 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
  {mode==="design"&&code&&<form className="form-stack" onSubmit={e=>{e.preventDefault();void save()}}><div className="external-design-preview" style={{background:color,color:readableCardText(color,"#fff")}}><strong>{name.trim()||"Mi tarjeta"}</strong><small>Tarjeta personal · {externalFormats[code.format]}</small><ExternalCodeView code={code}/></div><label>Nombre del comercio<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Mi supermercado"/></label><label>Color</label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>{busy?"Guardando…":"Guardar tarjeta"}</button><button type="button" className="button button-outline" disabled={busy} onClick={()=>{setCode(null);setMode("choose")}}>Escanear otro código</button></form>}
  </Modal>;
 }
-export function ExternalCardDetail({card,user,onClose,onChanged,offline=false}:{card:ExternalCard;user:string;onClose:()=>void;onChanged?:(cards:ExternalCard[])=>void;offline?:boolean}){
- const [editing,setEditing]=useState(false),[name,setName]=useState(card.name),[color,setColor]=useState(card.color),[busy,setBusy]=useState(false),[error,setError]=useState("");
- async function change(action:"update"|"delete",input:Partial<ExternalCard>){setBusy(true);setError("");try{const result=await externalCards(user,action,{id:card.id,...input});onChanged?.(result.cards);setEditing(false);if(action==="delete")onClose()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- return <Modal title={card.name} onClose={onClose}><div className="external-design-preview" style={{background:editing?color:card.color,color:readableCardText(editing?color:card.color,"#fff")}}><strong><Barcode size={20}/> {editing?name||card.name:card.name}</strong><small>Tarjeta personal · {externalFormats[card.format]}</small><ExternalCodeView code={card}/></div><p className="muted">Muestra este código en caja. El saldo y las recompensas los gestiona el comercio.</p>{error&&<p role="alert" className="alert error">{error}</p>}{!offline&&<>{editing?<form className="form-stack" onSubmit={e=>{e.preventDefault();void change("update",{name:name.trim(),color})}}><label>Nombre<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>Guardar cambios</button></form>:<div className="external-detail-actions"><button type="button" disabled={busy} onClick={()=>void change("update",{customer_favorite:!card.customer_favorite})}><Star size={18} fill={card.customer_favorite?"currentColor":"none"}/> {card.customer_favorite?"Quitar favorita":"Favorita"}</button><button type="button" disabled={busy} onClick={()=>setEditing(true)}><Pencil size={17}/> Editar</button><button type="button" disabled={busy} onClick={()=>{if(confirm("¿Eliminar esta tarjeta personal de Kreyvi?"))void change("delete",{})}}><Trash2 size={17}/> Eliminar</button></div>}</>}</Modal>;
+export function ExternalCardFace({card,compact=false}:{card:ExternalCard;compact?:boolean}){
+ return <><span className="customer-wallet-card-head"><span className="customer-wallet-logo"><Barcode size={22}/></span><strong>{card.name}</strong>{compact&&card.customer_favorite&&<Star size={17} fill="#f2ca7e" color="#f2ca7e"/>}{compact&&<ArrowUpRight size={19}/>}</span><div className="customer-wallet-card-body external-tab-body"><Barcode size={44}/><span>{externalFormats[card.format]}</span></div><span className="customer-wallet-card-foot"><span>Tarjeta personal</span></span>{compact&&<span className="customer-wallet-lower-label"><span className="customer-wallet-logo"><Barcode size={18}/></span><strong>{card.name}</strong><ArrowUpRight size={16}/></span>}</>;
+}
+export function ExternalCardDetail({card,user,onClose,onChanged,offline=false,transitionFrom,transitionTarget}:{card:ExternalCard;user:string;onClose:()=>void;onChanged?:(cards:ExternalCard[])=>void;offline?:boolean;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
+ const [editing,setEditing]=useState(false),[name,setName]=useState(card.name),[color,setColor]=useState(card.color),[busy,setBusy]=useState(false),[error,setError]=useState(""),[expanded,setExpanded]=useState(false),[closing,setClosing]=useState(false);
+ const previewRef=useRef<HTMLDivElement>(null),closeRef=useRef<HTMLButtonElement>(null),fullCloseRef=useRef<HTMLButtonElement>(null),enlargeRef=useRef<HTMLButtonElement>(null);
+ const animationRef=useRef<Animation|null>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null),closingRef=useRef(false);
+ useLayoutEffect(()=>{
+  const preview=previewRef.current,from=transitionFrom||transitionTarget?.()?.getBoundingClientRect();
+  if(preview)animationRef.current=animateCardDetail(preview,from);
+  closeRef.current?.focus({preventScroll:true});
+  return()=>{animationRef.current?.cancel();if(closeTimer.current!==null)clearTimeout(closeTimer.current)};
+ },[card.id]);
+ useEffect(()=>{const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous}},[]);
+ useEffect(()=>{if(expanded)fullCloseRef.current?.focus({preventScroll:true})},[expanded]);
+ function closeExpanded(){setExpanded(false);requestAnimationFrame(()=>enlargeRef.current?.focus({preventScroll:true}))}
+ function finishClose(){onClose();transitionTarget?.()?.focus({preventScroll:true})}
+ function closeCard(){
+  if(closingRef.current||busy)return;
+  if(reducedCardMotion()){finishClose();return}
+  closingRef.current=true;setClosing(true);
+  const preview=previewRef.current,target=transitionTarget?.()?.getBoundingClientRect();
+  const panel=preview?.closest<HTMLElement>(".customer-card-detail-panel");if(panel)panel.scrollTop=0;
+  if(preview){animationRef.current?.cancel();animationRef.current=animateCardDetail(preview,target,true)}
+  closeTimer.current=setTimeout(finishClose,cardCloseDuration);
+ }
+ useEffect(()=>{const onEscape=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(expanded)closeExpanded();else closeCard()}};window.addEventListener("keydown",onEscape);return()=>window.removeEventListener("keydown",onEscape)},[expanded,busy,card.id]);
+ async function change(action:"update"|"delete",input:Partial<ExternalCard>){setBusy(true);setError("");try{const result=await externalCards(user,action,{id:card.id,...input});onChanged?.(result.cards);setEditing(false);if(action==="delete")finishClose()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ const visual=editing?{...card,name:name.trim()||card.name,color}:card;
+ const linear=["ean13","ean8","upca","upce","code128","code39","code93","itf","codabar"].includes(card.format);
+ return <>
+ <div className={"modal-backdrop qr-modal-backdrop customer-card-detail-backdrop"+(closing?" is-closing":"")} onMouseDown={closeCard}>
+ <div className="modal-card qr-modal customer-card-detail-panel external-card-detail-panel" role="dialog" aria-modal={!expanded} aria-label={"Tarjeta y código de "+card.name} onMouseDown={e=>e.stopPropagation()} inert={expanded}>
+ <div className="customer-card-detail-header"><h2>Tu tarjeta</h2><div className="customer-card-header-actions">{!offline&&<button type="button" className={"customer-card-favorite"+(card.customer_favorite?" is-favorite":"")} aria-label={card.customer_favorite?"Quitar de destacadas":"Destacar tarjeta"} aria-pressed={card.customer_favorite} disabled={busy} onClick={()=>void change("update",{customer_favorite:!card.customer_favorite})}><Star size={22} fill={card.customer_favorite?"currentColor":"none"}/></button>}<button ref={closeRef} type="button" className="modal-close" aria-label="Cerrar" disabled={busy} onClick={closeCard}><X size={20}/></button></div></div>
+ <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail"><div className="external-card-face customer-wallet-external" style={{backgroundColor:visual.color,color:readableCardText(visual.color,"#fff")}}><ExternalCardFace card={visual}/></div></div>
+ <div className="customer-card-detail-body">
+ <section className="customer-card-qr-section external-code-section" aria-label="Código personal"><button ref={enlargeRef} type="button" className="qr-enlarge-button" onClick={()=>setExpanded(true)} aria-label={"Ampliar código de "+card.name}><ExternalCodeView code={card}/><span className="qr-enlarge-hint"><Maximize2 size={16}/> Mostrar mi código en caja</span></button></section>
+ <p className="external-detail-note muted">Tarjeta personal · El saldo y las recompensas los gestiona el comercio.</p>
+ {error&&<p role="alert" className="alert error">{error}</p>}
+ {!offline&&(editing?<form className="form-stack" onSubmit={e=>{e.preventDefault();void change("update",{name:name.trim(),color})}}><label>Nombre<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>Guardar cambios</button><button type="button" className="button button-outline" disabled={busy} onClick={()=>{setName(card.name);setColor(card.color);setEditing(false)}}>Cancelar</button></form>:<div className="external-detail-actions"><button type="button" disabled={busy} onClick={()=>{setName(card.name);setColor(card.color);setEditing(true)}}><Pencil size={17}/> Editar tarjeta</button><button type="button" disabled={busy} onClick={()=>{if(confirm("¿Eliminar esta tarjeta personal de Kreyvi?"))void change("delete",{})}}><Trash2 size={17}/> Eliminar tarjeta</button></div>)}
+ </div></div></div>
+ {expanded&&<div className="qr-fullscreen-overlay external-fullscreen-overlay" onMouseDown={closeExpanded}><section className={"qr-fullscreen-content external-fullscreen-content"+(linear?" is-linear":"")} role="dialog" aria-modal="true" aria-label={"Código de la tarjeta de "+card.name} onMouseDown={e=>e.stopPropagation()}><button ref={fullCloseRef} type="button" className="qr-fullscreen-close" onClick={closeExpanded}><X size={21}/> Cerrar</button><div className="qr-fullscreen-heading"><span>TU TARJETA</span><strong>{card.name}</strong></div><div className="qr-fullscreen-image external-fullscreen-image"><ExternalCodeView code={card}/></div><p className="qr-fullscreen-help">Muestra este código al personal para escanearlo.</p></section></div>}
+ </>;
 }

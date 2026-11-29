@@ -42,10 +42,16 @@ assert.match(card,/size=\{480\} level="M" marginSize=\{4\}/,"Full quiet zone in 
 assert.doesNotMatch(card,/className="customer-card-detail-stats"/,"Do not repeat reward, balance and target below the card");
 assert.match(card,/const detailVisual=<MerchantCard[^;]+milestones=/);
 assert.doesNotMatch(card,/const detailVisual=<MerchantCard[^;]+qrValue=/,"Show only one on-screen personal QR");
-assert.match(card,/preview\.animate\(/,"Animate actual card geometry on open and close");
+const motion=src("lib/client/card-detail-transition.ts");
+assert.match(motion,/preview\.animate\(/,"Animate actual card geometry on open and close");
+assert.match(card,/animateCardDetail\(preview,from\)/);
 assert.match(card,/prefers-reduced-motion/);
 assert.match(card,/customer_card_history/);
 const deck=src("components/CustomerCardDeck.tsx");
 assert.match(deck,/setTransitionFrom\(element\.getBoundingClientRect\(\)\)/);
 assert.match(deck,/transitionTarget=\{\(\)=>transitionTarget\(selected\.id\)\}/);
 console.log("OK: compact card detail and reversible transition from the selected wheel card.");
+
+const personal=src("components/ExternalCardModal.tsx"),customerCss=src("app/customer-app.css");
+assert.match(personal,/animateCardDetail\(preview,from\)/);assert.match(personal,/animateCardDetail\(preview,target,true\)/);assert.match(personal,/customer-card-detail-backdrop/);assert.match(personal,/qr-fullscreen-overlay external-fullscreen-overlay/);assert.match(personal,/onClick=\{\(\)=>setExpanded\(true\)\}/);assert.match(personal,/<ExternalCodeView code=\{card\}/);assert.match(deck,/transitionTarget=\{\(\)=>transitionTarget\(selectedExternal\.id\)\}/);assert.match(deck,/<ExternalCardFace card=\{c\} compact/);assert.match(customerCss,/external-fullscreen-content\.is-linear \.external-fullscreen-image/);
+console.log("External cards share the reversible transition, card face and enlarged scan view.");

@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from "react";
-import {ChevronDown,ChevronUp,Gift,ArrowUpRight,Star,Barcode} from "lucide-react";
-import {ExternalCardDetail} from "@/components/ExternalCardModal";
+import {ChevronDown,ChevronUp,Gift,ArrowUpRight,Star} from "lucide-react";
+import {ExternalCardDetail,ExternalCardFace} from "@/components/ExternalCardModal";
 import {externalFormats,type ExternalCard} from "@/lib/external-card-types";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {cardTitleFont} from "@/lib/card-fonts";
@@ -96,14 +96,14 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  function transitionTarget(id:string){return Array.from(stage.current?.querySelectorAll<HTMLButtonElement>("[data-wallet-card]")||[]).find(el=>el.dataset.walletCard===id)||null;}
  const orderKey=items.map(c=>c.id).join(",");
  useLayoutEffect(()=>{cancel();if(count>0){const index=items.findIndex(c=>c.id===openId);update(index>=0?index:0);}else update(0);},[orderKey]);
- useEffect(()=>{if(externalSelected){const i=items.findIndex(c=>c.id===externalSelected);if(i>=0){cancel();update(i);setOpenId(externalSelected);onExternalOpened?.()}}},[externalSelected,orderKey]);
+ useEffect(()=>{if(externalSelected){const i=items.findIndex(c=>c.id===externalSelected);if(i>=0){cancel();setTransitionFrom(undefined);update(i);setOpenId(externalSelected);onExternalOpened?.()}}},[externalSelected,orderKey]);
  const selected=cards.find(c=>c.id===openId),selectedExternal=external.find(c=>c.id===openId);
  return <section className="customer-wallet-deck" aria-label="Mis tarjetas: rueda vertical">
   <div className="customer-wallet-controls"><span aria-live={dragging?"off":"polite"}>{current+1} de {count}</span><div><button type="button" aria-label="Tarjeta anterior" onClick={()=>move(-1)} disabled={count<2}><ChevronUp size={21}/></button><button type="button" aria-label="Siguiente tarjeta" onClick={()=>move(1)} disabled={count<2}><ChevronDown size={21}/></button></div></div>
   <div ref={stage} className={"customer-wallet-stack"+(dragging?" is-dragging":"")+(count===1?" is-single":"")} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>pointerEnd(e)} onPointerCancel={e=>pointerEnd(e,true)} onLostPointerCapture={e=>{if(drag.current?.capture===e.target)pointerEnd(e,true);}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(e.detail!==0&&Date.now()<suppress.current){e.preventDefault();e.stopPropagation();}}} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();move(e.key==="ArrowDown"?1:-1);}}}>
    {wheelSlots(position,count).map(({index,offset})=>{
     const item=items[index],g=wheelTransform(offset,radius);
-    if(item.personal){const c=item.personal;return <button type="button" key={c.id} className={"customer-wallet-tab customer-wallet-external"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:c.color,color:readableCardText(c.color,"#fff"),transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:g.opacity<.05?"none":undefined}} data-wallet-card={c.id} onClick={e=>open(item,e.currentTarget)} tabIndex={index===current?0:-1} aria-label={"Abrir tarjeta personal de "+c.name}><span className="customer-wallet-card-head"><span className="customer-wallet-logo"><Barcode size={22}/></span><strong>{c.name}</strong>{c.customer_favorite&&<Star size={17} fill="#f2ca7e" color="#f2ca7e"/>}<ArrowUpRight size={19}/></span><div className="customer-wallet-card-body external-tab-body"><Barcode size={44}/><span>{externalFormats[c.format]}</span></div><span className="customer-wallet-card-foot"><span>Tarjeta personal</span></span><span className="customer-wallet-lower-label"><span className="customer-wallet-logo"><Barcode size={18}/></span><strong>{c.name}</strong><ArrowUpRight size={16}/></span></button>}
+    if(item.personal){const c=item.personal;return <button type="button" key={c.id} className={"customer-wallet-tab customer-wallet-external"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:c.color,color:readableCardText(c.color,"#fff"),transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:g.opacity<.05?"none":undefined}} data-wallet-card={c.id} onClick={e=>open(item,e.currentTarget)} tabIndex={index===current?0:-1} aria-label={"Abrir tarjeta personal de "+c.name}><ExternalCardFace card={c} compact/></button>}
     const card=item.native!,b=card.businesses,p=program(card),color=b.accent_color||"#5e1a2b",photo=cardBackgroundUrl(b.card_background);
     const text=readableCardText(color,b.card_text_color||"#fff",!!photo&&!/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)),stamps=p?.type==="stamps";
     return <button type="button" key={card.id} className={"customer-wallet-tab"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:color,color:text,backgroundImage:photo?(/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)?"linear-gradient(0deg,transparent,transparent)":/^\/brand\/card-designs\/(showcase|gallery)-/.test(photo)?"linear-gradient(135deg,#0002,#0001)":"linear-gradient(135deg,#0007,#0004)")+",url("+photo+")":undefined,transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:g.opacity<.05?"none":undefined}} data-wallet-card={card.id} onClick={e=>open(item,e.currentTarget)} tabIndex={index===current?0:-1} aria-label={"Abrir tarjeta de "+b.name}>
@@ -114,7 +114,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
     </button>;
    })}
   </div>
-  {selectedExternal&&<ExternalCardDetail key={selectedExternal.id} card={selectedExternal} user={user} onClose={()=>setOpenId(null)} onChanged={onExternalChanged}/>}
+  {selectedExternal&&<ExternalCardDetail key={selectedExternal.id} card={selectedExternal} user={user} onClose={()=>setOpenId(null)} onChanged={onExternalChanged} transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selectedExternal.id)}/>}
   {selected&&<LoyaltyCard key={selected.id} membership={selected} business={selected.businesses} program={program(selected)} offersCount={offerCounts[selected.business_id]||0} milestones={details(selected)} modalOnly autoOpen transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selected.id)} onClose={()=>setOpenId(null)}/>}
  </section>;
 }

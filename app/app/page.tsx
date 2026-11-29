@@ -11,7 +11,6 @@ import {CustomerCardDeck} from "@/components/CustomerCardDeck";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {visibleWalletCards} from "@/lib/customer-card-order";
 import {cardStateChanged,useLiveCardBalances} from "@/lib/client/live-card-balances";
-import "../customer-deck.css";
 import {db} from "@/lib/supabase";
 import type {MilestoneDetails} from "@/lib/milestones";
 import {offlineCards,saveCards} from "@/lib/client/offline";

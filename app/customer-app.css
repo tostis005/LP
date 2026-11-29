@@ -830,3 +830,17 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 .external-cached-card{display:grid;gap:8px;justify-items:center;padding:20px;border-radius:18px;border:0;min-height:125px;width:100%}
 
 .external-color-field{display:grid;gap:9px}.external-color-field .external-colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:6px}.external-color-field .external-colors button{width:32px;height:32px;justify-self:center;box-shadow:0 0 0 1px #0002}.external-custom-color{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;border:1px solid #e4d8d2;border-radius:12px;padding:8px 10px;cursor:pointer}.external-custom-color{width:100%;background:transparent;color:inherit;text-align:left;font:inherit}.external-custom-color>span:first-of-type{flex:1}.external-current-color{flex:none;width:29px;height:29px;border:1px solid #9995;border-radius:8px}.external-color-panel{display:grid;gap:10px;padding:10px;border:1px solid #e4d8d2;border-radius:14px}.external-color-spectrum{position:relative;height:184px;border-radius:9px;border:1px solid #9995;touch-action:none;cursor:crosshair;background:linear-gradient(to bottom,#fff 0%,transparent 50%,#000 100%),linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);isolation:isolate}.external-color-marker{position:absolute;width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1px #222,0 1px 4px #0007;border-radius:50%;pointer-events:none}.external-neutral-colors{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.external-neutral-colors button{height:27px;border:1px solid #9995;border-radius:5px;cursor:pointer;font-weight:700}.external-neutral-colors button[aria-pressed=true]{outline:2px solid var(--color-brand)}.external-color-panel>.button{justify-self:end}
+
+/* External cards use the same card-detail shell, flip-free geometry and scan overlay. */
+.external-card-face{width:100%;min-height:218px;aspect-ratio:1.7;display:flex;flex-direction:column;gap:8px;padding:13px 15px 12px;border:1px solid rgba(255,255,255,.30);border-radius:23px;box-shadow:0 0 0 1px #35132136,0 6px 6px -2px #35132155,0 16px 27px -7px #35132170,inset 0 1px 0 #ffffff28;position:relative;overflow:hidden;background-image:linear-gradient(165deg,#ffffff22,transparent 35%,#00000012);box-sizing:border-box}
+.external-card-face .customer-wallet-card-body{min-height:75px}
+.external-card-detail-panel .external-code-section .external-code-view{width:min(100%,360px);box-sizing:border-box;padding:8px}
+.external-card-detail-panel .external-code-section .external-code-view canvas{max-height:180px}
+.external-detail-note{text-align:center;font-size:12px;margin:8px 0 0}
+.external-fullscreen-content.is-linear{max-width:900px}
+.external-fullscreen-content.is-linear .external-fullscreen-image{width:min(96vw,820px);max-width:100%;padding:0}
+.external-fullscreen-content .external-code-view{width:100%;padding:6px;box-sizing:border-box;border-radius:0}
+.external-fullscreen-content .external-code-view canvas{width:100%;height:auto;max-height:60dvh;object-fit:contain}
+.external-fullscreen-content.is-linear .external-code-view canvas{max-height:42dvh}
+.external-fullscreen-content .external-code-view small{font-size:clamp(14px,4vw,23px);letter-spacing:.035em;user-select:all}
+@media(max-width:600px){.external-card-face{min-height:205px;padding:11px 12px 10px}}

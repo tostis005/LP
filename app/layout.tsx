@@ -8,6 +8,7 @@ import "./brand-kreyv.css";
 import "./offers.css";
 import "./product-polish.css";
 import "./customer-app.css";
+import "./customer-deck.css";
 import "./role-app.css";
 import "./public-pages.css";
 import "./customer-entry.css";

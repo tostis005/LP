@@ -4,6 +4,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
+import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
 import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, Heart} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
 import {programPromise} from "@/lib/program-presentation";
@@ -82,19 +83,12 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  const detailCloseRef=useRef<HTMLButtonElement>(null),previewRef=useRef<HTMLDivElement>(null),merchantRef=useRef<HTMLDivElement>(null);
  const animationRef=useRef<Animation|null>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null),closingRef=useRef(false);
  const [closing,setClosing]=useState(false);
- function cardTransform(from:DOMRect,to:DOMRect){
-  return "translate("+(from.left-to.left)+"px,"+(from.top-to.top)+"px) scale("+(from.width/to.width)+","+(from.height/to.height)+")";
- }
  function source(){return transitionTarget?.()||merchantRef.current;}
  useLayoutEffect(()=>{
   if(!open)return;
   closingRef.current=false;setClosing(false);
   const preview=previewRef.current,from=transitionFrom||source()?.getBoundingClientRect();
-  if(preview&&typeof preview.animate==="function"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-   const to=preview.getBoundingClientRect();
-   const transform=from&&from.width>0&&from.height>0&&to.width>0&&to.height>0?cardTransform(from,to):"translateY(24px) scale(.94)";
-   animationRef.current=preview.animate([{transform,transformOrigin:"top left"},{transform:"none",transformOrigin:"top left"}],{duration:330,easing:"cubic-bezier(.22,.75,.25,1)"});
-  }
+  if(preview)animationRef.current=animateCardDetail(preview,from);
   detailCloseRef.current?.focus({preventScroll:true});
   return()=>{animationRef.current?.cancel();if(closeTimer.current!==null)clearTimeout(closeTimer.current);};
  },[open,membership.id]);
@@ -151,13 +145,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
   const preview=previewRef.current,target=source()?.getBoundingClientRect();
   const panel=preview?.closest<HTMLElement>(".customer-card-detail-panel");
   if(panel)panel.scrollTop=0;
-  if(preview&&typeof preview.animate==="function"){
-   animationRef.current?.cancel();
-   const from=preview.getBoundingClientRect();
-   const transform=target&&target.width>0&&target.height>0&&from.width>0&&from.height>0?cardTransform(target,from):"translateY(24px) scale(.94)";
-   animationRef.current=preview.animate([{transform:"none",transformOrigin:"top left"},{transform,transformOrigin:"top left"}],{duration:240,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
-  }
-  closeTimer.current=setTimeout(finishClose,240);
+  if(preview){animationRef.current?.cancel();animationRef.current=animateCardDetail(preview,target,true);}
+  closeTimer.current=setTimeout(finishClose,cardCloseDuration);
  }
  async function downloadCard(){
   const qr=document.querySelector('[data-card-qr="'+membership.id+'"] svg');
