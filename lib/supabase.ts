@@ -2,7 +2,7 @@
 
 // Ruta histórica de importación; NO utiliza SDK, Auth ni Storage de Supabase.
 // Todas las operaciones pasan por el backend local, que aplica RLS en PostgreSQL.
-export type User={id:string;email?:string;email_verified?:boolean;user_metadata?:{full_name?:string;whatsapp?:string;card_notifications_opt_in?:boolean}};
+export type User={id:string;email?:string;email_verified?:boolean;created_at?:string;user_metadata?:{full_name?:string;whatsapp?:string;card_notifications_opt_in?:boolean}};
 import {clearOfflineAccount} from "@/lib/client/offline";
 import {devicePushSubscription} from "@/lib/client/device-card-qr";
 import {showActionToast} from "@/lib/action-toast";

@@ -108,5 +108,5 @@ export function clearSessionCookie(response:Response) {
   return response;
 }
 export function publicUser(user:Actor) {
-  return {id:user.id,email:user.email,user_metadata:user.user_metadata,email_verified:user.email_verified};
+  return {id:user.id,email:user.email,user_metadata:user.user_metadata,email_verified:user.email_verified,created_at:user.created_at};
 }

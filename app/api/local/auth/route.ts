@@ -61,10 +61,10 @@ export async function POST(request:Request) {
       const pass=await hashPassword(password);
       const originSlug=returnTo?.split("?")[0].split("/").pop()||null;
       const originBusiness=originSlug?(await authPool.query<{id:string|null}>("SELECT public.registration_origin_business($1) AS id",[originSlug])).rows[0]?.id:null;
-      const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,customer_pending_verification:true,registration_origin_business:originBusiness||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
+      const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id,created_at",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,customer_pending_verification:true,registration_origin_business:originBusiness||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
       const session=await createSession(r.rows[0].id);
       after(async()=>{try{await emailToken(r.rows[0].id,"verify",email,returnTo);}catch{console.warn("No se pudo enviar la verificación inicial; disponible reenvío.");}});
-      const user=publicUser({id:r.rows[0].id,email,user_metadata:{full_name:name},email_verified:false});
+      const user=publicUser({id:r.rows[0].id,email,user_metadata:{full_name:name},email_verified:false,created_at:r.rows[0].created_at});
       return setSessionCookie(Response.json({data:{user,session:{access_token:"cookie",user}},error:null},{status:201}),session.token,session.expires);
     }
     if(action==="signInWithPassword") {
@@ -75,7 +75,7 @@ export async function POST(request:Request) {
       // evita que un tercero pueda bloquear a su propietario al probar contraseñas.
       const forwarded=request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
       await rateLimit("login-request-ip-v2:"+hashToken(forwarded).slice(0,24),90,15);
-      const r=await authPool.query("SELECT id,email,password_hash,email_confirmed_at,raw_user_meta_data FROM auth.users WHERE lower(email)=$1",[email]);
+      const r=await authPool.query("SELECT id,email,password_hash,email_confirmed_at,raw_user_meta_data,created_at FROM auth.users WHERE lower(email)=$1",[email]);
       const u=r.rows[0];
       const verified=u?await passwordMatches(password,u.password_hash):false;
       if(!verified){
@@ -84,7 +84,7 @@ export async function POST(request:Request) {
       }
       if(!u.email_confirmed_at&&u.raw_user_meta_data?.customer_pending_verification!==true)throw new ApiError("Confirma tu email antes de iniciar sesión.",403);
       const session=await createSession(u.id,undefined,{passwordHash:u.password_hash,email:u.email});
-      const user=publicUser({id:u.id,email:u.email,user_metadata:u.raw_user_meta_data,email_verified:!!u.email_confirmed_at});
+      const user=publicUser({id:u.id,email:u.email,user_metadata:u.raw_user_meta_data,email_verified:!!u.email_confirmed_at,created_at:u.created_at});
       return setSessionCookie(Response.json({data:{user,session:{access_token:"cookie",user}},error:null}),session.token,session.expires);
     }
     if(action==="resetPasswordForEmail") {

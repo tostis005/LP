@@ -85,3 +85,22 @@ body.kreyvi-wallet-home{padding-bottom:0}
 .customer-hidden-dialog .modal-card{max-height:85dvh;overflow:auto}
 @media(min-width:701px){.workspace-customer.customer-wallet-home .workspace-content{padding-bottom:18px}}
 @media(max-width:340px){.customer-verify-shortcut span{display:none}.customer-home-shortcuts .rewards-shortcut small{white-space:normal}.customer-first-layout .customer-home-top .customer-home-compact h2{font-size:18px}}
+
+/* Fit every stamp row inside the actual space between card header and footer. */
+.customer-wallet-tab{gap:5px;padding-block:11px;min-height:198px}
+.customer-wallet-card-head{padding:5px 8px;gap:8px}
+.customer-wallet-logo{width:32px;height:32px}
+.customer-wallet-card-foot{padding-top:5px;min-height:18px;flex-shrink:0;font-size:11px}
+.customer-wallet-card-foot img{width:56px;padding:3px}
+.customer-wallet-card-body{flex:1 1 0;min-height:0;min-width:0;display:grid;align-items:center;justify-items:center;padding:0 4px;overflow:visible;container-type:size}
+.customer-wallet-card-body .stamp-grid.wallet-fitted-stamps{--wallet-stamp-gap:3px;--wallet-stamp-side:22px;box-sizing:border-box;width:100%;max-width:100%;min-height:0;margin:0;padding:4px 0;gap:var(--wallet-stamp-gap);grid-template-columns:repeat(var(--stamp-columns),var(--wallet-stamp-side));grid-auto-rows:var(--wallet-stamp-side);justify-content:center;align-content:center}
+.customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-dense{--wallet-stamp-side:14px;--wallet-stamp-gap:2px}
+.customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-very-dense{--wallet-stamp-side:11px;--wallet-stamp-gap:2px}
+@supports (height:1cqh){
+ .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps{--wallet-stamp-gap:3px;--wallet-stamp-side:max(0px,min(35px,calc((100cqh - 8px - (var(--stamp-rows) - 1)*var(--wallet-stamp-gap))/var(--stamp-rows)),calc((100cqw - 8px - (var(--stamp-columns) - 1)*var(--wallet-stamp-gap))/var(--stamp-columns))))}
+ .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-dense{--wallet-stamp-side:max(0px,min(26px,calc((100cqh - 8px - (var(--stamp-rows) - 1)*var(--wallet-stamp-gap))/var(--stamp-rows)),calc((100cqw - 8px - (var(--stamp-columns) - 1)*var(--wallet-stamp-gap))/var(--stamp-columns))))}
+ .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-very-dense{--wallet-stamp-side:max(0px,min(20px,calc((100cqh - 8px - (var(--stamp-rows) - 1)*var(--wallet-stamp-gap))/var(--stamp-rows)),calc((100cqw - 8px - (var(--stamp-columns) - 1)*var(--wallet-stamp-gap))/var(--stamp-columns))))}
+}
+.customer-wallet-card-body .wallet-fitted-stamps .stamp-slot{width:var(--wallet-stamp-side);height:var(--wallet-stamp-side);max-width:none;max-height:none;min-width:0;min-height:0;box-sizing:border-box;aspect-ratio:1;border-width:1.5px}
+.customer-wallet-card-body .wallet-fitted-stamps .stamp-slot>svg,.customer-wallet-card-body .wallet-fitted-stamps .stamp-slot>img{max-width:78%;max-height:78%;width:78%;height:78%;object-fit:contain}
+@media(max-width:360px){.customer-wallet-tab{padding:9px 10px;gap:4px}.customer-wallet-card-head{padding:4px 6px}.customer-wallet-logo{width:28px;height:28px}.customer-wallet-card-foot{padding-top:4px}}
