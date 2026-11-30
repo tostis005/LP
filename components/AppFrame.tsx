@@ -68,7 +68,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
     if(!roleCheck.ok){clearOfflineAccount();saved=null;throw Error("No se pudieron comprobar los permisos.");}
     if((await roleCheck.json()).marketing){clearOfflineAccount();if(live){setCached(false);setUser(null);setLoading(true);router.replace("/marketing");}return;}
     if(area==="customer")void syncExistingPushSubscription(auth.data.user.id);
-    if(area!=="staff"||saved?.area!=="staff")try { await db().rpc("claim_invitations"); } catch { /* invitaciones opcionales */ }
+    if(auth.data.user.email_verified!==false&&(area!=="staff"||saved?.area!=="staff"))try { await db().rpc("claim_invitations"); } catch { /* invitaciones opcionales */ }
     const [members,admins]=await Promise.all([
       db().from("business_members").select("business_id,role,active,businesses(id,name,slug,currency)").eq("user_id",auth.data.user.id).eq("active",true),
       db().from("platform_admins").select("user_id").eq("user_id",auth.data.user.id).maybeSingle()

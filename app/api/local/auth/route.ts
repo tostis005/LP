@@ -28,6 +28,13 @@ export async function POST(request:Request) {
       response.headers.append("Set-Cookie","lp_qa_operator=; Path=/api/local/qa-access; HttpOnly; SameSite=Strict;"+secure+" Max-Age=0");
       return response;
     }
+    if(action==="resendVerification") {
+      if(!actor)throw new ApiError("Inicia sesión para continuar.",401);
+      if(actor.email_verified)return Response.json({data:{},error:null});
+      await rateLimit("verify-resend:"+actor.id,3,60);
+      await emailToken(actor.id,"verify",actor.email);
+      return Response.json({data:{},error:null});
+    }
     if(action==="signUp") {
       if(!smtpReady())throw new ApiError("El registro requiere configurar SMTP para confirmar la dirección de correo.",503);
       const email=String(input.email||"").trim().toLowerCase(),password=String(input.password||"");
@@ -47,16 +54,15 @@ export async function POST(request:Request) {
       if(!validateEmail(email)||password.length<10||password.length>128||name.length<2||name.length>120||(whatsapp!==""&&!/^[+][1-9][0-9]{7,14}$/.test(whatsapp)))throw new ApiError("Introduce un email válido, un nombre, apellidos, WhatsApp y una contraseña de al menos 10 caracteres.");
       if(cardNotificationsOptIn&&!whatsapp)throw new ApiError("Añade tu número de WhatsApp con prefijo internacional para activar los tres canales.");
       await rateLimit("signup:"+email,4,60);
+      await rateLimit("signup-ip:"+hashToken(request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown").slice(0,24),25,60);
       const exists=await authPool.query("SELECT id,email_confirmed_at FROM auth.users WHERE lower(email)=$1",[email]);
-      if(exists.rowCount){
-        if(exists.rows[0].email_confirmed_at)throw new ApiError("Este email ya tiene una cuenta. Accede o utiliza la recuperación.",409);
-        await emailToken(exists.rows[0].id,"verify",email,returnTo);
-        return Response.json({data:{user:{id:exists.rows[0].id,email},session:null},error:null});
-      }
+      if(exists.rowCount)throw new ApiError("Este email ya tiene una cuenta. Accede o utiliza la recuperación.",409);
       const pass=await hashPassword(password);
-      const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
-      await emailToken(r.rows[0].id,"verify",email,returnTo);
-      return Response.json({data:{user:{id:r.rows[0].id,email},session:null},error:null},{status:201});
+      const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,customer_pending_verification:true,registration_origin:returnTo?.split("?")[0].split("/").pop()||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
+      const session=await createSession(r.rows[0].id);
+      try{await emailToken(r.rows[0].id,"verify",email,returnTo);}catch{console.warn("No se pudo enviar la verificación inicial; disponible reenvío.");}
+      const user=publicUser({id:r.rows[0].id,email,user_metadata:{full_name:name},email_verified:false});
+      return setSessionCookie(Response.json({data:{user,session:{access_token:"cookie",user}},error:null},{status:201}),session.token,session.expires);
     }
     if(action==="signInWithPassword") {
       const email=String(input.email||"").trim().toLowerCase(),password=String(input.password||"");
@@ -73,9 +79,9 @@ export async function POST(request:Request) {
         await rateLimit("login-fail-v2:"+email,10,15);
         throw new ApiError("Email o contraseña incorrectos.",401);
       }
-      if(!u.email_confirmed_at)throw new ApiError("Confirma tu email antes de iniciar sesión.",403);
+      if(!u.email_confirmed_at&&u.raw_user_meta_data?.customer_pending_verification!==true)throw new ApiError("Confirma tu email antes de iniciar sesión.",403);
       const session=await createSession(u.id);
-      const user=publicUser({id:u.id,email:u.email,user_metadata:u.raw_user_meta_data});
+      const user=publicUser({id:u.id,email:u.email,user_metadata:u.raw_user_meta_data,email_verified:!!u.email_confirmed_at});
       return setSessionCookie(Response.json({data:{user,session:{access_token:"cookie",user}},error:null}),session.token,session.expires);
     }
     if(action==="resetPasswordForEmail") {
@@ -97,9 +103,19 @@ export async function POST(request:Request) {
         if(email!==actor.email) {
           if(!smtpReady())throw new ApiError("Configura SMTP antes de cambiar el email.",503);
           await rateLimit("email:"+actor.id,3,60);
-          await authPool.query("UPDATE auth.users SET email=$1,email_confirmed_at=NULL,updated_at=now() WHERE id=$2",[email,actor.id]);
-          await authPool.query("DELETE FROM auth.sessions WHERE user_id=$1",[actor.id]);
-          await emailToken(actor.id,"verify",email);
+          const c=await authPool.connect();
+          try{
+            await c.query("BEGIN");
+            const locked=(await c.query("SELECT email,email_confirmed_at FROM auth.users WHERE id=$1 FOR UPDATE",[actor.id])).rows[0];
+            if(!locked||locked.email!==actor.email)throw new ApiError("Actualiza tu sesión e inténtalo de nuevo.",409);
+            const pending=!locked.email_confirmed_at&&actor.email_verified===false;
+            await c.query("UPDATE auth.users SET email=$1,email_confirmed_at=NULL,updated_at=now() WHERE id=$2",[email,actor.id]);
+            await c.query("DELETE FROM auth.email_tokens WHERE user_id=$1",[actor.id]);
+            await c.query("DELETE FROM auth.sessions WHERE user_id=$1 AND ($2::boolean=false OR token_hash<>$3)",[actor.id,pending,hashToken(cookieToken(request))]);
+            await c.query("COMMIT");
+          }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+          try{await emailToken(actor.id,"verify",email);}catch{console.warn("No se pudo enviar la verificación del nuevo email.");}
+          actor.email=email;actor.email_verified=false;
         }
       }
       const whatsapp=typeof input.whatsapp==="string"?input.whatsapp.trim():null;

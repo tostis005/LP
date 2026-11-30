@@ -61,6 +61,7 @@ function Discover({account}:{account:Account}){
   [e.businesses?.name,e.businesses?.description,e.name,e.city,e.country,e.address,programByBusiness.get(e.business_id)?.reward_label]
    .join(" ").toLocaleLowerCase().includes(filter.toLocaleLowerCase())
  ).sort((a,b)=>hasLocation?distance(a)-distance(b):a.businesses.name.localeCompare(b.businesses.name,"es")),[entries,category,rewardType,filter,center,hasLocation,programByBusiness]);
+ const newBusinesses=filtered.filter(e=>!myCards[e.business_id]);
  const pins:DirectoryPin[]=filtered.map(e=>({...e,hasCard:Boolean(myCards[e.business_id]),cardId:myCards[e.business_id],offerText:programPromise(programByBusiness.get(e.business_id))}));
  // Una pulsación en un marcador no debe recentrar el mapa y perder la posición del usuario.
  const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:filtered.length?[filtered[0].lat,filtered[0].lng]:TIJUANA,[hasLocation,center,filtered[0]?.lat,filtered[0]?.lng]);
@@ -116,10 +117,10 @@ function Discover({account}:{account:Account}){
     </div>
    </article>}
   </section>
-  <div className="customer-discover-results-heading"><h2>Negocios disponibles</h2><span>{filtered.length} {filtered.length===1?"resultado":"resultados"}</span></div>
+  <div className="customer-discover-results-heading"><h2>Negocios disponibles</h2><span>{newBusinesses.length} {newBusinesses.length===1?"resultado":"resultados"}</span></div>
   <div className="directory-results-grid">
-   {filtered.length===0?<div className="empty-state compact"><Compass size={29}/><h3>Sin resultados</h3><p>Prueba con otro tipo de negocio o elimina algún filtro.</p></div>:
-   filtered.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
+   {newBusinesses.length===0?<div className="empty-state compact"><Compass size={29}/><h3>Sin resultados</h3><p>Prueba con otro tipo de negocio o elimina algún filtro.</p></div>:
+   newBusinesses.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
     <div className="directory-merchant-card"><MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr qrValue={cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>

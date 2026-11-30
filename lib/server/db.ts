@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import pg, { type PoolClient } from "pg";
 import {isAllowedOrigin} from "./origin";
 
-export type Actor = { id: string; email: string; user_metadata: {full_name?:string}; expires_at?: string };
+export type Actor = { id: string; email: string; user_metadata: {full_name?:string}; expires_at?: string; email_verified?: boolean };
 const options = {
   host: process.env.PGHOST || "127.0.0.1",
   port: Number(process.env.PGPORT || 5432),
@@ -24,11 +24,11 @@ export async function actorFromRequest(request:Request):Promise<Actor|null> {
   const token = cookieToken(request);
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const r = await authPool.query(
-    "SELECT u.id,u.email,u.raw_user_meta_data,s.expires_at FROM auth.sessions s JOIN auth.users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.email_confirmed_at IS NOT NULL LIMIT 1",
+    "SELECT u.id,u.email,u.raw_user_meta_data,u.email_confirmed_at,s.expires_at FROM auth.sessions s JOIN auth.users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND (u.email_confirmed_at IS NOT NULL OR u.raw_user_meta_data->>\'customer_pending_verification\'=\'true\') LIMIT 1",
     [hashToken(token)]
   );
   const u=r.rows[0];
-  return u?{id:u.id,email:u.email,user_metadata:u.raw_user_meta_data||{},expires_at:u.expires_at}:null;
+  return u?{id:u.id,email:u.email,user_metadata:u.raw_user_meta_data||{},expires_at:u.expires_at,email_verified:!!u.email_confirmed_at}:null;
 }
 export async function asActor<T>(actor:Actor|null, fn:(client:PoolClient)=>Promise<T>):Promise<T> {
   const client=await apiPool.connect();
@@ -36,6 +36,10 @@ export async function asActor<T>(actor:Actor|null, fn:(client:PoolClient)=>Promi
     await client.query("BEGIN");
     await client.query(actor?"SET LOCAL ROLE authenticated":"SET LOCAL ROLE anon");
     await client.query("SELECT set_config('request.jwt.claim.sub',$1,true), set_config('request.jwt.claim.email',$2,true)",[actor?.id||"",actor?.email||""]);
+    if(actor?.email_verified===false){
+      const privileged=await client.query("SELECT public.is_platform_admin() OR public.crm_is_marketing() OR EXISTS(SELECT 1 FROM public.business_members WHERE user_id=$1 AND active) AS privileged",[actor.id]);
+      if(privileged.rows[0]?.privileged)throw new ApiError("Verifica tu correo para acceder a este perfil.",403);
+    }
     const result=await fn(client);
     await client.query("COMMIT");
     return result;

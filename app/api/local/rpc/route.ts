@@ -10,6 +10,7 @@ export async function POST(request:Request){
   if(body.length>10000)throw new ApiError("Solicitud demasiado larga.",413);
   const input=JSON.parse(body) as {name:string;args:Record<string,unknown>};
   const actor=await actorFromRequest(request);
+  if(input.name==="claim_invitations"&&actor?.email_verified===false)throw new ApiError("Verifica tu correo antes de aceptar invitaciones de personal.",403);
   if(input.name==="staff_sync_award"&&!actor)throw new ApiError("Vuelve a iniciar sesión para sincronizar las compras pendientes.",401);
   const args={...(input.args||{})};
   const rawToken=typeof args.p_token==="string"?args.p_token:"";
