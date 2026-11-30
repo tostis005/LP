@@ -18,7 +18,7 @@ assert.doesNotMatch(form,/Guardar borrador/);
 assert.doesNotMatch(form,/Quedará pendiente de facturar/);
 assert.match(form,/Precio total de la campaña/);
 assert.match(form,/PRECIO TOTAL DE LA CAMPAÑA/);
-assert.match(form,/action:"create_send"/);
+assert.match(form,/action:saveOnly\?"create":"create_send"/);
 assert.match(form,/await deliver\(created.id,created.campaigns\)/);
 assert.match(route,/input.action==="create_send"/);
 assert.match(route,/public.confirm_offer_campaign/);
@@ -27,7 +27,7 @@ assert.match(migration,/v_until<CURRENT_DATE/);
 assert.doesNotMatch(migration,/v_from>CURRENT_DATE/);
 assert.match(login,/setLoginTarget\(candidate\)/);
 assert.match(frame,/acceder\?next=/);
-assert.match(sender,/url:item.offer_id\?"\/app\/novedades\/"/);
+assert.match(sender,/item.offer_id\?"\/app\/novedades\/"/);assert.match(sender,/item.reward_token\?"\/app\/premios\?premio="/);
 
 const listeners={};
 const events=[];
@@ -77,3 +77,5 @@ console.log("OK: dos tipos, envío en una confirmación, precio limpio, logo And
 const invalidations=[];worker.clients.matchAll=async()=>[{postMessage:data=>invalidations.push(data)}];
 listeners.push({data:{json:()=>({title:"Sellos",body:"Nuevo saldo",url:"/app?card="+id})},waitUntil(task){display=task}});
 await display;assert.equal(invalidations.length,1);assert.equal(invalidations[0].type,"KREYVI_CARD_CHANGED");assert.deepEqual(Object.keys(invalidations[0]),["type"],"Push only invalidates, never supplies trusted customer data.");
+
+assert.match(form,/<CampaignAudienceBuilder/);assert.match(form,/Guardar para más adelante/);assert.match(form,/audience_hash/);assert.match(route,/public.save_offer_audience/);
