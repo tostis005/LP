@@ -70,3 +70,5 @@ assert.ok(composer.indexOf("<CampaignAudienceBuilder")<composer.indexOf('aria-la
 assert.ok(composer.lastIndexOf("</CampaignSection>")<composer.indexOf('className="kreyv-price-summary"'));
 assert.match(read("app/offers.css"),/\.kreyv-campaign-section\[open\] .kreyv-section-chevron/);
 console.log("OK: four consistently styled, independently collapsible campaign sections and separate price.");
+
+assert.match(form,/const creating=showEditor;/);assert.match(form,/action:detailId\?"edit"/);assert.match(form,/Eliminar campaña/);assert.match(getOffer,/public.archive_manual_offer/);assert.match(getOffer,/public.edit_manual_offer/);

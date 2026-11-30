@@ -17,7 +17,7 @@ type Rate={recipients:number;unit_price_cents:number|null;total_cents:number|nul
 type Price=AudiencePrice;
 type Campaign={id:string;channel:Channel;status:string;recipient_count:number;sent_count:number;failed_count:number};
 type Offer={id:string;title:string;preview:string;image_url:string|null;kind:StoredKind;valid_from:string|null;valid_until:string|null;
- created_at:string;details?:string;delivered?:number;growth_kind?:string|null;campaigns:Campaign[];confirmed_cents:number|string;confirmed_currency:string|null;
+ created_at:string;details?:string;terms?:string;delivered?:number;growth_kind?:string|null;incentive?:(Incentive&{has_history?:boolean;legacy_link?:boolean})|null;campaigns:Campaign[];confirmed_cents:number|string;confirmed_currency:string|null;
  charged_channels:number};
 type SendState={campaigns:Campaign[];confirmed:boolean;total_cents:number;currency:string};
 const channels:[Channel,string][]=[["email","Correo electrónico"],["whatsapp","WhatsApp"],["push","Notificación push"]];
@@ -52,12 +52,15 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const [selected,setSelected]=useState<Channel[]>([]);
  const [pricing,setPricing]=useState<Price|null>(null),[priceLoading,setPriceLoading]=useState(true);
  const [audience,setAudience]=useState<AudienceConfig>(emptyAudience),[pricingKey,setPricingKey]=useState(""),[priceError,setPriceError]=useState("");
- const [draftAudience,setDraftAudience]=useState<{id:string;config:AudienceConfig;price:Price|null;priceKey:string;channels:Channel[]}|null>(null),[draftLoading,setDraftLoading]=useState(false),[draftError,setDraftError]=useState("");
- const quoteVersion=useRef(0),draftVersion=useRef(0);
+ const quoteVersion=useRef(0),detailVersion=useRef(0);
  const detail=offers.find(o=>o.id===detailId);
- const creating=showEditor&&!detailId;
+ const creating=showEditor;
+ const legacyLink=!!detail&&!!detail.incentive?.legacy_link&&(detail.growth_kind==="follow"||detail.growth_kind==="review");
+ const locked=!!detail&&(Number(detail.charged_channels||0)>0||(!legacyLink&&(Number(detail.delivered||0)>0||!!detail.incentive?.has_history))||detail.campaigns.some(c=>c.status!=="draft"));
+ const pending=!!detail?.campaigns.some(isPending);
  const audienceKey=JSON.stringify(audience),quoteCurrent=pricingKey===audienceKey&&!priceLoading&&!priceError;
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [savedImage,setSavedImage]=useState<string|null>(null),[detailLoading,setDetailLoading]=useState(false);
  const imageRef=useRef<HTMLInputElement>(null);
  const refresh=useCallback(async()=>{
   const r=await request("/api/local/offers?business="+encodeURIComponent(businessId));
@@ -78,7 +81,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   finally{if(publish&&version===quoteVersion.current)setPriceLoading(false);}
  },[businessId]);
  useEffect(()=>{
-  let alive=true;setOffers([]);setDetailId(null);onEditorChange(false);setError("");setPricing(null);setAudience(emptyAudience());setDraftAudience(null);setPricingKey("");
+  let alive=true;setOffers([]);setDetailId(null);onEditorChange(false);setError("");setPricing(null);setAudience(emptyAudience());setPricingKey("");
   void Promise.all([refresh(),loadPricing(emptyAudience())]).then(([,p])=>{
    if(alive){
     const available=channels.filter(([ch])=>p.channels[ch].enabled);
@@ -87,31 +90,14 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     setSelected(next);setAudience({...emptyAudience(),channels:next});
    }
   }).catch(e=>{if(alive)setError((e as Error).message)});
-  return()=>{alive=false;quoteVersion.current++;draftVersion.current++;};
+  return()=>{alive=false;quoteVersion.current++;detailVersion.current++;};
  },[refresh,loadPricing,onEditorChange]);
  useEffect(()=>{
-  if(!creating)return;
+  if(!creating||detailLoading||locked)return;
   setPriceLoading(true);setPriceError("");quoteVersion.current++;
   const timer=window.setTimeout(()=>void loadPricing(JSON.parse(audienceKey)).catch(()=>{}),280);
   return()=>{window.clearTimeout(timer);quoteVersion.current++;};
- },[audienceKey,creating,loadPricing]);
- const draftKey=draftAudience?JSON.stringify(draftAudience.config):"";
- const draftId=draftAudience?.id;
- useEffect(()=>{
-  if(!draftId)return;setDraftLoading(true);setDraftError("");const version=++draftVersion.current;
-  const timer=window.setTimeout(()=>{void loadPricing(JSON.parse(draftKey),undefined,false).then(price=>{if(version===draftVersion.current)setDraftAudience(old=>old&&old.id===draftId?{...old,price,priceKey:draftKey}:old)}).catch(e=>{if(version===draftVersion.current)setDraftError((e as Error).message)}).finally(()=>{if(version===draftVersion.current)setDraftLoading(false)})},280);
-  return()=>{clearTimeout(timer);draftVersion.current++;};
- },[draftId,draftKey,loadPricing]);
- async function openDraft(offer:Offer){
-  setError("");setDraftLoading(true);setDraftError("");
-  try{const price=await loadPricing(null,offer.id,false);const chs=offer.campaigns.length?offer.campaigns.map(c=>c.channel):selected;const config={...price.config,channels:chs};setDraftAudience({id:offer.id,config,price:null,priceKey:"",channels:chs});}
-  catch(e){setError((e as Error).message)}finally{setDraftLoading(false)}
- }
- async function saveDraftAudience(){
-  if(!draftAudience||draftLoading||!draftAudience.price||draftAudience.priceKey!==draftKey)return;setBusy(true);setDraftError("");
-  try{await post("/api/local/offers",{action:"save_audience",offer_id:draftAudience.id,audience:draftAudience.config});setDraftAudience(null);setNotice("Audiencia guardada. Puedes enviarla cuando quieras.");}
-  catch(e){setDraftError((e as Error).message)}finally{setBusy(false)}
- }
+ },[audienceKey,creating,detailLoading,locked,loadPricing]);
  function toggle(channel:Channel){
   const next=selected.includes(channel)?selected.filter(c=>c!==channel):[...selected,channel];
   setSelected(next);setAudience(old=>({...old,channels:next}));
@@ -154,13 +140,21 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   }
   await refresh();
  }
- function closeDetail(){setDetailId(null);setDraftAudience(null);setError("");setNotice("");onEditorChange(false);}
- function openDetail(offer:Offer){setDetailId(offer.id);setDraftAudience(null);setError("");setNotice("");onEditorChange(true);}
- function canRemove(offer:Offer){return Number(offer.charged_channels||0)===0&&Number(offer.delivered||0)===0&&(offer.campaigns||[]).every(c=>c.status==="draft");}
+ function resetContent(){setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");setContentKind("offer");setIncentive(null);setSavedImage(null);setAudience({...emptyAudience(),channels:selected});if(imageRef.current)imageRef.current.value="";}
+ function closeDetail(){detailVersion.current++;setDetailLoading(false);setPriceLoading(false);setDetailId(null);resetContent();setError("");setNotice("");onEditorChange(false);}
+ async function openDetail(offer:Offer){
+  const version=++detailVersion.current;setDetailId(offer.id);setError("");setNotice("");setDetailLoading(true);
+  setTitle(offer.title);setPreview(offer.campaigns.length?offer.preview:offer.incentive?.action_message?.slice(0,120)||offer.preview);setDetails(offer.campaigns.length?offer.details||offer.preview:offer.incentive?.action_message||offer.details||offer.preview);setTerms(offer.terms||"");setValidFrom(offer.valid_from||"");setValidUntil(offer.valid_until||"");setSavedImage(offer.image_url);
+  const k=(offer.growth_kind|| (offer.kind==="offer"?"offer":"notice")) as ContentKind;
+  setContentKind(k);setKind(k==="notice"||k==="review"||k==="follow"?"notice":"offer");setIncentive(offer.incentive?{...defaultIncentive(offer.incentive.kind),...offer.incentive}:null);
+  onEditorChange(true);
+  try{const price=await loadPricing(null,offer.id,false);if(version!==detailVersion.current)return;const chs=offer.campaigns.length?offer.campaigns.map(c=>c.channel):price.config.channels?.length?price.config.channels:selected;const config={...price.config,channels:chs};setSelected(chs);setAudience(config);setPricing(price);setPricingKey(JSON.stringify(config));}
+  catch(e){if(version===detailVersion.current){setError((e as Error).message);setPricing(null);}}finally{if(version===detailVersion.current){setDetailLoading(false);setPriceLoading(false);}}
+ }
  async function removeDraft(offer:Offer){
-  if(!canRemove(offer)||!window.confirm("¿Eliminar este borrador? No se enviará ningún mensaje. Los importes registrados no se modifican."))return;
+  if(!window.confirm(locked?"¿Eliminar esta campaña de la lista? Los mensajes enviados, premios emitidos y cargos se conservan.":"¿Eliminar este borrador? No se enviará ningún mensaje."))return;
   setBusy(true);setError("");
-  try{await post("/api/local/offers",{action:"archive_draft",business_id:businessId,offer_id:offer.id});await refresh();closeDetail();setNotice("Borrador eliminado.");onCreated();}
+  try{await post("/api/local/offers",{action:"archive_campaign",business_id:businessId,offer_id:offer.id});await refresh();closeDetail();setNotice("Campaña eliminada.");onCreated();}
   catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
  async function sendOffer(offer:Offer){
@@ -194,7 +188,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  }
  async function create(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
-  if(busy)return;
+  if(busy||locked||detailLoading)return;
   const saveOnly=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="save";
   if(!selected.length){setError("Selecciona al menos un canal.");return;}
   if(!saveOnly&&(!pricing||!quoteCurrent)){setError("Actualiza la audiencia antes de enviar.");return;}
@@ -206,11 +200,11 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     money(Number(r.unit_price_cents),r.currency)+" = "+money(Number(r.total_cents),r.currency);
   });
   // El borrador no tiene cargos ni envíos; la confirmación sigue siendo atómica.
-  if(!saveOnly&&!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
+  if(!detailId&&!saveOnly&&!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
    "\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,currency)))return;
   setBusy(true);
   try{
-   let image="";
+   let image=savedImage||"";
    const photo=imageRef.current?.files?.[0];
    if(photo){
     if(photo.size>5*1024*1024||!["image/png","image/jpeg","image/webp"].includes(photo.type))
@@ -223,14 +217,15 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    }
    // Alta y confirmación del precio en una transacción: no requiere pulsar enviar otra vez.
    const created=await post("/api/local/offers",{
-    action:saveOnly?"create":"create_send",business_id:businessId,title:title.trim(),preview:preview.trim(),
+    action:detailId?"edit":saveOnly?"create":"create_send",offer_id:detailId||undefined,business_id:businessId,title:title.trim(),preview:preview.trim(),
     details:details.trim(),terms:kind==="offer"?terms.trim():"",kind,
     valid_from:kind==="offer"?validFrom||null:null,
     valid_until:kind==="offer"?validUntil||null:null,
     image_url:image||null,channels:selected,audience,expected_total_cents:saveOnly?undefined:amount,audience_hash:saveOnly?undefined:pricing?.hash,incentive:incentivePayload(incentive)
    }) as {id?:string;campaigns?:Campaign[]};
-   if(!created.id||(!saveOnly&&!created.campaigns))throw new Error("No se pudo guardar o iniciar el envío.");
-   setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");setContentKind("offer");
+   if(!created.id||(!detailId&&!saveOnly&&!created.campaigns))throw new Error("No se pudo guardar o iniciar el envío.");
+   if(detailId){setSavedImage(image||null);if(imageRef.current)imageRef.current.value="";const updated=(await refresh()).find(o=>o.id===detailId);if(!updated)throw new Error("No se pudo recuperar la campaña guardada.");if(!saveOnly){await sendOffer(updated);}else{setNotice("Cambios guardados.");}onCreated();return;}
+   setSavedImage(null);setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");setContentKind("offer");
    if(imageRef.current)imageRef.current.value="";
    onEditorChange(false);setAudience({...emptyAudience(),channels:selected});
    onCreated();
@@ -239,18 +234,22 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   finally{setBusy(false)}
  }
  return <section className="panel-card kreyv-offers-panel">
-  {detailId?<div className="campaign-page-header"><div><button type="button" className="campaign-editor-back" disabled={busy} onClick={closeDetail}>← Todas las campañas</button><h2>{detail?.title||"Detalle de campaña"}</h2><p>Consulta el contenido, los destinatarios y el estado del envío.</p></div></div>:creating?<div className="campaign-page-header"><div><button type="button" className="campaign-editor-back" disabled={busy} onClick={()=>{onEditorChange(false);setError("");setNotice("")}}>← Todas las campañas</button><h2>Nueva campaña</h2><p>Selecciona el tipo, el mensaje y los clientes de este establecimiento.</p></div></div>:<>
+  {detailId?<div className="campaign-page-header"><div><button type="button" className="campaign-editor-back" disabled={busy} onClick={closeDetail}>← Todas las campañas</button><h2>{locked?"Detalle de campaña":"Editar campaña"}</h2><p>{locked?"Historial del envío y contenido original.":"Edita los datos de esta campaña."}</p></div></div>:creating?<div className="campaign-page-header"><div><button type="button" className="campaign-editor-back" disabled={busy} onClick={closeDetail}>← Todas las campañas</button><h2>Nueva campaña</h2><p>Selecciona el tipo, el mensaje y los clientes de este establecimiento.</p></div></div>:<>
   <div className="content-heading"><div><h3>Campañas puntuales</h3>
    <p>Crea un mensaje y elige cómo lo reciben tus clientes.</p></div>
-   <button type="button" className="button button-dark button-sm" disabled={busy||priceLoading} onClick={()=>{onEditorChange(true);setError("");setNotice("");setDraftAudience(null)}}>
+   <button type="button" className="button button-dark button-sm" disabled={busy||priceLoading} onClick={()=>{resetContent();onEditorChange(true);setError("");setNotice("");}}>
     Crear campaña <Plus size={16}/></button>
   </div>
   <CampaignMonthlyBudget business={businessId} refreshKey={offers.map(o=>o.confirmed_cents).join(",")} onChanged={()=>void loadPricing(audience).catch(()=>{})}/>
   </>}
   {creating&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create} onInvalidCapture={e=>{if(e.target instanceof HTMLElement)e.target.closest("details.kreyv-campaign-section")?.setAttribute("open","");}}>
+   {legacyLink&&!locked&&<p className="muted">Invitación existente: conserva su historial. Puedes cambiar el enlace, mensaje y canales de envío.</p>}
+   {locked&&<p className="muted">Esta campaña ya tiene actividad registrada. Puedes consultarla o eliminarla sin modificar el historial de envíos, premios ni facturación.</p>}
+   {detailLoading&&<p role="status">Cargando campaña…</p>}
+   <fieldset className="kreyv-campaign-fields" disabled={busy||locked||detailLoading}>
    <CampaignSection step="01" title="¿Qué quieres comunicar?" description="Define el tipo de campaña, su mensaje y la imagen.">
    <label>Tipo de campaña
-    <select className="kreyv-campaign-kind" value={contentKind} onChange={e=>{const k=e.target.value as ContentKind;setContentKind(k);setKind(k==="notice"||k==="review"||k==="follow"?"notice":"offer");const next=k==="notice"||k==="offer"?null:defaultIncentive(k);setIncentive(next);if(next?.action_message){setTitle(contentKinds.find(x=>x[0]===k)?.[1]||"");setPreview(next.action_message.slice(0,120));setDetails(next.action_message)}}}>{contentKinds.map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>
+    <select className="kreyv-campaign-kind" disabled={legacyLink} value={contentKind} onChange={e=>{const k=e.target.value as ContentKind;setContentKind(k);setKind(k==="notice"||k==="review"||k==="follow"?"notice":"offer");const next=k==="notice"||k==="offer"?null:defaultIncentive(k);setIncentive(next);if(next?.action_message){setTitle(contentKinds.find(x=>x[0]===k)?.[1]||"");setPreview(next.action_message.slice(0,120));setDetails(next.action_message)}}}>{contentKinds.map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>
    </label>
    <label>Título <small>({title.length}/50)</small>
     <input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)}
@@ -262,6 +261,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     <textarea required minLength={3} maxLength={6000} rows={6} value={details} onChange={e=>setDetails(e.target.value)}
      placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></label>
    {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
+   {savedImage&&<div className="kreyv-existing-image"><img src={offerImageUrl(savedImage,480)} alt="Imagen de la campaña"/>{!locked&&<button type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);if(imageRef.current)imageRef.current.value=""}}>Quitar imagen</button>}</div>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
    </CampaignSection>
@@ -276,7 +276,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    </>:<p className="muted">Este tipo de campaña no necesita fechas de vigencia. El mensaje se envía al confirmar.</p>}
    </CampaignSection>
    <CampaignSection step="03" title="Audiencia" description="Elige los clientes de este negocio que quieres alcanzar.">
-   <CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy}/>
+   {locked?<p className="muted">Destinatarios registrados: {detail?.campaigns.map(c=>channels.find(x=>x[0]===c.channel)?.[1]+": "+c.recipient_count).join(" · ")||"Sin envíos registrados"}.</p>:<CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy||detailLoading}/>}
    </CampaignSection>
    <CampaignSection step="04" title="Canales de envío" description="Elige cómo recibirán el mensaje. La audiencia y el precio se actualizan automáticamente.">
    <fieldset className="kreyv-offer-channels" aria-label="Canales de envío">
@@ -287,11 +287,11 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
        onChange={()=>toggle(ch)}/>
       <span className="kreyv-priced-channel-name">{ch==="push"?<BellRing size={18}/>:ch==="email"?<Mail size={18}/>:<Users size={18}/>}
        <strong>{name}</strong>
-       <small>{r?.unit_price_cents==null?"Tarifa no configurada":money(r.unit_price_cents,r.currency)+" por envío"}</small>
-       {quoteCurrent&&pricing?.base_channels&&<small>{pricing.base_channels[ch]} clientes habilitados en el negocio</small>}
+       <small>{locked?selected.includes(ch)?"Canal registrado":"No utilizado":r?.unit_price_cents==null?"Tarifa no configurada":money(r.unit_price_cents,r.currency)+" por envío"}</small>
+       {!locked&&quoteCurrent&&pricing?.base_channels&&<small>{pricing.base_channels[ch]} clientes habilitados en el negocio</small>}
       </span>
       <span className="kreyv-priced-channel-cost">
-       {!quoteCurrent?"Actualizando…":r?<>
+       {locked?detail?.campaigns.filter(c=>c.channel===ch).map(c=><span key={c.id}>{c.sent_count} aceptados · {c.status==="draft"?"Borrador":isPending(c)?"En proceso":c.status==="sent"?"Enviada":c.status==="partial"?"Parcial":"Fallida"}</span>):!quoteCurrent?"Actualizando…":r?<>
         <b>{r.recipients} × {r.unit_price_cents!==null?money(r.unit_price_cents,r.currency):"—"}</b>
         <strong>{r.total_cents!==null?money(r.total_cents,r.currency):"—"}</strong>
         {!enabled&&<small>{!r.enabled?"Canal no disponible":r.recipients===0?"Sin destinatarios":""}</small>}
@@ -301,30 +301,32 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     })}
    </fieldset>
    </CampaignSection>
+   </fieldset>
    <div className="kreyv-price-summary"><div><span>Precio total de la campaña</span>
-    <strong>{quoteCurrent?money(selectedTotal,currency):"Calculando…"}</strong></div>
-    <button className="button button-outline button-sm" type="button" disabled={busy||priceLoading}
-     onClick={()=>void loadPricing(audience).catch(e=>setError((e as Error).message))}><RefreshCcw size={15}/>Actualizar destinatarios</button>
+    <strong>{locked&&detail?Number(detail.charged_channels)>0?money(Number(detail.confirmed_cents),detail.confirmed_currency||currency):"Sin cargo confirmado":quoteCurrent?money(selectedTotal,currency):"Calculando…"}</strong></div>
+    {!locked&&<button className="button button-outline button-sm" type="button" disabled={busy||priceLoading||detailLoading}
+     onClick={()=>void loadPricing(audience).catch(e=>setError((e as Error).message))}><RefreshCcw size={15}/>Actualizar destinatarios</button>}
    </div>
-   {quoteCurrent&&overMonthly&&<p role="status" className="audience-over">El importe supera el presupuesto mensual disponible.</p>}
-   <div className="kreyv-campaign-actions">
-    <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||!selected.length}>Guardar para más adelante</button>
-    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||!quoteCurrent||overBudget||overMonthly||!pricing||
+   {!locked&&quoteCurrent&&overMonthly&&<p role="status" className="audience-over">El importe supera el presupuesto mensual disponible.</p>}
+   <div className="kreyv-campaign-actions kreyv-management-actions">
+    {detail&&<button type="button" className="button button-outline campaign-delete-action" disabled={busy||detailLoading||pending} onClick={()=>void removeDraft(detail)}>{locked?"Eliminar campaña":"Eliminar borrador"}</button>}
+    {locked&&!pending&&detail&&<button type="button" className="button button-outline" disabled={busy||detailLoading} onClick={()=>{setDetailId(null);setNotice("Copia editable. No se ha enviado ni guardado todavía.");setError("");setPriceLoading(false);}}>Duplicar para editar</button>}
+    {pending&&detail&&<button type="button" className="button button-dark" disabled={busy} onClick={()=>void sendOffer(detail)}>Continuar envío</button>}
+    {!locked&&<><button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||detailLoading||!selected.length}>{detailId?"Guardar cambios":"Guardar para más adelante"}</button>
+    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||detailLoading||!quoteCurrent||overBudget||overMonthly||!pricing||
      !selected.length||selected.some(ch=>!readyPrice(pricing?.channels[ch]))||
      title.trim().length<3||preview.trim().length<3||details.trim().length<3}>
      {busy?"Enviando campaña…":"Confirmar y enviar"} <ArrowUpRight size={16}/>
-    </button>
+    </button></>}
    </div>
   </form>}
   {error&&<div className="alert error" role="alert">{error}</div>}
   {notice&&<div className="alert success" role="status"><Check size={17}/>{notice}</div>}
   {!creating&&!!offers.length&&<div className="kreyv-offers-list">
-   {offers.filter(o=>!detailId||o.id===detailId).map(offer=>{
+   {offers.map(offer=>{
     const confirmed=Number(offer.charged_channels||0)>0;
     const pending=(offer.campaigns||[]).some(isPending);
     const done=(offer.campaigns||[]).length>0&&(offer.campaigns||[]).every(c=>["sent","partial","failed"].includes(c.status));
-    const chs=(offer.campaigns||[]).map(c=>c.channel);
-    const editing=draftAudience?.id===offer.id;
     return <article className="kreyv-offer-campaign" key={offer.id}>
      <div className="kreyv-offer-heading">{offer.image_url&&<img src={offerImageUrl(offer.image_url,480)} alt="" loading="lazy" decoding="async"/>}
       <div><strong>{offer.title}</strong><p>{offer.preview}</p>
@@ -333,24 +335,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
       <span key={c.id}>{channels.find(x=>x[0]===c.channel)?.[1]} ·
        {c.status==="draft"?" Borrador":isPending(c)?" Enviando":c.status==="sent"?" Enviada":c.status==="partial"?" Parcial":" Fallida"}
        {c.status!=="draft"?" ("+Number(c.sent_count)+" aceptados)":""}</span>)}</div>
-     {!detailId&&<div className="kreyv-offer-campaign-bottom"><span className="campaign-status">{done?"Finalizada":pending?"En proceso":confirmed?"Confirmada":"Borrador"}</span><button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>openDetail(offer)}>Ver campaña <ArrowUpRight size={15}/></button></div>}
-     {detailId&&<><p style={{whiteSpace:"pre-wrap"}}>{offer.details}</p>
-     {!chs.length&&<fieldset className="kreyv-offer-channels"><legend>Canales para enviar esta campaña</legend>{channels.map(([ch,label])=><label key={ch}><input type="checkbox" checked={selected.includes(ch)} disabled={busy||(!selected.includes(ch)&&!pricing?.channels[ch]?.enabled)} onChange={()=>toggle(ch)}/>{label}</label>)}</fieldset>}
-     <div className="kreyv-offer-campaign-bottom"><div>
-      <small>{confirmed?"Precio total confirmado":"Presupuesto del envío"}</small>
-      <strong>{confirmed?money(Number(offer.confirmed_cents),offer.confirmed_currency||currency):"Se calcula al confirmar"}</strong>
-     </div>
-     {!confirmed&&!done&&!pending&&<button className="button button-outline button-sm" type="button" disabled={busy||draftLoading} onClick={()=>editing?setDraftAudience(null):void openDraft(offer)}>{editing?"Cerrar audiencia":"Editar audiencia"}</button>}
-     {!done&&<button className="button button-dark button-sm" type="button" disabled={busy||draftLoading||editing||(!chs.length&&!selected.length)}
-      onClick={()=>void sendOffer(offer)}>{busy?"Enviando…":confirmed&&pending?"Continuar envío":"Confirmar y enviar"} <ArrowUpRight size={15}/></button>}
-     {done&&<span className="campaign-status campaign-status-sent">Envío finalizado</span>}
-     {canRemove(offer)&&<button type="button" className="button button-outline button-sm" disabled={busy||draftLoading} onClick={()=>void removeDraft(offer)}>Eliminar borrador</button>}
-     </div>
-     {editing&&draftAudience&&<div className="audience-draft-editor">
-      <CampaignAudienceBuilder value={draftAudience.config} onChange={config=>setDraftAudience(old=>old?{...old,config,price:null,priceKey:""}:old)} price={draftLoading?null:draftAudience.price} loading={draftLoading} selected={draftAudience.channels} programType={programType} disabled={busy} error={draftError}/>
-      {draftAudience.price&&!draftLoading&&<p><strong>Precio estimado: {money(audienceTotal(draftAudience.price,draftAudience.channels),draftAudience.price.currency)}</strong></p>}
-      <div className="audience-draft-buttons"><button type="button" className="button button-dark button-sm" disabled={busy||draftLoading||!!draftError||!draftAudience.price||draftAudience.priceKey!==draftKey} onClick={()=>void saveDraftAudience()}>Guardar audiencia</button><button type="button" className="button button-outline button-sm" onClick={()=>setDraftAudience(null)}>Cancelar</button></div>
-     </div>}</>}
+     {!detailId&&<div className="kreyv-offer-campaign-bottom"><span className="campaign-status">{done?"Finalizada":pending?"En proceso":confirmed?"Confirmada":"Borrador"}</span><button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>void openDetail(offer)}>Ver campaña <ArrowUpRight size={15}/></button></div>}
     </article>;
    })}
   </div>}
