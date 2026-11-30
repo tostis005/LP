@@ -18,7 +18,7 @@ assert.doesNotMatch(form,/Guardar borrador/);
 assert.doesNotMatch(form,/Quedará pendiente de facturar/);
 assert.match(form,/Precio total de la campaña/);
 assert.match(form,/PRECIO TOTAL DE LA CAMPAÑA/);
-assert.match(form,/action:saveOnly\?"create":"create_send"/);
+assert.match(form,/action:detailId\?"edit":saveOnly\?"create":"create_send"/);
 assert.match(form,/await deliver\(created.id,created.campaigns\)/);
 assert.match(route,/input.action==="create_send"/);
 assert.match(route,/public.confirm_offer_campaign/);
