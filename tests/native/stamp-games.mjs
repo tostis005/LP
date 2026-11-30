@@ -52,7 +52,9 @@ try{
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,4,NULL)",[m.card_token]);await q("SELECT public.staff_redeem_card_choice($1,NULL,$2)",[m.card_token,reward]);await q("SELECT public.staff_award_card($1,0,2,NULL)",[m.card_token]);
  await actor(ids.customer);assert.equal((await list()).length,0);
  // A review invitation unlocks only after a new stamp, never issues a reward and disappears after a response.
+ await q("RESET ROLE");await q("INSERT INTO public.marketing_consents(business_id,customer_id,opted_in) VALUES($1,$2,true) ON CONFLICT(business_id,customer_id) DO UPDATE SET opted_in=true",[ids.business,ids.customer]);
  await actor(ids.owner);
+ const guaranteed=(await q(add,[ids.business,"[3]",JSON.stringify({kind:"coupon",title:"Cookie garantizada",prize:"Mini cookie",validity_days:7,stamp_repeat:"cycle"})])).rows[0].id;
  const review=(await q(add,[ids.business,"[3]",JSON.stringify({kind:"review",title:"Opinión sincera",action_url:"https://g.page/r/example/review"})])).rows[0].id;
  await deny(add,[ids.business,"[4]",JSON.stringify({kind:"follow",title:"Enlace incorrecto",action_url:"javascript:alert(1)"})]);
  await actor(ids.customer);const all=async()=> (await q("SELECT public.growth_customer($1,'list',NULL) AS v",[m.id])).rows[0].v;
@@ -60,6 +62,7 @@ try{
  await deny(claim,[m.id,review]);
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,1,NULL)",[m.card_token]);
  await actor(ids.customer);const invite=(await all()).find(x=>x.id===review);assert.equal(invite.kind,"review");assert.equal(invite.milestone_position,3);assert.equal(invite.entry,null);
+ const direct=(await all()).find(x=>x.kind==="coupon"&&x.milestone_position===3);assert.ok(direct);const won=(await q(claim,[m.id,direct.id])).rows[0].v;assert.equal(won.won,true);assert.equal(won.prize_label,"Mini cookie");
  await deny(claim,[m.id,review]);await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,review]);await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,review]);assert.ok(!(await all()).some(x=>x.id===review));
  await actor(ids.owner);const linkStats=(await q("SELECT * FROM public.manager_stamp_milestones($1)",[ids.business])).rows.find(x=>x.game_campaign_id===review).stats;
  assert.equal(linkStats.clicks,1);assert.equal(linkStats.wins,0);

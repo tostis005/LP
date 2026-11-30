@@ -28,7 +28,7 @@ export async function GET(request:Request){
     const ok=await client.query<{allowed:boolean}>("SELECT (public.is_business_manager($1::uuid) OR public.is_platform_admin()) AS allowed",[business]);
     if(!ok.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
     const offers=(await client.query(
-     "SELECT o.id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at,o.push_campaign_id, "+
+     "SELECT o.id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at,o.push_campaign_id,(SELECT g.kind FROM public.manager_growth_offer(o.id) g) AS growth_kind, "+
      "(SELECT count(*)::int FROM public.offer_receipts r WHERE r.offer_id=o.id) AS delivered, "+
      "(SELECT coalesce(json_agg(json_build_object('id',q.id,'channel',q.channel,'status',q.status,"+
      "'recipient_count',q.recipient_count,'sent_count',q.sent_count,'failed_count',q.failed_count)), '[]'::json) "+
@@ -39,7 +39,7 @@ export async function GET(request:Request){
      "(SELECT count(*)::int FROM public.offer_campaign_charges x WHERE x.offer_id=o.id) AS charged_channels, "+
      "(SELECT coalesce(sum(x.amount_cents),0)::bigint FROM public.offer_campaign_charges x WHERE x.offer_id=o.id) AS confirmed_cents, "+
      "(SELECT min(x.currency) FROM public.offer_campaign_charges x WHERE x.offer_id=o.id) AS confirmed_currency "+
-     "FROM public.business_offers o WHERE o.business_id=$1::uuid AND o.archived_at IS NULL AND NOT o.growth_managed AND NOT EXISTS ("+
+     "FROM public.business_offers o WHERE o.business_id=$1::uuid AND o.archived_at IS NULL AND (NOT o.growth_managed OR EXISTS(SELECT 1 FROM public.manager_growth_offer(o.id))) AND NOT EXISTS ("+
      "SELECT 1 FROM public.automation_rules a WHERE a.offer_id=o.id) ORDER BY o.created_at DESC LIMIT 100",[business])).rows;
     const hidden=await client.query<{id:string}>(
      "SELECT c.id FROM public.marketing_campaigns c JOIN public.business_offers o ON o.id=c.offer_id WHERE o.business_id=$1::uuid AND o.archived_at IS NOT NULL UNION SELECT o.push_campaign_id AS id FROM public.business_offers o WHERE o.business_id=$1::uuid AND o.archived_at IS NOT NULL AND o.push_campaign_id IS NOT NULL UNION SELECT h.campaign_id AS id FROM public.demo_hidden_campaigns h WHERE h.business_id=$1::uuid",[business]);
@@ -77,7 +77,8 @@ export async function POST(request:Request){
     [actor.id,input.offer_id]));
    return Response.json({ok:true},{headers});
   }
-  const sendNow=input.action==="create_send";
+  const existing=input.action==="send_existing";
+  const sendNow=input.action==="create_send"||existing;
   if((input.action!=="create"&&!sendNow)||!uuid.test(input.business_id||""))throw new ApiError("Negocio inválido.");
   if(sendNow&&(!Number.isSafeInteger(input.expected_total_cents)||Number(input.expected_total_cents)<0))
    throw new ApiError("No se ha podido confirmar el precio de la campaña.");
@@ -91,11 +92,11 @@ export async function POST(request:Request){
      throw new ApiError("WhatsApp no está disponible.",503);
    }
   }
-  const title=input.title?.trim()||"",preview=input.preview?.trim()||"",details=input.details?.trim()||"";
-  const terms=input.terms?.trim()||"";const kind=input.kind||"offer";
+  let title=input.title?.trim()||"",preview=input.preview?.trim()||"",details=input.details?.trim()||"";
+  let terms=input.terms?.trim()||"";const kind=input.kind||"offer";
   const channels=[...new Set(input.channels||[])];
-  if(title.length<3||title.length>50||preview.length<3||preview.length>120||
-    details.length<3||details.length>6000||terms.length>1500||
+  if((!existing&&(title.length<3||title.length>50||preview.length<3||preview.length>120||
+    details.length<3||details.length>6000||terms.length>1500))||
     channels.length<1||channels.length>3||channels.some(ch=>!["email","whatsapp","push"].includes(ch)))
     throw new ApiError("Revisa el título (50), resumen (120), descripción (6000) y canales.");
   if(!["offer","news","notice"].includes(kind))throw new ApiError("Tipo de campaña inválido.");
@@ -113,17 +114,26 @@ export async function POST(request:Request){
    const can=await client.query<{allowed:boolean}>(
     "SELECT public.is_business_manager($1::uuid) AS allowed",[input.business_id]);
    if(!can.rows[0]?.allowed)throw new ApiError("No tienes permiso para crear ofertas de este negocio.",403);
+   let id:string;
+   if(existing){
+    if(!uuid.test(input.offer_id||""))throw new ApiError("Campaña inválida.");
+    const old=await client.query<{id:string;title:string;preview:string;details:string;terms:string;push_campaign_id:string|null}>("SELECT o.id,o.title,coalesce(g.action_message,o.preview) AS preview,coalesce(g.action_message,o.details) AS details,o.terms,o.push_campaign_id FROM public.business_offers o CROSS JOIN LATERAL public.manager_growth_offer(o.id) g WHERE o.id=$1::uuid AND o.business_id=$2::uuid AND o.archived_at IS NULL AND NOT EXISTS(SELECT 1 FROM public.automation_rules r WHERE r.offer_id=o.id) FOR UPDATE OF o",[input.offer_id,input.business_id]);
+    const row=old.rows[0];if(!row||row.push_campaign_id||(await client.query("SELECT 1 FROM public.marketing_campaigns WHERE offer_id=$1::uuid LIMIT 1",[row?.id])).rowCount)throw new ApiError("Esta campaña ya tiene envíos o no está disponible.");
+    id=row.id;title=row.title;preview=row.preview.slice(0,120);details=row.details;terms=row.terms;
+    await client.query("UPDATE public.business_offers SET preview=$1,details=$2 WHERE id=$3::uuid",[preview,details,id]);
+   }else{
    const o=await client.query<{id:string}>(
     "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,terms,image_url,valid_from,valid_until,kind) "+
     "VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8::date,$9::date,$10) RETURNING id",
     [input.business_id,actor.id,title,preview,details,terms,image,beginning,expiry,kind]);
-   const id=o.rows[0].id;
+   id=o.rows[0].id;
    if(input.incentive!=null){
     if(typeof input.incentive!=="object"||Array.isArray(input.incentive))throw new ApiError("Incentivo inválido.");
     const inc=input.incentive as Record<string,unknown>;
     const start=beginning||new Date().toISOString().slice(0,10);
     const end=expiry||new Date(Date.now()+30*86400000).toISOString().slice(0,10);
     await client.query("SELECT public.growth_manage($1::uuid,$2::jsonb)",[input.business_id,JSON.stringify({...inc,action:"create",title,offer_id:id,start,end})]);
+   }
    }
    const prepared:Channel[]=[];
    for(const channel of channels){

@@ -29,3 +29,5 @@ assert.doesNotMatch(editor,/valoraciones positivas|reseña positiva|No se verifi
 assert.doesNotMatch(management,/Los clics no confirman reseñas publicadas/);
 assert.match(editor,/Probabilidad \(%\)/);
 assert.match(editor,/value=\{value.action_message\?\?defaultLinkMessage\(value.kind\)\}/);
+
+const offers=read("components/BusinessOffersPanel.tsx"),offerApi=read("app/api/local/offers/route.ts");assert.match(offers,/Crear campaña/);assert.match(offers,/send_existing/);assert.match(offerApi,/manager_growth_offer/);assert.match(stamps,/physicalKinds=\["coupon","wheel","scratch","surprise"\]/);assert.doesNotMatch(stamps,/<RewardCatalog/);assert.match(stamps,/stamp_repeat:repeat/);assert.match(workspace,/currency=\{currency\} communication/);

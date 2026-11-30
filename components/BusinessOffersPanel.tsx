@@ -1,5 +1,5 @@
 "use client";
-import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
+import {CampaignIncentiveEditor,defaultIncentive,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {offerImageUrl} from "@/lib/offer-images";
 import {ArrowUpRight,BellRing,Check,ImagePlus,Mail,Plus,RefreshCcw,Users} from "lucide-react";
@@ -7,12 +7,14 @@ import {db} from "@/lib/supabase";
 type Channel="email"|"whatsapp"|"push";
 type Kind="offer"|"notice";
 type StoredKind=Kind|"news";
+const contentKinds=[["notice","Aviso o novedad"],["offer","Oferta o promoción"],["coupon","Premio garantizado"],["wheel","Ruleta"],["scratch","Rasca y gana"],["surprise","Caja sorpresa"],["review","Solicitar reseña"],["follow","Seguir en redes"]] as const;
+type ContentKind=typeof contentKinds[number][0];
 const kindLabels:Record<StoredKind,string>={offer:"Oferta",news:"Aviso",notice:"Aviso"};
 type Rate={recipients:number;unit_price_cents:number|null;total_cents:number|null;currency:string;enabled:boolean};
 type Price={channels:Record<Channel,Rate>};
 type Campaign={id:string;channel:Channel;status:string;recipient_count:number;sent_count:number;failed_count:number};
 type Offer={id:string;title:string;preview:string;image_url:string|null;kind:StoredKind;valid_from:string|null;valid_until:string|null;
- created_at:string;campaigns:Campaign[];confirmed_cents:number|string;confirmed_currency:string|null;
+ created_at:string;growth_kind?:string|null;campaigns:Campaign[];confirmed_cents:number|string;confirmed_currency:string|null;
  charged_channels:number};
 type SendState={campaigns:Campaign[];confirmed:boolean;total_cents:number;currency:string};
 const channels:[Channel,string][]=[["email","Correo electrónico"],["whatsapp","WhatsApp"],["push","Notificación push"]];
@@ -36,6 +38,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [offers,setOffers]=useState<Offer[]>([]),[showEditor,setShowEditor]=useState(false);
  const [title,setTitle]=useState(""),[preview,setPreview]=useState(""),[details,setDetails]=useState("");
+ const [contentKind,setContentKind]=useState<ContentKind>("offer");
  const [kind,setKind]=useState<Kind>("offer"),[terms,setTerms]=useState(""),[validFrom,setValidFrom]=useState(""),[validUntil,setValidUntil]=useState("");
  const [selected,setSelected]=useState<Channel[]>([]);
  const [pricing,setPricing]=useState<Price|null>(null),[priceLoading,setPriceLoading]=useState(true);
@@ -104,7 +107,12 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   setBusy(true);setError("");setNotice("");
   try{
    const chs=(offer.campaigns||[]).map(c=>c.channel);
-   if(!chs.length)throw new Error("La campaña no tiene canales disponibles.");
+   if(!chs.length){
+    const fresh=await loadPricing();const amount=totalFor(selected,fresh);
+    if(!window.confirm("¿Enviar "+offer.title+" por los canales seleccionados?\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,fresh.channels[selected[0]].currency)))return;
+    const prepared=await post("/api/local/offers",{action:"send_existing",business_id:businessId,offer_id:offer.id,channels:selected,expected_total_cents:amount}) as unknown as {id:string;campaigns:Campaign[]};
+    await deliver(prepared.id,prepared.campaigns);return;
+   }
    let state:SendState;
    if(Number(offer.charged_channels||0)===0){
     const fresh=await loadPricing();
@@ -159,7 +167,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     image_url:image||null,channels:selected,expected_total_cents:amount,incentive:incentivePayload(incentive)
    }) as {id?:string;campaigns?:Campaign[]};
    if(!created.id||!created.campaigns)throw new Error("No se pudo iniciar el envío.");
-   setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");
+   setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");setContentKind("offer");
    if(imageRef.current)imageRef.current.value="";
    setShowEditor(false);
    onCreated();
@@ -168,17 +176,15 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   finally{setBusy(false)}
  }
  return <section className="panel-card kreyv-offers-panel">
-  <div className="content-heading"><div><h3>Tus campañas</h3>
+  <div className="content-heading"><div><h3>Campañas puntuales</h3>
    <p>Crea un mensaje y elige cómo lo reciben tus clientes.</p></div>
    <button type="button" className="button button-dark button-sm" disabled={busy} onClick={()=>{setShowEditor(v=>!v);setError("");setNotice("")}}>
-    {showEditor?"Cerrar":"Crear nueva"} <Plus size={16}/></button>
+    {showEditor?"Cerrar":"Crear campaña"} <Plus size={16}/></button>
   </div>
   {showEditor&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create}>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">01</span><div><strong>¿Qué quieres comunicar?</strong><p>El aviso comunica una novedad; la oferta añade vigencia y condiciones.</p></div></div>
+   <div className="kreyv-editor-section"><span className="kreyv-editor-step">01</span><div><strong>¿Qué quieres comunicar?</strong><p>Elige el contenido y los canales por los que lo enviarás.</p></div></div>
    <label>Tipo de campaña
-    <select className="kreyv-campaign-kind" value={kind} onChange={e=>setKind(e.target.value as Kind)}>
-     <option value="notice">Enviar aviso</option><option value="offer">Crear oferta</option>
-    </select>
+    <select className="kreyv-campaign-kind" value={contentKind} onChange={e=>{const k=e.target.value as ContentKind;setContentKind(k);setKind(k==="notice"||k==="review"||k==="follow"?"notice":"offer");const next=k==="notice"||k==="offer"?null:defaultIncentive(k);setIncentive(next);if(next?.action_message){setTitle(contentKinds.find(x=>x[0]===k)?.[1]||"");setPreview(next.action_message.slice(0,120));setDetails(next.action_message)}}}>{contentKinds.map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>
    </label>
    <label>Título <small>({title.length}/50)</small>
     <input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)}
@@ -198,7 +204,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     <label>Condiciones (opcional)<textarea maxLength={1500} rows={3} value={terms}
      onChange={e=>setTerms(e.target.value)} placeholder="Por ejemplo, no acumulable con otras promociones."/></label>
    </div>}
-   <CampaignIncentiveEditor programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>
+   {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>
@@ -243,20 +249,21 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     const pending=(offer.campaigns||[]).some(isPending);
     const done=(offer.campaigns||[]).length>0&&(offer.campaigns||[]).every(c=>["sent","partial","failed"].includes(c.status));
     const chs=(offer.campaigns||[]).map(c=>c.channel);
-    const currentPrice=chs.reduce((sum,ch)=>sum+Number(pricing?.channels[ch]?.total_cents||0),0);
+    const currentPrice=(chs.length?chs:selected).reduce((sum,ch)=>sum+Number(pricing?.channels[ch]?.total_cents||0),0);
     return <article className="kreyv-offer-campaign" key={offer.id}>
      <div className="kreyv-offer-heading">{offer.image_url&&<img src={offerImageUrl(offer.image_url,480)} alt="" loading="lazy" decoding="async"/>}
       <div><strong>{offer.title}</strong><p>{offer.preview}</p>
-       <small>{kindLabels[offer.kind||"offer"]}{offer.valid_from?" · Desde "+offer.valid_from:""}{offer.valid_until?" · Hasta "+offer.valid_until:""}</small></div></div>
+       <small>{contentKinds.find(x=>x[0]===offer.growth_kind)?.[1]||kindLabels[offer.kind||"offer"]}{offer.valid_from?" · Desde "+offer.valid_from:""}{offer.valid_until?" · Hasta "+offer.valid_until:""}</small></div></div>
      <div className="kreyv-offer-campaign-channels">{(offer.campaigns||[]).map(c=>
       <span key={c.id}>{channels.find(x=>x[0]===c.channel)?.[1]} ·
        {c.status==="draft"?" Borrador":isPending(c)?" Enviando":c.status==="sent"?" Enviada":c.status==="partial"?" Parcial":" Fallida"}
        {c.status!=="draft"?" ("+Number(c.sent_count)+" aceptados)":""}</span>)}</div>
+     {!chs.length&&<fieldset className="kreyv-offer-channels"><legend>Canales para enviar esta campaña</legend>{channels.map(([ch,label])=><label key={ch}><input type="checkbox" checked={selected.includes(ch)} disabled={!readyPrice(pricing?.channels[ch])||busy} onChange={()=>toggle(ch)}/>{label}</label>)}</fieldset>}
      <div className="kreyv-offer-campaign-bottom"><div>
       <small>{confirmed?"Precio total confirmado":"Precio total de la campaña"}</small>
       <strong>{money(confirmed?Number(offer.confirmed_cents):currentPrice,confirmed?(offer.confirmed_currency||currency):currency)}</strong>
      </div>
-     {!done&&<button className="button button-dark button-sm" type="button" disabled={busy||priceLoading}
+     {!done&&<button className="button button-dark button-sm" type="button" disabled={busy||priceLoading||(!chs.length&&!selected.length)}
       onClick={()=>void sendOffer(offer)}>{busy?"Enviando…":confirmed&&pending?"Continuar envío":"Confirmar y enviar"} <ArrowUpRight size={15}/></button>}
      {done&&<span className="campaign-status campaign-status-sent">Envío finalizado</span>}
      </div>

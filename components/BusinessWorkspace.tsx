@@ -134,7 +134,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      forCard?db().rpc("business_default_reward_cost",{p_business:selected}):empty,
      forCard?db().rpc("manager_stamp_milestones",{p_business:selected}):empty
   ]);
-  setPreviewMilestones(((mr.data||[]) as (MilestoneRule&{active:boolean})[]).filter(rule=>rule.active));
+  setPreviewMilestones(((mr.data||[]) as (MilestoneRule&{active:boolean;communication?:boolean})[]).filter(rule=>rule.active&&!rule.communication));
   setDefaultRewardCost(rc.data?.[0]?.cost_cents==null?"":String(Number(rc.data[0].cost_cents)/100));
    setBiz(b.data as Business|null);setProg(p.data as Program|null);setCustomers((c.data||[]) as Customer[]);
   setStaff((s.data||[]) as Employee[]);setInvites(i.data||[]);setLocations((l.data||[]) as Location[]);
@@ -502,9 +502,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
      <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>
     </div>
-    {campaignMode==="automatic"?<><GrowthOwner key={selected+"auto"} business={selected} programType={prog.type} automatic/><BusinessAutomationPanel key={selected+"rules"} businessId={selected} programType={prog.type} currency={currency}/></>:campaignView==="list"?<>
-      <GrowthOwner key={selected+"manual"} business={selected} programType={prog.type} automatic={false}/>
+    {campaignMode==="automatic"?<><GrowthOwner key={selected+"auto"} business={selected} programType={prog.type} automatic/><BusinessAutomationPanel key={selected+"rules"} businessId={selected} programType={prog.type} currency={currency}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected+"communications"} businessId={selected} total={prog.reward_cost} currency={currency} communication/>}</>:campaignView==="list"?<>
       {!!selected&&<BusinessOffersPanel businessId={selected} programType={prog.type} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
+      <GrowthOwner key={selected+"manual"} business={selected} programType={prog.type} automatic={false}/>
 
 
      <div className="campaign-overview-grid">
