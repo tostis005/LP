@@ -211,3 +211,15 @@ assert.match(publicProfile,/balance=\{isBusinessAccount\?0:existingBalance\}/);
 assert.match(cardMenu,/children\?\?<p className="muted">Aún no hay premios disponibles/);
 assert.doesNotMatch(publicProfile,/deviceCardQr|stamp_milestone_details|kreyvi:milestone:|<GrowthCustomer/);
 assert.match(read("components/PublicBusinessHours.tsx"),/dateRanges\(h,today\)/);
+
+const compactProfile=read("app/public-pages.css");
+assert.match(css,/\.customer-card-detail-body\{display:flex;flex-direction:column;gap:8px\}/);
+assert.match(css,/\.customer-card-accordion>summary\{[^}]*padding:6px 10px;[^}]*min-height:44px/);
+assert.match(css,/\.customer-card-accordion>summary \.panel-icon\{[^}]*width:30px;height:30px/);
+assert.match(css,/\.customer-card-accordion:not\(\[open\]\)>\.customer-card-accordion-content\{display:none\}/);
+assert.match(compactProfile,/\.integrated-address-card \.join-address\{margin:0;padding:0;border:0;gap:2px/);
+assert.match(compactProfile,/\.integrated-address-card \.public-business-hours\{margin:0;padding:6px 0 0;border:0;border-top:1px/);
+assert.match(read("components/PublicBusinessHours.tsx"),/public-hours-heading"><span className="panel-icon"><Clock3/);
+assert.match(publicProfile,/className="customer-card-detail-body"/);
+assert.match(cardMenu,/className="customer-card-detail-body"/);
+console.log("OK: compact 44px accordion headers, 30px icons, no duplicate address/hour separators, shared customer/public spacing.");
