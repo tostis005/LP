@@ -96,7 +96,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  },[draftId,draftKey,loadPricing]);
  async function openDraft(offer:Offer){
   setError("");setDraftLoading(true);setDraftError("");
-  try{const price=await loadPricing(null,offer.id,false);setDraftAudience({id:offer.id,config:price.config,price,priceKey:JSON.stringify(price.config),channels:offer.campaigns.length?offer.campaigns.map(c=>c.channel):selected});}
+  try{const price=await loadPricing(null,offer.id,false);const chs=offer.campaigns.length?offer.campaigns.map(c=>c.channel):selected;const config={...price.config,channels:chs};setDraftAudience({id:offer.id,config,price:null,priceKey:"",channels:chs});}
   catch(e){setError((e as Error).message)}finally{setDraftLoading(false)}
  }
  async function saveDraftAudience(){
@@ -225,7 +225,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   {showEditor?<div className="campaign-page-header"><div><button type="button" className="campaign-editor-back" disabled={busy} onClick={()=>{onEditorChange(false);setError("");setNotice("")}}>← Todas las campañas</button><h2>Nueva campaña</h2><p>Selecciona el tipo, el mensaje y los clientes de este establecimiento.</p></div></div>:<>
   <div className="content-heading"><div><h3>Campañas puntuales</h3>
    <p>Crea un mensaje y elige cómo lo reciben tus clientes.</p></div>
-   <button type="button" className="button button-dark button-sm" disabled={busy} onClick={()=>{onEditorChange(true);setError("");setNotice("");setDraftAudience(null)}}>
+   <button type="button" className="button button-dark button-sm" disabled={busy||priceLoading} onClick={()=>{onEditorChange(true);setError("");setNotice("");setDraftAudience(null)}}>
     Crear campaña <Plus size={16}/></button>
   </div>
   <CampaignMonthlyBudget business={businessId} refreshKey={offers.map(o=>o.confirmed_cents).join(",")} onChanged={()=>void loadPricing(audience).catch(()=>{})}/>
@@ -256,9 +256,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Audiencia</strong><p>Elige quién recibirá la campaña.</p></div></div>
-   <CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy}/>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"04":"03"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>
+   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Selecciona los canales antes de definir la audiencia. Los totales se actualizan automáticamente.</p></div></div>
    <fieldset className="kreyv-offer-channels" aria-label="Canales de envío">
     {channels.map(([ch,name])=>{
      const r=pricing?.channels[ch];const enabled=readyPrice(r);
@@ -274,12 +272,14 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
        {!quoteCurrent?"Actualizando…":r?<>
         <b>{r.recipients} × {r.unit_price_cents!==null?money(r.unit_price_cents,r.currency):"—"}</b>
         <strong>{r.total_cents!==null?money(r.total_cents,r.currency):"—"}</strong>
-        {!enabled&&<small>{r.recipients===0?"Sin destinatarios":!r.enabled?"Canal no disponible":""}</small>}
+        {!enabled&&<small>{!r.enabled?"Canal no disponible":r.recipients===0?"Sin destinatarios":""}</small>}
        </>:"Calculando…"}
       </span>
      </label>
     })}
    </fieldset>
+   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"04":"03"}</span><div><strong>Audiencia</strong><p>Elige quién recibirá la campaña.</p></div></div>
+   <CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy}/>
    <div className="kreyv-price-summary"><div><span>Precio total de la campaña</span>
     <strong>{quoteCurrent?money(selectedTotal,currency):"Calculando…"}</strong></div>
     <button className="button button-outline button-sm" type="button" disabled={busy||priceLoading}
