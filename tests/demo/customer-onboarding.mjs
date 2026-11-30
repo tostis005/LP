@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const f=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
+for(const path of ["app/acceder/page.tsx","app/mi-loyally/page.tsx"])assert.doesNotMatch(f(path),/type="date" required/);
+assert.match(f("app/api/local/auth/route.ts"),/customer_pending_verification:true/);
+assert.match(f("app/api/local/auth/route.ts"),/resendVerification/);
+assert.match(f("app/api/local/auth/route.ts"),/after\(async/);
+assert.match(f("lib/server/oauth.ts"),/DELETE FROM auth.sessions WHERE user_id/);
+assert.match(f("app/app/descubrir/page.tsx"),/newBusinesses=filtered.filter/);
+assert.match(f("app/app/descubrir/page.tsx"),/pins:DirectoryPin\[\]=filtered.map/);
+assert.match(f("lib/client/install-stamp.ts"),/display-mode: standalone/);
+console.log("OK customer onboarding source contracts");

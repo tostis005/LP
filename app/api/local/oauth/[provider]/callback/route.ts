@@ -22,7 +22,7 @@ async function finish(request:NextRequest,providerValue:string,params:URLSearchP
   const attempt=await consumeAttempt(providerValue,state,readOauthCookie(request));
   const token=await exchangeCode(providerValue,code,attempt);
   const identity=await verifyIdentity(providerValue,token,attempt.nonce);
-  const userId=await findOrCreateUser(providerValue,identity);
+  const userId=await findOrCreateUser(providerValue,identity,attempt.return_to);
   const session=await createSession(userId);
   const response=NextResponse.redirect(new URL(attempt.return_to,site),303);
   response.headers.append("Set-Cookie",oauthCookie("",0));

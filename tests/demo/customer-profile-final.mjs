@@ -34,3 +34,5 @@ assert.match(file("components/AppFrame.tsx"),/<KreyviLoading\/>/);
 assert.match(file("components/KreyviLoading.tsx"),/aria-label=\{label\}/);
 assert.doesNotMatch(file("components/KreyviLoading.tsx"),/kreyvi-loading-label|>\{label\}</);
 assert.match(file("app/role-app.css"),/kreyvi-logo-breathe/);
+
+await import("./customer-onboarding.mjs");

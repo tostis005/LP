@@ -1,3 +1,4 @@
+import {after} from "next/server";
 import {safeJoinTarget} from "@/lib/public-url";
 import { actorFromRequest,asActor,authPool,cookieToken,hashToken,ApiError,checkOrigin,responseError } from "@/lib/server/db";
 import { hashPassword,passwordMatches,validateEmail,emailToken,rateLimit,createSession,extendSession,setSessionCookie,clearSessionCookie,publicUser,smtpReady } from "@/lib/server/auth";
@@ -62,7 +63,7 @@ export async function POST(request:Request) {
       const originBusiness=originSlug?(await authPool.query<{id:string|null}>("SELECT public.registration_origin_business($1) AS id",[originSlug])).rows[0]?.id:null;
       const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,customer_pending_verification:true,registration_origin_business:originBusiness||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
       const session=await createSession(r.rows[0].id);
-      try{await emailToken(r.rows[0].id,"verify",email,returnTo);}catch{console.warn("No se pudo enviar la verificación inicial; disponible reenvío.");}
+      after(async()=>{try{await emailToken(r.rows[0].id,"verify",email,returnTo);}catch{console.warn("No se pudo enviar la verificación inicial; disponible reenvío.");}});
       const user=publicUser({id:r.rows[0].id,email,user_metadata:{full_name:name},email_verified:false});
       return setSessionCookie(Response.json({data:{user,session:{access_token:"cookie",user}},error:null},{status:201}),session.token,session.expires);
     }

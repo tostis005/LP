@@ -93,7 +93,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   load();return()=>{live=false}
  },[router,version,pathname,area]);
  useEffect(()=>{if(area!=="customer"||user?.email_verified!==false)return;let live=true;
-  const refresh=()=>{if(document.visibilityState!=="visible"||!navigator.onLine)return;void db().auth.getUser().then(r=>{if(live&&r.data?.user?.email_verified===true)setVersion(v=>v+1)}).catch(()=>{})};
+  const refresh=()=>{if(document.visibilityState!=="visible"||!navigator.onLine)return;void db().auth.getUser().then(r=>{if(live&&!r.error&&(!r.data?.user||r.data.user.email_verified===true))setVersion(v=>v+1)}).catch(()=>{})};
   window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);
   const timer=window.setInterval(refresh,30000);
   return()=>{live=false;clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh)}
