@@ -5,7 +5,7 @@ const owner=read("components/BusinessWorkspace.tsx"),frame=read("components/AppF
 const home=owner.slice(owner.indexOf('{inBusinessHome&&'),owner.indexOf('{informationTab&&<div'));
 assert.doesNotMatch(home,/negocio\/customers/);
 assert.match(home,/negocio\/settings/);assert.doesNotMatch(home,/negocio\/locations/);assert.match(owner,/id:"ubicacion"/);
-assert.match(frame,/label:"Datos",icon:<BarChart3/);
+assert.match(frame,/label:"Reportes",icon:<BarChart3/);
 for(const tab of ["reports","transactions","customers"])assert.ok(owner.includes('workspaceHref("/negocio/'+tab+'")'));
 assert.match(data,/RewardDonut/);assert.match(data,/strokeDasharray/);
 assert.match(panels,/EmployeeChart/);assert.match(panels,/sales_cents/);
@@ -49,3 +49,9 @@ assert.match(owner,/card_logo_scale:biz.card_logo_scale/);
 assert.match(read("components/StampCard.tsx"),/logoScale=100/);
 assert.match(read("app/api/local/geocode/route.ts"),/GEOAPIFY_API_KEY/);
 assert.match(read("components/AddressPicker.tsx"),/Introducir coordenadas exactas/);
+
+assert.match(owner,/id:"reports",label:"Reportes"/);
+assert.match(owner,/aria-label="Reportes del negocio"/);
+assert.match(frame,/Reportes · Clientes/);assert.match(frame,/Reportes · Transacciones/);
+assert.match(read("components/AppBottomNav.tsx"),/href:"\/negocio\/reports",label:"Reportes"/);
+assert.match(read("lib/admin-sections.ts"),/reports:"Reportes"/);

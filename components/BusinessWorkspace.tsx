@@ -51,7 +51,7 @@ const tabs:{id:Tab;label:string;icon:React.ReactNode}[]=[
  {id:"team",label:"Empleados",icon:<Users size={17}/>},
  {id:"customers",label:"Clientes",icon:<CreditCard size={17}/>},
  {id:"locations",label:"Ubicaciones",icon:<MapPin size={17}/>},
- {id:"reports",label:"Datos",icon:<BarChart3 size={17}/>},
+ {id:"reports",label:"Reportes",icon:<BarChart3 size={17}/>},
  {id:"marketing",label:"Campañas",icon:<Mail size={17}/>}
 ];
 type Customer={user_id:string;full_name:string;email:string;balance:number;total_earned:number;visits:number;marketing_ok:boolean;joined_at:string};
@@ -132,7 +132,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const reload=useCallback(async()=>{
   if(!selected)return;setLoading(true);setError("");
   // Una pantalla solo consulta lo que necesita; evita saturar las conexiones
-  // cuando se abre Datos y separa los errores de marketing de los informes.
+  // cuando se abre Reportes y separa los errores de marketing de los informes.
   const empty=Promise.resolve({data:[],error:null});
   const forReport=tab==="reports"&&dataArea==="summary",forTeam=tab==="team",forCard=tab==="card";
   const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab;
@@ -518,7 +518,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     </>}
    </div>}
     {tab==="reports"&&<div className="owner-reports-stack">
-     <nav className="business-card-tabs owner-data-tabs" aria-label="Datos del negocio">
+     <nav className="business-card-tabs owner-data-tabs" aria-label="Reportes del negocio">
       <Link href={workspaceHref("/negocio/reports")} className={dataArea==="summary"?"active":""} aria-current={dataArea==="summary"?"page":undefined}><BarChart3 size={16}/> Resumen</Link>
       <Link href={workspaceHref("/negocio/transactions")} className={dataArea==="transactions"?"active":""} aria-current={dataArea==="transactions"?"page":undefined}><FileText size={16}/> Transacciones</Link>
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
