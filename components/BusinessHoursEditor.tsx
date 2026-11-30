@@ -25,7 +25,7 @@ function MonthCalendar({month,date,exceptions,onMonth,onDate}:{month:string;date
  const shift=(n:number)=>onMonth(new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+n,1)).toISOString().slice(0,7));
  return <div className="hours-calendar">
  <div className="hours-calendar-heading"><button type="button" className="hours-icon" onClick={()=>shift(-1)} aria-label="Mes anterior"><ChevronLeft size={18}/></button><strong>{new Intl.DateTimeFormat("es",{month:"long",year:"numeric",timeZone:"UTC"}).format(first)}</strong><button type="button" className="hours-icon" onClick={()=>shift(1)} aria-label="Mes siguiente"><ChevronRight size={18}/></button></div>
- <div className="hours-calendar-grid">{WEEKDAYS.map(d=><span key={d} className="hours-calendar-weekday">{d.slice(0,2)}</span>)}{Array.from({length:offset},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:count},(_,i)=>{const value=month+"-"+String(i+1).padStart(2,"0"),special=Object.hasOwn(exceptions,value);return <button type="button" key={value} aria-label={value+(special?" · horario especial":"")} aria-pressed={date===value} className={(special?"special ":"")+(date===value?"selected":"")} onClick={()=>onDate(value)}>{i+1}{special&&<span/>}</button>})}</div>
+ <div className="hours-calendar-grid">{WEEKDAYS.map(d=><span key={d} className="hours-calendar-weekday">{d.slice(0,2)}</span>)}{Array.from({length:offset},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:count},(_,i)=>{const value=month+"-"+String(i+1).padStart(2,"0"),special=Object.prototype.hasOwnProperty.call(exceptions,value);return <button type="button" key={value} aria-label={value+(special?" · horario especial":"")} aria-pressed={date===value} className={(special?"special ":"")+(date===value?"selected":"")} onClick={()=>onDate(value)}>{i+1}{special&&<span/>}</button>})}</div>
  <small className="muted">Los días con un punto tienen un horario especial.</small>
  </div>
 }
@@ -40,7 +40,7 @@ export function BusinessHoursEditor({business}:{business:string}){
  useEffect(()=>{void load();return()=>{current.current++}},[business]);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
  function change(fn:(d:OpeningHours)=>OpeningHours){setDoc(old=>old?fn(old):old);setDirty(true);setNotice("");}
- function chooseDate(d:string){if(!d)return;setDate(d);setMonth(d.slice(0,7))}
+ function chooseDate(d:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;setDate(d);setMonth(d.slice(0,7))}
  function setSpecial(ranges:OpeningInterval[]){change(d=>({...d,exceptions:{...d.exceptions,[date]:ranges}}))}
  function removeSpecial(){change(d=>{const next={...d.exceptions};delete next[date];return {...d,exceptions:next}})}
  async function save(){if(!doc||busy||saving.current)return;setError("");setNotice("");const validation=validateHours(doc);if(validation){setError(validation);return;}
@@ -50,7 +50,7 @@ export function BusinessHoursEditor({business}:{business:string}){
   try{const x=await request("/api/local/business-hours",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({business,version,document:doc})}) as HoursRecord;if(seq===current.current){setDoc(x.document);setVersion(x.version);setDirty(false);setNotice("Horario guardado. Se aplicará al mapa de actividad.");}}
   catch(e){if(seq===current.current)setError((e as Error).message)}finally{saving.current=false;if(seq===current.current)setBusy(false)}
  }
- const special=!!doc&&Object.hasOwn(doc.exceptions,date);
+ const special=!!doc&&Object.prototype.hasOwnProperty.call(doc.exceptions,date);
  return <section className="panel-card business-hours-editor" id="horarios"><header className="hours-editor-title"><div className="panel-icon"><Clock3 size={22}/></div><div><h2>Horario del establecimiento</h2><p className="muted">Configura la apertura habitual y los días con horario distinto. Se usa en Datos para revisar actividad fuera de horario.</p></div></header>
  {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
  {loading?<p>Cargando horario…</p>:!doc?<button type="button" className="button button-outline" onClick={()=>void load()}>Reintentar</button>:<>
@@ -61,7 +61,7 @@ export function BusinessHoursEditor({business}:{business:string}){
  <small className="muted">Puedes añadir varios turnos. Si cierras de madrugada, divide el turno: hasta 24:00 en el primer día y desde 00:00 en el siguiente.</small>
  <h3><CalendarDays size={17}/> Fechas especiales</h3>
  <div className="hours-exceptions"><MonthCalendar month={month} date={date} exceptions={doc.exceptions} onMonth={setMonth} onDate={chooseDate}/>
- <div className="hours-exception-edit"><label>Fecha seleccionada<input type="date" value={date} onChange={e=>chooseDate(e.target.value)}/></label>
+ <div className="hours-exception-edit"><label>Fecha seleccionada<input type="date" min="1900-01-01" max="2199-12-31" value={date} onChange={e=>chooseDate(e.target.value)}/></label>
  {special?<><strong>Horario especial</strong><DayIntervals ranges={doc.exceptions[date]} onChange={setSpecial}/><button type="button" className="button button-outline button-sm" onClick={()=>setSpecial([])}>Cerrar todo el día</button><button type="button" className="text-link" onClick={removeSpecial}>Volver al horario habitual</button></>:<><p className="muted">Se aplica el horario habitual: {dateRanges(doc,date).length?dateRanges(doc,date).map(r=>hourText(r.start)+"–"+hourText(r.end)).join(", "):"Cerrado"}.</p><button type="button" className="button button-outline" disabled={Object.keys(doc.exceptions).length>=366} onClick={()=>setSpecial(dateRanges(doc,date).map(r=>({...r})))}>Personalizar esta fecha</button><button type="button" className="button button-outline button-sm" disabled={Object.keys(doc.exceptions).length>=366} onClick={()=>setSpecial([])}>Marcar cerrado</button></>}
  </div></div>
  {Object.keys(doc.exceptions).length>0&&<details className="hours-special-list"><summary>Todas las fechas especiales ({Object.keys(doc.exceptions).length})</summary>{Object.entries(doc.exceptions).sort(([a],[b])=>a.localeCompare(b)).map(([d,r])=><button key={d} type="button" className="hours-special-entry" onClick={()=>chooseDate(d)}><strong>{d}</strong><span>{r.length?r.map(x=>hourText(x.start)+"–"+hourText(x.end)).join(", "):"Cerrado"}</span></button>)}</details>}

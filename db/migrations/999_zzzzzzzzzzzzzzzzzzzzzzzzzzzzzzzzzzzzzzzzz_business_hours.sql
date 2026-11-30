@@ -61,6 +61,7 @@ DECLARE current_version integer;
 BEGIN
  IF auth.uid() IS NULL OR NOT coalesce(public.is_business_manager(p_business),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  PERFORM 1 FROM public.businesses WHERE id=p_business FOR UPDATE;
+ PERFORM 1 FROM public.business_members WHERE business_id=p_business AND user_id=auth.uid() AND active AND role IN ('owner','manager') FOR SHARE;
  IF NOT coalesce(public.is_business_manager(p_business),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  SELECT version INTO current_version FROM public.business_opening_hours WHERE business_id=p_business FOR UPDATE;
  IF p_version IS DISTINCT FROM coalesce(current_version,0) THEN RAISE EXCEPTION 'El horario ha cambiado en otro dispositivo. Recarga antes de guardar'; END IF;
@@ -89,7 +90,7 @@ CREATE INDEX business_heatmap_earn_idx ON public.loyalty_transactions(business_i
 CREATE FUNCTION public.business_heatmap_events(p_business uuid,p_zone text,p_doc jsonb,p_from date,p_to date)
 RETURNS TABLE(id uuid,local_at timestamp,captured_at timestamptz,registered_at timestamptz,employee_id uuid,membership_id uuid,units integer,purchase_cents integer,ticket_ref text,outside boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
- SELECT t.id,local_time.value,coalesce(t.captured_at,t.created_at),t.created_at,t.employee_id,t.membership_id,t.amount_delta,t.purchase_cents,t.ticket_ref,
+ SELECT t.id,local_time.value,coalesce(t.captured_at,t.created_at),t.created_at,t.employee_id,t.membership_id,t.amount_delta::integer,t.purchase_cents::integer,t.ticket_ref::text,
  NOT public.business_hours_open_at(p_doc,local_time.value)
  FROM public.loyalty_transactions t
  CROSS JOIN LATERAL (SELECT coalesce(t.captured_at,t.created_at) AT TIME ZONE p_zone AS value) local_time
