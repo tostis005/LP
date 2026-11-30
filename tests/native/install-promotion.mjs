@@ -20,6 +20,8 @@ try{
  for(const [id,b] of [[customer,origin],[customer,second],[other,origin],[disabled,second]])await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2)",[b,id]);
  assert.equal((await q("UPDATE public.profiles SET birth_date=NULL WHERE id=$1",[customer])).rowCount,1);
  assert.equal((await q("SELECT global_business_opt_in FROM public.marketing_consents WHERE customer_id=$1 AND business_id IS NULL",[customer])).rows[0].global_business_opt_in,false);
+ await q("INSERT INTO public.business_members(business_id,user_id,role,active) VALUES($1,$2,'owner',true)",[origin,other]);
+ await actor(other);await deny("SELECT public.admin_install_stamp_promotion($1,true)",[origin]);await deny("SELECT public.admin_install_stamp_promotion($1,NULL)",[origin]);
  await actor(customer);await deny("SELECT public.admin_install_stamp_promotion($1,true)",[origin]);await deny("SELECT * FROM public.install_stamp_observations",[]);
  await actor(admin);assert.equal((await q("SELECT public.admin_install_stamp_promotion($1,true) AS v",[origin])).rows[0].v.enabled,true);
  await actor(customer);assert.equal((await claim(false)).status,"available");assert.equal((await claim(true)).status,"pending");

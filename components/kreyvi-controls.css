@@ -1,0 +1,14 @@
+/* Boolean settings share the installation promotion's visual switch. */
+input.kreyvi-switch[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;position:relative;display:inline-block;flex:0 0 44px;width:44px!important;height:26px!important;min-width:44px;min-height:26px!important;max-width:44px;padding:0!important;margin:0!important;border:1px solid var(--color-bg-2,#e9ded8)!important;border-radius:20px!important;background:#aaa!important;cursor:pointer;box-sizing:border-box;vertical-align:middle;box-shadow:none!important;transition:background .18s,border-color .18s}
+input.kreyvi-switch[type=checkbox]::before{content:"";position:absolute;inset:2px auto auto 2px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .18s}
+input.kreyvi-switch[type=checkbox]:checked{background:var(--color-brand,#762344)!important;border-color:var(--color-brand,#762344)!important}
+input.kreyvi-switch[type=checkbox]:checked::before{transform:translateX(18px)}
+input.kreyvi-switch[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
+input.kreyvi-switch[type=checkbox]:focus-visible{outline:2px solid var(--color-brand,#762344)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){input.kreyvi-switch[type=checkbox],input.kreyvi-switch[type=checkbox]::before{transition:none}}
+.kreyvi-setting-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:14px!important;padding:14px;border:1px solid var(--color-bg-2,#e9ded8);background:var(--color-bg,#f8f3ef);border-radius:13px;cursor:pointer;min-width:0}
+.kreyvi-setting-row>span,.kreyvi-setting-row>label{display:grid!important;gap:4px!important;flex:1;min-width:0;cursor:pointer}
+.kreyvi-setting-row strong{font-size:13px;font-weight:750;line-height:1.3}
+.kreyvi-setting-row small{font-size:12px;line-height:1.4;font-weight:400;color:var(--color-text-2,#75646c)}
+.kreyvi-discard.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 15px;border-radius:11px;background:var(--color-surface,#fff);color:var(--color-brand,#762344);border:1px solid var(--color-bg-2,#e9ded8);font-weight:650}
+.kreyvi-discard.button:hover:not(:disabled){background:var(--color-brand-100,#f1e4ea);border-color:var(--color-brand,#762344)}

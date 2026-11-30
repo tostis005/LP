@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {CalendarDays,Clock3,ChevronLeft,ChevronRight,Plus,Trash2,Copy,Globe,Search,Check,ChevronDown} from "lucide-react";
+import {CalendarDays,Clock3,ChevronLeft,ChevronRight,Plus,Trash2,Copy,Globe,Search,Check,ChevronDown,RotateCcw} from "lucide-react";
+import {KreyviSwitch} from "@/components/KreyviSwitch";
 import {WEEKDAYS,defaultHours,hourText,minuteValue,localDate,dateRanges,validateHours,type OpeningHours,type OpeningInterval,type HoursRecord} from "@/lib/business-hours";
 import "./business-hours.css";
 async function request(url:string,init?:RequestInit){const r=await fetch(url,{cache:"no-store",credentials:"same-origin",...init});const x=await r.json();if(!r.ok)throw Error(x.error||"No se pudo guardar el horario.");return x;}
@@ -23,7 +24,7 @@ function DayIntervals({ranges,onChange,disabled=false}:{ranges:OpeningInterval[]
  {ranges.map((r,i)=><div key={i} className="hours-interval">
  <label><span>Abre</span><input aria-label={"Apertura "+(i+1)} type="time" required disabled={disabled} value={hourText(r.start)} onChange={e=>{if(e.target.value)update(i,"start",minuteValue(e.target.value))}}/></label>
  <label><span>Cierra</span><input aria-label={"Cierre "+(i+1)} type="time" required disabled={disabled||r.end===1440} value={hourText(r.end===1440?0:r.end)} onChange={e=>{if(e.target.value)update(i,"end",minuteValue(e.target.value))}}/></label>
- <label className="hours-midnight"><input type="checkbox" checked={r.end===1440} disabled={disabled} onChange={e=>update(i,"end",e.target.checked?1440:Math.min(1439,Math.max(r.start+60,60)))}/>24:00</label>
+ <label className="hours-midnight"><KreyviSwitch checked={r.end===1440} disabled={disabled} onChange={e=>update(i,"end",e.target.checked?1440:Math.min(1439,Math.max(r.start+60,60)))}/>24:00</label>
  <button type="button" className="hours-icon" aria-label={"Eliminar tramo "+(i+1)} disabled={disabled} onClick={()=>onChange(ranges.filter((_,j)=>i!==j))}><Trash2 size={15}/></button>
  </div>)}
  <button type="button" className="button button-outline button-sm" disabled={disabled||ranges.length>=12} onClick={()=>onChange([...ranges,{start:540,end:1080}])}><Plus size={15}/> {ranges.length?"Añadir tramo":"Añadir horario"}</button>
@@ -75,7 +76,7 @@ export function BusinessHoursEditor({business}:{business:string}){
  </div></div>
  {Object.keys(doc.exceptions).length>0&&<details className="hours-special-list"><summary>Todas las fechas especiales ({Object.keys(doc.exceptions).length})</summary>{Object.entries(doc.exceptions).sort(([a],[b])=>a.localeCompare(b)).map(([d,r])=><button key={d} type="button" className="hours-special-entry" onClick={()=>chooseDate(d)}><strong>{d}</strong><span>{r.length?r.map(x=>hourText(x.start)+"–"+hourText(x.end)).join(", "):"Cerrado"}</span></button>)}</details>}
  </fieldset>
- <div className="hours-save"><button type="button" className="button button-dark" disabled={busy||(!dirty&&version>0)} onClick={()=>void save()}>{busy?"Guardando…":"Guardar horario"}</button>{dirty&&<span className="muted">Cambios sin guardar</span>}{dirty&&<button type="button" className="text-link" disabled={busy} onClick={()=>{if(confirm("¿Descartar cambios?"))void load()}}>Descartar</button>}</div>
+ <div className="hours-save"><button type="button" className="button button-dark" disabled={busy||(!dirty&&version>0)} onClick={()=>void save()}>{busy?"Guardando…":"Guardar horario"}</button>{dirty&&<button type="button" className="button button-outline kreyvi-discard" disabled={busy} onClick={()=>{if(confirm("¿Descartar cambios?"))void load()}}><RotateCcw size={16}/> Descartar cambios</button>}</div>
  </>}
  </section>
 }

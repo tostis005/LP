@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
-import {Utensils,Globe,RefreshCw} from "lucide-react";
+import {Utensils,RefreshCw} from "lucide-react";
+import {MenuLanguagePicker} from "@/components/MenuLanguagePicker";
 import {menuLanguage,menuText,menuPrice,type PublicMenu} from "@/lib/business-menu";
 import {logoImageUrl} from "@/lib/asset-images";
 import "./business-menu.css";
@@ -39,7 +40,8 @@ export function BusinessMenu({slug}:{slug:string}){
  const copy=labels[language]||labels.en;
  return <section className="join-side-card business-menu-public" id="carta" aria-label={copy.title}>
  <header className="menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>{copy.title}</h2>
- {menu.languages.length>1&&<label className="menu-language-select"><Globe size={16}/><select aria-label={copy.language} value={language} onChange={e=>{setLanguage(e.target.value);try{localStorage.setItem("kreyvi_menu_language",e.target.value)}catch{}}}>{menu.languages.map(l=><option key={l} value={l} lang={l}>{menuLanguage(l)}</option>)}</select></label>}</header>
+ </header>
+ {menu.languages.length>1&&<div className="menu-public-languages" role="group" aria-label={copy.language}>{menu.languages.length<=4?menu.languages.map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>{setLanguage(l);try{localStorage.setItem("kreyvi_menu_language",l)}catch{}}}>{menuLanguage(l)}</button>):<MenuLanguagePicker options={menu.languages} value={language} placeholder={copy.language} label={copy.language} onChange={l=>{setLanguage(l);try{localStorage.setItem("kreyvi_menu_language",l)}catch{}}}/>}</div>}
  <MenuContents menu={menu} language={language}/>
  </section>
 }
