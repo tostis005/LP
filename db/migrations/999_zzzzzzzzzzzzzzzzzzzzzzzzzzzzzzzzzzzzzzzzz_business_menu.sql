@@ -77,7 +77,7 @@ BEGIN
   END LOOP;
  END LOOP;
  IF p_doc->'published'='true'::jsonb AND visible_count=0 THEN RAISE EXCEPTION 'Añade al menos un plato disponible antes de publicar'; END IF;
-END $;
+END $$;
 
 CREATE FUNCTION public.owner_business_menu(p_business uuid) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
