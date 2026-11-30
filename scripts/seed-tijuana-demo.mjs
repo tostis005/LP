@@ -55,6 +55,7 @@ try{
    [businessIds[slug],ids.cliente,balance]);
  }
  await client.query("INSERT INTO public.marketing_consents(customer_id,business_id,opted_in) VALUES($1,$2,true)",[ids.cliente,businessIds["cafe-noma"]]);
+ await client.query("SELECT public.seed_noma_demo_menu()");
  await client.query("COMMIT");
  console.log("Sandbox: 10 negocios en Tijuana, cuatro usuarios reales, tarjetas y premio de prueba.");
  console.log("Emails: "+accounts.map(a=>a[0]+"@demo.loyally.test").join(", "));

@@ -114,3 +114,7 @@ try{
  await actor(ids.owner);const linkSummary=(await q(manage,[ids.business,JSON.stringify({action:"list"})])).rows[0].v;assert.equal(linkSummary.find(x=>x.id===reviewCampaign).stats.clicks,1);assert.equal(linkSummary.find(x=>x.id===followCampaign).stats.dismissed,1);
  await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
+
+await import("./install-promotion.mjs");
+
+await import("./rewards-wallet.mjs");

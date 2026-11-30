@@ -241,7 +241,10 @@ jobs:
         run: |
           node tests/native/offline-milestones.mjs
           node tests/native/growth-campaigns.mjs
+          node tests/native/campaign-audiences.mjs
           node tests/native/stamp-games.mjs
+          node tests/native/business-menu.mjs
+          node tests/native/business-hours.mjs
           node tests/native/automation-external.mjs
       - name: Probar catálogo completo de disparadores en PostgreSQL
         run: node tests/native/automation-trigger-catalog.mjs
@@ -271,6 +274,7 @@ jobs:
         run: |
           node scripts/provision-showcase-real.mjs
           node tests/native/noma-owner-163.mjs
+          node tests/native/noma-demo-menu.mjs
           node tests/native/real-production.mjs
           node tests/native/business-asset-uploads.mjs
           node tests/native/campaign-history-permissions.mjs

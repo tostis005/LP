@@ -10,6 +10,8 @@ export async function notifyReward(cardToken:string):Promise<void>{
   "SELECT * FROM public.claim_reward_notification($1::uuid)",[cardToken]);
  const reward=claim.rows[0];
  if(!reward)return;
+ const verified=await authPool.query("SELECT 1 FROM auth.users WHERE lower(email)=lower($1) AND email_confirmed_at IS NOT NULL",[reward.email]);
+ if(!verified.rowCount){await authPool.query("SELECT public.finish_reward_notification($1::uuid,$2::boolean)",[reward.token,false]);return;}
  let delivered=false;
  try{
   const link=process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/,"")+"/p/"+reward.token;

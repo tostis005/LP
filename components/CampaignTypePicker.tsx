@@ -1,5 +1,6 @@
 "use client";
-import {Check,Ticket,Gift,Cake,Users,Target,Zap,Sparkles,ArrowRight,CalendarDays,UserPlus,ShoppingBag,Wallet,Stamp,Coins,MessageSquareText} from "lucide-react";
+import {Check,Ticket,Cake,Users,Target,Zap,ArrowRight,CalendarDays,UserPlus,ShoppingBag,Wallet,Stamp,Coins} from "lucide-react";
+import {StampMilestoneIcon} from "./StampMilestoneIcon";
 import "./growth-campaigns.css";
 
 const meta={
@@ -21,11 +22,9 @@ export const automaticKinds=["birthday","referral","challenge"] as const;
 export const attachedKinds=["coupon","wheel","scratch","surprise","review","follow"] as const;
 export const isLinkKind=(kind:string)=>kind==="review"||kind==="follow";
 export function CampaignArt({kind}:{kind:CampaignKind}){
- const common={width:64,height:64,viewBox:"0 0 64 64","aria-hidden":true as const,focusable:false as const};
- if(kind==="wheel")return <svg {...common}><circle cx="32" cy="31" r="25" fill="#fff" stroke="#692b43" strokeWidth="3"/>{["#a64360","#ecb94e","#218a78","#f1ddad","#4778ae","#de785b"].map((color,i)=>{const a=i*Math.PI/3,b=(i+1)*Math.PI/3;return <path key={color} d={`M32 31 L${32+22*Math.sin(a)} ${31-22*Math.cos(a)} A22 22 0 0 1 ${32+22*Math.sin(b)} ${31-22*Math.cos(b)} Z`} fill={color} stroke="#fff" strokeWidth="1.5"/>})}<circle cx="32" cy="31" r="5" fill="#fff" stroke="#692b43" strokeWidth="2"/><path d="M25 2h14l-7 14Z" fill="#692b43" stroke="#fff" strokeWidth="1.3"/><path d="M28 56h8l5 5H23Z" fill="#692b43"/></svg>;
- if(kind==="scratch")return <svg {...common}><rect x="4" y="12" width="54" height="40" rx="7" fill="#f8e6b9" stroke="#8d6634" strokeWidth="2"/><rect x="10" y="18" width="42" height="27" rx="4" fill="#a5a9b0"/><path d="M13 41 27 21 36 21 23 41Z" fill="#fff"/><path d="m24 32 3-5 3 5 6 1-4 4 1 5-6-3-5 3 1-5-4-4Z" fill="#a27637"/><circle cx="46" cy="21" r="12" fill="#eab74d" stroke="#986623" strokeWidth="2"/><circle cx="46" cy="21" r="8" fill="none" stroke="#fff3c5" strokeWidth="1.5"/><path d="M46 15v12m-4-10h6m-6 8h6" stroke="#986623" strokeWidth="1.7" strokeLinecap="round"/><path d="m35 48 3-3m4 5 4-4" stroke="#692b43" strokeWidth="2" strokeLinecap="round"/></svg>;
- const Icon=kind==="review"?MessageSquareText:kind==="follow"?UserPlus:kind==="coupon"?Gift:kind==="multiplier"?Zap:kind==="surprise"?Gift:kind==="birthday"?Cake:kind==="referral"?Users:Target;
- return <span className={"campaign-art-icon campaign-art-"+kind} aria-hidden="true"><Icon size={32} strokeWidth={1.7}/>{kind==="surprise"&&<Sparkles className="campaign-art-spark" size={16}/>}</span>;
+ if(kind==="wheel"||kind==="scratch"||kind==="surprise"||kind==="coupon"||kind==="review"||kind==="follow")return <span className={"campaign-art-icon campaign-art-"+kind} aria-hidden="true"><StampMilestoneIcon kind={kind} size={32}/></span>;
+ const Icon=kind==="multiplier"?Zap:kind==="birthday"?Cake:kind==="referral"?Users:Target;
+ return <span className={"campaign-art-icon campaign-art-"+kind} aria-hidden="true"><Icon size={32} strokeWidth={1.7}/></span>;
 }
 export function CampaignTypePicker<T extends CampaignKind>({kinds,value,onChange,disabled=false}:{kinds:readonly T[];value:T|null;onChange:(kind:T)=>void;disabled?:boolean}){
  return <div className="campaign-type-picker" role="group" aria-label="Tipo de campaña">{kinds.map(kind=><button key={kind} type="button" disabled={disabled} aria-pressed={kind===value} className={"campaign-type-card"+(kind===value?" is-active":"")} onClick={()=>onChange(kind)}><span className="campaign-type-check" aria-hidden="true">{kind===value&&<Check size={13} strokeWidth={3}/>}</span><CampaignArt kind={kind}/><span className="campaign-type-copy"><strong>{meta[kind].label}</strong><span>{meta[kind].description}</span></span></button>)}</div>;

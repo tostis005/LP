@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Channel="email"|"whatsapp"|"push";
 type NewOffer={action?:string;business_id?:string;title?:string;preview?:string;details?:string;
- terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number;incentive?:unknown};
+ terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number;audience_hash?:string;audience?:unknown;incentive?:unknown};
 function imagePath(raw:string|null|undefined,origin:string,business:string){
  if(!raw)return null;
  let url:URL;
@@ -68,7 +68,7 @@ export async function POST(request:Request){
   const actor=await actorFromRequest(request);
   if(!actor)throw new ApiError("Inicia sesión para continuar.",401);
   const raw=await request.text();
-  if(raw.length>13000)throw new ApiError("El contenido es demasiado largo.",413);
+  if(raw.length>18000)throw new ApiError("El contenido es demasiado largo.",413);
   const input=JSON.parse(raw) as NewOffer;
   if(input.action==="read"){
    if(!uuid.test(input.offer_id||""))throw new ApiError("Oferta inválida.");
@@ -77,10 +77,15 @@ export async function POST(request:Request){
     [actor.id,input.offer_id]));
    return Response.json({ok:true},{headers});
   }
+  if(input.action==="save_audience"){
+   if(!uuid.test(input.offer_id||"")||!input.audience||typeof input.audience!=="object"||Array.isArray(input.audience))throw new ApiError("Audiencia inválida.");
+   await asActor(actor,async client=>client.query("SELECT public.save_offer_audience($1::uuid,$2::jsonb)",[input.offer_id,JSON.stringify(input.audience)]));
+   return Response.json({ok:true},{headers});
+  }
   const existing=input.action==="send_existing";
   const sendNow=input.action==="create_send"||existing;
   if((input.action!=="create"&&!sendNow)||!uuid.test(input.business_id||""))throw new ApiError("Negocio inválido.");
-  if(sendNow&&(!Number.isSafeInteger(input.expected_total_cents)||Number(input.expected_total_cents)<0))
+  if(sendNow&&(!Number.isSafeInteger(input.expected_total_cents)||Number(input.expected_total_cents)<0||(input.audience_hash!=null&&!/^[a-f0-9]{32}$/.test(input.audience_hash))))
    throw new ApiError("No se ha podido confirmar el precio de la campaña.");
   if(sendNow){
    for(const channel of input.channels||[]){
@@ -135,6 +140,10 @@ export async function POST(request:Request){
     await client.query("SELECT public.growth_manage($1::uuid,$2::jsonb)",[input.business_id,JSON.stringify({...inc,action:"create",title,offer_id:id,start,end})]);
    }
    }
+   if(input.audience!=null){
+    if(typeof input.audience!=="object"||Array.isArray(input.audience))throw new ApiError("Audiencia inválida.");
+    await client.query(existing?"SELECT public.ensure_offer_audience($1::uuid,$2::jsonb)":"SELECT public.save_offer_audience($1::uuid,$2::jsonb)",[id,JSON.stringify(input.audience)]);
+   }
    const prepared:Channel[]=[];
    for(const channel of channels){
     if(channel==="push"){
@@ -157,7 +166,7 @@ export async function POST(request:Request){
    if(sendNow){
     // Crear y confirmar en la misma transacción: si el precio cambia, no queda
     // un borrador que requiera una segunda confirmación.
-    await client.query("SELECT public.confirm_offer_campaign($1::uuid,$2::bigint)",[id,input.expected_total_cents]);
+    await client.query("SELECT public.confirm_offer_campaign($1::uuid,$2::bigint,$3::text)",[id,input.expected_total_cents,input.audience_hash||null]);
     const marketing=await client.query<{id:string;channel:Channel;status:string;recipient_count:number;sent_count:number;failed_count:number}>(
      "SELECT id,channel,status,recipient_count,sent_count,failed_count FROM public.marketing_campaigns WHERE offer_id=$1::uuid",[id]);
     const push=await client.query<{id:string;channel:Channel;status:string;recipient_count:number;sent_count:number;failed_count:number}>(

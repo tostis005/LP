@@ -48,3 +48,10 @@ body.kreyvi-wallet-home{padding-bottom:0}
 .customer-first-layout .customer-spotlight{margin-top:8px}
 
 .external-tab-body{justify-items:center;gap:7px;font-size:13px;font-weight:700}.customer-wallet-external .customer-wallet-card-foot{justify-content:flex-end}
+
+/* Stable card ratio and softer shadows across installed and browser viewports. */
+.customer-wallet-tab{left:max(12px,calc((100% - 430px)/2));width:min(calc(100% - 24px),430px);height:auto;aspect-ratio:1.72;min-height:188px;max-height:238px;box-sizing:border-box;box-shadow:0 0 0 1px #35132130,0 3px 5px #35132130,0 10px 18px -7px #35132155}
+.customer-wallet-tab.is-front{box-shadow:0 0 0 1px #50313b40,0 5px 8px -3px #35132140,0 12px 22px -9px #35132160}
+.customer-wallet-stack{height:clamp(310px,calc(var(--kreyvi-home-viewport,100vh) - 275px),430px);background:none}
+.customer-wallet-stack.is-single{height:clamp(215px,calc((100vw - 24px)/1.72 + 30px),265px)}
+@media(max-height:570px) and (orientation:landscape){.customer-wallet-stack:not(.is-single){height:300px}}
