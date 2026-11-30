@@ -3,9 +3,9 @@ import {CampaignMonthlyBudget} from "@/components/CampaignMonthlyBudget";
 import {CampaignAudienceBuilder} from "@/components/CampaignAudienceBuilder";
 import {emptyAudience,audienceTotal,type AudienceConfig,type AudiencePrice} from "@/lib/campaign-audience";
 import {CampaignIncentiveEditor,defaultIncentive,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
-import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {offerImageUrl} from "@/lib/offer-images";
-import {ArrowUpRight,BellRing,Check,ImagePlus,Mail,Plus,RefreshCcw,Users} from "lucide-react";
+import {ArrowUpRight,BellRing,Check,ChevronDown,ImagePlus,Mail,Plus,RefreshCcw,Users} from "lucide-react";
 import {db} from "@/lib/supabase";
 type Channel="email"|"whatsapp"|"push";
 type Kind="offer"|"notice";
@@ -35,6 +35,12 @@ function post(path:string,body:object){
 }
 function readyPrice(rate?:Rate){return !!rate?.enabled&&rate.unit_price_cents!==null&&rate.total_cents!==null&&rate.recipients>0;}
 function isPending(c:Campaign){return c.status==="queued"||c.status==="sending";}
+function CampaignSection({step,title,description,children}:{step:string;title:string;description:string;children:ReactNode}){
+ return <details className="kreyv-campaign-section" open>
+  <summary className="kreyv-editor-section"><span className="kreyv-editor-step">{step}</span><span className="kreyv-section-copy"><strong>{title}</strong><span>{description}</span></span><ChevronDown className="kreyv-section-chevron" size={20} aria-hidden="true"/></summary>
+  <div className="kreyv-section-body">{children}</div>
+ </details>;
+}
 export function BusinessOffersPanel({businessId,programType,onCreated,onCampaignsLoaded,showEditor,onEditorChange}:{
  businessId:string;programType?:string;onCreated:()=>void;onCampaignsLoaded:(ids:string[],count:number)=>void;showEditor:boolean;onEditorChange:(open:boolean)=>void;
 }){
@@ -241,8 +247,8 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   </div>
   <CampaignMonthlyBudget business={businessId} refreshKey={offers.map(o=>o.confirmed_cents).join(",")} onChanged={()=>void loadPricing(audience).catch(()=>{})}/>
   </>}
-  {creating&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create}>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">01</span><div><strong>¿Qué quieres comunicar?</strong><p>Elige el contenido y los canales por los que lo enviarás.</p></div></div>
+  {creating&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create} onInvalidCapture={e=>{if(e.target instanceof HTMLElement)e.target.closest("details.kreyv-campaign-section")?.setAttribute("open","");}}>
+   <CampaignSection step="01" title="¿Qué quieres comunicar?" description="Define el tipo de campaña, su mensaje y la imagen.">
    <label>Tipo de campaña
     <select className="kreyv-campaign-kind" value={contentKind} onChange={e=>{const k=e.target.value as ContentKind;setContentKind(k);setKind(k==="notice"||k==="review"||k==="follow"?"notice":"offer");const next=k==="notice"||k==="offer"?null:defaultIncentive(k);setIncentive(next);if(next?.action_message){setTitle(contentKinds.find(x=>x[0]===k)?.[1]||"");setPreview(next.action_message.slice(0,120));setDetails(next.action_message)}}}>{contentKinds.map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>
    </label>
@@ -255,19 +261,24 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    <label>Contenido completo <small>({details.length}/6000)</small>
     <textarea required minLength={3} maxLength={6000} rows={6} value={details} onChange={e=>setDetails(e.target.value)}
      placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></label>
-   {kind==="offer"&&<div className="kreyv-campaign-validity">
-    <div className="kreyv-editor-section"><span className="kreyv-editor-step">02</span><div><strong>Vigencia de la promoción</strong><p>Las fechas indican cuándo es válida la oferta; el aviso se envía al confirmar.</p></div></div>
+   {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
+   <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
+    <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
+   </CampaignSection>
+   <CampaignSection step="02" title="Vigencia de la promoción" description="Indica las fechas y condiciones de la oferta.">
+   {kind==="offer"?<>
     <div className="kreyv-campaign-dates">
      <label>Fecha de inicio<input type="date" value={validFrom} onChange={e=>setValidFrom(e.target.value)}/></label>
      <label>Fecha de fin<input type="date" min={validFrom||new Date().toISOString().slice(0,10)} value={validUntil} onChange={e=>setValidUntil(e.target.value)}/></label>
     </div>
     <label>Condiciones (opcional)<textarea maxLength={1500} rows={3} value={terms}
      onChange={e=>setTerms(e.target.value)} placeholder="Por ejemplo, no acumulable con otras promociones."/></label>
-   </div>}
-   {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
-   <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
-    <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Selecciona los canales antes de definir la audiencia. Los totales se actualizan automáticamente.</p></div></div>
+   </>:<p className="muted">Este tipo de campaña no necesita fechas de vigencia. El mensaje se envía al confirmar.</p>}
+   </CampaignSection>
+   <CampaignSection step="03" title="Audiencia" description="Elige los clientes de este negocio que quieres alcanzar.">
+   <CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy}/>
+   </CampaignSection>
+   <CampaignSection step="04" title="Canales de envío" description="Elige cómo recibirán el mensaje. La audiencia y el precio se actualizan automáticamente.">
    <fieldset className="kreyv-offer-channels" aria-label="Canales de envío">
     {channels.map(([ch,name])=>{
      const r=pricing?.channels[ch];const enabled=readyPrice(r);
@@ -289,8 +300,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
      </label>
     })}
    </fieldset>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"04":"03"}</span><div><strong>Audiencia</strong><p>Elige quién recibirá la campaña.</p></div></div>
-   <CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy}/>
+   </CampaignSection>
    <div className="kreyv-price-summary"><div><span>Precio total de la campaña</span>
     <strong>{quoteCurrent?money(selectedTotal,currency):"Calculando…"}</strong></div>
     <button className="button button-outline button-sm" type="button" disabled={busy||priceLoading}

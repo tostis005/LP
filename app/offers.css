@@ -115,3 +115,22 @@
  .kreyv-campaign-actions .button{flex:1 1 100%}
  .kreyv-invoice-total{flex-wrap:wrap}
 }
+
+/* Campaign editor: four consistent, independently collapsible menu-style sections. */
+.kreyv-campaign-form>.kreyv-campaign-section{min-width:0;border:1px solid var(--border,#e5d9df);border-radius:16px;background:var(--color-surface,#fff);overflow:hidden}
+.kreyv-campaign-section>.kreyv-editor-section{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;list-style:none;background:#f8f3f6;color:inherit;min-width:0}
+.kreyv-campaign-section>summary::-webkit-details-marker{display:none}
+.kreyv-campaign-section>summary::marker{content:""}
+.kreyv-campaign-section>summary:focus-visible{outline:2px solid var(--color-brand,#762344);outline-offset:-3px}
+.kreyv-campaign-section[open]>summary{border-bottom:1px solid var(--border,#e5d9df)}
+.kreyv-campaign-section .kreyv-editor-step{width:38px;height:38px;border-radius:11px;background:#eadce4;color:#612239;font-size:14px}
+.kreyv-campaign-section .kreyv-section-copy{display:grid;gap:4px;flex:1;min-width:0}
+.kreyv-campaign-section .kreyv-section-copy>span{font-size:12px;line-height:1.45;color:var(--color-text-2,#75636b)}
+.kreyv-section-chevron{flex:none;color:var(--color-text-2,#75636b);transition:transform .18s ease}
+.kreyv-campaign-section[open] .kreyv-section-chevron{transform:rotate(180deg)}
+.kreyv-section-body{display:grid;gap:16px;padding:18px;min-width:0}
+.kreyv-section-body>label{min-width:0}
+.kreyv-section-body>.audience-builder{border:0;padding:0;background:transparent}
+.kreyv-section-body>.kreyv-offer-channels{margin:0;min-width:0}
+@media(max-width:620px){.kreyv-campaign-section>.kreyv-editor-section{padding:13px 12px;gap:9px}.kreyv-section-body{padding:13px;gap:13px}.kreyv-campaign-section .kreyv-editor-step{width:34px;height:34px}.kreyv-campaign-section .kreyv-editor-section strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.kreyv-section-chevron{transition:none}}
