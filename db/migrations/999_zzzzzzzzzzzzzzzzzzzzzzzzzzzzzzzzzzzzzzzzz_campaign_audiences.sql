@@ -142,13 +142,13 @@ END $$;
 
 -- Legacy existing campaigns get a default audience without overwriting a separately saved configuration.
 CREATE FUNCTION public.ensure_offer_audience(p_offer uuid,p_config jsonb) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE b uuid;
 BEGIN
  SELECT o.business_id INTO b FROM public.business_offers o WHERE o.id=p_offer FOR UPDATE;
  IF NOT FOUND OR NOT coalesce(public.is_business_manager(b),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.offer_audience_settings s WHERE s.offer_id=p_offer) THEN PERFORM public.save_offer_audience(p_offer,p_config); END IF;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION public.ensure_offer_audience(uuid,jsonb) FROM PUBLIC,anon,lp_api,lp_auth;
 GRANT EXECUTE ON FUNCTION public.ensure_offer_audience(uuid,jsonb) TO authenticated;
 
@@ -307,7 +307,7 @@ BEGIN
  WHERE d.id=v_id;
  RETURN;
  END LOOP;
-END $;
+END $$;
 
 CREATE OR REPLACE FUNCTION public.claim_whatsapp_delivery(p_campaign uuid)
 RETURNS TABLE(delivery_id uuid,phone text,body_text text,template_name text,template_language text)
@@ -328,15 +328,12 @@ BEGIN
  JOIN public.marketing_consents mc ON mc.customer_id=d.customer_id AND mc.business_id=d.business_id
  JOIN public.businesses b ON b.id=d.business_id AND b.active
  JOIN auth.users u ON u.id=d.customer_id AND u.email_confirmed_at IS NOT NULL
- WHERE d.id=v_id AND mc.whatsapp_opted_in AND coalesce(u.raw_user_meta_data->>'whatsapp','') ~ '^\+[1-9][0-9]{7,14},(u.raw_user_meta_data->>'whatsapp')::text,c.body_text,c.template_name,c.template_language
- FROM public.marketing_deliveries d JOIN public.marketing_campaigns c ON c.id=d.campaign_id
- JOIN auth.users u ON u.id=d.customer_id WHERE d.id=v_id;
- RETURN;
- END LOOP;
-END $;) THEN
+ WHERE d.id=v_id AND mc.whatsapp_opted_in AND coalesce(u.raw_user_meta_data->>'whatsapp','') ~ '^\+[1-9][0-9]{7,14}$') THEN
   PERFORM public.finish_campaign_delivery(v_id,false); CONTINUE;
  END IF;
  RETURN QUERY SELECT d.id,(u.raw_user_meta_data->>'whatsapp')::text,c.body_text,c.template_name,c.template_language
  FROM public.marketing_deliveries d JOIN public.marketing_campaigns c ON c.id=d.campaign_id
  JOIN auth.users u ON u.id=d.customer_id WHERE d.id=v_id;
+ RETURN;
+ END LOOP;
 END $$;
