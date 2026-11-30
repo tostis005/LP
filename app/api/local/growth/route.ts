@@ -9,6 +9,7 @@ export async function POST(request:Request){
   const raw=await request.text();if(raw.length>10000)throw new ApiError("Solicitud demasiado larga.",413);
   const x=JSON.parse(raw);const value=await asActor(actor,async c=>{
    if((await c.query("SELECT public.crm_is_marketing() AS marketing")).rows[0]?.marketing)throw new ApiError("No autorizado.",403);
+   if(x.scope==="engagement"&&x.action==="list")return (await c.query("SELECT public.customer_engagement_invitations() AS value")).rows[0].value;
    if(x.scope==="wallet"&&x.action==="list")return (await c.query("SELECT public.customer_rewards_wallet() AS value")).rows[0].value;
    if(x.scope==="staff_milestone"&&["lookup","redeem"].includes(x.action))return (await c.query("SELECT public.staff_reward_milestone_qr($1::uuid,$2::boolean) AS value",[id(x.token),x.action==="redeem"])).rows[0].value;
    if(x.scope==="owner")return (await c.query("SELECT public.growth_manage($1::uuid,$2::jsonb) AS value",[id(x.business),JSON.stringify(x)])).rows[0].value;

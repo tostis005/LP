@@ -1,15 +1,14 @@
 "use client";
-import {BusinessMenu} from "@/components/BusinessMenu";
-import {PublicBusinessHours} from "@/components/PublicBusinessHours";
+import {CustomerBusinessInfo} from "@/components/CustomerBusinessInfo";
+import {CardRewardRules,CardPromotions} from "@/components/CardRewardSections";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
 import {ScanCodeDialog,ExpandableQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
-import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp} from "lucide-react";
-import type {Business,Program,Membership,Location} from "@/lib/types";
+import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, ArrowUpRight, Bell} from "lucide-react";
+import type {Business,Program,Membership} from "@/lib/types";
 import {programPromise} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
 import {db} from "@/lib/supabase";
@@ -19,36 +18,7 @@ import {deviceCardQr} from "@/lib/client/device-card-qr";
 import {cacheCardDisplay} from "@/lib/client/offline";
 import {useBalancePulse} from "@/lib/client/balance-pulse";
 import {StampGrid} from "@/components/StampMarks";
-import {StampMilestoneIcon} from "@/components/StampMilestoneIcon";
-const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="map-placeholder">Preparando el mapa...</div>});
 
-/** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
-function CustomerBusinessInfo({business,program}:{business:Business;program?:Program}){
- const [locations,setLocations]=useState<Location[]|null>(null),[locationError,setLocationError]=useState(false);
- useEffect(()=>{
-  let live=true;setLocations(null);setLocationError(false);
-  db().rpc("public_business_details",{p_slug:business.slug}).then(({data,error})=>{
-   if(!live)return;
-   if(error||!Array.isArray(data)||data[0]?.business_id!==business.id){setLocationError(true);return;}
-   const rows=data[0].locations_json;
-   setLocations(Array.isArray(rows)?rows.filter((l:Location)=>l.business_id===business.id):[]);
-  }).catch(()=>{if(live)setLocationError(true);});
-  return()=>{live=false};
- },[business.id,business.slug]);
- const pins=(locations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
- return <>
-  <section className="join-side-card integrated-address-card" aria-label="Ubicaciones del negocio">
-   <div className="integrated-address-heading"><div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2></div>
-  {pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard:true}))} center={[pins[0].lat,pins[0].lng]}/></div>}
-   {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:locations===null?<p role="status">Cargando ubicaciones…</p>:locations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:locations.map(l=><div className="join-address" key={l.id}>
-    <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
-    {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
-   </div>)}
-   <PublicBusinessHours slug={business.slug}/>
-  </section>
-  <BusinessMenu slug={business.slug}/>
- </>;
-}
 export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget}:{membership:Membership;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
  const [open,setOpen]=useState(autoOpen),[consentError,setConsentError]=useState(""),[voucher,setVoucher]=useState<{token:string;reward_label:string}|null>(null);
  const [expandedQr,setExpandedQr]=useState<"card"|"reward"|null>(null);
@@ -207,17 +177,15 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <button type="button" className="button button-outline download-card-action" onClick={downloadCard}><Download size={17}/> Guardar imagen con QR</button>
 
  </section>
- {(program||currentMilestones.rules.length>0)&&<details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
- {program?.type==="stamps"?<div className="customer-stamp-reward-list">{[...currentMilestones.rules].filter(r=>r.kind!=="review"&&r.kind!=="follow").sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div><small>Sello {r.position}</small><strong>{r.label}</strong></div></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div><small>Sello {program.reward_cost} · Recompensa de la tarjeta</small><strong>{program.reward_label||"Tu recompensa final"}</strong></div></div>}</div>:<p>{programPromise(program)}</p>}
- </div></details>}
- <details className="customer-card-accordion customer-card-promotions"><summary><span className="panel-icon"><Gift size={21}/></span><span className="customer-card-accordion-title">Premios y promociones</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
+ <CardRewardRules program={program} rules={currentMilestones.rules}/>
+ <CardPromotions>
  {currentMilestones.grants.filter(g=>g.available&&!g.redeemed).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible.</p><ExpandableQr value={"kreyvi:milestone:"+g.id} title={g.label} heading="TU PREMIO" hint="Mostrar premio en caja"/></div>)}
  {voucher&&<div className="reward-claim-panel"><div className="eyebrow">¡PREMIO DESBLOQUEADO!</div><strong>{voucher.reward_label}</strong><p>Enseña este segundo QR en el comercio. Solo se puede canjear una vez.</p><button type="button" className="qr-enlarge-button" onClick={()=>setExpandedQr("reward")} aria-label="Ampliar QR del premio">
   <span className="qr-box"><QRCodeSVG value={rewardQrUrl} size={180} level="M" marginSize={2}/></span>
   <span className="qr-enlarge-hint"><Maximize2 size={16}/> Ampliar QR del premio</span>
  </button></div>}
  <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}/>
- </div></details>
+ </CardPromotions>
  <CustomerBusinessInfo key={business.id} business={business} program={program}/>
  <section className="customer-card-visits"><h3>Historial de movimientos</h3>
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
