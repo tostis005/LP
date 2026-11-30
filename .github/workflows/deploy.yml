@@ -351,6 +351,16 @@ jobs:
                 exit 1
               fi
               bash scripts/check-public-pages.sh "$SITE"
+              # Confirm the new route works against the deployed database, not merely the build.
+              noma_menu="$(curl -fsS --max-time 15 "$SITE/api/local/business-menu?slug=interno-cafe-noma")"
+              if grep -Eq '"menu"[[:space:]]*:[[:space:]]*null' <<< "$noma_menu"; then
+                echo "AVISO: Café Noma no tiene carta pública (puede estar sin publicar)."
+              elif grep -q '"categories"' <<< "$noma_menu"; then
+                echo "Café Noma: carta pública disponible por HTTPS."
+              else
+                echo "ERROR: respuesta inesperada de la carta pública."
+                exit 1
+              fi
               echo "Kreyv responde correctamente: home ES/EN, negocio, campañas, Wallet y Web Push HTTPS activo."
               exit 0
             fi

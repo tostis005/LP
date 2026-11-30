@@ -204,13 +204,13 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <button type="button" className="button button-outline download-card-action" onClick={downloadCard}><Download size={17}/> Guardar imagen con QR</button>
 
  </section>
+ <CustomerBusinessInfo key={business.id} business={business} program={program}/>
  {(currentMilestones.rules.length>0||currentMilestones.grants.length>0)&&<details className="customer-card-milestones" open={currentMilestones.grants.some(g=>g.available)||undefined}><summary>Experiencias y premios por sello</summary>{currentMilestones.rules.map(r=><p key={r.position}>Sello {r.position} · {r.label}</p>)}{currentMilestones.grants.filter(g=>g.available).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible.</p><ExpandableQr value={"kreyvi:milestone:"+g.id} title={g.label} heading="TU PREMIO" hint="Mostrar premio en caja"/></div>)}{currentMilestones.grants.some(g=>g.redeemed)&&<p className="muted">{currentMilestones.grants.filter(g=>g.redeemed).length} premios intermedios canjeados</p>}</details>}
  {voucher&&<div className="reward-claim-panel"><div className="eyebrow">¡PREMIO DESBLOQUEADO!</div><strong>{voucher.reward_label}</strong><p>Enseña este segundo QR en el comercio. Solo se puede canjear una vez.</p><button type="button" className="qr-enlarge-button" onClick={()=>setExpandedQr("reward")} aria-label="Ampliar QR del premio">
   <span className="qr-box"><QRCodeSVG value={rewardQrUrl} size={180} level="M" marginSize={2}/></span>
   <span className="qr-enlarge-hint"><Maximize2 size={16}/> Ampliar QR del premio</span>
  </button></div>}
  <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned}/>
- <CustomerBusinessInfo key={business.id} business={business} program={program}/>
  <section className="customer-card-visits"><h3>Historial de movimientos</h3>
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
    <span><strong>{visit.kind==="earn"?"Compra registrada":visit.kind==="redeem"?"Recompensa canjeada":visit.kind==="bonus"?"Premio de campaña":"Corrección"}{visit.reversed?" · Revertida":""}</strong><br/>{visit.amount_delta>0?"+":""}{units(visit.amount_delta,program?.type,business.currency)}{visit.reward_label?" · "+visit.reward_label:""}{visit.purchase_cents!=null?" · "+money(visit.purchase_cents,business.currency):""}</span>

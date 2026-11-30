@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {Utensils,Globe} from "lucide-react";
+import {Utensils,Globe,RefreshCw} from "lucide-react";
 import {menuLanguage,menuText,menuPrice,type PublicMenu} from "@/lib/business-menu";
 import {logoImageUrl} from "@/lib/asset-images";
 import "./business-menu.css";
@@ -20,23 +20,24 @@ export function MenuContents({menu,language}:{menu:PublicMenu;language:string}){
  </div>;
 }
 export function BusinessMenu({slug}:{slug:string}){
- const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState(""),[loadedSlug,setLoadedSlug]=useState("");
+ const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState(""),[loadedSlug,setLoadedSlug]=useState(""),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{
-  let alive=true;const controller=new AbortController();setMenu(null);setLanguage("");
+  let alive=true;const controller=new AbortController();setMenu(null);setLanguage("");setError(false);
   const load=async()=>{try{
-   const r=await fetch("/api/local/business-menu?slug="+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});if(!r.ok)return;
+   const r=await fetch("/api/local/business-menu?slug="+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});if(!r.ok)throw Error("Menu unavailable");
    const result=await r.json() as {menu:PublicMenu|null};if(!alive||!result.menu)return;
    const next=result.menu;let preference="";
    try{preference=localStorage.getItem("kreyvi_menu_language")||""}catch{}
    const browser=navigator.languages||[navigator.language];
    setLanguage([preference,...browser,...browser.map(l=>l.split("-")[0]),next.default_language].find(l=>next.languages.includes(l))||next.default_language);
    setMenu(next);setLoadedSlug(slug);
-  }catch{}};
+  }catch{if(alive)setError(true)}};
   void load();return()=>{alive=false;controller.abort()};
- },[slug]);
+ },[slug,retry]);
+ if(error)return <section className="join-side-card business-menu-public"><header className="menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>Carta y menú</h2></header><p role="status">No hemos podido consultar la carta.</p><button type="button" className="button button-outline button-sm" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={15}/> Reintentar</button></section>;
  if(!menu||!language||loadedSlug!==slug)return null;
  const copy=labels[language]||labels.en;
- return <section className="join-side-card business-menu-public" aria-label={copy.title}>
+ return <section className="join-side-card business-menu-public" id="carta" aria-label={copy.title}>
  <header className="menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>{copy.title}</h2>
  {menu.languages.length>1&&<label className="menu-language-select"><Globe size={16}/><select aria-label={copy.language} value={language} onChange={e=>{setLanguage(e.target.value);try{localStorage.setItem("kreyvi_menu_language",e.target.value)}catch{}}}>{menu.languages.map(l=><option key={l} value={l} lang={l}>{menuLanguage(l)}</option>)}</select></label>}</header>
  <MenuContents menu={menu} language={language}/>
