@@ -116,3 +116,5 @@ try{
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
 
 await import("./install-promotion.mjs");
+
+await import("./rewards-wallet.mjs");

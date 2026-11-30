@@ -1,6 +1,7 @@
 "use client";
 import {useInstallStamp} from "@/lib/client/install-stamp";
 import {CustomerProfileReminder} from "@/components/CustomerProfileReminder";
+import {RewardsShortcut} from "@/components/RewardsWallet";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
@@ -120,6 +121,7 @@ function CustomerHome({account}:{account:Account}){
    <div><h2>Hola{firstName?", "+firstName:""}<span className="customer-greeting-dot">.</span></h2>{readyRewards>0&&<p>{readyRewards} {readyRewards===1?"premio disponible":"premios disponibles"}</p>}</div>
    <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link><button type="button" className="external-add-link" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><Plus size={13}/> Tarjeta de lealtad externa</button></div>
   </div>
+  <RewardsShortcut user={account.user.id}/>
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
   {!loading&&hiddenCards.length>0&&<details className="customer-hidden-cards"><summary><EyeOff size={16}/> Tarjetas retiradas ({hiddenCards.length})</summary><p>Tu saldo, premios e historial se conservan.</p>{hiddenCards.map(c=><div className="customer-hidden-row" key={c.id}><div><strong>{c.businesses.name}</strong><small>{units(c.balance,prog(c.business_id)?.type,c.businesses.currency)}</small></div><button type="button" className="button button-outline button-sm" disabled={restoring!==null} onClick={()=>void restore(c.id)}><Eye size={16}/> Recuperar</button></div>)}</details>}
