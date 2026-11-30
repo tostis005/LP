@@ -99,7 +99,17 @@ assert.match(read("components/CustomerCardDeck.tsx"),/gallery-\(food\|vivid\)-/)
 assert.match(home,/customer-home-compact/);
 assert.doesNotMatch(home,/TUS RECOMPENSAS|Desliza para girar/);
 assert.doesNotMatch(home,/customer-spotlight|customer-activity-section|Actividad reciente/);
-assert.ok(home.indexOf('className="customer-hidden-cards"')<home.indexOf("<CustomerCardDeck"),"Retired cards can be recovered above the deck");
+assert.ok(home.indexOf('className="customer-hidden-compact"')<home.indexOf("<CustomerCardDeck"),"Retired cards have a compact shortcut above the deck");
+assert.match(home,/className="customer-hidden-dialog"|className="modal-backdrop customer-hidden-dialog"/);
+assert.match(home,/className="customer-home-shortcuts"/);
+assert.match(read("components/CustomerProfileReminder.tsx"),/<dialog ref=\{dialog\}/);
+assert.match(read("components/CustomerProfileReminder.tsx"),/el\.showModal\(\)/);
+assert.match(deck,/node\.getBoundingClientRect\(\)\.top/);
+assert.match(deck,/rect\.top:viewBottom/);
+assert.match(deckCss,/height:var\(--wallet-available-height/);
+const cardMenu=read("components/LoyaltyCard.tsx");
+assert.ok(cardMenu.indexOf("<CustomerBusinessInfo key=")<cardMenu.indexOf("<GrowthCustomer membership="),"Menu and map precede campaigns and history");
+assert.match(cardMenu,/<\/section>\s*<BusinessMenu slug=\{business.slug\}/);
 assert.match(css,/\.customer-card-detail-header\{position:relative;/,"Favorite and close scroll with the detail");
 assert.doesNotMatch(css,/\.customer-card-detail-header\{[^}]*position:(?:sticky|fixed)/);
 assert.doesNotMatch(home,/\.from\("loyalty_transactions"\)/,"Home no longer fetches its removed activity feed");

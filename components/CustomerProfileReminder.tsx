@@ -25,7 +25,7 @@ export function CustomerProfileReminder({account}:{account:Account}){
  function never(){try{localStorage.setItem(key,String(Number.MAX_SAFE_INTEGER))}catch{}close(false)}
  async function save(e:React.FormEvent){e.preventDefault();if(busy)return;setError("");
   if(birthDate&&(birthDate<"1900-01-01"||birthDate>new Date().toISOString().slice(0,10))){setError("Indica una fecha válida.");return;}
-  setBusy(true);try{const r=await db().from("profiles").update({birth_date:birthDate||null,gender:gender||null}).eq("id",account.user.id);if(r.error)throw r.error;close();}
+  setBusy(true);try{const r=await db().from("profiles").update({birth_date:birthDate||null,gender:gender||null}).eq("id",account.user.id);if(r.error)throw r.error;if(birthDate&&gender)never();else close();}
   catch(e){setError((e as Error).message||"No se pudo guardar tu perfil.");}finally{setBusy(false)}
  }
  async function resend(){setBusy(true);setMessage("");try{const r=await db().auth.resendVerification();setMessage(r.error?r.error.message:"Te hemos reenviado el correo. Revisa también el correo no deseado.")}catch{setMessage("No se pudo reenviar. Inténtalo de nuevo.")}finally{setBusy(false)}}

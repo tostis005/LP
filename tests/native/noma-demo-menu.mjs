@@ -18,5 +18,14 @@ try{
  await q("SELECT public.save_business_menu($1,$2,$3::jsonb)",[b,stored.version,JSON.stringify(edited)]);
  await q("RESET ROLE");assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,0);
  assert.equal((await q("SELECT public.public_business_menu('interno-cafe-noma') AS v")).rows[0].v.categories[0].items[0].price_cents,4900);
- await q("ROLLBACK");console.log("OK: Café Noma seeded published demo menu, 20 items, three translations, owner editing and non-destructive reseed");
+ // The repair also supports the older internal owner identity and EUR demo data.
+ await q("DELETE FROM public.business_menus WHERE business_id=$1",[b]);
+ await q("DELETE FROM auth.qa_profile_accounts WHERE role='BUSINESS'");
+ await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[(await q("SELECT user_id FROM public.platform_admins LIMIT 1")).rows[0].user_id]);
+ await q("UPDATE public.businesses SET currency='EUR' WHERE id=$1",[b]);
+ assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,1);
+ const repaired=(await q("SELECT public.public_business_menu('interno-cafe-noma') AS v")).rows[0].v;
+ assert.equal(repaired.currency,"EUR");assert.equal(repaired.categories.flatMap(c=>c.items).length,20);assert.equal(repaired.categories[0].items[0].price_cents,200);
+ assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,0);
+ await q("ROLLBACK");console.log("OK: Café Noma seeded published demo menu, 20 items, three translations, owner editing, legacy owner repair and non-destructive reseed");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
