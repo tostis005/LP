@@ -1,3 +1,4 @@
+import "./game-preview.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {wheelSegments,wheelResultSegment,wheelStopAngle} from "../../lib/campaign-wheel.ts";
