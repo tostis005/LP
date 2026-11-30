@@ -274,6 +274,7 @@ jobs:
         run: |
           node scripts/provision-showcase-real.mjs
           node tests/native/noma-owner-163.mjs
+          node tests/native/noma-demo-menu.mjs
           node tests/native/real-production.mjs
           node tests/native/business-asset-uploads.mjs
           node tests/native/campaign-history-permissions.mjs
