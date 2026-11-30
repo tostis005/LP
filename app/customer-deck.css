@@ -138,3 +138,6 @@ body.kreyvi-wallet-home{padding-bottom:0}
 .profile-popup-success svg{flex:none;color:#31805b}
 .customer-profile-popup-body .profile-popup-error{color:#a33e46}
 @media(max-width:360px){.customer-profile-popup-body{padding:19px;gap:12px}.profile-birthday-fields{gap:5px}.profile-gender-options button{font-size:11px}}
+
+.customer-wallet-card-body .stamp-grid.wallet-fitted-stamps .stamp-slot.is-filled{transform:rotate(-5deg)}
+.customer-profile-popup-body .profile-birthday-fields input:focus,.customer-profile-popup-body .profile-email-input input:focus{outline:none}

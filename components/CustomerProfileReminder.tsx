@@ -12,7 +12,7 @@ export function CustomerProfileReminder({account}:{account:Account}){
  const [mode,setMode]=useState<Mode>("profile"),[prompt,setPrompt]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
  const [day,setDay]=useState(""),[month,setMonth]=useState(""),[year,setYear]=useState(""),[gender,setGender]=useState("");
  const [profileMissing,setProfileMissing]=useState(false),[editing,setEditing]=useState(false),[email,setEmail]=useState(account.user.email||""),[draftEmail,setDraftEmail]=useState("");
- const dialog=useRef<HTMLDialogElement>(null),sessionNext=useRef({profile:0,verify:0}),manual=useRef(false);
+ const dialog=useRef<HTMLDialogElement>(null),sessionNext=useRef({profile:0,verify:0});
  const key="kreyvi:profile-reminder:"+account.user.id,verifyKey="kreyvi:verify-reminder:"+account.user.id;
  const verified=account.user.email_verified!==false;
  useEffect(()=>{setEmail(account.user.email||"")},[account.user.email]);
@@ -28,8 +28,8 @@ export function CustomerProfileReminder({account}:{account:Account}){
   const check=()=>{
    if(!navigator.onLine||document.visibilityState==="hidden"||new URLSearchParams(location.search).has("card")||document.querySelector(".customer-card-detail-backdrop,.external-card-modal,.modal-backdrop,dialog[open]"))return;
    const now=Date.now(),verifyNext=Math.max(readNext(verifyKey),sessionNext.current.verify),profileNext=Math.max(readNext(key),sessionNext.current.profile);
-   if(verificationDue(account.user.email_verified,account.user.created_at,verifyNext,now)){manual.current=false;setMode("verify");setPrompt(true)}
-   else if(profileMissing&&now>=profileNext){manual.current=false;setMode("profile");setPrompt(true)}
+   if(verificationDue(account.user.email_verified,account.user.created_at,verifyNext,now)){setMode("verify");setPrompt(true)}
+   else if(profileMissing&&now>=profileNext){setMode("profile");setPrompt(true)}
   };
   const first=window.setTimeout(check,900),timer=window.setInterval(check,30000);
   window.addEventListener("focus",check);document.addEventListener("visibilitychange",check);
@@ -42,7 +42,7 @@ export function CustomerProfileReminder({account}:{account:Account}){
   setPrompt(false);setEditing(false);setError("");setMessage("");
  }
  function never(){sessionNext.current.profile=Number.MAX_SAFE_INTEGER;writeNext(key,Number.MAX_SAFE_INTEGER);close(false)}
- function openVerify(){manual.current=true;setEditing(false);setDraftEmail(email);setError("");setMessage("");setMode("verify");setPrompt(true)}
+ function openVerify(){setEditing(false);setDraftEmail(email);setError("");setMessage("");setMode("verify");setPrompt(true)}
  async function save(e:React.FormEvent){e.preventDefault();if(busy)return;setError("");
   const birthday=birthdayValue(day,month,year,new Date().toISOString().slice(0,10));
   if(birthday===null){setError("Revisa el día, mes y año de nacimiento.");return}
