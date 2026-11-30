@@ -7,7 +7,7 @@ assert.equal(milestoneAt(rules,2,6).label,"Galleta");
 assert.equal(milestoneAt(rules,1,6),undefined);
 assert.equal(milestoneAt(rules,6,6),undefined);
 assert.deepEqual(availableMilestonePositions(6,[{position:2,active:true},{position:4,active:false}]),[1,3,4,5]);
-assert.match(read("components/StampMarks.tsx"),/earnedStamp&&!milestone&&\(imageUrl/);
+assert.match(read("components/StampMarks.tsx"),/earnedStamp&&\(imageUrl/);
 assert.match(read("components/StampMarks.tsx"),/stamp-milestone-mark/);
 assert.match(read("components/CustomerCardDeck.tsx"),/p.reward_cost<=30&&details\(card\).rules.length>0/);
 assert.match(read("components/BusinessWorkspace.tsx"),/milestones=\{previewMilestones\}/);
@@ -23,3 +23,6 @@ const settings=read("components/StampMilestoneSettings.tsx");assert.match(settin
 assert.match(read("components/growth-campaigns.css"),/\.stamp-position-grid\{display:grid/);
 
 const monochrome=read("components/StampMilestoneIcon.tsx");assert.match(monochrome,/stroke="currentColor"/);assert.doesNotMatch(monochrome,/#(?:[0-9a-f]{3}|[0-9a-f]{6})\b/i);assert.match(read("components/StampMarks.tsx"),/<StampMilestoneIcon/);assert.doesNotMatch(read("components/StampMarks.tsx"),/<CampaignArt/);
+
+const marks=read("components/StampMarks.tsx"),milestoneCss=read("components/stamp-milestones.css");
+assert.match(marks,/readableCardText\(markerInk,undefined\)/);assert.match(marks,/earnedStamp&&color\?\{color\}/);assert.doesNotMatch(marks,/earnedStamp&&!milestone/);assert.match(milestoneCss,/background:var\(--milestone-paper\)/);assert.match(milestoneCss,/is-filled>svg.*width:67%/);assert.match(milestoneCss,/is-filled \.stamp-milestone-mark\{width:43%/);
