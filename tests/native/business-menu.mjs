@@ -51,6 +51,6 @@ try{
  await deny(()=>save(4,published));assert.equal((await save(5,published)).version,6);
  await actor(foreignOwner);await q("UPDATE public.businesses SET active=false WHERE id=$1",[business]);await actor(null);assert.equal(await publicMenu(),null);
  const join=readFileSync("app/unirse/[slug]/page.tsx","utf8"),card=readFileSync("components/LoyaltyCard.tsx","utf8"),editor=readFileSync("components/BusinessWorkspace.tsx","utf8");
- assert.match(join,/<BusinessMenu slug=\{params.slug\}/);assert.match(join,/publicJoinUrl\(params.slug\)/);assert.match(card,/<BusinessMenu slug=\{business.slug\}/);assert.match(editor,/const canEditMenu=adminMode\|\|account.businesses.some/);assert.match(editor,/visitedInfo.includes\("menu"\)&&<BusinessMenuEditor/);assert.match(editor,/business-information-hub/);assert.match(editor,/id="ubicacion"/);
+ assert.match(join,/<CustomerBusinessInfo[^>]*publicLocations=/);assert.match(join,/publicJoinUrl\(params.slug\)/);assert.match(card,/<BusinessMenu slug=\{business.slug\}/);assert.match(editor,/const canEditMenu=adminMode\|\|account.businesses.some/);assert.match(editor,/visitedInfo.includes\("menu"\)&&<BusinessMenuEditor/);assert.match(editor,/business-information-hub/);assert.match(editor,/id="ubicacion"/);
  await q("ROLLBACK");console.log("OK: multilingual menu, owner permissions, unpublished/hidden content, stable prices, QR integration and concurrent editing");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
