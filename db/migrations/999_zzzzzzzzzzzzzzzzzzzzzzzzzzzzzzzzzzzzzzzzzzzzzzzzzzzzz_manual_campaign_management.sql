@@ -3,7 +3,7 @@ CREATE FUNCTION public.manager_manual_offer_incentive(p_offer uuid) RETURNS json
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
  SELECT jsonb_build_object('kind',g.kind,'prize',g.prize,'prize_options',g.prize_options,'bonus_kind',g.bonus_kind,'bonus_units',g.bonus_units,
  'cap',g.cap,'validity_days',g.validity_days,'zone',g.zone,'participation_frequency',g.participation_frequency,
- 'action_url',g.action_url,'action_message',g.action_message,'legacy_link',NOT g.receipt_required,'has_history',EXISTS(SELECT 1 FROM public.growth_entries e WHERE e.campaign_id=g.id)
+ 'action_url',g.action_url,'action_message',g.action_message,'legacy_link',(NOT g.receipt_required OR EXISTS(SELECT 1 FROM public.business_offers o WHERE o.id=g.offer_id AND o.growth_managed)),'has_history',EXISTS(SELECT 1 FROM public.growth_entries e WHERE e.campaign_id=g.id)
  OR EXISTS(SELECT 1 FROM public.experience_link_responses e WHERE e.campaign_id=g.id))
  FROM public.growth_campaigns g WHERE g.offer_id=p_offer AND g.kind IN ('coupon','wheel','scratch','surprise','review','follow')
  AND g.owner_archived_at IS NULL AND public.is_business_manager(g.business_id)
@@ -47,7 +47,7 @@ BEGIN
  OR EXISTS(SELECT 1 FROM public.marketing_campaigns WHERE offer_id=p_offer AND status<>'draft')
  OR EXISTS(SELECT 1 FROM public.push_campaigns WHERE id=o.push_campaign_id AND status<>'draft') THEN RAISE EXCEPTION 'Los datos del envío confirmado no se pueden modificar'; END IF;
  SELECT * INTO g FROM public.growth_campaigns WHERE offer_id=p_offer FOR UPDATE;
- legacy_link:=coalesce(g.kind IN ('follow','review') AND NOT g.receipt_required,false);
+ legacy_link:=coalesce(g.kind IN ('follow','review') AND (NOT g.receipt_required OR o.growth_managed),false);
  IF legacy_link AND (inc->>'kind') IS DISTINCT FROM g.kind THEN RAISE EXCEPTION 'No cambies el tipo de una invitación existente'; END IF;
  IF NOT legacy_link AND (EXISTS(SELECT 1 FROM public.growth_entries WHERE campaign_id=g.id) OR EXISTS(SELECT 1 FROM public.experience_link_responses WHERE campaign_id=g.id))
  THEN RAISE EXCEPTION 'Esta experiencia ya tiene participaciones. Conserva su historial y crea otra campaña'; END IF;
@@ -62,7 +62,7 @@ BEGIN
  PERFORM public.save_offer_audience(p_offer,p_config->'audience');
  -- No delivered or charged records exist; regenerate only draft channel records and the unissued incentive.
  IF legacy_link THEN
-  UPDATE public.growth_campaigns SET title=t,action_url=public.experience_link_url(inc->>'action_url'),action_message=public.experience_link_message(g.kind,inc->>'action_message') WHERE id=g.id;
+  UPDATE public.growth_campaigns SET title=t,receipt_required=true,action_url=public.experience_link_url(inc->>'action_url'),action_message=public.experience_link_message(g.kind,inc->>'action_message') WHERE id=g.id;
  ELSE
   DELETE FROM public.growth_campaigns WHERE offer_id=p_offer;
  END IF;
