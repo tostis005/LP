@@ -1,11 +1,10 @@
 "use client";
-import {ExpandableQr} from "./ScanCodeDialog";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
-import {ScanCodeDialog} from "@/components/ScanCodeDialog";
+import {ScanCodeDialog,ExpandableQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
 import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, Heart} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
@@ -226,7 +225,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  {consentError&&<div className="alert error">{consentError}</div>}
  <Link className="button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}>Gestionar notificaciones de esta tarjeta</Link>
  </div></div></div>}
- {open&&expandedQr&&<ScanCodeDialog title={business.name} heading={expandedQr==="reward"?"TU PREMIO":"TU TARJETA"} live={!!pulse&&expandedQr==="card"} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
+ {open&&expandedQr&&(expandedQr==="card"||voucher)&&<ScanCodeDialog title={business.name} heading={expandedQr==="reward"?"TU PREMIO":"TU TARJETA"} live={!!pulse&&expandedQr==="card"} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
     <QRCodeSVG value={expandedQr==="reward"?rewardQrUrl:qrUrl} size={480} level="M" marginSize={4}/>
  </ScanCodeDialog>}
  </>;

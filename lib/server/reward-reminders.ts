@@ -10,7 +10,7 @@ export async function dispatchRewardReminders(){
   const d=(await authPool.query<{value:Reminder|null}>("SELECT public.claim_reward_expiry_reminder($1,$2) AS value",[push,email])).rows[0]?.value;
   if(!d)break;
   let channel=d.channel,status="unknown";
-  const allowed=async(ch:string)=>(await authPool.query<{ok:boolean}>("SELECT public.reward_expiry_reminder_allowed($1,$2) AS ok",[d.delivery_id,ch])).rows[0]?.ok===true;
+  const allowed=async(ch:string)=>(await authPool.query<{ok:boolean}>("SELECT public.reward_expiry_reminder_allowed($1,$2,$3,$4) AS ok",[d.delivery_id,ch,d.email,d.endpoint])).rows[0]?.ok===true;
   const title="Tu premio está a punto de vencer",body=d.label+" de "+d.business_name+(d.days===0?" vence en menos de 24 horas.":" vence en los próximos 3 días.")+" ¡No dejes pasar tu regalo!";
   try{
    if(!await allowed(channel)){status="skipped";}

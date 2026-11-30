@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {ChevronRight,Gift,QrCode,ArrowLeft,RefreshCw} from "lucide-react";
 import {QRCodeSVG} from "qrcode.react";
-import {CampaignArt,type CampaignKind} from "./CampaignTypePicker";
+import {CampaignArt} from "./CampaignTypePicker";
 import {GameDialog,GameLaunchButton} from "./GameExperience";
 import {ScanCodeDialog} from "./ScanCodeDialog";
 import {isGameKind,type GameResult} from "@/lib/game-preview";
@@ -12,9 +12,9 @@ import {emptyRewards,loadRewards,prizeAvailable,prizeQr,type RewardsWallet as Wa
 import "./rewards-wallet.css";
 function useRewards(user:string,interval=15000){
  const [data,setData]=useState<Wallet>(emptyRewards),[loading,setLoading]=useState(true),[error,setError]=useState("");
- const active=useRef(false),busy=useRef(false);
- const refresh=useCallback(async()=>{if(!active.current||busy.current||document.visibilityState==="hidden"||!navigator.onLine)return;busy.current=true;try{const v=await loadRewards();if(active.current){setData(v);setError("");}}catch{if(active.current)setError("No hemos podido actualizar tus premios. Inténtalo de nuevo.");}finally{busy.current=false;if(active.current)setLoading(false);}},[user]);
- useEffect(()=>{active.current=true;setData(emptyRewards);setLoading(true);setError("");void refresh();const t=window.setInterval(refresh,interval);window.addEventListener("focus",refresh);window.addEventListener("online",refresh);document.addEventListener("visibilitychange",refresh);return()=>{active.current=false;clearInterval(t);window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);document.removeEventListener("visibilitychange",refresh)}},[refresh,interval]);
+ const active=useRef(false),version=useRef(0);
+ const refresh=useCallback(async()=>{if(!active.current||document.visibilityState==="hidden")return;const request=++version.current;if(!navigator.onLine){setError("Conéctate a internet para actualizar y canjear tus premios.");setLoading(false);return;}try{const v=await loadRewards();if(active.current&&request===version.current){setData(v);setError("");}}catch{if(active.current&&request===version.current)setError("No hemos podido actualizar tus premios. Inténtalo de nuevo.");}finally{if(active.current&&request===version.current)setLoading(false);}},[user]);
+ useEffect(()=>{active.current=true;setData(emptyRewards);setLoading(true);setError("");void refresh();const t=window.setInterval(refresh,interval);window.addEventListener("focus",refresh);window.addEventListener("online",refresh);window.addEventListener("offline",refresh);document.addEventListener("visibilitychange",refresh);return()=>{active.current=false;version.current++;clearInterval(t);window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);window.removeEventListener("offline",refresh);document.removeEventListener("visibilitychange",refresh)}},[refresh,interval]);
  return {data,loading,error,refresh};
 }
 export function RewardsShortcut({user}:{user:string}){
@@ -27,9 +27,9 @@ export function RewardsWallet({user}:{user:string}){
  const {data,loading,error,refresh}=useRewards(user);
  const [history,setHistory]=useState(false),[selected,setSelected]=useState<string|null>(null),[playing,setPlaying]=useState<WalletExperience|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[actionError,setActionError]=useState("");
  const gate=useRef(false),deepLink=useRef(false);
- const available=data.prizes.filter(p=>prizeAvailable(p)),past=data.prizes.filter(p=>!prizeAvailable(p));
+ const available=data.prizes.filter(p=>prizeAvailable(p)),past=data.prizes.filter(p=>!prizeAvailable(p)).sort((a,b)=>String(b.redeemed_at||b.expires_at||b.issued_at).localeCompare(String(a.redeemed_at||a.expires_at||a.issued_at)));
  const selectedPrize=available.find(p=>p.id===selected);
- useEffect(()=>{if(loading||deepLink.current)return;deepLink.current=true;const id=new URLSearchParams(location.search).get("premio");if(id&&available.some(p=>p.id===id))setSelected(id);else if(id&&past.some(p=>p.id===id))setHistory(true);},[loading,data]);
+ useEffect(()=>{if(loading||error||deepLink.current)return;deepLink.current=true;const id=new URLSearchParams(location.search).get("premio");if(id&&available.some(p=>p.id===id))setSelected(id);else if(id&&past.some(p=>p.id===id))setHistory(true);},[loading,error,data]);
  useEffect(()=>{if(selected&&!selectedPrize)setSelected(null)},[selected,selectedPrize]);
  async function claim(c:WalletExperience):Promise<GameResult>{
   if(gate.current)throw Error("Ya hay una operación en curso.");gate.current=true;setBusy(true);setActionError("");
@@ -38,15 +38,15 @@ export function RewardsWallet({user}:{user:string}){
    await refresh();return entry;
   }catch(e){setActionError((e as Error).message);throw e;}finally{gate.current=false;setBusy(false)}
  }
- function card(p:WalletPrize){const active=prizeAvailable(p);return <article className="rewards-item" key={p.source+":"+p.id}><div className="rewards-item-top"><CampaignArt kind="coupon"/><div><small>{p.business}</small><strong>{p.label}</strong><span>{active?expiry(p):p.status==="redeemed"?"Canjeado · "+date(p.redeemed_at):"Caducado · "+date(p.expires_at)}</span>{active&&p.expires_at&&<small>Hasta {date(p.expires_at)}</small>}</div></div>{active&&<button type="button" className="button button-outline" onClick={()=>setSelected(p.id)}><QrCode size={17}/> Mostrar QR</button>}</article>}
+ function card(p:WalletPrize){const active=prizeAvailable(p);return <article className="rewards-item" key={p.source+":"+p.id}><div className="rewards-item-top"><CampaignArt kind="coupon"/><div><small>{p.business}</small><strong>{p.label}</strong><span>{active?expiry(p):p.status==="redeemed"?"Canjeado · "+date(p.redeemed_at):"Caducado · "+date(p.expires_at)}</span>{active&&p.expires_at&&<small>Hasta {date(p.expires_at)}</small>}</div></div>{active&&<button type="button" className="button button-outline" disabled={!!error} onClick={()=>setSelected(p.id)}><QrCode size={17}/> Mostrar QR</button>}</article>}
  return <main className="rewards-wallet"><header className="rewards-heading"><Link href="/app" className="text-link"><ArrowLeft size={17}/> Mis tarjetas</Link><button className="button button-outline button-sm" type="button" onClick={()=>void refresh()} aria-label="Actualizar premios"><RefreshCw size={16}/></button></header>
  <div className="rewards-tabs" role="group" aria-label="Vista de premios"><button type="button" aria-pressed={!history} onClick={()=>setHistory(false)}>Disponibles ({available.length})</button><button type="button" aria-pressed={history} onClick={()=>setHistory(true)}>Historial ({past.length})</button></div>
  {error&&<p role="alert" className="alert error">{error}</p>}{actionError&&<p role="alert" className="alert error">{actionError}</p>}{notice&&<p role="status" className="customer-display-notice">{notice}</p>}
  {loading&&!error?<p role="status">Cargando tus premios…</p>:history?<section><h2>Canjeados y caducados</h2>{past.length?past.map(card):<p className="muted">Aún no tienes premios en el historial.</p>}</section>:<>
  <section><h2>Premios disponibles</h2>{available.length?available.map(card):<p className="muted">Todavía no tienes premios disponibles. Tus próximos regalos aparecerán aquí.</p>}</section>
- {data.experiences.length>0&&<section><h2>Experiencias disponibles</h2>{data.experiences.map(c=><article className="rewards-item" key={c.membership+":"+c.id}><div className="rewards-experience-label"><small>{c.business}</small><strong>{c.title}</strong></div>{isGameKind(c.kind)?<GameLaunchButton kind={c.kind} disabled={busy} onOpen={()=>{setNotice("");setPlaying(c)}}/>:<button className="button button-dark" type="button" disabled={busy} onClick={()=>void claim(c).catch(()=>{})}><Gift size={17}/> Conseguir premio</button>}</article>)}</section>}
+ {data.experiences.length>0&&<section><h2>Experiencias disponibles</h2>{data.experiences.map(c=><article className="rewards-item" key={c.membership+":"+c.id}><div className="rewards-experience-label"><small>{c.business}</small><strong>{c.title}</strong></div>{isGameKind(c.kind)?<GameLaunchButton kind={c.kind} disabled={busy||!!error} onOpen={()=>{setNotice("");setPlaying(c)}}/>:<button className="button button-dark" type="button" disabled={busy||!!error} onClick={()=>void claim(c).catch(()=>{})}><Gift size={17}/> Conseguir premio</button>}</article>)}</section>}
  </>}
- {selectedPrize&&<ScanCodeDialog title={selectedPrize.business+" · "+selectedPrize.label} heading="TU PREMIO" onClose={()=>setSelected(null)}><QRCodeSVG value={prizeQr(selectedPrize)} size={480} level="M" marginSize={4}/></ScanCodeDialog>}
+ {selectedPrize&&!error&&<ScanCodeDialog title={selectedPrize.business+" · "+selectedPrize.label} heading="TU PREMIO" onClose={()=>setSelected(null)}><QRCodeSVG value={prizeQr(selectedPrize)} size={480} level="M" marginSize={4}/></ScanCodeDialog>}
  {playing&&isGameKind(playing.kind)&&<GameDialog config={{kind:playing.kind,title:playing.title,options:playing.prize_options||[],chance:playing.win_percent,prize:playing.prize}} claim={()=>claim(playing)} onClose={()=>{setPlaying(null);void refresh()}}/>}
  </main>;
 }

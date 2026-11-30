@@ -1,5 +1,5 @@
 "use client";
-import {Check,Ticket,Gift,Cake,Users,Target,Zap,Sparkles,ArrowRight,CalendarDays,UserPlus,ShoppingBag,Wallet,Stamp,Coins,MessageSquareText} from "lucide-react";
+import {Check,Ticket,Cake,Users,Target,Zap,ArrowRight,CalendarDays,UserPlus,ShoppingBag,Wallet,Stamp,Coins} from "lucide-react";
 import {StampMilestoneIcon} from "./StampMilestoneIcon";
 import "./growth-campaigns.css";
 

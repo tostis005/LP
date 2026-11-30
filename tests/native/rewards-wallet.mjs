@@ -15,7 +15,7 @@ try{
  }
  const m1=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id",[b1,customer])).rows[0].id;
  const m2=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id",[b2,customer])).rows[0].id;
- await q("INSERT INTO public.reward_vouchers(business_id,membership_id,reward_label) VALUES($1,$2,'Café'),($3,$4,'Cookie')",[b1,m1,b2,m2]);
+ await q("UPDATE public.loyalty_memberships SET balance=6,total_earned=6 WHERE id IN ($1,$2)",[m1,m2]);
  await actor(customer);const v=await wallet();assert.equal(v.prizes.length,2);assert.equal(new Set(v.prizes.map(p=>p.membership)).size,2);
  await actor(other);assert.equal((await wallet()).prizes.length,0);
  await q("RESET ROLE");await q("UPDATE public.reward_vouchers SET status='redeemed',redeemed_at=now() WHERE membership_id=$1",[m1]);
