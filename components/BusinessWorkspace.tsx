@@ -169,6 +169,13 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setLoading(false);
  },[selected,periodDays,marketingChannel,tab,dataArea,adminMode]);
  useEffect(()=>{reload()},[reload]);
+ useEffect(()=>{
+  if(!informationTab||loading||biz?.id!==selected||!prog)return;
+  const hash=window.location.hash.slice(1);
+  const target=hash|| (tab==="locations"?"ubicacion":"");
+  if(!["datos-comerciales","ubicacion","menu","horarios","promocion-instalacion"].includes(target))return;
+  const frame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:"start"}));return()=>cancelAnimationFrame(frame)
+ },[informationTab,loading,biz?.id,prog?.id,selected,tab]);
  function success(s:string){setNotice(s);setError("");showActionToast(s)}
  async function saveBusiness(fields:Partial<Business>){
   if(!selected)return;
@@ -245,9 +252,13 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setBusy(true);
   const fields={name:locationName,address,city,country,lat:Number(lat),lng:Number(lng)};
   try{
-   const {error,count}=location?await db().from("business_locations").update(fields).eq("id",location.id).eq("business_id",selected):
-    await db().from("business_locations").insert({...fields,business_id:selected});
-   if(error||count!==1){setError(error?.message||"No se ha guardado la dirección. Revisa tus permisos.");return}
+   if(adminMode){
+    const {error}=await db().rpc("admin_set_business_location",{p_business:selected,p_name:fields.name,p_address:fields.address,p_city:fields.city,p_country:fields.country,p_lat:fields.lat,p_lng:fields.lng});
+    if(error){setError(error.message);return}
+   }else if(location){
+    const {error,count}=await db().from("business_locations").update(fields).eq("id",location.id).eq("business_id",selected);
+    if(error||count!==1){setError(error?.message||"No se ha guardado la dirección. Revisa tus permisos.");return}
+   }
   }finally{setBusy(false)}
   success("Dirección actualizada.");await reload();
  }
@@ -369,7 +380,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       </div>
      </section>
      {canEditMenu&&<Link href={workspaceHref("/negocio/settings")+"#menu"} className="button button-outline button-sm"><Menu size={17}/> Gestionar carta y menú <ArrowUpRight size={16}/></Link>}
-     {<Link href={workspaceHref("/negocio/settings")+"#horarios"} className="button button-outline button-sm"><Clock3 size={17}/> Configurar horario <ArrowUpRight size={16}/></Link>}
+     <Link href={workspaceHref("/negocio/settings")+"#horarios"} className="button button-outline button-sm"><Clock3 size={17}/> Configurar horario <ArrowUpRight size={16}/></Link>
     </div>}
    {informationTab&&<div className="business-information-hub">
     <nav className="business-info-jumps" aria-label="Información del establecimiento">
