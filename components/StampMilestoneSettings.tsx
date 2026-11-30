@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from "react";
 import {Gift,Plus,Check,Lock} from "lucide-react";
 import {ExperienceSummary,ExperienceDialog,type ExperienceStats} from "./ExperienceManagement";
 import {attachedKinds,isLinkKind} from "./CampaignTypePicker";
-import {ExperienceConfigurator,initialGamePrize,type ExperienceSettings,type IncentiveOption} from "./CampaignIncentiveEditor";
+import {ExperienceConfigurator,initialGamePrize,defaultLinkMessage,type ExperienceSettings,type IncentiveOption} from "./CampaignIncentiveEditor";
 import {availableMilestonePositions,experiencePositions,orderedExperienceGroups} from "@/lib/milestones";
 import {StampMilestoneIcon} from "./StampMilestoneIcon";
 import {StampGrid} from "@/components/StampMarks";
@@ -26,7 +26,7 @@ export function StampMilestoneSettings({businessId,total,currency,onChanged}:{bu
  const groups=new Map<string,Row[]>();
  for(const r of rows){const key=r.game_campaign_id||r.id;groups.set(key,[...(groups.get(key)||[]),r]);}
  function reset(){setEditing(null);setEnabled(false);setKind("coupon");setPositions([]);setReward("");setTitle("");setUrl("");setLinkMessage("");setPrizes([initialGamePrize()]);setCap(100);setValidity(7);setMessage("")}
- function edit(group:Row[]){const r=group.find(x=>x.active)||group[0];setEditing(r);setEnabled(false);setKind(r.kind||"coupon");setPositions(experiencePositions(group));setTitle(r.game_title||"");setUrl(r.action_url||"");setLinkMessage(r.action_message||"");setReward(r.reward_option_id||"");setPrizes(r.prize_options?.length?r.prize_options:[initialGamePrize()]);setCap(r.cap||100);setValidity(r.validity_days||7);setMessage("")}
+ function edit(group:Row[]){const r=group.find(x=>x.active)||group[0];setEditing(r);setEnabled(false);setKind(r.kind||"coupon");setPositions(experiencePositions(group));setTitle(r.game_title||"");setUrl(r.action_url||"");setLinkMessage(r.action_message??defaultLinkMessage(r.kind||"coupon"));setReward(r.reward_option_id||"");setPrizes(r.prize_options?.length?r.prize_options:[initialGamePrize()]);setCap(r.cap||100);setValidity(r.validity_days||7);setMessage("")}
  async function remove(r:Row){if(!confirm("¿Eliminar esta experiencia de la lista? Se conservan los premios y el historial."))return;setBusy(true);setMessage("");try{const res=r.game_campaign_id?await db().rpc("manager_edit_experience",{p_business:businessId,p_id:r.game_campaign_id,p_config:{action:"delete"}}):await db().rpc("manager_edit_stamp_gift",{p_business:businessId,p_rule:r.id,p_config:{action:"delete"}});if(res.error)throw res.error;reset();await reload()}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
  async function add(e:React.FormEvent){
   e.preventDefault();if(!selected.length||selected.length!==positions.length){setMessage("Selecciona sellos libres.");return;}
