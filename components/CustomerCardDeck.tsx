@@ -35,7 +35,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
    const bottom=visibleNav?rect.top:viewBottom-(window.innerWidth<=700?76:16);
    const available=Math.floor(bottom-top-10);
    // Short landscape/zoomed views can scroll rather than clipping the active card.
-   const height=Math.max(220,available);
+   const height=Math.max(220,card.offsetHeight+24,available);
    node.style.setProperty("--wallet-available-height",height+"px");
    setRadius(wheelRadius(node.clientHeight,card.offsetHeight));
   })};
