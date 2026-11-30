@@ -24,7 +24,7 @@ export function BusinessMenuEditor({business,slug}:{business:string;slug:string}
  function change(fn:(d:MenuDocument)=>MenuDocument){setDoc(old=>old?fn(old):old);setDirty(true);setNotice("");}
  function updateCategory(id:string,fn:(c:MenuCategory)=>MenuCategory){change(d=>({...d,categories:d.categories.map(c=>c.id===id?fn(c):c)}));}
  function updateDish(cat:string,id:string,fn:(d:MenuDish)=>MenuDish){updateCategory(cat,c=>({...c,items:c.items.map(d=>d.id===id?fn(d):d)}));}
- function translated(t:MenuTranslations,field:"name"|"description",value:string){return {...t,[lang]:{name:"",...t[lang],[field]:value}};}
+ function translated(t:MenuTranslations,field:"name"|"description",value:string){return {...t,[lang]:{...(t[lang]||{name:""}),[field]:value}};}
  function addLanguage(){if(!doc||!newLang||doc.languages.includes(newLang)||doc.languages.length>=12)return;change(d=>({...d,languages:[...d.languages,newLang]}));setLang(newLang);setNewLang("");}
  function removeLanguage(){if(!doc||lang===doc.default_language||!confirm("¿Eliminar "+menuLanguage(lang)+" y sus traducciones?"))return;
   const without=(t:MenuTranslations)=>Object.fromEntries(Object.entries(t).filter(([code])=>code!==lang));
@@ -60,7 +60,7 @@ export function BusinessMenuEditor({business,slug}:{business:string;slug:string}
  <div className="menu-languages"><div className="menu-language-header"><Globe size={18}/><strong>Idiomas de la carta</strong></div>
  <div className="menu-language-chips">{doc.languages.map(l=><button key={l} type="button" className="menu-language-chip" aria-pressed={lang===l} onClick={()=>setLang(l)}>{menuLanguage(l)}{l===doc.default_language?" · Principal":""}</button>)}</div>
  <div className="menu-add-language"><select aria-label="Nuevo idioma" value={newLang} onChange={e=>setNewLang(e.target.value)}><option value="">Añadir otro idioma…</option>{MENU_LANGUAGES.filter(([l])=>!doc.languages.includes(l)).map(([l,name])=><option key={l} value={l}>{name}</option>)}</select><button type="button" className="button button-outline button-sm" disabled={!newLang||doc.languages.length>=12} onClick={addLanguage}><Plus size={16}/> Añadir</button></div>
- {lang!==doc.default_language&&<div className="menu-translation-note"><small>Traduciendo a {menuLanguage(lang)}. Si falta un texto, se mostrará en el idioma principal. Los precios y fotos se comparten.</small><button type="button" className="text-link" onClick={()=>change(d=>({...d,default_language:lang}))}>Establecer como principal</button><button type="button" className="text-link menu-delete" onClick={removeLanguage}>Eliminar idioma</button></div>}
+ {lang!==doc.default_language&&<div className="menu-translation-note"><small>Traduciendo a {menuLanguage(lang)}. Si falta un texto, se mostrará en el idioma principal. Los precios y fotos se comparten.</small><button type="button" className="text-link" onClick={()=>{if(doc.categories.some(c=>!c.translations[lang]?.name?.trim()||c.items.some(i=>!i.translations[lang]?.name?.trim()))){setError("Completa todos los nombres en "+menuLanguage(lang)+" antes de convertirlo en idioma principal.");return;}setError("");change(d=>({...d,default_language:lang}));}}>Establecer como principal</button><button type="button" className="text-link menu-delete" onClick={removeLanguage}>Eliminar idioma</button></div>}
  </div>
  {doc.categories.map((cat,ci)=>{
  const name=cat.translations[lang]?.name||cat.translations[doc.default_language]?.name||"Nueva categoría";

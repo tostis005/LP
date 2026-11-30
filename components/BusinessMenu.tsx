@@ -20,7 +20,7 @@ export function MenuContents({menu,language}:{menu:PublicMenu;language:string}){
  </div>;
 }
 export function BusinessMenu({slug}:{slug:string}){
- const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState("");
+ const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState(""),[loadedSlug,setLoadedSlug]=useState("");
  useEffect(()=>{
   let alive=true;const controller=new AbortController();setMenu(null);setLanguage("");
   const load=async()=>{try{
@@ -30,11 +30,11 @@ export function BusinessMenu({slug}:{slug:string}){
    try{preference=localStorage.getItem("kreyvi_menu_language")||""}catch{}
    const browser=navigator.languages||[navigator.language];
    setLanguage([preference,...browser,...browser.map(l=>l.split("-")[0]),next.default_language].find(l=>next.languages.includes(l))||next.default_language);
-   setMenu(next);
+   setMenu(next);setLoadedSlug(slug);
   }catch{}};
   void load();return()=>{alive=false;controller.abort()};
  },[slug]);
- if(!menu||!language)return null;
+ if(!menu||!language||loadedSlug!==slug)return null;
  const copy=labels[language]||labels.en;
  return <section className="join-side-card business-menu-public" aria-label={copy.title}>
  <header className="menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>{copy.title}</h2>

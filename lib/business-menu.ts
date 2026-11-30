@@ -12,5 +12,5 @@ export function menuText(translations:MenuTranslations,language:string,base:stri
  const fallback=!selected?.name?.trim();
  return {name:fallback?original?.name||"":selected.name,description:fallback?original?.description||"":selected.description?.trim()||original?.description||"",fallback:fallback&&language!==base||language!==base&&!!original?.description&&!selected?.description?.trim()};
 }
-export function menuPrice(cents:number,currency:string,language:string){return new Intl.NumberFormat(language,{style:"currency",currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(cents/100);}
+export function menuPrice(cents:number,currency:string,language:string){try{return new Intl.NumberFormat(language,{style:"currency",currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(cents/100);}catch{return (cents/100).toFixed(2)+" "+currency;}}
 export function moveMenuItem<T>(items:T[],index:number,direction:number){const next=index+direction;if(next<0||next>=items.length)return items;const result=[...items];[result[index],result[next]]=[result[next],result[index]];return result;}

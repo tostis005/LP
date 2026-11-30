@@ -36,7 +36,7 @@ END $$;
 
 CREATE FUNCTION public.validate_business_menu(p_business uuid,p_doc jsonb) RETURNS void
 LANGUAGE plpgsql STABLE SET search_path=public AS $$
-DECLARE langs text[]; base text; cat jsonb; dish jsonb; identifiers text[]:='{}'; n integer:=0; price numeric; image text;
+DECLARE langs text[]; base text; cat jsonb; dish jsonb; identifiers text[]:='{}'; n integer:=0; visible_count integer:=0; price numeric; image text;
 BEGIN
  IF jsonb_typeof(p_doc) IS DISTINCT FROM 'object' OR (p_doc - ARRAY['languages','default_language','published','categories'])<>'{}'::jsonb
  OR jsonb_typeof(p_doc->'languages') IS DISTINCT FROM 'array' OR jsonb_typeof(p_doc->'published') IS DISTINCT FROM 'boolean'
@@ -61,6 +61,7 @@ BEGIN
     OR (dish->>'id')=ANY(identifiers) OR jsonb_typeof(dish->'available') IS DISTINCT FROM 'boolean'
     OR NOT (dish ? 'price_cents') OR NOT (dish ? 'image_url') THEN RAISE EXCEPTION 'Plato inválido'; END IF;
    identifiers:=array_append(identifiers,dish->>'id');
+   IF dish->'available'='true'::jsonb THEN visible_count:=visible_count+1; END IF;
    PERFORM public.validate_menu_translations(dish->'translations',langs,base,true);
    IF dish->'price_cents'<>'null'::jsonb THEN
     IF jsonb_typeof(dish->'price_cents') IS DISTINCT FROM 'number' THEN RAISE EXCEPTION 'Precio inválido'; END IF;
@@ -75,7 +76,8 @@ BEGIN
    END IF;
   END LOOP;
  END LOOP;
-END $$;
+ IF p_doc->'published'='true'::jsonb AND visible_count=0 THEN RAISE EXCEPTION 'Añade al menos un plato disponible antes de publicar'; END IF;
+END $;
 
 CREATE FUNCTION public.owner_business_menu(p_business uuid) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
@@ -93,6 +95,7 @@ DECLARE current_version integer; next_version integer;
 BEGIN
  IF NOT public.is_business_menu_owner(p_business) THEN RAISE EXCEPTION 'Solo el propietario puede editar la carta' USING ERRCODE='42501'; END IF;
  PERFORM 1 FROM public.businesses WHERE id=p_business FOR UPDATE;
+ PERFORM 1 FROM public.business_members WHERE business_id=p_business AND user_id=auth.uid() AND role='owner' AND active FOR SHARE;
  -- Recheck after serializing against concurrent business changes.
  IF NOT public.is_business_menu_owner(p_business) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  SELECT version INTO current_version FROM public.business_menus WHERE business_id=p_business FOR UPDATE;
@@ -117,7 +120,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
    FROM jsonb_array_elements(c.value->'items') WITH ORDINALITY i(value,ord) WHERE i.value->'available'='true'::jsonb
   ) d WHERE jsonb_array_length(d.items)>0
  ) visible
- WHERE b.slug=p_slug AND b.active AND m.document->'published'='true'::jsonb AND jsonb_array_length(visible.categories)>0
+ WHERE b.slug=p_slug AND b.active AND EXISTS(SELECT 1 FROM public.loyalty_programs p WHERE p.business_id=b.id) AND m.document->'published'='true'::jsonb AND jsonb_array_length(visible.categories)>0
  LIMIT 1
 $$;
 
