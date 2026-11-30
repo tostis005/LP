@@ -21,6 +21,11 @@ export async function POST(request:Request){
   checkOrigin(request);const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);
   const raw=await request.text();if(new TextEncoder().encode(raw).length>760000)throw new ApiError("Carta demasiado grande.",413);
   const input=JSON.parse(raw);
+  if(input?.action==="load_demo"){
+   if(typeof input.business!=="string"||!uuid.test(input.business)||!Number.isSafeInteger(input.version)||input.version<0||input.version>2147483646)throw new ApiError("Carta inválida.");
+   const value=await asActor(actor,async c=>(await c.query("SELECT public.admin_load_noma_bilingual_menu($1::uuid,$2::int) AS value",[input.business,input.version])).rows[0].value);
+   return Response.json(value,{headers});
+  }
   if(typeof input.business!=="string"||!uuid.test(input.business)||!Number.isSafeInteger(input.version)||input.version<0||input.version>2147483646||!input.document||typeof input.document!=="object"||Array.isArray(input.document))throw new ApiError("Carta inválida.");
   const value=await asActor(actor,async c=>(await c.query("SELECT public.save_business_menu($1::uuid,$2::int,$3::jsonb) AS value",[input.business,input.version,JSON.stringify(input.document)])).rows[0].value);
   return Response.json(value,{headers});

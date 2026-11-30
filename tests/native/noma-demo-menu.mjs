@@ -41,5 +41,16 @@ try{
  await q("UPDATE public.businesses SET name='Cafe Noma',slug='cafe-noma-qa-alternate' WHERE id=$1",[fresh]);
  assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,1);
  assert.equal((await q("SELECT public.public_business_menu('cafe-noma-qa-alternate') AS v")).rows[0].v.categories.flatMap(c=>c.items).length,20);
+ await q("DELETE FROM public.business_menus WHERE business_id=$1",[fresh]);
+ await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[owner]);await q("SET LOCAL ROLE authenticated");
+ await q("SAVEPOINT forbidden_demo");await assert.rejects(()=>q("SELECT public.admin_load_noma_bilingual_menu($1,0)",[fresh]));await q("ROLLBACK TO SAVEPOINT forbidden_demo");
+ await q("RESET ROLE");await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[admin]);await q("SET LOCAL ROLE authenticated");
+ const bilingual=(await q("SELECT public.admin_load_noma_bilingual_menu($1,0) AS v",[fresh])).rows[0].v;
+ assert.deepEqual(bilingual.document.languages,["es","en"]);assert.equal(bilingual.document.categories.length,5);
+ assert.equal(bilingual.document.categories.flatMap(c=>c.items).length,22);
+ for(const cat of bilingual.document.categories)for(const dish of cat.items)for(const lang of ["es","en"]){assert.ok(dish.translations[lang].name);assert.ok(dish.translations[lang].description);assert.ok(dish.price_cents>0)}
+ assert.equal((await q("SELECT public.public_business_menu('cafe-noma-qa-alternate') AS v")).rows[0].v.categories.flatMap(c=>c.items).length,22);
+ await q("SAVEPOINT existing_demo");await assert.rejects(()=>q("SELECT public.admin_load_noma_bilingual_menu($1,1)",[fresh]));await q("ROLLBACK TO SAVEPOINT existing_demo");
+ await q("RESET ROLE");
  await q("ROLLBACK");console.log("OK: Café Noma seeded published demo menu, 20 items, three translations, owner editing, legacy owner repair and non-destructive reseed");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

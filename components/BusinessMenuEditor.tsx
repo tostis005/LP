@@ -9,7 +9,7 @@ import "./business-menu.css";
 const blankTranslation=(language:string):MenuTranslations=>({[language]:{name:""}});
 const totalItems=(doc:MenuDocument)=>doc.categories.reduce((n,c)=>n+c.items.length,0);
 async function request(url:string,init?:RequestInit){const response=await fetch(url,{cache:"no-store",credentials:"same-origin",...init});const value=await response.json();if(!response.ok)throw Error(value.error||"No se pudo guardar la carta.");return value;}
-export function BusinessMenuEditor({business,slug}:{business:string;slug:string}){
+export function BusinessMenuEditor({business,slug,adminMode=false,businessName}:{business:string;slug:string;adminMode?:boolean;businessName?:string}){
  const [doc,setDoc]=useState<MenuDocument|null>(null),[version,setVersion]=useState(0),[currency,setCurrency]=useState("MXN"),[lang,setLang]=useState("es"),[newLang,setNewLang]=useState("");
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[uploading,setUploading]=useState<string|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[dirty,setDirty]=useState(false),[preview,setPreview]=useState(false);
  const [expanded,setExpanded]=useState<Record<string,boolean>>({});
@@ -21,6 +21,13 @@ export function BusinessMenuEditor({business,slug}:{business:string;slug:string}
  }
  useEffect(()=>{void load();return()=>{current.current++}},[business]);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
+ async function loadDemo(){
+  if(!doc||doc.categories.length||dirty||busy||saving.current||!adminMode)return;
+  if(!confirm("¿Cargar y publicar la carta de ejemplo de Café Noma en "+(businessName||slug)+"? Los precios son ficticios."))return;
+  const seq=current.current;saving.current=true;setBusy(true);setError("");setNotice("");
+  try{const x=await request("/api/local/business-menu",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({business,version,action:"load_demo"})}) as OwnerMenu;if(seq!==current.current)return;setDoc(x.document);setVersion(x.version);setCurrency(x.currency);setLang(x.document.default_language);setDirty(false);setNotice("Carta de ejemplo publicada en español e inglés.");setExpanded({});}
+  catch(e){if(seq===current.current)setError((e as Error).message)}finally{saving.current=false;if(seq===current.current)setBusy(false)}
+ }
  function change(fn:(d:MenuDocument)=>MenuDocument){setDoc(old=>old?fn(old):old);setDirty(true);setNotice("");}
  function updateCategory(id:string,fn:(c:MenuCategory)=>MenuCategory){change(d=>({...d,categories:d.categories.map(c=>c.id===id?fn(c):c)}));}
  function updateDish(cat:string,id:string,fn:(d:MenuDish)=>MenuDish){updateCategory(cat,c=>({...c,items:c.items.map(d=>d.id===id?fn(d):d)}));}
@@ -56,6 +63,8 @@ export function BusinessMenuEditor({business,slug}:{business:string;slug:string}
  {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
  {loading?<p role="status">Cargando carta…</p>:!doc?<button type="button" className="button button-outline" onClick={()=>void load()}>Reintentar</button>:<>
  <div className="menu-editor-toolbar"><span className="menu-state"><span className={doc.published?"menu-state-dot published":"menu-state-dot"}/>{doc.published?"Publicada":"No publicada"}{dirty?" · Cambios sin guardar":""}</span><a className="text-link" href={"/unirse/"+encodeURIComponent(slug)} target="_blank" rel="noopener noreferrer">Ver ficha pública <ExternalLink size={14}/></a></div>
+ {!doc.categories.length&&adminMode&&!dirty&&<div className="menu-demo-empty"><div><strong>Carta de ejemplo de Café Noma</strong><p>22 productos, cinco categorías, español e inglés. Precios de demostración.</p></div><button type="button" className="button button-outline" disabled={disabled} onClick={()=>void loadDemo()}><Plus size={16}/> Cargar y publicar ejemplo</button></div>}
+ <div className="menu-editor-summary"><div><small>Categorías</small><strong>{doc.categories.length}</strong></div><div><small>Productos</small><strong>{totalItems(doc)}</strong></div><div><small>Idiomas</small><strong>{doc.languages.length}</strong></div></div>
  <fieldset disabled={disabled} className="menu-editor-fields">
  <div className="menu-languages"><div className="menu-language-header"><Globe size={18}/><strong>Idiomas de la carta</strong></div>
  <div className="menu-language-chips">{doc.languages.map(l=><button key={l} type="button" className="menu-language-chip" aria-pressed={lang===l} onClick={()=>setLang(l)}>{menuLanguage(l)}{l===doc.default_language?" · Principal":""}</button>)}</div>
