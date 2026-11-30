@@ -35,8 +35,18 @@ try{
  await actor(null);const pub=await publicMenu();assert.equal(pub.currency,"EUR");assert.equal(pub.default_language,"es");assert.deepEqual(pub.languages,["es","en","fr"]);assert.equal(pub.categories.length,1);assert.equal(pub.categories[0].items.length,1);assert.equal(pub.categories[0].items[0].price_cents,12550);assert.equal(pub.categories[0].items[0].translations.en.name,"Fish tacos");assert.equal(pub.categories[0].items[0].available,undefined);assert.equal(await publicMenu(foreignSlug),null);
  await actor(customer);assert.equal((await publicMenu()).categories[0].items.length,1);await deny(()=>save(2,menu));
  await actor(owner);await save(2,{...menu,published:false});await actor(null);assert.equal(await publicMenu(),null);
- await actor(owner);await save(3,published);await q("RESET ROLE");await q("INSERT INTO public.platform_admins(user_id) VALUES($1)",[foreignOwner]);await actor(foreignOwner);await q("UPDATE public.businesses SET active=false WHERE id=$1",[business]);await actor(null);assert.equal(await publicMenu(),null);
+ await actor(owner);await save(3,published);await q("RESET ROLE");await q("INSERT INTO public.platform_admins(user_id) VALUES($1)",[foreignOwner]);
+ await actor(foreignOwner);assert.equal((await read(business)).version,4);
+ const edited=structuredClone(published);edited.categories[0].items[0].translations.es.name="Tacos del administrador";
+ assert.equal((await save(4,edited)).version,5);
+ assert.equal((await q("SELECT count(*)::int AS n FROM public.admin_business_actions WHERE business_id=$1 AND entity='business_menus' AND actor_id=$2",[business,foreignOwner])).rows[0].n,1);
+ const asset=(await q("SELECT public.register_business_asset($1,$2) AS path",[business,"menu-"+randomUUID()+".webp"])).rows[0].path;
+ assert.ok(asset.startsWith(business+"/menu-"));
+ await actor(null);assert.equal((await publicMenu()).categories[0].items[0].translations.es.name,"Tacos del administrador");
+ await actor(owner);assert.equal((await read(business)).document.categories[0].items[0].translations.es.name,"Tacos del administrador");
+ await deny(()=>save(4,published));assert.equal((await save(5,published)).version,6);
+ await actor(foreignOwner);await q("UPDATE public.businesses SET active=false WHERE id=$1",[business]);await actor(null);assert.equal(await publicMenu(),null);
  const join=readFileSync("app/unirse/[slug]/page.tsx","utf8"),card=readFileSync("components/LoyaltyCard.tsx","utf8"),editor=readFileSync("components/BusinessWorkspace.tsx","utf8");
- assert.match(join,/<BusinessMenu slug=\{params.slug\}/);assert.match(join,/publicJoinUrl\(params.slug\)/);assert.match(card,/<BusinessMenu slug=\{business.slug\}/);assert.match(editor,/!adminMode&&account.businesses.some\(m=>m.business_id===selected&&m.active&&m.role==="owner"\)&&<BusinessMenuEditor/);
+ assert.match(join,/<BusinessMenu slug=\{params.slug\}/);assert.match(join,/publicJoinUrl\(params.slug\)/);assert.match(card,/<BusinessMenu slug=\{business.slug\}/);assert.match(editor,/const canEditMenu=adminMode\|\|account.businesses.some/);assert.match(editor,/canEditMenu&&<BusinessMenuEditor/);assert.match(editor,/business-information-hub/);assert.match(editor,/id="ubicacion"/);
  await q("ROLLBACK");console.log("OK: multilingual menu, owner permissions, unpublished/hidden content, stable prices, QR integration and concurrent editing");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
