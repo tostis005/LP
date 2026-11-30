@@ -61,16 +61,16 @@ try{
  assert.ok(!(await all()).some(x=>x.id===review));
  await deny(claim,[m.id,review]);
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,1,NULL)",[m.card_token]);
- await actor(ids.customer);const invite=(await all()).find(x=>x.id===review);assert.equal(invite.kind,"review");assert.equal(invite.milestone_position,3);assert.equal(invite.entry,null);
+ await actor(ids.customer);const invite=(await all()).find(x=>x.id===review);assert.equal(invite.kind,"review");assert.equal(invite.milestone_position,3);assert.equal(invite.entry,null);const inbox=async()=> (await q("SELECT public.customer_engagement_invitations() AS v")).rows[0].v;assert.ok((await inbox()).some(x=>x.id===review&&x.membership===m.id));
  const direct=(await all()).find(x=>x.kind==="coupon"&&x.milestone_position===3);assert.ok(direct?.entry?.won,"Guaranteed coupon already issued by stamp");const won=(await q(claim,[m.id,direct.id])).rows[0].v;assert.equal(won.won,true);assert.equal(won.prize_label,"Mini cookie");
  await deny(claim,[m.id,review]);await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,review]);await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,review]);assert.ok(!(await all()).some(x=>x.id===review));
  await actor(ids.owner);const linkStats=(await q("SELECT * FROM public.manager_stamp_milestones($1)",[ids.business])).rows.find(x=>x.game_campaign_id===review).stats;
  assert.equal(linkStats.clicks,1);assert.equal(linkStats.wins,0);
  const recurring=(await q(add,[ids.business,"[3]",JSON.stringify({kind:"follow",title:"Redes cada ciclo",action_url:"https://www.instagram.com/example/",communication:true,stamp_repeat:"cycle"})])).rows[0].id;
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,3,NULL)",[m.card_token]);await q("SELECT public.staff_redeem_card_choice($1,NULL,$2)",[m.card_token,reward]);await q("SELECT public.staff_award_card($1,0,3,NULL)",[m.card_token]);
- await actor(ids.customer);const follow1=(await all()).find(x=>x.kind==="follow");assert.ok(follow1);assert.notEqual(follow1.id,recurring);await q("SELECT public.growth_customer($1,'link_dismiss',$2)",[m.id,follow1.id]);assert.ok(!(await all()).some(x=>x.id===follow1.id));
+ await actor(ids.customer);const follow1=(await all()).find(x=>x.kind==="follow");assert.ok(follow1);assert.notEqual(follow1.id,recurring);assert.ok((await inbox()).some(x=>x.id===follow1.id));await q("SELECT public.growth_customer($1,'link_dismiss',$2)",[m.id,follow1.id]);assert.ok(!(await all()).some(x=>x.id===follow1.id));assert.ok(!(await inbox()).some(x=>x.id===follow1.id));
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,3,NULL)",[m.card_token]);await q("SELECT public.staff_redeem_card_choice($1,NULL,$2)",[m.card_token,reward]);await q("SELECT public.staff_award_card($1,0,3,NULL)",[m.card_token]);
- await actor(ids.customer);const follow2=(await all()).find(x=>x.kind==="follow");assert.ok(follow2&&follow2.id!==follow1.id);assert.ok(!(await all()).some(x=>x.id===review));
+ await actor(ids.customer);const follow2=(await all()).find(x=>x.kind==="follow");assert.ok(follow2&&follow2.id!==follow1.id);assert.ok((await inbox()).some(x=>x.id===follow2.id));assert.ok(!(await all()).some(x=>x.id===review));
  await q("RESET ROLE");assert.equal((await q("SELECT count(*)::int AS n FROM public.growth_entries WHERE campaign_id=$1",[review])).rows[0].n,0);
  await q("ROLLBACK");console.log("OK stamp games: threshold, authorization, cycles, shared inventory, common coupon and reports.");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

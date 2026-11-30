@@ -106,11 +106,15 @@ try{
  await actor(noPurchaseUser);
  let links=(await q("SELECT public.growth_customer($1,'list',NULL) AS v",[noPurchaseMembership])).rows[0].v;
  assert.ok(!links.some(x=>x.id===reviewCampaign));assert.ok(links.some(x=>x.id===followCampaign));
+ const inbox=async()=> (await q("SELECT public.customer_engagement_invitations() AS v")).rows[0].v;
+ assert.ok((await inbox()).some(x=>x.id===followCampaign&&x.membership===noPurchaseMembership));
+ assert.ok(!(await inbox()).some(x=>x.id===reviewCampaign));
+ assert.ok((await inbox()).every(x=>x.kind==="review"||x.kind==="follow"));
  await deny(claim,[noPurchaseMembership,followCampaign]);
  await q("SELECT public.growth_customer($1,'link_dismiss',$2)",[noPurchaseMembership,followCampaign]);
- links=(await q("SELECT public.growth_customer($1,'list',NULL) AS v",[noPurchaseMembership])).rows[0].v;assert.ok(!links.some(x=>x.id===followCampaign));
- await actor(ids.customer);links=(await q("SELECT public.growth_customer($1,'list',NULL) AS v",[m.id])).rows[0].v;assert.ok(links.some(x=>x.id===reviewCampaign));
- await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,reviewCampaign]);
+ links=(await q("SELECT public.growth_customer($1,'list',NULL) AS v",[noPurchaseMembership])).rows[0].v;assert.ok(!links.some(x=>x.id===followCampaign));assert.ok(!(await inbox()).some(x=>x.id===followCampaign));
+ await actor(ids.customer);links=(await q("SELECT public.growth_customer($1,'list',NULL) AS v",[m.id])).rows[0].v;assert.ok(links.some(x=>x.id===reviewCampaign));assert.ok((await inbox()).some(x=>x.id===reviewCampaign&&x.membership===m.id));assert.ok(!(await inbox()).some(x=>x.membership===noPurchaseMembership));
+ await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,reviewCampaign]);assert.ok(!(await inbox()).some(x=>x.id===reviewCampaign));
  await actor(ids.owner);const linkSummary=(await q(manage,[ids.business,JSON.stringify({action:"list"})])).rows[0].v;assert.equal(linkSummary.find(x=>x.id===reviewCampaign).stats.clicks,1);assert.equal(linkSummary.find(x=>x.id===followCampaign).stats.dismissed,1);
  await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

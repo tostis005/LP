@@ -95,6 +95,7 @@ export default function JoinPage(){
       {success||joined?<Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark button-full"><Check size={18}/> Abrir mi tarjeta <ArrowUpRight size={16}/></Link>:<>
        {error&&<div className="alert error" role="alert">{error}</div>}
        <button disabled={busy} onClick={()=>void join()} className="button button-dark button-full">{busy?"Preparando tu tarjeta...":existingHidden?"Recuperar tarjeta":signed?"Añadir tarjeta":"Conseguir mi tarjeta gratis"} <ArrowUpRight size={17}/></button>
+       {!existingHidden&&<p className="join-ficha-consent">Puedes recibir promociones y avisos del negocio. Puedes desactivarlos en Ajustes.</p>}
       </>}
       <ExpandableQr value={publicJoinUrl(params.slug)} title={business.name} hint="Compartir acceso a la tarjeta" heading="ACCEDER A LA TARJETA"/>
       </section>}

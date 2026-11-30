@@ -889,3 +889,5 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 @media(max-width:650px){.join-customer-ficha .join-ficha-main{margin-top:12px;gap:10px}}
 
 .customer-engagement-inbox{display:grid;gap:8px;margin:4px 0 14px}.customer-engagement-inbox h3{font-size:15px;margin:0;color:var(--color-brand)}.customer-engagement-item{display:grid;gap:8px;padding:12px;border:1px solid var(--color-bg-2);background:var(--color-surface,#fff);border-radius:13px}.customer-engagement-title{display:flex;align-items:center;gap:9px}.customer-engagement-title>div{display:grid;gap:3px;min-width:0}.customer-engagement-title small{font-size:11px;color:var(--color-text-2)}.customer-engagement-title strong{font-size:14px}.customer-engagement-item p{font-size:13px;margin:0;line-height:1.4}.customer-engagement-actions{display:flex;gap:7px;flex-wrap:wrap}.customer-engagement-actions a,.customer-engagement-actions button{display:inline-flex;align-items:center;gap:5px}
+
+.join-ficha-consent{margin:0;font-size:11px;line-height:1.4;color:var(--color-text-2);text-align:center}
