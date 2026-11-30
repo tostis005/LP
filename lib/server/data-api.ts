@@ -121,10 +121,12 @@ export async function queryData(client:PoolClient,input:QueryInput) {
  throw new ApiError("Operación no permitida.");
 }
 
-type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"];
+type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
  customer_external_cards:{args:[["p_action","text"],["p_id","uuid"],["p_name","text"],["p_format","text"],["p_value","text"],["p_color","text"],["p_favorite","boolean"]],returns:"scalar"},
+ manager_edit_experience:{args:[["p_business","uuid"],["p_id","uuid"],["p_config","jsonb"]],returns:"scalar"},
+ manager_edit_stamp_gift:{args:[["p_business","uuid"],["p_rule","uuid"],["p_config","jsonb"]],returns:"scalar"},
  manager_stamp_milestones:{args:[["p_business","uuid"]],returns:"table"},
  manager_add_stamp_game:{args:[["p_business","uuid"],["p_positions","text"],["p_config","text"]],returns:"scalar"},
  manager_add_stamp_gifts:{args:[["p_business","uuid"],["p_positions","text"],["p_reward","uuid"]],returns:"scalar"},

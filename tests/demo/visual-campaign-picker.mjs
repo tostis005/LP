@@ -14,3 +14,5 @@ assert.ok(auto.indexOf("<GrowthOwner")>=0&&auto.indexOf("<GrowthOwner")<auto.ind
 assert.match(owner,/\{automatic&&<CampaignTypePicker kinds=\{automaticKinds\}/,"Automatic choices visible even before opening form");
 assert.match(picker,/referral:\{label:"Referidos"/);assert.match(picker,/automaticKinds=\["birthday","referral","challenge"\]/);
 console.log("Automatic campaigns directly discoverable");
+
+const management=read("components/ExperienceManagement.tsx"),stamps=read("components/StampMilestoneSettings.tsx");assert.match(management,/Resultados acumulados/);assert.match(management,/experience-summary-metrics/);assert.match(management,/Eliminar/);assert.match(stamps,/manager_edit_experience/);assert.match(owner,/action:editing\?"edit":"create"/);assert.match(stamps,/<ExperienceDialog/);assert.match(owner,/<ExperienceDialog/);assert.match(css,/\.experience-summary\{display:grid/);

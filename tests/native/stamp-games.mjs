@@ -39,6 +39,15 @@ try{
  const b=(await q(claim,[m.id,second.id])).rows[0].v;assert.equal(b.won,false);assert.equal((await q(claim,[m.id,second.id])).rows[0].v.token,b.token);assert.equal((await list()).length,0);
  await actor(ids.owner);assert.ok((await q("SELECT public.growth_manage($1,$2::jsonb) AS v",[ids.business,JSON.stringify({action:"list"})])).rows[0].v.every(x=>x.id!==campaign));
  const stats=(await q("SELECT public.growth_report($1,7) AS v",[ids.business])).rows[0].v.find(x=>x.id===campaign);assert.equal(Number(stats.participants),4);assert.equal(Number(stats.prizes),1);assert.equal(Number(stats.redeemed),1);
+ const edit="SELECT public.manager_edit_experience($1,$2,$3::jsonb)";
+ const updated={action:"edit",kind:"wheel",title:"Ruleta editada",positions:[2,3,6],prize_options:[{label:"Café por sello",chance:100,stock:2}],cap:2,validity_days:10};
+ await actor(ids.outsider);await deny(edit,[ids.business,campaign,JSON.stringify(updated)]);
+ await actor(ids.owner);await deny(edit,[ids.business,campaign,JSON.stringify({...updated,prize_options:[{label:"Otro premio",chance:100,stock:2}]})]);
+ await q(edit,[ids.business,campaign,JSON.stringify(updated)]);
+ const summary=(await q("SELECT * FROM public.manager_stamp_milestones($1)",[ids.business])).rows.filter(x=>x.game_campaign_id===campaign&&x.active);
+ assert.deepEqual(summary.map(x=>x.position),[2,3,6]);assert.equal(summary[0].stats.participations,4);assert.equal(summary[0].stats.wins,1);assert.equal(summary[0].stats.by_prize["0"],1);
+ await q(edit,[ids.business,campaign,JSON.stringify({action:"delete"})]);
+ assert.ok((await q("SELECT * FROM public.manager_stamp_milestones($1)",[ids.business])).rows.every(x=>x.game_campaign_id!==campaign));
  await q("SELECT public.manager_disable_stamp_game($1)",[campaign]);
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,4,NULL)",[m.card_token]);await q("SELECT public.staff_redeem_card_choice($1,NULL,$2)",[m.card_token,reward]);await q("SELECT public.staff_award_card($1,0,2,NULL)",[m.card_token]);
  await actor(ids.customer);assert.equal((await list()).length,0);

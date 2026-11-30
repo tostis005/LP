@@ -91,5 +91,14 @@ try{
  const d2=(await q(claim,[noPurchaseMembership,daily])).rows[0].v;assert.equal(d2.won,true);assert.notEqual(d1.token,d2.token);
  await actor(ids.customer);assert.equal((await q(claim,[m.id,daily])).rows[0].v.won,false,"Shared inventory across days");
  await actor(ids.staff);await q("SELECT public.growth_staff($1,true)",[d1.token]);await deny("SELECT public.growth_staff($1,true)",[d1.token]);
+ await actor(ids.owner);
+ const changed={...input,action:"edit",id:daily,kind:"wheel",title:"QA diario editado",participation_frequency:"daily",prize_options:[{label:"Premio diario",chance:100,stock:4}],cap:4,validity_days:7};
+ const edited=(await q(manage,[ids.business,JSON.stringify(changed)])).rows[0].v.find(x=>x.id===daily);
+ assert.equal(edited.title,"QA diario editado");assert.equal(edited.stats.participations,3);assert.equal(edited.stats.wins,2);
+ await deny(manage,[ids.business,JSON.stringify({...changed,participation_frequency:"once"})]);
+ await deny(manage,[ids.business,JSON.stringify({...changed,cap:1})]);
+ const deleted=(await q(manage,[ids.business,JSON.stringify({action:"delete",id:daily})])).rows[0].v;
+ assert.ok(deleted.every(x=>x.id!==daily));
+ await actor(ids.staff);await q("SELECT public.growth_staff($1,true)",[d2.token]);
  await q("ROLLBACK");console.log("OK growth campaign owner scope, idempotent prize, one-use coupon, multiplier, referral, birthday, challenge and reports");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
