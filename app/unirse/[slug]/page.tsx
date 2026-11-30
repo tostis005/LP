@@ -1,26 +1,19 @@
 "use client";
-import {BusinessMenu} from "@/components/BusinessMenu";
-import {PublicBusinessHours} from "@/components/PublicBusinessHours";
+import {CustomerBusinessInfo,CustomerStampRewards,CustomerRewardsSection} from "@/components/LoyaltyCard";
+import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {growth} from "@/lib/client/growth";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import "leaflet/dist/leaflet.css";
 import {useParams,useRouter} from "next/navigation";
-import {ArrowUpRight,Gift,Heart,MapPin,Check,ArrowLeft} from "lucide-react";
+import {ArrowUpRight,Check,ArrowLeft} from "lucide-react";
 import {Brand} from "@/components/Brand";
-import {logoImageUrl} from "@/lib/asset-images";
 import {MerchantCard} from "@/components/StampCard";
 import {publicJoinUrl} from "@/lib/public-url";
-import {StampMark} from "@/components/StampMarks";
-import {categoryStampKind} from "@/lib/business-categories";
-import {programPromise,programExplanation} from "@/lib/program-presentation";
 import type {MilestoneRule} from "@/lib/milestones";
 import type {Business,Location,Program} from "@/lib/types";
 import {db,configured} from "@/lib/supabase";
 import {cacheCardDisplay} from "@/lib/client/offline";
-const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="map-placeholder">Preparando el mapa...</div>});
 type PublicProgram=Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;
 type Offer={business_id:string;business_name:string;description:string|null;accent_color:string;reward_label:string;program_type:Program["type"];reward_cost:number;cashback_bps:number;points_per_euro:number;category:string|null;logo_url:string|null;card_text:string|null;card_text_color:string;stamp_color:string;stamp_icon:string;public_listing:boolean;locations_json:Location[]};
 export default function JoinPage(){
@@ -43,6 +36,7 @@ export default function JoinPage(){
    category:found.category,accent_color:found.accent_color,logo_url:found.logo_url,
    card_text:found.card_text,card_text_color:found.card_text_color,stamp_color:found.stamp_color,
    stamp_icon:found.stamp_icon,stamp_image_url:assets.data?.[0]?.stamp_image_url||null,card_background:assets.data?.[0]?.card_background||null,card_logo_scale:assets.data?.[0]?.card_logo_scale??100,card_logo_x:assets.data?.[0]?.card_logo_x??0,card_logo_y:assets.data?.[0]?.card_logo_y??0,
+   card_title_font:assets.data?.[0]?.card_title_font||undefined,
    public_listing:found.public_listing,active:true
   });
   setProgram({type:found.program_type,reward_label:found.reward_label,reward_cost:found.reward_cost,cashback_bps:found.cashback_bps,points_per_euro:found.points_per_euro});
@@ -87,54 +81,30 @@ export default function JoinPage(){
   window.localStorage.removeItem("lp_pending_join");
   void join();
  },[loading,offer,signed,isBusinessAccount,joined,busy]);
- const category=business?.category||null;
- const offerProgram=program|| (offer?{type:offer.program_type,reward_label:offer.reward_label}:null);
- const hasLocation=locations.length>0;
- return <div className="join-page join-page-rich">
-  <div className="join-top"><Brand/><Link href="/app/descubrir" className="text-link"><ArrowLeft size={16}/> Explorar negocios</Link></div>
-  {loading?<div className="join-box"><KreyviLoading compact label="Descubriendo este negocio"/></div>:!offer?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
-   <main className="join-detail">
-    <div className="join-detail-main">
-     <div className="join-business-hero">
-      <div className="join-business-illustration" style={{backgroundColor:offer.logo_url?"#ffffff":offer.accent_color||"var(--color-brand)",color:offer.card_text_color||"#ffffff"}}>{offer.logo_url?<img src={logoImageUrl(offer.logo_url,192)} alt="" decoding="async"/>:<StampMark kind={business?.stamp_icon||categoryStampKind(category)} size={36}/>}</div>
-      <div className="join-business-identity">
-      <span className="join-business-category">{category||"Negocio local"}</span>
-      <h1>{offer.business_name}</h1>
-      </div>
-      <div className="join-reward-large"><Gift size={21}/><strong>{programPromise(offerProgram)}</strong></div>
-     </div>
-     <section className="join-action-panel" aria-label="Conseguir mi tarjeta">
-      {isBusinessAccount?<div className="info-callout"><Heart size={19}/><div><strong>Esta ficha es para tus clientes</strong><p>Estás dentro con una cuenta de negocio. Para guardar tarjetas y premios, utiliza una cuenta de cliente independiente.</p><Link href="/negocio">Volver a mi negocio <ArrowUpRight size={16}/></Link></div></div>:
-      success||joined?<div className="join-subscribed"><Check size={20}/><div><strong>¡Ya tienes tu tarjeta!</strong><p>La encontrarás junto a tus demás tarjetas. Puedes abrirla, enseñarla en el negocio o guardarla en tu dispositivo.</p></div><div className="join-subscribed-links"><Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark">Abrir mi tarjeta <ArrowUpRight size={16}/></Link></div></div>:
+ return <div className="join-page join-page-rich public-customer-profile">
+  <div className="join-top"><Brand/>{!isBusinessAccount&&<Link href="/app/descubrir" className="text-link"><ArrowLeft size={16}/> Explorar negocios</Link>}</div>
+  {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:!offer||!business||!program?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
+   <main className="public-customer-detail customer-card-detail-panel">
+    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1></header>
+    <div className="loyally-modal-card-preview merchant-card-detail">
+     <MerchantCard business={business} program={program} milestones={milestones} balance={isBusinessAccount?0:existingBalance}/>
+    </div>
+    <div className="customer-card-detail-body">
+     {!isBusinessAccount&&<section className="join-action-panel" aria-label="Conseguir mi tarjeta">
+      {success||joined?<div className="join-subscribed"><Check size={20}/><div><strong>¡Ya tienes tu tarjeta!</strong><p>La encontrarás junto a tus demás tarjetas. Puedes abrirla, enseñarla en el negocio o guardarla en tu dispositivo.</p></div><div className="join-subscribed-links"><Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark">Abrir mi tarjeta <ArrowUpRight size={16}/></Link></div></div>:
       <div className="join-subscribe">
        <h2>{existingHidden?"Recupera tu tarjeta":"Tu tarjeta, en el móvil"}</h2>
        <p>{existingHidden?"Tu saldo, premios e historial siguen intactos.":"Consíguela gratis y empieza a disfrutar de tus recompensas."}</p>
        {!existingHidden&&<p className="tiny-note">No te pierdas las promociones y regalos de este negocio. Puedes desactivarlos en Ajustes.</p>}
        {error&&<div className="alert error" role="alert">{error}</div>}
        <button disabled={busy} onClick={()=>void join()} className="button button-dark button-full">{busy?"Preparando tu tarjeta...":existingHidden?"Recuperar tarjeta":signed?"Añadir tarjeta":"Conseguir mi tarjeta gratis"} <ArrowUpRight size={17}/></button>
-      </div>}
-     </section>
-     <section className="join-info-panel">
-      <span className="eyebrow">UNA BUENA VISITA MERECE UN PREMIO</span>
-      <h2>Así funciona su programa</h2>
-      {offer.description&&<p className="join-business-description">{offer.description}</p>}
-      <p>{programExplanation(offerProgram)}</p>
-      {business&&program&&<div className="join-card-preview">
-       <MerchantCard business={business} program={program} milestones={milestones} balance={existingHidden?existingBalance:0} expandableQr qrValue={publicJoinUrl(params.slug)}/>
-       <small>{existingHidden?"Tu progreso se ha conservado.":"Así será tu tarjeta al comenzar. Cada visita te acercará a tu premio."}</small>
-      </div>}
-
-     </section>
+      </div>}}
+     </section>}
+     <CustomerStampRewards program={program} rules={milestones}/>
+     <CustomerRewardsSection/>
+     <CustomerBusinessInfo key={business.id} business={business} program={program} publicLocations={locations} hasCard={!isBusinessAccount&&joined}/>
+     {!isBusinessAccount&&<section className="public-profile-share" aria-label="Compartir ficha pública"><ExpandableQr value={publicJoinUrl(params.slug)} title={business.name} heading="COMPARTIR FICHA" hint="Compartir ficha pública"/></section>}
     </div>
-    <aside className="join-detail-side">
-     <section className="join-side-card integrated-address-card"><div className="integrated-address-heading"><div className="panel-icon"><MapPin size={21}/></div><h2>¿Dónde está?</h2></div>
-     {hasLocation&&<div className="join-mini-map"><DirectoryMapView locations={locations.map(l=>({...l,businesses:{name:offer.business_name,category,slug:params.slug,accent_color:offer.accent_color,stamp_icon:offer.stamp_icon,stamp_color:offer.stamp_color},offerText:programPromise(offerProgram)}))} center={[locations[0].lat,locations[0].lng]}/></div>}
-      {hasLocation?locations.map(l=><div className="join-address" key={l.id}><strong>{l.name}</strong><span>{l.address}</span><span>{l.city}, {l.country}</span><a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a></div>):<p>Este negocio todavía no ha añadido una dirección pública.</p>}
-     <PublicBusinessHours slug={params.slug}/>
-     </section>
-     <BusinessMenu slug={params.slug}/>
-     <section className="join-side-card"><Heart size={23}/><h3>Cada visita tiene algo bueno</h3><p>Descubre negocios, elige tus favoritos y lleva todas tus tarjetas en Kreyvi.</p><Link href="/app/descubrir">Seguir explorando <ArrowUpRight size={15}/></Link></section>
-    </aside>
    </main>
   }
  </div>;

@@ -207,3 +207,12 @@
 
 /* Keep the common header above page-level styles, including the commercial landing. */
 .public-header.shared-public-header .top-nav{display:flex}.public-header.shared-public-header .header-actions{display:flex}.public-header.shared-public-header .loi-language-switch{flex:none}.public-header.shared-public-header .top-nav a{white-space:nowrap}@media(max-width:1000px){.public-header.shared-public-header .header-inner{width:calc(100% - 32px)}.public-header.shared-public-header .top-nav{justify-content:flex-start}.public-header.shared-public-header .header-actions .button{font-size:11px;min-height:38px;padding:9px 10px}.public-header.shared-public-header .header-actions .button svg{display:none}}
+
+/* Public profile mirrors the customer detail without exposing personal redemption controls. */
+.public-customer-profile .public-customer-detail{width:min(100%,500px);margin:18px auto 48px;box-sizing:border-box;min-width:0}
+.public-customer-profile .customer-card-detail-header h1{font-size:17px;margin:0;letter-spacing:-.02em}
+.public-customer-profile .merchant-card-detail{margin:0 auto 16px;width:100%;max-width:460px;position:relative;z-index:2}
+.public-customer-profile .customer-card-detail-body{min-width:0}
+.public-customer-profile .join-action-panel{padding:14px;border-radius:15px}
+.public-customer-profile .public-profile-share{display:flex;justify-content:center;min-width:0}
+@media(max-width:700px){.public-customer-profile .public-customer-detail{margin-top:12px}}
