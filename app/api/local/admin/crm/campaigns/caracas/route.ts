@@ -42,7 +42,8 @@ export async function GET(request:Request){try{
  const actor=await admin(request);
  return json(await asActor(actor,async c=>{
   const cfg=await config(c),mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
-  return {candidates:await candidates(c),remaining:await remaining(c),sender:senderAllowed(mailbox?.email)?mailbox.email:null,enabled:cfg?.enabled===true&&cfg.authorized_by===actor.id,approved:cfg?.authorized_by===actor.id?cfg.approved:[],fiscalAddress:cfg?.authorized_by===actor.id?cfg.fiscal_address:""};
+  const shared=(await c.query("SELECT fiscal_address FROM public.crm_github_channel WHERE id=true AND authorized_by=$1::uuid",[actor.id])).rows[0];
+  return {candidates:await candidates(c),remaining:await remaining(c),sender:senderAllowed(mailbox?.email)?mailbox.email:null,enabled:cfg?.enabled===true&&cfg.authorized_by===actor.id,approved:cfg?.authorized_by===actor.id?cfg.approved:[],fiscalAddress:cfg?.authorized_by===actor.id?cfg.fiscal_address:shared?.fiscal_address??""};
  }));
 }catch(e){return responseError(e);}}
 async function sendOne(actor:Actor,pair:Pair){
@@ -97,6 +98,21 @@ export async function POST(request:Request){try{
  if(request.headers.has("x-crm-github-signature"))return await githubCommand(request,raw);
  checkOrigin(request);const actor=await admin(request),v=JSON.parse(raw);
  if(v.action==="disable"){await asActor(actor,async c=>{await c.query("SELECT pg_advisory_xact_lock(hashtext('crm-sendcorex-send'))");await c.query("UPDATE public.crm_caracas_campaign SET enabled=false WHERE id=true");});return json({enabled:false});}
+ if(v.action==="send_batch"){
+  const plan=await asActor(actor,async c=>{
+   const cfg=await config(c),mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
+   if(!cfg?.enabled||cfg.authorized_by!==actor.id)throw new ApiError("Autoriza primero los contactos de Caracas.",403);
+   if(!senderAllowed(mailbox?.email))throw new ApiError("Configura el remitente comercial independiente.",409);
+   const rows=(await candidates(c)).filter(p=>cfg.approved.some((a:Pair)=>a.id===p.id&&a.email===p.email));
+   return {rows:rows.slice(0,Math.min(5,await remaining(c))),sender:String(mailbox.email).toLowerCase()};
+  });
+  if(!plan.rows.length)return json({queued:0,state:"completed",reason:"NONE"});
+  const identity=await callMailbox(actor,{command:"whoami"});
+  if(String(identity?.mailbox?.email||"").toLowerCase()!==plan.sender)throw new ApiError("El remitente no coincide con el buzón conectado.",409);
+  let queued=0,state="completed",reason="NONE";
+  for(const row of plan.rows){try{if(!await sendOne(actor,row)){state="stopped";reason="QUEUE_UNCONFIRMED";break;}queued++;}catch(e){state="stopped";reason=mailboxFailureCode(e);break;}}
+  return json({queued,state,reason});
+ }
  if(v.action!=="authorize"||v.permitted!==true||v.mailboxesValidated!==true||v.previousCampaignReconciled!==true)throw new ApiError("Confirma permiso, validación real de buzones y registro de la campaña anterior.");
  const approved=pairs(v.selected),address=fiscal(v.fiscalAddress);
  for(const p of approved)await checkMx(p.email);
