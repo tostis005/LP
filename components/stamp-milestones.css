@@ -1,11 +1,12 @@
-/* The earned stamp is always the main mark. An experience is a secondary monochrome cue. */
-.stamp-grid .stamp-slot.has-milestone{position:relative;isolation:isolate;overflow:visible}
-.stamp-grid .stamp-milestone-mark{display:grid;place-items:center;position:absolute;pointer-events:none;line-height:1;box-sizing:border-box;color:var(--milestone-ink);background:var(--milestone-paper);border-radius:50%;width:61%;height:61%;padding:9%;inset:50% auto auto 50%;transform:translate(-50%,-50%);opacity:1}
+/* An experience is printed into the entire stamp slot, not a separate sticker. */
+.stamp-grid .stamp-slot.has-milestone{position:relative;isolation:isolate;overflow:hidden}
+.stamp-grid .stamp-slot.has-milestone:not(.is-filled){background:var(--milestone-paper);background:color-mix(in srgb,var(--milestone-paper) 56%,transparent)}
+.stamp-grid .stamp-milestone-mark{display:grid;place-items:center;position:absolute;inset:0;pointer-events:none;line-height:1;box-sizing:border-box;color:var(--milestone-ink);background:none;border-radius:inherit;padding:16%;opacity:1;z-index:0}
 .stamp-grid .stamp-slot .stamp-milestone-mark svg{display:block;width:100%;height:100%;max-width:none;max-height:none;flex:none}
-.stamp-grid .stamp-slot.has-milestone.is-filled>svg,.stamp-grid .stamp-slot.has-milestone.is-filled>img{width:67%;height:67%;max-width:none;max-height:none;object-fit:contain;transform:translate(-9%,-9%);position:relative;z-index:0}
-.stamp-grid .stamp-slot.has-milestone.is-filled .stamp-milestone-mark{width:43%;height:43%;padding:5%;inset:auto -2% -2% auto;transform:none;box-shadow:0 0 0 1px var(--milestone-paper);z-index:1}
-.stamp-grid.is-very-dense .stamp-slot.has-milestone.is-filled .stamp-milestone-mark,.stamp-grid.is-dense .stamp-slot.has-milestone.is-filled .stamp-milestone-mark{width:48%;height:48%;padding:4%}
-/* Keep the pending dashed outline intact and visually distinct from a filled stamp. */
+.stamp-grid .stamp-slot.has-milestone.is-filled{background:var(--milestone-paper);background:color-mix(in srgb,var(--milestone-paper) 94%,var(--color-bg,#fff));border-color:var(--milestone-paper)}
+.stamp-grid .stamp-slot.has-milestone.is-filled .stamp-milestone-mark{opacity:.23;padding:12%;transform:translate(7%,7%)}
+.stamp-grid .stamp-slot.has-milestone.is-filled>svg,.stamp-grid .stamp-slot.has-milestone.is-filled>img{width:73%;height:73%;max-width:none;max-height:none;object-fit:contain;position:relative;z-index:1}
+/* Keep both layers inside the same circular slot at every card size. */
 /* Animate only slots that changed from empty to filled; never replay old stamps on mount. */
 @media(prefers-reduced-motion:no-preference){
  .stamp-grid .stamp-slot.is-newly-earned{animation:stamp-arrival .62s cubic-bezier(.18,.8,.32,1.15) var(--stamp-arrival-delay,0ms) both;position:relative;z-index:2}
