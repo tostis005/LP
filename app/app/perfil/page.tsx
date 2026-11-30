@@ -23,7 +23,7 @@ function Profile({account}:{account:Account}){
   const e3=!ePhone?.error&&emailChanged?await db().auth.updateUser({email:email.trim()}):null;
   setBusy(false);
   if(e3?.error||ePhone?.error)setError(ePhone?.error?.message||e3?.error?.message||"No se pudieron guardar los datos.");
-  else {if(emailChanged&&account.user.email_verified===false)account.refresh();setMsg(emailChanged?"Datos guardados. Confirma el nuevo correo desde el enlace que recibirás.":"Datos guardados correctamente.");}
+  else {if(emailChanged&&account.user.email_verified!==false){window.location.assign("/acceder");return}if(emailChanged||phoneChanged)account.refresh();setMsg(emailChanged?"Datos guardados. Confirma el nuevo correo desde el enlace que recibirás.":"Datos guardados correctamente.");}
  }
  return <form className="panel-card customer-profile-only" onSubmit={save}>
   <div className="panel-icon"><UserRound size={22}/></div><h2>Mi información</h2>

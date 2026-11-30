@@ -1,4 +1,5 @@
 "use client";
+import {useInstallStamp} from "@/lib/client/install-stamp";
 import {CustomerProfileReminder} from "@/components/CustomerProfileReminder";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useCallback,useEffect,useRef,useState} from "react";
@@ -91,6 +92,7 @@ function CustomerHome({account}:{account:Account}){
    setCards([]);setPrograms([]);
   }finally{loadingRef.current=false;setLoading(false);}
  },[account.user.id]);
+ const installNotice=useInstallStamp(account.user.id,account.user.email_verified,!loading&&!cached&&cards.length>0,load);
  useEffect(()=>{load();const refresh=()=>{void load()};window.addEventListener("online",refresh);window.addEventListener("offline",refresh);return()=>{window.removeEventListener("online",refresh);window.removeEventListener("offline",refresh)}},[load]);
  useEffect(()=>{if(!cached)return;const timer=window.setInterval(()=>{if(navigator.onLine&&document.visibilityState!=="hidden")void load()},15000);return()=>window.clearInterval(timer)},[cached,load]);
  useLiveCardBalances(account.user.id,!loading&&!cached,async rows=>{if(cardStateChanged(cards,rows))await load(true);});
@@ -122,6 +124,7 @@ function CustomerHome({account}:{account:Account}){
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
   {!loading&&hiddenCards.length>0&&<details className="customer-hidden-cards"><summary><EyeOff size={16}/> Tarjetas retiradas ({hiddenCards.length})</summary><p>Tu saldo, premios e historial se conservan.</p>{hiddenCards.map(c=><div className="customer-hidden-row" key={c.id}><div><strong>{c.businesses.name}</strong><small>{units(c.balance,prog(c.business_id)?.type,c.businesses.currency)}</small></div><button type="button" className="button button-outline button-sm" disabled={restoring!==null} onClick={()=>void restore(c.id)}><Eye size={16}/> Recuperar</button></div>)}</details>}
   <CustomerProfileReminder account={account}/>
+  {installNotice&&<p className="customer-display-notice" role="status">{installNotice}</p>}
   {loading?<KreyviLoading compact label="Cargando tus tarjetas"/>:visibleCards.length===0&&personal.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts} external={personal} user={account.user.id} externalSelected={externalSelected} onExternalOpened={()=>setExternalSelected(null)} onExternalChanged={setPersonal}/>}
 
 

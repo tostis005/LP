@@ -58,7 +58,9 @@ export async function POST(request:Request) {
       const exists=await authPool.query("SELECT id,email_confirmed_at FROM auth.users WHERE lower(email)=$1",[email]);
       if(exists.rowCount)throw new ApiError("Este email ya tiene una cuenta. Accede o utiliza la recuperación.",409);
       const pass=await hashPassword(password);
-      const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,customer_pending_verification:true,registration_origin:returnTo?.split("?")[0].split("/").pop()||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
+      const originSlug=returnTo?.split("?")[0].split("/").pop()||null;
+      const originBusiness=originSlug?(await authPool.query<{id:string|null}>("SELECT public.registration_origin_business($1) AS id",[originSlug])).rows[0]?.id:null;
+      const r=await authPool.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES($1,$2,$3::jsonb) RETURNING id",[email,pass,JSON.stringify({full_name:name,whatsapp:whatsapp||null,customer_pending_verification:true,registration_origin_business:originBusiness||null,...(birthDate?{birth_date:birthDate,gender:gender==="prefer_not"?null:gender}:{}),platform_marketing_opt_in:platformMarketingOptIn,platform_push_opt_in:platformPushOptIn,card_notifications_opt_in:cardNotificationsOptIn})]);
       const session=await createSession(r.rows[0].id);
       try{await emailToken(r.rows[0].id,"verify",email,returnTo);}catch{console.warn("No se pudo enviar la verificación inicial; disponible reenvío.");}
       const user=publicUser({id:r.rows[0].id,email,user_metadata:{full_name:name},email_verified:false});
@@ -80,7 +82,7 @@ export async function POST(request:Request) {
         throw new ApiError("Email o contraseña incorrectos.",401);
       }
       if(!u.email_confirmed_at&&u.raw_user_meta_data?.customer_pending_verification!==true)throw new ApiError("Confirma tu email antes de iniciar sesión.",403);
-      const session=await createSession(u.id);
+      const session=await createSession(u.id,undefined,{passwordHash:u.password_hash,email:u.email});
       const user=publicUser({id:u.id,email:u.email,user_metadata:u.raw_user_meta_data,email_verified:!!u.email_confirmed_at});
       return setSessionCookie(Response.json({data:{user,session:{access_token:"cookie",user}},error:null}),session.token,session.expires);
     }
@@ -90,8 +92,8 @@ export async function POST(request:Request) {
       if(!smtpReady())throw new ApiError("El servidor SMTP no está configurado.",503);
       await rateLimit("reset:"+email,4,60);
       // Internal QA accounts are maintained by Administration, not email recovery.
-      const r=await authPool.query("SELECT u.id,u.email FROM auth.users u WHERE lower(u.email)=$1 AND u.email_confirmed_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM auth.qa_profile_accounts q WHERE q.user_id=u.id)",[email]);
-      if(r.rowCount)await emailToken(r.rows[0].id,"reset",r.rows[0].email);
+      const r=await authPool.query("SELECT u.id,u.email,u.email_confirmed_at FROM auth.users u WHERE lower(u.email)=$1 AND (u.email_confirmed_at IS NOT NULL OR u.raw_user_meta_data->>\'customer_pending_verification\'=\'true\') AND NOT EXISTS (SELECT 1 FROM auth.qa_profile_accounts q WHERE q.user_id=u.id)",[email]);
+      if(r.rowCount)await emailToken(r.rows[0].id,r.rows[0].email_confirmed_at?"reset":"verify",r.rows[0].email);
       return Response.json({data:{},error:null});
     }
     if(action==="updateUser") {
@@ -107,7 +109,8 @@ export async function POST(request:Request) {
           try{
             await c.query("BEGIN");
             const locked=(await c.query("SELECT email,email_confirmed_at FROM auth.users WHERE id=$1 FOR UPDATE",[actor.id])).rows[0];
-            if(!locked||locked.email!==actor.email)throw new ApiError("Actualiza tu sesión e inténtalo de nuevo.",409);
+            const stillActive=await c.query("SELECT 1 FROM auth.sessions WHERE user_id=$1 AND token_hash=$2 AND expires_at>now()",[actor.id,hashToken(cookieToken(request))]);
+            if(!locked||locked.email!==actor.email||!stillActive.rowCount)throw new ApiError("Actualiza tu sesión e inténtalo de nuevo.",409);
             const pending=!locked.email_confirmed_at&&actor.email_verified===false;
             await c.query("UPDATE auth.users SET email=$1,email_confirmed_at=NULL,updated_at=now() WHERE id=$2",[email,actor.id]);
             await c.query("DELETE FROM auth.email_tokens WHERE user_id=$1",[actor.id]);
@@ -132,7 +135,16 @@ export async function POST(request:Request) {
       }
       if(password!==null){
         if(password.length<10||password.length>128)throw new ApiError("La contraseña debe tener entre 10 y 128 caracteres.");
-        await authPool.query("UPDATE auth.users SET password_hash=$1,updated_at=now() WHERE id=$2",[await hashPassword(password),actor.id]);
+        const nextHash=await hashPassword(password),c=await authPool.connect();
+        try{
+          await c.query("BEGIN");
+          await c.query("SELECT id FROM auth.users WHERE id=$1 FOR UPDATE",[actor.id]);
+          const valid=await c.query("SELECT 1 FROM auth.sessions WHERE user_id=$1 AND token_hash=$2 AND expires_at>now()",[actor.id,hashToken(cookieToken(request))]);
+          if(!valid.rowCount)throw new ApiError("Vuelve a iniciar sesión.",401);
+          await c.query("UPDATE auth.users SET password_hash=$1,updated_at=now() WHERE id=$2",[nextHash,actor.id]);
+          await c.query("DELETE FROM auth.sessions WHERE user_id=$1 AND token_hash<>$2",[actor.id,hashToken(cookieToken(request))]);
+          await c.query("COMMIT");
+        }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
       }
       return Response.json({data:{user:publicUser(actor)},error:null});
     }

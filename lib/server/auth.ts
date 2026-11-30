@@ -52,7 +52,7 @@ export async function emailToken(userId:string,purpose:"verify"|"reset",email:st
   }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
   const link=site.replace(/\/$/,"")+"/api/local/auth/verify?purpose="+purpose+"&token="+token+(purpose==="verify"&&safeJoinTarget(returnTo)?"&next="+encodeURIComponent(returnTo!):"");
   const subject=purpose==="verify"?"Confirma tu cuenta de KREYVI":"Recupera tu acceso a KREYVI";
-  await sendMail(email,subject,"Utiliza el siguiente enlace, válido durante un tiempo limitado:\n\n"+link+"\n\nSi no lo solicitaste, ignora este correo.");
+  await sendMail(email,subject,"Utiliza el siguiente enlace, válido durante un tiempo limitado:\n\n"+link+"\n\nSi no lo solicitaste, ignora este correo.",undefined,undefined,8000);
 }
 export async function rateLimit(key:string,max:number,minutes=15) {
   const result=await authPool.query(
@@ -61,13 +61,19 @@ export async function rateLimit(key:string,max:number,minutes=15) {
   );
   if(result.rows[0].hits>max)throw new ApiError("Demasiados intentos. Inténtalo más tarde.",429);
 }
-export async function createSession(userId:string,ttlMs=PERSISTENT_SESSION_DAYS*DAY) {
+export async function createSession(userId:string,ttlMs=PERSISTENT_SESSION_DAYS*DAY,expected?:{passwordHash:string;email:string}) {
   const token=randomBytes(32).toString("hex");
   const expires=new Date(Date.now()+ttlMs);
-  await authPool.query(
-    "INSERT INTO auth.sessions(user_id,token_hash,expires_at) VALUES($1,$2,$3)",
-    [userId,hashToken(token),expires]
-  );
+  if(expected){
+    const c=await authPool.connect();
+    try{
+      await c.query("BEGIN");
+      const current=(await c.query("SELECT password_hash,email FROM auth.users WHERE id=$1 FOR UPDATE",[userId])).rows[0];
+      if(!current||current.password_hash!==expected.passwordHash||current.email!==expected.email)throw new ApiError("Tu cuenta ha cambiado. Vuelve a iniciar sesión.",401);
+      await c.query("INSERT INTO auth.sessions(user_id,token_hash,expires_at) VALUES($1,$2,$3)",[userId,hashToken(token),expires]);
+      await c.query("COMMIT");
+    }catch(e){await c.query("ROLLBACK");throw e}finally{c.release()}
+  }else await authPool.query("INSERT INTO auth.sessions(user_id,token_hash,expires_at) VALUES($1,$2,$3)",[userId,hashToken(token),expires]);
   return {token,expires};
 }
 // Activa una sesión persistente mientras la persona utilice KREYVI.

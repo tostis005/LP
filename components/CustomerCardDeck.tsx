@@ -26,7 +26,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   const node=stage.current;if(!node)return;
   const resize=()=>{const card=node.querySelector<HTMLElement>(".customer-wallet-tab");if(card)setRadius(wheelRadius(node.clientHeight,card.offsetHeight));};
   resize();
-  const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);
+  const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);const first=node.querySelector<HTMLElement>(".customer-wallet-tab");if(first)observer?.observe(first);
   window.addEventListener("resize",resize);
   return()=>{observer?.disconnect();window.removeEventListener("resize",resize);};
  },[count]);

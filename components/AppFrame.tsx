@@ -92,6 +92,12 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   }
   load();return()=>{live=false}
  },[router,version,pathname,area]);
+ useEffect(()=>{if(area!=="customer"||user?.email_verified!==false)return;let live=true;
+  const refresh=()=>{if(document.visibilityState!=="visible"||!navigator.onLine)return;void db().auth.getUser().then(r=>{if(live&&r.data?.user?.email_verified===true)setVersion(v=>v+1)}).catch(()=>{})};
+  window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);
+  const timer=window.setInterval(refresh,30000);
+  return()=>{live=false;clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh)}
+ },[area,user?.id,user?.email_verified]);
  useEffect(()=>{if(!cached&&!staffCached)return;const retry=()=>{if(navigator.onLine&&document.visibilityState!=="hidden")setVersion(v=>v+1);};window.addEventListener("online",retry);window.addEventListener("focus",retry);const timer=window.setInterval(retry,15000);return()=>{window.removeEventListener("online",retry);window.removeEventListener("focus",retry);window.clearInterval(timer)}},[cached,staffCached]);
  async function logout(){if(!window.confirm("¿Quieres cerrar tu sesión en KREYVI?"))return;if(user&&awards(user.id).length&&!window.confirm("Hay compras pendientes que solo podrás sincronizar al volver a iniciar sesión. ¿Continuar?"))return;const result=await db().auth.signOut();if(result.error){setError(result.error.message);return}clearOfflineAccount();router.replace("/acceder")}
  const hasBusiness=roles.some(x=>x.role==="owner"||x.role==="manager");

@@ -74,6 +74,7 @@ export async function POST(request:Request){
    try{
     if(meta.channel==="email"){
      const d=item as EmailDelivery;
+     if(!(await authPool.query("SELECT 1 FROM auth.users WHERE lower(email)=lower($1) AND email_confirmed_at IS NOT NULL",[d.email])).rowCount)throw Error("Correo pendiente de verificación");
      const unsubscribe=site+"/baja/"+d.unsubscribe_token;
      const extended=d.body_text+(offerUrl?"\n\n[Ver oferta completa en KREYVI]("+offerUrl+")":"");
      const text=campaignPlainText(extended)+"\n\n---\nRecibes este mensaje porque aceptaste recibir campañas de "+d.business_name+
