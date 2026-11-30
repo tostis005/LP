@@ -29,13 +29,13 @@ function DayIntervals({ranges,onChange,disabled=false}:{ranges:OpeningInterval[]
  <button type="button" className="button button-outline button-sm" disabled={disabled||ranges.length>=12} onClick={()=>onChange([...ranges,{start:540,end:1080}])}><Plus size={15}/> {ranges.length?"Añadir tramo":"Añadir horario"}</button>
  </div>;
 }
-function MonthCalendar({month,date,exceptions,onMonth,onDate}:{month:string;date:string;exceptions:OpeningHours["exceptions"];onMonth:(m:string)=>void;onDate:(d:string)=>void}){
+function MonthCalendar({month,date,exceptions,onMonth,onDate,timezone}:{month:string;date:string;exceptions:OpeningHours["exceptions"];onMonth:(m:string)=>void;onDate:(d:string)=>void;timezone:string}){
  const first=new Date(month+"-01T00:00:00Z"),offset=(first.getUTCDay()+6)%7,count=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
  const shift=(n:number)=>onMonth(new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+n,1)).toISOString().slice(0,7));
  return <div className="hours-calendar">
  <div className="hours-calendar-heading"><button type="button" className="hours-icon" onClick={()=>shift(-1)} aria-label="Mes anterior"><ChevronLeft size={18}/></button><strong>{new Intl.DateTimeFormat("es",{month:"long",year:"numeric",timeZone:"UTC"}).format(first)}</strong><button type="button" className="hours-icon" onClick={()=>shift(1)} aria-label="Mes siguiente"><ChevronRight size={18}/></button></div>
  <div className="hours-calendar-grid">{WEEKDAYS.map(d=><span key={d} className="hours-calendar-weekday">{d.slice(0,2)}</span>)}{Array.from({length:offset},(_,i)=><span key={"blank"+i}/>)}{Array.from({length:count},(_,i)=>{const value=month+"-"+String(i+1).padStart(2,"0"),special=Object.prototype.hasOwnProperty.call(exceptions,value);return <button type="button" key={value} aria-label={value+(special?" · horario especial":"")} aria-pressed={date===value} className={(special?"special ":"")+(date===value?"selected":"")} onClick={()=>onDate(value)}>{i+1}{special&&<span/>}</button>})}</div>
- <div className="hours-calendar-bottom"><small className="muted">Los días con un punto tienen un horario especial.</small><button type="button" className="button button-outline button-sm" onClick={()=>onDate(localDate(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"))}>Hoy</button></div>
+ <div className="hours-calendar-bottom"><small className="muted">Los días con un punto tienen un horario especial.</small><button type="button" className="button button-outline button-sm" onClick={()=>onDate(localDate(timezone))}>Hoy</button></div>
  </div>
 }
 export function BusinessHoursEditor({business}:{business:string}){
@@ -69,7 +69,7 @@ export function BusinessHoursEditor({business}:{business:string}){
  {doc.weekly.map((ranges,i)=><div className="hours-week-row" key={i}><strong>{WEEKDAYS[i]}</strong><DayIntervals ranges={ranges} onChange={r=>change(d=>({...d,weekly:d.weekly.map((x,j)=>i===j?r:x)}))}/></div>)}
  <small className="muted">Puedes añadir varios turnos. Si cierras de madrugada, divide el turno: hasta 24:00 en el primer día y desde 00:00 en el siguiente.</small>
  <h3><CalendarDays size={17}/> Fechas especiales</h3>
- <div className="hours-exceptions"><MonthCalendar month={month} date={date} exceptions={doc.exceptions} onMonth={setMonth} onDate={chooseDate}/>
+ <div className="hours-exceptions"><MonthCalendar timezone={doc.timezone} month={month} date={date} exceptions={doc.exceptions} onMonth={setMonth} onDate={chooseDate}/>
  <div className="hours-exception-edit"><div className="hours-selected-date"><CalendarDays size={22}/><div><small>Fecha seleccionada</small><strong>{new Intl.DateTimeFormat("es",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"))}</strong></div></div><small className="muted">Selecciona cualquier día en el calendario para editarlo.</small>
  {special?<><strong>Horario especial</strong><DayIntervals ranges={doc.exceptions[date]} onChange={setSpecial}/><button type="button" className="button button-outline button-sm" onClick={()=>setSpecial([])}>Cerrar todo el día</button><button type="button" className="text-link" onClick={removeSpecial}>Volver al horario habitual</button></>:<><p className="muted">Se aplica el horario habitual: {dateRanges(doc,date).length?dateRanges(doc,date).map(r=>hourText(r.start)+"–"+hourText(r.end)).join(", "):"Cerrado"}.</p><button type="button" className="button button-outline" disabled={Object.keys(doc.exceptions).length>=366} onClick={()=>setSpecial(dateRanges(doc,date).map(r=>({...r})))}>Personalizar esta fecha</button><button type="button" className="button button-outline button-sm" disabled={Object.keys(doc.exceptions).length>=366} onClick={()=>setSpecial([])}>Marcar cerrado</button></>}
  </div></div>

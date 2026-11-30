@@ -356,7 +356,7 @@ jobs:
               noma_rows="$("${COMPOSE[@]}" --env-file .env.production exec -T db sh -c 'psql -X -At -F "|" -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'NOMA_MENU_SQL'
               SELECT b.slug, CASE WHEN public.public_business_menu(b.slug) IS NOT NULL THEN 'publicada' WHEN m.business_id IS NULL THEN 'sin_carta' ELSE 'no_publicada' END
               FROM public.businesses b LEFT JOIN public.business_menus m ON m.business_id=b.id
-              WHERE b.active AND regexp_replace(translate(lower(b.name),'éèêë','eeee'),'[^a-z0-9]','','g')='cafenoma'
+              WHERE b.active AND (regexp_replace(translate(lower(b.name),'éèêë','eeee'),'[^a-z0-9]','','g') IN ('cafenoma','cafenorma','cafenomademo','cafenormademo','nomacafe','normacafe') OR b.slug IN ('interno-cafe-noma','cafe-noma','cafe-norma'))
                 AND b.slug ~ '^[a-z0-9][a-z0-9-]{0,159}$'
               ORDER BY b.slug;
           NOMA_MENU_SQL
