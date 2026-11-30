@@ -216,3 +216,5 @@
 .public-customer-profile .join-action-panel{padding:14px;border-radius:15px}
 .public-customer-profile .public-profile-share{display:flex;justify-content:center;min-width:0}
 @media(max-width:700px){.public-customer-profile .public-customer-detail{margin-top:12px}}
+
+.customer-card-detail-body .customer-business-description{margin:0;padding:0 2px;color:var(--color-text-2);font-size:14px;line-height:1.55;overflow-wrap:anywhere}

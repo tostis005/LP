@@ -24,10 +24,10 @@ export function ScanCodeDialog({title,heading="TU TARJETA",children,extra,onClos
  </section></dialog>;
 }
 
-export function ExpandableQr({value,title,heading="TU TARJETA",size=200,margin=4,compact=false,hint="Mostrar código en caja"}:{value:string;title:string;heading?:string;size?:number;margin?:number;compact?:boolean;hint?:string}){
+export function ExpandableQr({value,title,heading="TU TARJETA",size=200,margin=4,compact=false,hint="Mostrar código en caja",help}:{value:string;title:string;heading?:string;size?:number;margin?:number;compact?:boolean;hint?:string;help?:string}){
  const [expanded,setExpanded]=useState(false);
  return <><button type="button" className={compact?"stamp-qr-white stamp-qr-expandable":"qr-enlarge-button shared-qr-enlarge"} aria-label={"Ampliar código QR de "+title} onClick={e=>{e.stopPropagation();setExpanded(true)}}>
  {compact?<QRCodeSVG value={value} size={size} marginSize={margin} level="M"/>:<><span className="qr-box"><QRCodeSVG value={value} size={size} marginSize={margin} level="M"/></span><span className="qr-enlarge-hint"><Maximize2 size={16}/> {hint}</span></>}
  </button>
- {expanded&&<ScanCodeDialog title={title} heading={heading} onClose={()=>setExpanded(false)}><QRCodeSVG value={value} size={480} level="M" marginSize={4}/></ScanCodeDialog>}</>;
+ {expanded&&<ScanCodeDialog title={title} heading={heading} help={help} onClose={()=>setExpanded(false)}><QRCodeSVG value={value} size={480} level="M" marginSize={4}/></ScanCodeDialog>}</>;
 }
