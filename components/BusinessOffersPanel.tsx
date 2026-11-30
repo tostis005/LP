@@ -1,4 +1,7 @@
 "use client";
+import {CampaignMonthlyBudget} from "@/components/CampaignMonthlyBudget";
+import {CampaignAudienceBuilder} from "@/components/CampaignAudienceBuilder";
+import {emptyAudience,audienceTotal,type AudienceConfig,type AudiencePrice} from "@/lib/campaign-audience";
 import {CampaignIncentiveEditor,defaultIncentive,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {offerImageUrl} from "@/lib/offer-images";
@@ -11,7 +14,7 @@ const contentKinds=[["notice","Aviso o novedad"],["offer","Oferta o promoción"]
 type ContentKind=typeof contentKinds[number][0];
 const kindLabels:Record<StoredKind,string>={offer:"Oferta",news:"Aviso",notice:"Aviso"};
 type Rate={recipients:number;unit_price_cents:number|null;total_cents:number|null;currency:string;enabled:boolean};
-type Price={channels:Record<Channel,Rate>};
+type Price=AudiencePrice;
 type Campaign={id:string;channel:Channel;status:string;recipient_count:number;sent_count:number;failed_count:number};
 type Offer={id:string;title:string;preview:string;image_url:string|null;kind:StoredKind;valid_from:string|null;valid_until:string|null;
  created_at:string;growth_kind?:string|null;campaigns:Campaign[];confirmed_cents:number|string;confirmed_currency:string|null;
@@ -42,6 +45,10 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const [kind,setKind]=useState<Kind>("offer"),[terms,setTerms]=useState(""),[validFrom,setValidFrom]=useState(""),[validUntil,setValidUntil]=useState("");
  const [selected,setSelected]=useState<Channel[]>([]);
  const [pricing,setPricing]=useState<Price|null>(null),[priceLoading,setPriceLoading]=useState(true);
+ const [audience,setAudience]=useState<AudienceConfig>(emptyAudience),[pricingKey,setPricingKey]=useState(""),[priceError,setPriceError]=useState("");
+ const [draftAudience,setDraftAudience]=useState<{id:string;config:AudienceConfig;price:Price|null;priceKey:string;channels:Channel[]}|null>(null),[draftLoading,setDraftLoading]=useState(false),[draftError,setDraftError]=useState("");
+ const quoteVersion=useRef(0),draftVersion=useRef(0);
+ const audienceKey=JSON.stringify(audience),quoteCurrent=pricingKey===audienceKey&&!priceLoading&&!priceError;
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const imageRef=useRef<HTMLInputElement>(null);
  const refresh=useCallback(async()=>{
@@ -50,30 +57,60 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   onCampaignsLoaded([...next.flatMap(o=>(o.campaigns||[]).map(c=>c.id)),...((r.hiddenCampaignIds||[]) as string[])],next.length);
   return next;
  },[businessId,onCampaignsLoaded]);
- const loadPricing=useCallback(async()=>{
-  setPriceLoading(true);
+ const loadPricing=useCallback(async(config:AudienceConfig|null,offerId?:string,publish=true)=>{
+  const version=publish?++quoteVersion.current:0;
+  if(publish){setPriceLoading(true);setPriceError("");}
   try{
-   const response=await request("/api/local/offers/pricing?business="+encodeURIComponent(businessId));
-   const next=response as unknown as Price;setPricing(next);return next;
-  }finally{setPriceLoading(false)}
+   const query=new URLSearchParams({business:businessId});
+   if(offerId)query.set("offer_id",offerId);else if(config)query.set("audience",JSON.stringify(config));
+   const next=await request("/api/local/offers/pricing?"+query) as unknown as Price;
+   if(publish&&version===quoteVersion.current){setPricing(next);setPricingKey(JSON.stringify(config||emptyAudience()));}
+   return next;
+  }catch(e){if(publish&&version===quoteVersion.current){setPriceError((e as Error).message);setPricing(null);}throw e;}
+  finally{if(publish&&version===quoteVersion.current)setPriceLoading(false);}
  },[businessId]);
  useEffect(()=>{
-  let alive=true;setOffers([]);setShowEditor(false);setError("");setPricing(null);
-  void Promise.all([refresh(),loadPricing()]).then(([,p])=>{
-   if(alive)setSelected(channels.filter(([ch])=>readyPrice(p.channels[ch])).slice(0,1).map(([ch])=>ch));
+  let alive=true;setOffers([]);setShowEditor(false);setError("");setPricing(null);setAudience(emptyAudience());setDraftAudience(null);setPricingKey("");
+  void Promise.all([refresh(),loadPricing(emptyAudience())]).then(([,p])=>{
+   if(alive)setSelected(channels.filter(([ch])=>p.channels[ch].enabled).slice(0,1).map(([ch])=>ch));
   }).catch(e=>{if(alive)setError((e as Error).message)});
-  return()=>{alive=false};
+  return()=>{alive=false;quoteVersion.current++;draftVersion.current++;};
  },[refresh,loadPricing]);
+ useEffect(()=>{
+  if(!showEditor)return;
+  setPriceLoading(true);setPriceError("");quoteVersion.current++;
+  const timer=window.setTimeout(()=>void loadPricing(JSON.parse(audienceKey)).catch(()=>{}),280);
+  return()=>{window.clearTimeout(timer);quoteVersion.current++;};
+ },[audienceKey,showEditor,loadPricing]);
+ const draftKey=draftAudience?JSON.stringify(draftAudience.config):"";
+ const draftId=draftAudience?.id;
+ useEffect(()=>{
+  if(!draftId)return;setDraftLoading(true);setDraftError("");const version=++draftVersion.current;
+  const timer=window.setTimeout(()=>{void loadPricing(JSON.parse(draftKey),undefined,false).then(price=>{if(version===draftVersion.current)setDraftAudience(old=>old&&old.id===draftId?{...old,price,priceKey:draftKey}:old)}).catch(e=>{if(version===draftVersion.current)setDraftError((e as Error).message)}).finally(()=>{if(version===draftVersion.current)setDraftLoading(false)})},280);
+  return()=>{clearTimeout(timer);draftVersion.current++;};
+ },[draftId,draftKey,loadPricing]);
+ async function openDraft(offer:Offer){
+  setError("");setDraftLoading(true);setDraftError("");
+  try{const price=await loadPricing(null,offer.id,false);setDraftAudience({id:offer.id,config:price.config,price,priceKey:JSON.stringify(price.config),channels:offer.campaigns.length?offer.campaigns.map(c=>c.channel):selected});}
+  catch(e){setError((e as Error).message)}finally{setDraftLoading(false)}
+ }
+ async function saveDraftAudience(){
+  if(!draftAudience||draftLoading||!draftAudience.price||draftAudience.priceKey!==draftKey)return;setBusy(true);setDraftError("");
+  try{await post("/api/local/offers",{action:"save_audience",offer_id:draftAudience.id,audience:draftAudience.config});setDraftAudience(null);setNotice("Audiencia guardada. Puedes enviarla cuando quieras.");}
+  catch(e){setDraftError((e as Error).message)}finally{setBusy(false)}
+ }
  function toggle(channel:Channel){
   setSelected(current=>current.includes(channel)?current.filter(c=>c!==channel):[...current,channel]);
  }
  const selectedTotal=useMemo(()=>selected.reduce((sum,ch)=>sum+Number(pricing?.channels[ch]?.total_cents||0),0),[selected,pricing]);
- const currency=pricing?.channels[selected[0]]?.currency||"MXN";
+ const currency=pricing?.currency||"MXN";
+ const overBudget=audience.budget_cents!==null&&selectedTotal>audience.budget_cents;
+ const overMonthly=pricing?.monthly_budget?.remaining_cents!=null&&selectedTotal>pricing.monthly_budget.remaining_cents;
  function totalFor(chs:Channel[],price:Price){
   if(!chs.length||chs.some(ch=>!readyPrice(price.channels[ch])))throw new Error("Selecciona canales disponibles con destinatarios.");
   const codes=new Set(chs.map(ch=>price.channels[ch].currency));
   if(codes.size!==1)throw new Error("Los canales deben utilizar la misma moneda.");
-  return chs.reduce((sum,ch)=>sum+Number(price.channels[ch].total_cents),0);
+  const total=audienceTotal(price,chs);if(price.config.budget_cents!==null&&total>price.config.budget_cents)throw new Error("La audiencia supera el presupuesto máximo. Ajusta las reglas o los canales.");if(price.monthly_budget?.remaining_cents!=null&&total>price.monthly_budget.remaining_cents)throw new Error("La campaña supera el presupuesto mensual disponible.");return total;
  }
  async function deliver(offerId:string,campaignsToSend:Campaign[]){
   // Enviar lotes acotados: se puede reanudar sin confirmar ni facturar una segunda vez.
@@ -108,14 +145,14 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   try{
    const chs=(offer.campaigns||[]).map(c=>c.channel);
    if(!chs.length){
-    const fresh=await loadPricing();const amount=totalFor(selected,fresh);
+    const fresh=await loadPricing(null,offer.id,false);const amount=totalFor(selected,fresh);
     if(!window.confirm("¿Enviar "+offer.title+" por los canales seleccionados?\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,fresh.channels[selected[0]].currency)))return;
-    const prepared=await post("/api/local/offers",{action:"send_existing",business_id:businessId,offer_id:offer.id,channels:selected,expected_total_cents:amount}) as unknown as {id:string;campaigns:Campaign[]};
+    const prepared=await post("/api/local/offers",{action:"send_existing",business_id:businessId,offer_id:offer.id,channels:selected,expected_total_cents:amount,audience:fresh.config,audience_hash:fresh.hash}) as unknown as {id:string;campaigns:Campaign[]};
     await deliver(prepared.id,prepared.campaigns);return;
    }
    let state:SendState;
    if(Number(offer.charged_channels||0)===0){
-    const fresh=await loadPricing();
+    const fresh=await loadPricing(null,offer.id,false);
     const amount=totalFor(chs,fresh);
     const details=chs.map(ch=>{
      const r=fresh.channels[ch];
@@ -124,7 +161,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     const message="¿Confirmar y enviar esta campaña?\n\n"+details.join("\n")+
      "\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,fresh.channels[chs[0]].currency);
     if(!window.confirm(message))return;
-    state=await post("/api/local/offers/send",{action:"confirm",offer_id:offer.id,expected_total_cents:amount}) as unknown as SendState;
+    state=await post("/api/local/offers/send",{action:"confirm",offer_id:offer.id,expected_total_cents:amount,audience_hash:fresh.hash}) as unknown as SendState;
    }else{
     state=await post("/api/local/offers/send",{action:"resume",offer_id:offer.id}) as unknown as SendState;
    }
@@ -134,16 +171,19 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  }
  async function create(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
-  if(!pricing||busy)return;
-  let amount:number;
-  try{amount=totalFor(selected,pricing)}catch(e){setError((e as Error).message);return;}
-  const detail=selected.map(ch=>{
+  if(busy)return;
+  const saveOnly=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="save";
+  if(!selected.length){setError("Selecciona al menos un canal.");return;}
+  if(!saveOnly&&(!pricing||!quoteCurrent)){setError("Actualiza la audiencia antes de enviar.");return;}
+  let amount=0;
+  if(!saveOnly&&pricing){try{amount=totalFor(selected,pricing)}catch(e){setError((e as Error).message);return;}}
+  const detail=saveOnly||!pricing?[]:selected.map(ch=>{
    const r=pricing.channels[ch];
    return channels.find(x=>x[0]===ch)?.[1]+": "+r.recipients+" × "+
     money(Number(r.unit_price_cents),r.currency)+" = "+money(Number(r.total_cents),r.currency);
   });
-  // Esta confirmación inicia el envío. No se crea un borrador intermedio.
-  if(!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
+  // El borrador no tiene cargos ni envíos; la confirmación sigue siendo atómica.
+  if(!saveOnly&&!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
    "\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,currency)))return;
   setBusy(true);
   try{
@@ -160,18 +200,18 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    }
    // Alta y confirmación del precio en una transacción: no requiere pulsar enviar otra vez.
    const created=await post("/api/local/offers",{
-    action:"create_send",business_id:businessId,title:title.trim(),preview:preview.trim(),
+    action:saveOnly?"create":"create_send",business_id:businessId,title:title.trim(),preview:preview.trim(),
     details:details.trim(),terms:kind==="offer"?terms.trim():"",kind,
     valid_from:kind==="offer"?validFrom||null:null,
     valid_until:kind==="offer"?validUntil||null:null,
-    image_url:image||null,channels:selected,expected_total_cents:amount,incentive:incentivePayload(incentive)
+    image_url:image||null,channels:selected,audience,expected_total_cents:saveOnly?undefined:amount,audience_hash:saveOnly?undefined:pricing?.hash,incentive:incentivePayload(incentive)
    }) as {id?:string;campaigns?:Campaign[]};
-   if(!created.id||!created.campaigns)throw new Error("No se pudo iniciar el envío.");
+   if(!created.id||(!saveOnly&&!created.campaigns))throw new Error("No se pudo guardar o iniciar el envío.");
    setIncentive(null);setTitle("");setPreview("");setDetails("");setTerms("");setValidFrom("");setValidUntil("");setKind("offer");setContentKind("offer");
    if(imageRef.current)imageRef.current.value="";
-   setShowEditor(false);
+   setShowEditor(false);setAudience(emptyAudience());
    onCreated();
-   await deliver(created.id,created.campaigns);
+   if(saveOnly){setNotice("Campaña y audiencia guardadas. Todavía no se ha enviado ni cobrado nada.");await refresh();}else if(created.campaigns)await deliver(created.id,created.campaigns);
   }catch(e){setError((e as Error).message);await refresh().catch(()=>{});}
   finally{setBusy(false)}
  }
@@ -181,6 +221,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    <button type="button" className="button button-dark button-sm" disabled={busy} onClick={()=>{setShowEditor(v=>!v);setError("");setNotice("")}}>
     {showEditor?"Cerrar":"Crear campaña"} <Plus size={16}/></button>
   </div>
+  <CampaignMonthlyBudget business={businessId} refreshKey={offers.map(o=>o.confirmed_cents).join(",")} onChanged={()=>void loadPricing(audience).catch(()=>{})}/>
   {showEditor&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create}>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">01</span><div><strong>¿Qué quieres comunicar?</strong><p>Elige el contenido y los canales por los que lo enviarás.</p></div></div>
    <label>Tipo de campaña
@@ -207,19 +248,21 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
     <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp"/></label>
-   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>
+   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"03":"02"}</span><div><strong>Audiencia</strong><p>Elige quién recibirá la campaña.</p></div></div>
+   <CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy}/>
+   <div className="kreyv-editor-section"><span className="kreyv-editor-step">{kind==="offer"?"04":"03"}</span><div><strong>Canales de envío</strong><p>Marca uno o varios destinos. Verás el precio exacto de cada uno.</p></div></div>
    <fieldset className="kreyv-offer-channels" aria-label="Canales de envío">
     {channels.map(([ch,name])=>{
      const r=pricing?.channels[ch];const enabled=readyPrice(r);
      return <label key={ch} className="kreyv-priced-channel">
-      <input type="checkbox" checked={selected.includes(ch)} disabled={!enabled||busy}
+      <input type="checkbox" checked={selected.includes(ch)} disabled={busy||(!enabled&&!selected.includes(ch)&&(!r?.enabled||r.unit_price_cents===null))}
        onChange={()=>toggle(ch)}/>
       <span className="kreyv-priced-channel-name">{ch==="push"?<BellRing size={18}/>:ch==="email"?<Mail size={18}/>:<Users size={18}/>}
        <strong>{name}</strong>
        <small>{r?.unit_price_cents==null?"Tarifa no configurada":money(r.unit_price_cents,r.currency)+" por envío"}</small>
       </span>
       <span className="kreyv-priced-channel-cost">
-       {priceLoading?"Actualizando…":r?<>
+       {!quoteCurrent?"Actualizando…":r?<>
         <b>{r.recipients} × {r.unit_price_cents!==null?money(r.unit_price_cents,r.currency):"—"}</b>
         <strong>{r.total_cents!==null?money(r.total_cents,r.currency):"—"}</strong>
         {!enabled&&<small>{r.recipients===0?"Sin destinatarios":!r.enabled?"Canal no disponible":""}</small>}
@@ -229,12 +272,14 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     })}
    </fieldset>
    <div className="kreyv-price-summary"><div><span>Precio total de la campaña</span>
-    <strong>{money(selectedTotal,currency)}</strong></div>
+    <strong>{quoteCurrent?money(selectedTotal,currency):"Calculando…"}</strong></div>
     <button className="button button-outline button-sm" type="button" disabled={busy||priceLoading}
-     onClick={()=>void loadPricing().catch(e=>setError((e as Error).message))}><RefreshCcw size={15}/>Actualizar destinatarios</button>
+     onClick={()=>void loadPricing(audience).catch(e=>setError((e as Error).message))}><RefreshCcw size={15}/>Actualizar destinatarios</button>
    </div>
+   {quoteCurrent&&overMonthly&&<p role="status" className="audience-over">El importe supera el presupuesto mensual disponible.</p>}
    <div className="kreyv-campaign-actions">
-    <button type="submit" className="button button-dark" disabled={busy||priceLoading||!pricing||
+    <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||!selected.length}>Guardar para más adelante</button>
+    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||!quoteCurrent||overBudget||overMonthly||!pricing||
      !selected.length||selected.some(ch=>!readyPrice(pricing?.channels[ch]))||
      title.trim().length<3||preview.trim().length<3||details.trim().length<3}>
      {busy?"Enviando campaña…":"Confirmar y enviar"} <ArrowUpRight size={16}/>
@@ -249,7 +294,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     const pending=(offer.campaigns||[]).some(isPending);
     const done=(offer.campaigns||[]).length>0&&(offer.campaigns||[]).every(c=>["sent","partial","failed"].includes(c.status));
     const chs=(offer.campaigns||[]).map(c=>c.channel);
-    const currentPrice=(chs.length?chs:selected).reduce((sum,ch)=>sum+Number(pricing?.channels[ch]?.total_cents||0),0);
+    const editing=draftAudience?.id===offer.id;
     return <article className="kreyv-offer-campaign" key={offer.id}>
      <div className="kreyv-offer-heading">{offer.image_url&&<img src={offerImageUrl(offer.image_url,480)} alt="" loading="lazy" decoding="async"/>}
       <div><strong>{offer.title}</strong><p>{offer.preview}</p>
@@ -258,15 +303,21 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
       <span key={c.id}>{channels.find(x=>x[0]===c.channel)?.[1]} ·
        {c.status==="draft"?" Borrador":isPending(c)?" Enviando":c.status==="sent"?" Enviada":c.status==="partial"?" Parcial":" Fallida"}
        {c.status!=="draft"?" ("+Number(c.sent_count)+" aceptados)":""}</span>)}</div>
-     {!chs.length&&<fieldset className="kreyv-offer-channels"><legend>Canales para enviar esta campaña</legend>{channels.map(([ch,label])=><label key={ch}><input type="checkbox" checked={selected.includes(ch)} disabled={!readyPrice(pricing?.channels[ch])||busy} onChange={()=>toggle(ch)}/>{label}</label>)}</fieldset>}
+     {!chs.length&&<fieldset className="kreyv-offer-channels"><legend>Canales para enviar esta campaña</legend>{channels.map(([ch,label])=><label key={ch}><input type="checkbox" checked={selected.includes(ch)} disabled={busy||(!selected.includes(ch)&&!pricing?.channels[ch]?.enabled)} onChange={()=>toggle(ch)}/>{label}</label>)}</fieldset>}
      <div className="kreyv-offer-campaign-bottom"><div>
-      <small>{confirmed?"Precio total confirmado":"Precio total de la campaña"}</small>
-      <strong>{money(confirmed?Number(offer.confirmed_cents):currentPrice,confirmed?(offer.confirmed_currency||currency):currency)}</strong>
+      <small>{confirmed?"Precio total confirmado":"Presupuesto del envío"}</small>
+      <strong>{confirmed?money(Number(offer.confirmed_cents),offer.confirmed_currency||currency):"Se calcula al confirmar"}</strong>
      </div>
-     {!done&&<button className="button button-dark button-sm" type="button" disabled={busy||priceLoading||(!chs.length&&!selected.length)}
+     {!confirmed&&!done&&!pending&&<button className="button button-outline button-sm" type="button" disabled={busy||draftLoading} onClick={()=>editing?setDraftAudience(null):void openDraft(offer)}>{editing?"Cerrar audiencia":"Editar audiencia"}</button>}
+     {!done&&<button className="button button-dark button-sm" type="button" disabled={busy||draftLoading||editing||(!chs.length&&!selected.length)}
       onClick={()=>void sendOffer(offer)}>{busy?"Enviando…":confirmed&&pending?"Continuar envío":"Confirmar y enviar"} <ArrowUpRight size={15}/></button>}
      {done&&<span className="campaign-status campaign-status-sent">Envío finalizado</span>}
      </div>
+     {editing&&draftAudience&&<div className="audience-draft-editor">
+      <CampaignAudienceBuilder value={draftAudience.config} onChange={config=>setDraftAudience(old=>old?{...old,config,price:null,priceKey:""}:old)} price={draftLoading?null:draftAudience.price} loading={draftLoading} selected={draftAudience.channels} programType={programType} disabled={busy} error={draftError}/>
+      {draftAudience.price&&!draftLoading&&<p><strong>Precio estimado: {money(audienceTotal(draftAudience.price,draftAudience.channels),draftAudience.price.currency)}</strong></p>}
+      <div className="audience-draft-buttons"><button type="button" className="button button-dark button-sm" disabled={busy||draftLoading||!!draftError||!draftAudience.price||draftAudience.priceKey!==draftKey} onClick={()=>void saveDraftAudience()}>Guardar audiencia</button><button type="button" className="button button-outline button-sm" onClick={()=>setDraftAudience(null)}>Cancelar</button></div>
+     </div>}
     </article>;
    })}
   </div>}

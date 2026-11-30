@@ -46,20 +46,20 @@ export async function POST(request:Request){
   if(!actor)throw new ApiError("Necesitas iniciar sesión.",401);
   const raw=await request.text();
   if(raw.length>500)throw new ApiError("Solicitud demasiado grande.",413);
-  const input=JSON.parse(raw) as {offer_id?:string;action?:"confirm"|"resume";expected_total_cents?:number};
+  const input=JSON.parse(raw) as {offer_id?:string;action?:"confirm"|"resume";expected_total_cents?:number;audience_hash?:string};
   const id=input.offer_id||"";
   if(!uuid.test(id)||!["confirm","resume"].includes(input.action||""))throw new ApiError("Solicitud inválida.");
   const before=await snapshot(actor,id);
   if(input.action==="confirm"){
    if(before.confirmed)throw new ApiError("La campaña ya fue confirmada. Usa «Continuar envío».");
-   if(!Number.isSafeInteger(input.expected_total_cents)||Number(input.expected_total_cents)<0)
+   if(!Number.isSafeInteger(input.expected_total_cents)||Number(input.expected_total_cents)<0||(input.audience_hash!=null&&!/^[a-f0-9]{32}$/.test(input.audience_hash)))
     throw new ApiError("Comprueba el importe de la campaña.");
    for(const campaign of before.campaigns){
     if(!available(campaign.channel))throw new ApiError("El canal "+campaign.channel+" no está configurado.",503);
     if(campaign.status!=="draft")throw new ApiError("Esta campaña ya no admite confirmación.");
    }
    if(!before.campaigns.length)throw new ApiError("No hay canales de envío.");
-   await asActor(actor,async client=>client.query("SELECT public.confirm_offer_campaign($1::uuid,$2::bigint)",[id,input.expected_total_cents]));
+   await asActor(actor,async client=>client.query("SELECT public.confirm_offer_campaign($1::uuid,$2::bigint,$3::text)",[id,input.expected_total_cents,input.audience_hash||null]));
   }else if(!before.confirmed){
    throw new ApiError("Confirma el precio antes del primer envío.");
   }
