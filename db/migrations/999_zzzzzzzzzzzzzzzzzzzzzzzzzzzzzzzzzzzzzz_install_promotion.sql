@@ -47,7 +47,7 @@ BEGIN
  IF v_user IS NULL THEN RAISE EXCEPTION 'Inicia sesión' USING ERRCODE='42501'; END IF;
  IF public.is_platform_admin() OR public.crm_is_marketing() OR EXISTS(SELECT 1 FROM public.business_members WHERE user_id=v_user AND active) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
  SELECT * INTO u FROM auth.users WHERE id=v_user FOR UPDATE;
- IF NOT FOUND OR NOT (coalesce(u.raw_user_meta_data->>'registration_origin_business','') ~ '^[a-f0-9-]{36} THEN RETURN jsonb_build_object('status','none'); END IF;
+ IF NOT FOUND OR NOT (coalesce(u.raw_user_meta_data->>'registration_origin_business','') ~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$') THEN RETURN jsonb_build_object('status','none'); END IF;
  SELECT * INTO b FROM public.businesses WHERE id=(u.raw_user_meta_data->>'registration_origin_business')::uuid AND active;
  IF NOT FOUND THEN RETURN jsonb_build_object('status','none'); END IF;
  SELECT * INTO m FROM public.loyalty_memberships WHERE business_id=b.id AND customer_id=v_user FOR UPDATE;
@@ -70,30 +70,6 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.customer_install_stamp(boolean) FROM PUBLIC,anon,lp_api,lp_auth;
 GRANT EXECUTE ON FUNCTION public.customer_install_stamp(boolean) TO authenticated;
-) THEN RETURN jsonb_build_object('status','none'); END IF;
- SELECT * INTO b FROM public.businesses WHERE id=(u.raw_user_meta_data->>'registration_origin_business')::uuid AND active;
- IF NOT FOUND THEN RETURN jsonb_build_object('status','none'); END IF;
- SELECT * INTO m FROM public.loyalty_memberships WHERE business_id=b.id AND customer_id=v_user FOR UPDATE;
- IF NOT FOUND THEN RETURN jsonb_build_object('status','none'); END IF;
- SELECT * INTO observed FROM public.install_stamp_observations WHERE customer_id=v_user;
- IF NOT FOUND THEN
-  SELECT EXISTS(SELECT 1 FROM public.install_stamp_promotions s JOIN public.loyalty_programs p ON p.business_id=s.business_id WHERE s.business_id=b.id AND s.enabled AND p.type='stamps') INTO eligible_now;
-  IF NOT p_observed THEN RETURN jsonb_build_object('status',CASE WHEN eligible_now THEN 'available' ELSE 'none' END,'business',b.name); END IF;
-  INSERT INTO public.install_stamp_observations(customer_id,business_id,membership_id,eligible) VALUES(v_user,b.id,m.id,eligible_now) RETURNING * INTO observed;
- END IF;
- IF NOT observed.eligible OR observed.business_id<>b.id OR observed.membership_id IS DISTINCT FROM m.id THEN RETURN jsonb_build_object('status','none'); END IF;
- IF observed.granted_at IS NOT NULL THEN RETURN jsonb_build_object('status','already','business',b.name); END IF;
- IF u.email_confirmed_at IS NULL THEN RETURN jsonb_build_object('status','pending','business',b.name); END IF;
- IF NOT EXISTS(SELECT 1 FROM public.loyalty_programs WHERE business_id=b.id AND type='stamps') THEN RETURN jsonb_build_object('status','none'); END IF;
- -- Browser display-mode is not cryptographic attestation; verification and one permanent grant per account limit abuse.
- INSERT INTO public.loyalty_transactions(business_id,membership_id,kind,amount_delta) VALUES(b.id,m.id,'bonus',1) RETURNING id INTO tx;
- UPDATE public.loyalty_memberships SET balance=balance+1,total_earned=total_earned+1 WHERE id=m.id;
- UPDATE public.install_stamp_observations SET granted_transaction=tx,granted_at=now() WHERE customer_id=v_user;
- RETURN jsonb_build_object('status','granted','business',b.name);
-END $$;
-REVOKE ALL ON FUNCTION public.customer_install_stamp(boolean) FROM PUBLIC,anon,lp_api,lp_auth;
-GRANT EXECUTE ON FUNCTION public.customer_install_stamp(boolean) TO authenticated;
-
 -- Preserve an explicit opt-out when a new account joins a card before verification.
 CREATE FUNCTION public.initialize_pending_no_marketing() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
