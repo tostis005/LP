@@ -85,3 +85,6 @@ assert.doesNotMatch(hours,/Cambios sin guardar/);
 assert.match(hours,/kreyvi-discard/);
 assert.match(owner,/\.\.\.\(adminMode\?\[\{id:"promocion-instalacion"/);
 assert.match(owner,/\{adminMode&&<div className="info-tab-panel" role="tabpanel" id="info-panel-promocion-instalacion"/);
+
+for(const path of ["components/BusinessWorkspace.tsx","components/BusinessMenuEditor.tsx","components/BusinessHoursEditor.tsx","components/InstallPromotionSetting.tsx"])assert.match(read(path),/<BusinessSectionHeading/);
+assert.match(css,/business-section-heading\{display:flex;align-items:center/);

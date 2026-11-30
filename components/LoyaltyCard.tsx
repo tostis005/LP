@@ -1,5 +1,6 @@
 "use client";
 import {BusinessMenu} from "@/components/BusinessMenu";
+import {PublicBusinessHours} from "@/components/PublicBusinessHours";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
@@ -43,6 +44,7 @@ function CustomerBusinessInfo({business,program}:{business:Business;program?:Pro
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
+   <PublicBusinessHours slug={business.slug}/>
   </section>
   <BusinessMenu slug={business.slug}/>
  </>;

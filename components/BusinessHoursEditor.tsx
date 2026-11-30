@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {BusinessSectionHeading} from "@/components/BusinessSectionHeading";
 import {CalendarDays,Clock3,ChevronLeft,ChevronRight,Plus,Trash2,Copy,Globe,Search,Check,ChevronDown,RotateCcw} from "lucide-react";
 import {KreyviSwitch} from "@/components/KreyviSwitch";
 import {WEEKDAYS,defaultHours,hourText,minuteValue,localDate,dateRanges,validateHours,type OpeningHours,type OpeningInterval,type HoursRecord} from "@/lib/business-hours";
@@ -61,7 +62,7 @@ export function BusinessHoursEditor({business}:{business:string}){
   catch(e){if(seq===current.current)setError((e as Error).message)}finally{saving.current=false;if(seq===current.current)setBusy(false)}
  }
  const special=!!doc&&Object.prototype.hasOwnProperty.call(doc.exceptions,date);
- return <section className="panel-card business-hours-editor" id="horarios"><header className="hours-editor-title"><div className="panel-icon"><Clock3 size={22}/></div><div><h2>Horario del establecimiento</h2><p className="muted">Configura la apertura habitual y los días con horario distinto. Se usa en Datos para revisar actividad fuera de horario.</p></div></header>
+ return <section className="panel-card business-hours-editor" id="horarios"><BusinessSectionHeading icon={<Clock3 size={22}/>} title="Horario del establecimiento" description="Configura la apertura habitual y los días especiales. El horario se muestra a tus clientes y se utiliza para revisar la actividad."/>
  {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
  {loading?<p>Cargando horario…</p>:!doc?<button type="button" className="button button-outline" onClick={()=>void load()}>Reintentar</button>:<>
  <fieldset className="hours-fieldset" disabled={busy}>

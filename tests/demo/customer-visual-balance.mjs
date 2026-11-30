@@ -199,3 +199,7 @@ assert.match(read("components/StampMarks.tsx"),/--stamp-rows/);
 assert.match(deckCss,/container-type:size/);
 assert.match(deckCss,/100cqh - 8px/);
 assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);
+
+assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\}\/>\s*<\/section>\s*<BusinessMenu/);
+assert.match(read("app/unirse/[slug]/page.tsx"),/<PublicBusinessHours slug=\{params.slug\}/);
+assert.match(read("components/PublicBusinessHours.tsx"),/dateRanges\(h,today\)/);
