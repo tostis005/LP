@@ -97,7 +97,8 @@ export async function GET(request:Request){try{
   const cfg=await settings(c,actor);if(!cfg.enabled)throw new ApiError("Autoriza el canal global existente desde el CRM.",403);
   const drafts=(await c.query("SELECT slug,subject,jsonb_array_length(selected) AS count FROM public.crm_commercial_drafts ORDER BY updated_at DESC")).rows;
   const d=p.has("slug")?await draft(c,validSlug(p.get("slug"))):null;
-  return {enabled:cfg.enabled,sender:cfg.sender,remaining:cfg.remaining,drafts,draft:d??null,candidates:p.has("country")?await search(c,p):[]};
+  const pending=d?{...d,selected:(await current(c,d.selected)).map(r=>({id:r.id,email:r.email}))}:null;
+  return {enabled:cfg.enabled,sender:cfg.sender,remaining:cfg.remaining,drafts,draft:pending,candidates:p.has("country")?await search(c,p):[]};
  }));
 }catch(e){return responseError(e);}}
 export async function POST(request:Request){try{
