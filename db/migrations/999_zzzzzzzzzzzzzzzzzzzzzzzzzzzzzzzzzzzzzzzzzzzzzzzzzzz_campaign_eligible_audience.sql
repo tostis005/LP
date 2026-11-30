@@ -50,24 +50,7 @@ BEGIN
  ), permissions AS (
   SELECT x.uid,x.data,
    coalesce(c.opted_in,false) AND u.email_confirmed_at IS NOT NULL AS email_ok,
-   coalesce(c.whatsapp_opted_in,false) AND u.email_confirmed_at IS NOT NULL AND coalesce(u.raw_user_meta_data->>'whatsapp','') ~ '^\+[1-9][0-9]{7,14}
-  WHERE (jsonb_array_length(p_config->'rules')=0 OR CASE WHEN p_config->>'match'='any'
-   THEN EXISTS(SELECT 1 FROM jsonb_array_elements(p_config->'rules') j WHERE public.campaign_audience_rule(x.data,j))
-   ELSE NOT EXISTS(SELECT 1 FROM jsonb_array_elements(p_config->'rules') j WHERE NOT public.campaign_audience_rule(x.data,j)) END)
-  AND (p_config->>'rank' IS NULL OR x.data->>(p_config#>>'{rank,metric}') IS NOT NULL)
- ), ranked AS (
-  SELECT f.uid,row_number() OVER(ORDER BY
-   CASE WHEN p_config#>>'{rank,direction}'='desc' THEN f.score END DESC NULLS LAST,
-   CASE WHEN p_config#>>'{rank,direction}'='asc' THEN f.score END ASC NULLS LAST,f.uid) AS position,
-   count(*) OVER() AS total FROM filtered f
- ), chosen AS (
-  SELECT z.uid FROM ranked z WHERE p_config->>'rank' IS NULL
-    OR z.position<=CASE WHEN p_config#>>'{rank,mode}'='percent' THEN ceil(z.total*(p_config#>>'{rank,value}')::numeric/100) ELSE (p_config#>>'{rank,value}')::numeric END
- )
- SELECT z.uid,e.email_ok,e.whatsapp_ok,e.push_ok FROM chosen z JOIN eligible e ON e.uid=z.uid;
-END $$;
-
- AS whatsapp_ok,
+   coalesce(c.whatsapp_opted_in,false) AND u.email_confirmed_at IS NOT NULL AND coalesce(u.raw_user_meta_data->>'whatsapp','') ~ '^\+[1-9][0-9]{7,14}$' AS whatsapp_ok,
    coalesce(c.push_opted_in,false) AND EXISTS(SELECT 1 FROM public.web_push_subscriptions w WHERE w.customer_id=x.uid AND w.active) AS push_ok
   FROM metrics x JOIN auth.users u ON u.id=x.uid
   LEFT JOIN public.marketing_consents c ON c.customer_id=x.uid AND c.business_id=p_business
@@ -92,12 +75,7 @@ END $$;
   SELECT z.uid FROM ranked z WHERE p_config->>'rank' IS NULL
     OR z.position<=CASE WHEN p_config#>>'{rank,mode}'='percent' THEN ceil(z.total*(p_config#>>'{rank,value}')::numeric/100) ELSE (p_config#>>'{rank,value}')::numeric END
  )
- SELECT z.uid,
-  coalesce(c.opted_in,false) AND u.email_confirmed_at IS NOT NULL,
-  coalesce(c.whatsapp_opted_in,false) AND u.email_confirmed_at IS NOT NULL AND coalesce(u.raw_user_meta_data->>'whatsapp','') ~ '^\+[1-9][0-9]{7,14}$',
-  coalesce(c.push_opted_in,false) AND EXISTS(SELECT 1 FROM public.web_push_subscriptions w WHERE w.customer_id=z.uid AND w.active)
- FROM chosen z JOIN auth.users u ON u.id=z.uid
- LEFT JOIN public.marketing_consents c ON c.customer_id=z.uid AND c.business_id=p_business;
+ SELECT z.uid,e.email_ok,e.whatsapp_ok,e.push_ok FROM chosen z JOIN eligible e ON e.uid=z.uid;
 END $$;
 
 CREATE OR REPLACE FUNCTION public.campaign_audience_preview(p_business uuid,p_config jsonb,p_offer uuid DEFAULT NULL) RETURNS jsonb
