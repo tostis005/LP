@@ -21,6 +21,7 @@ export async function dispatchAutomaticExternal(){
    const link=site+"/app/novedades/"+d.offer_id,unsubscribe=site+"/baja/"+d.unsubscribe_token;
    if(d.channel==="push")await sendWebPush({...d,body_text:d.preview});
    else if(d.channel==="email"){
+    if(!(await authPool.query("SELECT 1 FROM auth.users WHERE lower(email)=lower($1) AND email_confirmed_at IS NOT NULL",[d.email])).rowCount)throw Error("Correo pendiente de verificación");
     const body=d.details+"\n\n[Ver aviso en KREYVI]("+link+")";
     await sendMail(d.email,d.title,campaignPlainText(body)+"\n\nDejar de recibir promociones: "+unsubscribe,campaignEmailHtml(body,d.business_name,unsubscribe),undefined,10000);
    }else{

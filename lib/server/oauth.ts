@@ -152,7 +152,7 @@ export async function verifyIdentity(p:OAuthProvider,jwt:string,expectedNonce:st
   throw new ApiError("No pudimos verificar la cuenta elegida.",401);
  return {subject:claims.sub,email,name:typeof claims.name==="string"?claims.name.slice(0,120):""};
 }
-export async function findOrCreateUser(p:OAuthProvider,identity:{subject:string;email:string;name:string}):Promise<string>{
+export async function findOrCreateUser(p:OAuthProvider,identity:{subject:string;email:string;name:string},returnTo?:string):Promise<string>{
  if(identity.email.endsWith("@demo.loyally.test")&&process.env.LP_SANDBOX_MODE!=="true")
   throw new ApiError("Esta cuenta no puede utilizarse en producción.",403);
  const c=await authPool.connect();
@@ -166,18 +166,28 @@ export async function findOrCreateUser(p:OAuthProvider,identity:{subject:string;
    id=old.rows[0].user_id;
    await c.query("UPDATE auth.oauth_identities SET last_sign_in_at=now() WHERE provider=$1 AND subject=$2",[p,identity.subject]);
   }else{
-   const existing=await c.query("SELECT id FROM auth.users WHERE lower(email)=$1 FOR UPDATE",[identity.email]);
-   if(existing.rowCount)id=existing.rows[0].id;
+   const existing=await c.query("SELECT id,email_confirmed_at,raw_user_meta_data FROM auth.users WHERE lower(email)=$1 FOR UPDATE",[identity.email]);
+   if(existing.rowCount){
+    id=existing.rows[0].id;
+    // A verified provider must not preserve credentials of a provisional registration.
+    if(!existing.rows[0].email_confirmed_at&&existing.rows[0].raw_user_meta_data?.customer_pending_verification===true){
+     await c.query("DELETE FROM auth.sessions WHERE user_id=$1",[id]);
+     await c.query("DELETE FROM auth.email_tokens WHERE user_id=$1",[id]);
+     await c.query("UPDATE auth.users SET password_hash=$2 WHERE id=$1",[id,"!oauth$"+randomBytes(32).toString("hex")]);
+    }
+   }
    else{
     const placeholder="!oauth$"+randomBytes(32).toString("hex");
     const name=identity.name.trim()||identity.email.split("@")[0];
+    const slug=safeJoinTarget(returnTo)?.split("?")[0].split("/").pop();
+    const origin=slug?(await c.query("SELECT public.registration_origin_business($1) AS id",[slug])).rows[0]?.id:null;
     const inserted=await c.query(
      "INSERT INTO auth.users(email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES($1,$2,$3::jsonb,now()) RETURNING id",
-     [identity.email,placeholder,JSON.stringify({full_name:name})]
+     [identity.email,placeholder,JSON.stringify({full_name:name,registration_origin_business:origin||null})]
     );
     id=inserted.rows[0].id;
    }
-   await c.query("UPDATE auth.users SET email_confirmed_at=coalesce(email_confirmed_at,now()) WHERE id=$1",[id]);
+   await c.query("UPDATE auth.users SET email_confirmed_at=coalesce(email_confirmed_at,now()),raw_user_meta_data=raw_user_meta_data-'customer_pending_verification' WHERE id=$1",[id]);
    await c.query("INSERT INTO auth.oauth_identities(provider,subject,user_id) VALUES($1,$2,$3)",[p,identity.subject,id]);
   }
   await c.query("COMMIT");

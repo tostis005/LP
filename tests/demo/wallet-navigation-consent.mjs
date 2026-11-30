@@ -51,10 +51,10 @@ for(const screen of [access,entry]){
  assert.doesNotMatch(screen,/lp-signup-consent-details/,"No expandable consent text");
  assert.doesNotMatch(screen,/checked=\{marketingOptIn\}[^>]*\brequired\b/,"Marketing stays optional");
  assert.match(screen,/Tú decides qué quieres recibir/);
- assert.match(screen,/birth_date:birthDate,gender/);
- assert.match(screen,/type="date" required/);
+ assert.doesNotMatch(screen,/birth_date:birthDate,gender/);
+ assert.doesNotMatch(screen,/type="date" required/);
  assert.match(screen,/<InternationalPhoneInput[^>]*\brequired\b/);
- assert.match(screen,/Prefiero no indicarlo/);
+ assert.doesNotMatch(screen,/Prefiero no indicarlo/);
 }
 assert.match(auth,/birthDate:|birth_date:birthDate/);
 assert.match(read("lib/supabase.ts"),/birth_date:data.options\?\.data\?\.birth_date/);

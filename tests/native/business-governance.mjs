@@ -18,7 +18,8 @@ try{
  await as(users.gestor);
  const savedProfile=await client.query("UPDATE public.profiles SET birth_date=DATE '1990-05-10',gender=NULL WHERE id=$1 RETURNING birth_date::text,gender",[users.gestor]);
  assert.equal(savedProfile.rows[0].birth_date,"1990-05-10");assert.equal(savedProfile.rows[0].gender,null);
- await denied("UPDATE public.profiles SET birth_date=NULL WHERE id=$1",[users.gestor],"Birth date cannot be cleared");
+ const cleared=await client.query("UPDATE public.profiles SET birth_date=NULL WHERE id=$1 RETURNING birth_date",[users.gestor]);
+ assert.equal(cleared.rows[0].birth_date,null,"Birthday is optional and can be cleared");
  await client.query("SAVEPOINT date_check");await assert.rejects(()=>client.query("UPDATE public.profiles SET birth_date=CURRENT_DATE+1 WHERE id=$1",[users.gestor]),e=>e.code==="23514");await client.query("ROLLBACK TO SAVEPOINT date_check");
  await denied("SELECT public.manager_create_branch($1::uuid,'Sucursal no autorizada','sucursal-no-autorizada','gestor@demo.loyally.test')",[business.id],"Manager cannot create a new company");
  await denied("INSERT INTO public.business_locations(business_id,name,address,city,country,lat,lng) VALUES($1,'Segundo local','Segunda dirección 33','Tijuana','México',32.5,-117.01)",[business.id],"Manager cannot add location");
