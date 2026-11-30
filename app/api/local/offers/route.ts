@@ -77,6 +77,11 @@ export async function POST(request:Request){
     [actor.id,input.offer_id]));
    return Response.json({ok:true},{headers});
   }
+  if(input.action==="archive_draft"){
+   if(!uuid.test(input.offer_id||"")||!uuid.test(input.business_id||""))throw new ApiError("Campaña inválida.");
+   await asActor(actor,async client=>client.query("SELECT public.archive_unsent_offer($1::uuid,$2::uuid)",[input.business_id,input.offer_id]));
+   return Response.json({ok:true},{headers});
+  }
   if(input.action==="save_audience"){
    if(!uuid.test(input.offer_id||"")||!input.audience||typeof input.audience!=="object"||Array.isArray(input.audience))throw new ApiError("Audiencia inválida.");
    await asActor(actor,async client=>client.query("SELECT public.save_offer_audience($1::uuid,$2::jsonb)",[input.offer_id,JSON.stringify(input.audience)]));

@@ -98,7 +98,7 @@ export default function JoinPage(){
        {!existingHidden&&<p className="tiny-note">No te pierdas las promociones y regalos de este negocio. Puedes desactivarlos en Ajustes.</p>}
        {error&&<div className="alert error" role="alert">{error}</div>}
        <button disabled={busy} onClick={()=>void join()} className="button button-dark button-full">{busy?"Preparando tu tarjeta...":existingHidden?"Recuperar tarjeta":signed?"Añadir tarjeta":"Conseguir mi tarjeta gratis"} <ArrowUpRight size={17}/></button>
-      </div>}}
+      </div>}
      </section>}
      <CustomerStampRewards program={program} rules={milestones}/>
      <CustomerRewardsSection/>

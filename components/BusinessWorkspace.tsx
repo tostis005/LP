@@ -118,6 +118,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const [locationName,setLocationName]=useState(""),[address,setAddress]=useState(""),[city,setCity]=useState("Tijuana"),[country,setCountry]=useState("México"),[lat,setLat]=useState(""),[lng,setLng]=useState("");
  const [mailSubject,setMailSubject]=useState(""),[mailBody,setMailBody]=useState(""),[quote,setQuote]=useState<MailQuote|null>(null);
  const [marketingChannel,setMarketingChannel]=useState<"email"|"whatsapp"|"push">("email"),[editingDraft,setEditingDraft]=useState<string|null>(null),[campaignView,setCampaignView]=useState<"list"|"editor">("list"),[campaignMode,setCampaignMode]=useState<"once"|"automatic">("once");
+ const [offerEditor,setOfferEditor]=useState(false);
+ useEffect(()=>{setOfferEditor(false)},[selected,tab]);
  const [groupedCampaignIds,setGroupedCampaignIds]=useState<string[]>([]),[groupedOfferCount,setGroupedOfferCount]=useState(0);
  const onGroupedCampaigns=useCallback((ids:string[],count:number)=>{
   setGroupedCampaignIds(old=>old.length===ids.length&&old.every((v,i)=>v===ids[i])?old:ids);
@@ -533,22 +535,21 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       demoStatus={x=>isDemoCustomer(x,biz.slug)?demoMarketingAccepted(x.user_id):null}/>}
     </div>}
    {tab==="marketing"&&<div className="campaign-page campaign-page-final">
-    <div className="owner-campaign-switch" role="group" aria-label="Tipo de campaña">
+    {!offerEditor&&<div className="owner-campaign-switch" role="group" aria-label="Tipo de campaña">
      <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
      <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>
-    </div>
+    </div>}
     {campaignMode==="automatic"?<><GrowthOwner key={selected+"auto"} business={selected} programType={prog.type} automatic/><BusinessAutomationPanel key={selected+"rules"} businessId={selected} programType={prog.type} currency={currency}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected+"communications"} businessId={selected} total={prog.reward_cost} currency={currency} communication/>}</>:campaignView==="list"?<>
-      {!!selected&&<BusinessOffersPanel businessId={selected} programType={prog.type} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns}/>}
-      <GrowthOwner key={selected+"manual"} business={selected} programType={prog.type} automatic={false}/>
-
-
-     <div className="campaign-overview-grid">
-      <div className="panel-card campaign-overview-stat"><span>Campañas creadas</span><strong>{groupedOfferCount+standaloneDrafts.length}</strong><small>Campañas creadas</small></div>
+      {!offerEditor&&<div className="campaign-overview-grid">
+      <div className="panel-card campaign-overview-stat"><span>Campañas creadas</span><strong>{groupedOfferCount+standaloneDrafts.length}</strong><small>Campañas del establecimiento</small></div>
       <div className="panel-card campaign-overview-stat"><span>Enviados</span><strong>{drafts.reduce((sum,d)=>sum+(Number(d.sent_count)||0),0)}</strong><small>Mensajes aceptados</small></div>
       <div className="panel-card campaign-overview-stat"><span>Consumo de campañas</span><strong>{usage.length?usage.map(u=>new Intl.NumberFormat("es-MX",{style:"currency",currency:u.currency}).format(Number(u.amount_cents)/100)).join(" · "):"—"}</strong><small>Importes registrados por canal</small></div>
-     </div>
-     {standaloneDrafts.length>0&&<section className="panel-card campaign-list-panel">
-      <div className="content-heading"><div><h3>Campañas antiguas</h3><p>Campañas por canal creadas antes de unificar los envíos.</p></div></div>
+     </div>}
+      {!!selected&&<BusinessOffersPanel key={selected} businessId={selected} programType={prog.type} onCreated={()=>void reload()} onCampaignsLoaded={onGroupedCampaigns} showEditor={offerEditor} onEditorChange={setOfferEditor}/>}
+      {!offerEditor&&<><details className="panel-card"><summary>Promociones de saldo y experiencias anteriores</summary><GrowthOwner key={selected+"manual"} business={selected} programType={prog.type} automatic={false}/></details>
+
+
+     {standaloneDrafts.length>0&&<details className="panel-card campaign-list-panel"><summary>Historial de campañas anteriores ({standaloneDrafts.length})</summary>
       <div className="campaign-management-list">{standaloneDrafts.map(d=><article key={d.id} className="campaign-management-row">
        <div className="campaign-management-icon">{d.channel==="push"?<BellRing size={21}/>:d.channel==="whatsapp"?<Users size={21}/>:<Mail size={21}/>}</div>
        <div className="campaign-management-main"><strong>{d.subject}</strong><p>{d.channel==="push"?"Notificación push":d.channel==="whatsapp"?"WhatsApp":"Correo"} · {dateShort(d.created_at)}</p>
@@ -560,7 +561,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
         {["draft","queued","sending"].includes(d.status)&&<button type="button" className="button button-dark button-sm" disabled={busy||!marketingStatus[d.channel||"email"]} onClick={()=>sendCampaign(d)}>{d.status==="draft"?"Enviar":"Continuar"} <ArrowUpRight size={16}/></button>}
        </div>
       </article>)}</div>
-     </section>}
+     </details>}</>}
     </>:<>
      <div className="campaign-page-header">
       <div><button type="button" className="campaign-editor-back" onClick={clearComposer}><ArrowUpRight size={16}/> Todas las campañas</button>

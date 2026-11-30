@@ -97,12 +97,12 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
    await refresh();
   }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
- return <section className="automation-page">
+ return <section className="panel-card automation-page">
   <div className="automation-intro">
-   <div><span className="page-eyebrow">MÁS CAMPAÑAS AUTOMÁTICAS</span>
+   <div>
     <h2>Bienvenida, objetivos y recuperación</h2><p>Configura avisos según altas, compras, objetivos, canjes o inactividad.</p>
     </div>
-   {!mode&&<button type="button" className="button button-dark" onClick={begin}><Plus size={17}/> Nueva campaña automática</button>}
+   
   </div>
   {error&&<div className="alert error" role="alert">{error}</div>}
   {notice&&<div className="alert success" role="status"><Check size={17}/>{notice}</div>}
@@ -168,10 +168,10 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
     <button className="button button-dark" disabled={busy||mode==="new"&&!trigger}><Save size={17}/>{busy?"Guardando...":mode==="edit"?"Guardar mensaje":"Crear y activar campaña"}</button>
    </div>
   </form>}
-  <section className="automation-list" aria-label="Campañas automáticas configuradas">
+  {!mode&&<section className="automation-list" aria-label="Campañas automáticas configuradas">
    <div className="content-heading"><div><h3>Campañas configuradas</h3>
     </div>
-    {!loading&&rules.length>0&&<span className="automation-total">{rules.length} {rules.length===1?"campaña":"campañas"}</span>}</div>
+    {!loading&&rules.length>0&&<button type="button" className="button button-outline button-sm" onClick={begin}><Plus size={16}/> Nueva campaña automática</button>}</div>
    {loading?<div className="soft-panel">Cargando campañas...</div>:
    rules.length===0?<div className="automation-blank-state"><BellRing size={29}/>
     <h3>Aún no tienes campañas automáticas</h3>
@@ -197,6 +197,6 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
      </button>
     </div>
    </article>)}
-  </section>
+  </section>}
  </section>;
 }
