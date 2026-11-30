@@ -223,3 +223,13 @@ assert.match(read("components/PublicBusinessHours.tsx"),/public-hours-heading"><
 assert.match(publicProfile,/className="customer-card-detail-body"/);
 assert.match(cardMenu,/className="customer-card-detail-body"/);
 console.log("OK: compact 44px accordion headers, 30px icons, no duplicate address/hour separators, shared customer/public spacing.");
+
+// Earned rewards on the card show only an expandable QR and its actual expiration.
+const prizeQr=read("components/ScanCodeDialog.tsx"),growthCustomer=read("components/GrowthCampaigns.tsx"),loyalty=read("components/LoyaltyCard.tsx");
+assert.match(growthCustomer,/displayed\.map\(c=>embedded&&c\.entry\?<PrizeQr/);
+assert.match(growthCustomer,/expiresAt=\{c\.entry\.expires_at\}/);
+assert.match(prizeQr,/heading="TU PREMIO" size=\{160\} hideHint/);
+assert.match(prizeQr,/Vence el \{expiry\.toLocaleDateString/);
+assert.match(loyalty,/<PrizeQr key=\{g\.id\} value=\{"kreyvi:milestone:"\+g\.id\}/);
+assert.match(loyalty,/<PrizeQr value=\{rewardQrUrl\} title=\{voucher\.reward_label\}/);
+assert.match(css,/\.customer-card-promotions \.customer-prize-qr\{/);
