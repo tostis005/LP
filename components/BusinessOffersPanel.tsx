@@ -200,7 +200,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     money(Number(r.unit_price_cents),r.currency)+" = "+money(Number(r.total_cents),r.currency);
   });
   // El borrador no tiene cargos ni envíos; la confirmación sigue siendo atómica.
-  if(!saveOnly&&!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
+  if(!detailId&&!saveOnly&&!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
    "\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,currency)))return;
   setBusy(true);
   try{
