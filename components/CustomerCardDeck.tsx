@@ -24,11 +24,30 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  const pos=useRef(0),frame=useRef(0),wheelTimer=useRef<ReturnType<typeof setTimeout>|null>(null),drag=useRef<Drag|null>(null),suppress=useRef(0),stage=useRef<HTMLDivElement>(null),count=items.length;
  useLayoutEffect(()=>{
   const node=stage.current;if(!node)return;
-  const resize=()=>{const card=node.querySelector<HTMLElement>(".customer-wallet-tab");if(card)setRadius(wheelRadius(node.clientHeight,card.offsetHeight));};
+  let frame=0;
+  const viewport=window.visualViewport;
+  const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+   const card=node.querySelector<HTMLElement>(".customer-wallet-tab");if(!card)return;
+   const top=node.getBoundingClientRect().top+window.scrollY;
+   const viewBottom=viewport&&Math.abs(viewport.scale-1)<.01?viewport.height+viewport.offsetTop:window.innerHeight;
+   const nav=document.querySelector<HTMLElement>(".loyalty-nav-customer"),rect=nav?.getBoundingClientRect();
+   const visibleNav=rect&&rect.height>0&&rect.top>0&&rect.top<viewBottom;
+   const bottom=visibleNav?rect.top:viewBottom-(window.innerWidth<=700?76:16);
+   const available=Math.floor(bottom-top-10);
+   // Short landscape/zoomed views can scroll rather than clipping the active card.
+   const height=Math.max(220,card.offsetHeight+24,available);
+   node.style.setProperty("--wallet-available-height",height+"px");
+   setRadius(wheelRadius(node.clientHeight,card.offsetHeight));
+  })};
   resize();
-  const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);const first=node.querySelector<HTMLElement>(".customer-wallet-tab");if(first)observer?.observe(first);
-  window.addEventListener("resize",resize);
-  return()=>{observer?.disconnect();window.removeEventListener("resize",resize);};
+  const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;
+  observer?.observe(node);const first=node.querySelector<HTMLElement>(".customer-wallet-tab");if(first)observer?.observe(first);
+  const layout=node.closest(".customer-first-layout");if(layout)observer?.observe(layout);
+  const header=document.querySelector(".customer-native-header");if(header)observer?.observe(header);
+  const navObserver=typeof MutationObserver!=="undefined"?new MutationObserver(resize):null;
+  navObserver?.observe(document.body,{childList:true});const nav=document.querySelector(".loyalty-nav-customer");if(nav)observer?.observe(nav);
+  window.addEventListener("resize",resize);viewport?.addEventListener("resize",resize);viewport?.addEventListener("scroll",resize);
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect();navObserver?.disconnect();window.removeEventListener("resize",resize);viewport?.removeEventListener("resize",resize);viewport?.removeEventListener("scroll",resize);node.style.removeProperty("--wallet-available-height");};
  },[count]);
  const update=(value:number)=>{pos.current=value;setPosition(value);};
  function cancel(){cancelAnimationFrame(frame.current);if(wheelTimer.current){clearTimeout(wheelTimer.current);wheelTimer.current=null;}}
