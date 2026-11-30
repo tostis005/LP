@@ -22,3 +22,10 @@ assert.match(picker,/review:\{label:"Solicitar reseña"/);assert.match(picker,/f
 assert.doesNotMatch(editor,/Voluntaria, sin premio ni obligación/);assert.match(editor,/action_message:defaultLinkMessage\(kind\)/);assert.match(editor,/value=\{value.action_message\?\?defaultLinkMessage\(value.kind\)\}/);assert.match(owner,/setLinkMessage\(defaultLinkMessage\(k\)\)/);assert.match(stamps,/setLinkMessage\(r.action_message\?\?defaultLinkMessage/);assert.match(editor,/Tu opinión sincera nos ayuda a mejorar/);assert.match(editor,/Síguenos para conocer nuestras novedades/);
 
 const game=read("components/GameExperience.tsx");assert.match(editor,/<GamePreviewButton/);assert.match(owner,/<GameDialog/);assert.match(game,/<GameExperience key=\{attempt\}/);assert.match(game,/simulatedGameResult\(config.options,win,index,validityDays\)/);assert.doesNotMatch(game,/lib\/client\/growth/);assert.match(game,/setPointerCapture/);assert.match(game,/destination-out/);assert.match(game,/game-box-lid/);assert.match(game,/kreyvi:preview:no-valido/);assert.match(css,/\.game-fullscreen-dialog\{[^}]*100dvh/);
+
+// The actual game and owner preview share the same uncluttered player; odds remain editable only in configuration.
+assert.doesNotMatch(game,/Condiciones y probabilidades|sectores son ilustrativos|probabilidades reales|% inicial/);
+assert.doesNotMatch(editor,/valoraciones positivas|reseña positiva|No se verifica que el cliente/);
+assert.doesNotMatch(management,/Los clics no confirman reseñas publicadas/);
+assert.match(editor,/Probabilidad \(%\)/);
+assert.match(editor,/value=\{value.action_message\?\?defaultLinkMessage\(value.kind\)\}/);

@@ -59,8 +59,6 @@ function PrizeWheel({config,busy,play,entry}:{config:Config;busy:boolean;play:(r
   </div></div>
   {!entry&&<button type="button" className="button button-dark game-action" disabled={busy} onClick={()=>play(reveal)}>{busy?"Girando…":"Girar ruleta"}</button>}
   <div className="growth-game-odds prize-wheel-legend">{outcomes.map(s=><span key={s.index} className={selected>=0&&segments[selected].index===s.index?"is-result":""}><i style={{background:sectorColor(s.index)}}/>{s.index<0?"—":s.index+1}. {s.label}</span>)}</div>
-  <small>Los sectores son ilustrativos y no representan las probabilidades reales. Los premios están sujetos a disponibilidad.</small>
-  <details><summary>Condiciones y probabilidades</summary><div className="growth-game-odds prize-wheel-legend">{outcomes.map(s=><span key={s.index}>{s.label} · {s.chance}% inicial</span>)}</div></details>
  </div>;
 }
 function ScratchCard({busy,entry,play}:{busy:boolean;entry:GameResult|null;play:()=>void}){
@@ -95,10 +93,6 @@ function SurpriseBox({busy,entry,play}:{busy:boolean;entry:GameResult|null;play:
  {!entry&&<button type="button" className="button button-dark game-action" disabled={busy} onClick={play}>{busy?"Abriendo…":"Abrir caja"}</button>}
  </div>;
 }
-function GameOdds({config}:{config:Config}){
- const options=config.options.length?config.options:[{label:config.prize||"Premio",chance:config.chance}];
- return <details className="game-odds"><summary>Condiciones y probabilidades</summary><div className="growth-game-odds">{options.map((o,i)=><span key={i}>{o.label} · {o.chance}% inicial</span>)}{config.chance<100&&<span>Sin premio · {100-config.chance}% inicial</span>}</div><small>Premios sujetos a disponibilidad.</small></details>;
-}
 export function GameExperience({config,claim,preview=false,onBusyChange}:{config:Config;claim:Play;preview?:boolean;onBusyChange:(busy:boolean)=>void}){
  const [entry,setEntry]=useState<GameResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const locked=useRef(false),alive=useRef(true);
@@ -113,7 +107,6 @@ export function GameExperience({config,claim,preview=false,onBusyChange}:{config
  {config.kind==="wheel"?<PrizeWheel config={config} entry={entry} busy={busy} play={reveal=>void play(reveal)}/>:config.kind==="scratch"?<ScratchCard busy={busy} entry={entry} play={()=>void play()}/>:<SurpriseBox busy={busy} entry={entry} play={()=>void play()}/>}
  {error&&<p className="alert error" role="alert">{error}</p>}
  {entry&&<Outcome entry={entry} title={config.title} prize={config.prize} preview={preview}/>}
- {config.kind!=="wheel"&&<GameOdds config={config}/>}
  </div>;
 }
 export function GameDialog({config,claim,onClose,preview=false,validityDays=7}:{config:Config;claim?:Play;onClose:()=>void;preview?:boolean;validityDays?:number}){
