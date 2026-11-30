@@ -22,13 +22,14 @@ try{
  const m=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id,card_token",[business,customer])).rows[0];
  const zone="America/Mexico_City",dates=(await q("SELECT ((now() AT TIME ZONE $1)::date-2)::text AS special,((now() AT TIME ZONE $1)::date-3)::text AS regular,extract(isodow FROM (now() AT TIME ZONE $1)::date-2)::int AS weekday,extract(isodow FROM (now() AT TIME ZONE $1)::date-3)::int AS regular_weekday",[zone])).rows[0];
  const doc={timezone:zone,weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{[dates.special]:[{start:600,end:720}]}};
- await actor(null);await deny(()=>heat());await deny(()=>read());
+ await actor(null);await deny(()=>heat());await deny(()=>read());assert.equal((await q("SELECT public.public_business_hours($1) AS v",["hours-"+business])).rows[0].v,null);
  for(const id of [staff,customer,other]){await actor(id);await deny(()=>read());await deny(()=>save(0,doc));await deny(()=>heat());await deny(()=>q("SELECT * FROM public.business_opening_hours"))}
  await actor(owner);assert.equal((await read()).version,0);const unconfigured=await heat();assert.equal(unconfigured.configured,false);assert.equal(unconfigured.cells.length,168);assert.ok(unconfigured.cells.every(x=>x.schedule==="unknown"));
  await deny(()=>save(0,{...doc,timezone:"Not/AZone"}));
  await deny(()=>save(0,{...doc,weekly:[[{start:600,end:700},{start:650,end:800}],...doc.weekly.slice(1)]}));
  await deny(()=>save(0,{...doc,exceptions:{"2026-02-30":[]}}));
  assert.equal((await save(0,doc)).version,1);await deny(()=>save(0,doc));
+ await actor(null);const publicHours=(await q("SELECT public.public_business_hours($1) AS v",["hours-"+business])).rows[0].v;assert.equal(publicHours.timezone,zone);assert.deepEqual(publicHours.weekly,doc.weekly);assert.deepEqual(publicHours.exceptions,{});assert.deepEqual(Object.keys(publicHours).sort(),["exceptions","timezone","weekly"]);await deny(()=>read());assert.equal((await q("SELECT public.public_business_hours($1) AS v",["hours-"+otherBusiness])).rows[0].v,null);
  await actor(staff);
  for(const [amount,stamps] of [[12000,2],[3000,1],[0,3],[9000,4]])await q("SELECT public.staff_award_card($1,$2,$3,NULL)",[m.card_token,amount,stamps]);
  await q("RESET ROLE");

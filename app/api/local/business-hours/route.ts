@@ -3,8 +3,10 @@ export const runtime="nodejs";export const dynamic="force-dynamic";
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const headers={"Cache-Control":"no-store"};
 export async function GET(request:Request){
- try{const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);
-  const business=new URL(request.url).searchParams.get("business")||"";if(!uuid.test(business))throw new ApiError("Negocio inválido.");
+ try{const params=new URL(request.url).searchParams,slug=params.get("slug");
+  if(slug!==null&&!params.has("business")){if(!slug||slug.length>180)throw new ApiError("Negocio inválido.");const value=await asActor(null,async c=>(await c.query("SELECT public.public_business_hours($1::text) AS value",[slug])).rows[0].value);return Response.json({hours:value},{headers});}
+  const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);
+  const business=params.get("business")||"";if(!uuid.test(business))throw new ApiError("Negocio inválido.");
   const value=await asActor(actor,async c=>(await c.query("SELECT public.business_hours_read($1::uuid) AS value",[business])).rows[0].value);
   return Response.json(value,{headers});
  }catch(e){return responseError(e)}

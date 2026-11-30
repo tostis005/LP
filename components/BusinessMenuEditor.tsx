@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {BusinessSectionHeading} from "@/components/BusinessSectionHeading";
 import {Utensils,Plus,ArrowUp,ArrowDown,Trash2,ImagePlus,Globe,ExternalLink,Eye,EyeOff,ChevronDown,Layers,RotateCcw,Pencil} from "lucide-react";
 import {KreyviSwitch} from "@/components/KreyviSwitch";
 import {MenuLanguagePicker} from "@/components/MenuLanguagePicker";
@@ -61,7 +62,7 @@ export function BusinessMenuEditor({business,slug,adminMode=false,businessName}:
  }
  const disabled=busy||loading||!!uploading;
  return <section id="menu" className="panel-card business-menu-editor">
- <header className="menu-editor-heading"><div className="panel-icon"><Utensils size={22}/></div><div><h2>Carta y menú</h2><p className="muted">Crea tu carta y sus traducciones. Aparecerá debajo del mapa de tu tarjeta, con el mismo QR de siempre.</p></div></header>
+ <BusinessSectionHeading icon={<Utensils size={22}/>} title="Carta y menú" description="Crea tu carta y sus traducciones. Aparecerá debajo del mapa y el horario, con el mismo QR de siempre."/>
  {error&&<p className="alert error" role="alert">{error}</p>}{notice&&<p className="alert success" role="status">{notice}</p>}
  {loading?<p role="status">Cargando carta…</p>:!doc?<button type="button" className="button button-outline" onClick={()=>void load()}>Reintentar</button>:<>
  <div className="menu-editor-toolbar"><span className="menu-state"><span className={doc.published?"menu-state-dot published":"menu-state-dot"}/>{doc.published?"Publicada":"No publicada"}</span><a className="text-link" href={"/unirse/"+encodeURIComponent(slug)} target="_blank" rel="noopener noreferrer">Ver ficha pública <ExternalLink size={14}/></a></div>
