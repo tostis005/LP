@@ -12,7 +12,7 @@ import {CustomerInboxNavCount} from "@/components/CustomerInboxBell";
 type Role="customer"|"business"|"staff"|"admin";
 const tabs={
  customer:[{href:"/app",label:"Tarjetas",icon:"mis-tarjetas"},{href:"/app/descubrir",label:"Descubrir",icon:"buscar"},{href:"/app/novedades",label:"Avisos",icon:"campanas"},{href:"/app/ajustes",label:"Ajustes",icon:"ajustes"},{href:"/app/perfil",label:"Mi perfil",icon:"perfil"}],
- business:[{href:"/negocio",label:"Mi negocio",icon:"inicio"},{href:"/negocio/tarjeta",label:"Tarjeta",icon:"mi-tarjeta"},{href:"/negocio/team",label:"Empleados",icon:"perfil"},{href:"/negocio/reports",label:"Datos",icon:"recompensa"},{href:"/negocio/marketing",label:"Campañas",icon:"campanas"}],
+ business:[{href:"/negocio",label:"Mi negocio",icon:"inicio"},{href:"/negocio/tarjeta",label:"Tarjeta",icon:"mi-tarjeta"},{href:"/negocio/team",label:"Empleados",icon:"perfil"},{href:"/negocio/reports",label:"Reportes",icon:"recompensa"},{href:"/negocio/marketing",label:"Campañas",icon:"campanas"}],
  staff:[{href:"/empleado",label:"Escanear",icon:"qr"}],
  admin:adminNavigation.map(item=>({href:item.href,label:item.short,icon:item.icon}))
 } as const;

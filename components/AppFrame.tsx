@@ -23,7 +23,7 @@ const menus: Record<Area,{href:string;label:string;icon:ReactNode}[]> = {
   {href:"/negocio",label:"Mi negocio",icon:<KreyvIcon name="inicio" size={18}/>},
   {href:"/negocio/tarjeta",label:"Tarjeta",icon:<KreyvIcon name="mi-tarjeta" size={18}/>},
   {href:"/negocio/team",label:"Empleados",icon:<KreyvIcon name="perfil" size={18}/>},
-  {href:"/negocio/reports",label:"Datos",icon:<BarChart3 size={18}/>},
+  {href:"/negocio/reports",label:"Reportes",icon:<BarChart3 size={18}/>},
   {href:"/negocio/marketing",label:"Campañas",icon:<KreyvIcon name="campanas" size={18}/>}
  ],
  staff:[{href:"/empleado",label:"Escanear tarjetas",icon:<KreyvIcon name="qr" size={18}/>}],
@@ -121,7 +121,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  <button type="button" className="mobile-logout" onClick={logout} aria-label="Cerrar sesión"><LogOut size={20}/></button></div></header>
    <div className="workspace-content">{area==="business"&&pathname.startsWith("/negocio/")&&<nav className="workspace-breadcrumbs" aria-label="Ruta de navegación">
      <Link href="/negocio">Mi negocio</Link><ChevronRight size={14}/>
-     <span aria-current="page">{pathname==="/negocio/settings"?"Información":pathname==="/negocio/locations"?"Información":pathname==="/negocio/poster"?"QR para mostrador":pathname==="/negocio/customers"?"Datos · Clientes":pathname==="/negocio/transactions"?"Datos · Transacciones":menus.business.find(i=>i.href===activePath)?.label|| (pathname==="/negocio/vista-previa"?"Vista previa":"Mi negocio")}</span>
+     <span aria-current="page">{pathname==="/negocio/settings"?"Información":pathname==="/negocio/locations"?"Información":pathname==="/negocio/poster"?"QR para mostrador":pathname==="/negocio/customers"?"Reportes · Clientes":pathname==="/negocio/transactions"?"Reportes · Transacciones":menus.business.find(i=>i.href===activePath)?.label|| (pathname==="/negocio/vista-previa"?"Vista previa":"Mi negocio")}</span>
     </nav>}
 <div className="workspace-title"><div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div></div>{children(account)}</div>
 

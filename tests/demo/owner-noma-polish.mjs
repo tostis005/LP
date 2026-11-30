@@ -26,7 +26,7 @@ assert.doesNotMatch(analytics,/new Date\(r\.bucket_start\+"T/);
 assert.doesNotMatch(analytics,/Cómo contamos a los habituales/);
 assert.match(owner,/className="owner-reports-stack"/);
 assert.match(css,/\.owner-reports-stack\{display:grid;gap:20px\}/);
-assert.match(owner,/forReport\?db\(\)\.rpc\("business_growth_series"/,"Only load growth series on Datos");
+assert.match(owner,/forReport\?db\(\)\.rpc\("business_growth_series"/,"Only load growth series on Reportes");
 assert.match(owner,/if\(forCampaign\)/,"Marketing API must not cause a reports connection error");
 assert.match(owner,/b\.active===true/,"Inactive role memberships do not appear in business picker");
 assert.match(account,/if\(slug==="cafe-noma"\)/,"Demo admin should not inherit all business roles");
