@@ -11,7 +11,7 @@ const quote=async(config,offer=null)=>(await q("SELECT public.campaign_audience_
 try{
  await q("BEGIN");
  for(const id of [owner,staff,outsider,...customers])await q("INSERT INTO auth.users(id,email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES($1,$2,'test',jsonb_build_object('full_name','QA Segment'),now())",[id,id+"@example.test"]);
- for(const id of [business,other]){await q("INSERT INTO public.businesses(id,name,slug,active,public_listing) VALUES($1,'QA audience',$2,true,true)",[id,"audience-"+id]);await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',30,30,0)",[id]);}
+ for(const id of [business,other]){await q("INSERT INTO public.businesses(id,name,slug,active,public_listing) VALUES($1,'QA audience',$2,true,true)",[id,"audience-"+id]);await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',30,10,0)",[id]);}
  await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'owner'),($1,$3,'employee')",[business,owner,staff]);
  await q("INSERT INTO public.business_marketing_rates(business_id,price_cents,whatsapp_price_cents,push_price_cents,currency) VALUES($1,5,7,12,'MXN')",[business]);
  const members=[];
@@ -25,6 +25,7 @@ try{
  assert.equal((await quote(cfg([rule("earned","gte",20),rule("earned","eq",0)],null,null,"any"))).audience,2);
  assert.equal((await quote(cfg([rule("visits","gte",1),rule("spend","gte",50)]))).audience,1);
  assert.equal((await quote(cfg([rule("inactive_days","gte",0)]))).audience,1);
+ assert.equal((await quote(cfg([],{metric:"earned",direction:"desc",mode:"count",value:1}))).audience,1);
  const selection=cfg([rule("earned","gte",5)],{metric:"earned",direction:"desc",mode:"percent",value:50},10);
  const price=await quote(selection);assert.equal(price.audience,2);assert.equal(price.channels.email.recipients,1);assert.equal(price.channels.email.total_cents,5);
  const offer=(await q("INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind) VALUES($1,$2,'Segment test','Segment preview','Segment details','notice') RETURNING id",[business,owner])).rows[0].id;
@@ -38,7 +39,7 @@ try{
  const confirmed=(await q("SELECT public.confirm_offer_campaign($1,5,$2) AS v",[offer,price.hash])).rows[0].v;assert.equal(Number(confirmed),5);
  const budget=(await q("SELECT public.manager_communication_budget($1,'get',NULL) AS v",[business])).rows[0].v;assert.equal(budget.remaining_cents,0);
  await deny("SELECT public.save_offer_audience($1,$2)",[offer,JSON.stringify(cfg())]);
- await q("RESET ROLE");const deliveries=(await q("SELECT customer_id FROM public.marketing_deliveries WHERE campaign_id=$1",[campaign])).rows;assert.deepEqual(deliveries.map(x=>x.customer_id),[customers[4]]);
+ await q("RESET ROLE");await deny("INSERT INTO public.automation_external_deliveries(offer_id,business_id,customer_id,channel,price_cents,currency,status) VALUES($1,$2,$3,'email',1,'MXN','sending')",[offer,business,customers[4]]);const deliveries=(await q("SELECT customer_id FROM public.marketing_deliveries WHERE campaign_id=$1",[campaign])).rows;assert.deepEqual(deliveries.map(x=>x.customer_id),[customers[4]]);
  await q("UPDATE public.marketing_consents SET opted_in=false WHERE business_id=$1 AND customer_id=$2",[business,customers[4]]);
  await q("SET LOCAL ROLE lp_auth");assert.equal((await q("SELECT * FROM public.claim_campaign_delivery($1)",[campaign])).rowCount,0);
  await q("RESET ROLE");assert.equal((await q("SELECT status FROM public.marketing_deliveries WHERE campaign_id=$1",[campaign])).rows[0].status,"failed");

@@ -46,7 +46,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const [selected,setSelected]=useState<Channel[]>([]);
  const [pricing,setPricing]=useState<Price|null>(null),[priceLoading,setPriceLoading]=useState(true);
  const [audience,setAudience]=useState<AudienceConfig>(emptyAudience),[pricingKey,setPricingKey]=useState(""),[priceError,setPriceError]=useState("");
- const [draftAudience,setDraftAudience]=useState<{id:string;config:AudienceConfig;price:Price|null;channels:Channel[]}|null>(null),[draftLoading,setDraftLoading]=useState(false),[draftError,setDraftError]=useState("");
+ const [draftAudience,setDraftAudience]=useState<{id:string;config:AudienceConfig;price:Price|null;priceKey:string;channels:Channel[]}|null>(null),[draftLoading,setDraftLoading]=useState(false),[draftError,setDraftError]=useState("");
  const quoteVersion=useRef(0),draftVersion=useRef(0);
  const audienceKey=JSON.stringify(audience),quoteCurrent=pricingKey===audienceKey&&!priceLoading&&!priceError;
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -72,7 +72,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  useEffect(()=>{
   let alive=true;setOffers([]);setShowEditor(false);setError("");setPricing(null);setAudience(emptyAudience());setDraftAudience(null);setPricingKey("");
   void Promise.all([refresh(),loadPricing(emptyAudience())]).then(([,p])=>{
-   if(alive)setSelected(channels.filter(([ch])=>readyPrice(p.channels[ch])).slice(0,1).map(([ch])=>ch));
+   if(alive)setSelected(channels.filter(([ch])=>p.channels[ch].enabled).slice(0,1).map(([ch])=>ch));
   }).catch(e=>{if(alive)setError((e as Error).message)});
   return()=>{alive=false;quoteVersion.current++;draftVersion.current++;};
  },[refresh,loadPricing]);
@@ -86,16 +86,16 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const draftId=draftAudience?.id;
  useEffect(()=>{
   if(!draftId)return;setDraftLoading(true);setDraftError("");const version=++draftVersion.current;
-  const timer=window.setTimeout(()=>{void loadPricing(JSON.parse(draftKey),undefined,false).then(price=>{if(version===draftVersion.current)setDraftAudience(old=>old&&old.id===draftId?{...old,price}:old)}).catch(e=>{if(version===draftVersion.current)setDraftError((e as Error).message)}).finally(()=>{if(version===draftVersion.current)setDraftLoading(false)})},280);
+  const timer=window.setTimeout(()=>{void loadPricing(JSON.parse(draftKey),undefined,false).then(price=>{if(version===draftVersion.current)setDraftAudience(old=>old&&old.id===draftId?{...old,price,priceKey:draftKey}:old)}).catch(e=>{if(version===draftVersion.current)setDraftError((e as Error).message)}).finally(()=>{if(version===draftVersion.current)setDraftLoading(false)})},280);
   return()=>{clearTimeout(timer);draftVersion.current++;};
  },[draftId,draftKey,loadPricing]);
  async function openDraft(offer:Offer){
   setError("");setDraftLoading(true);setDraftError("");
-  try{const price=await loadPricing(null,offer.id,false);setDraftAudience({id:offer.id,config:price.config,price,channels:offer.campaigns.length?offer.campaigns.map(c=>c.channel):selected});}
+  try{const price=await loadPricing(null,offer.id,false);setDraftAudience({id:offer.id,config:price.config,price,priceKey:JSON.stringify(price.config),channels:offer.campaigns.length?offer.campaigns.map(c=>c.channel):selected});}
   catch(e){setError((e as Error).message)}finally{setDraftLoading(false)}
  }
  async function saveDraftAudience(){
-  if(!draftAudience||draftLoading||!draftAudience.price||JSON.stringify(draftAudience.price.config)!==JSON.stringify(draftAudience.config))return;setBusy(true);setDraftError("");
+  if(!draftAudience||draftLoading||!draftAudience.price||draftAudience.priceKey!==draftKey)return;setBusy(true);setDraftError("");
   try{await post("/api/local/offers",{action:"save_audience",offer_id:draftAudience.id,audience:draftAudience.config});setDraftAudience(null);setNotice("Audiencia guardada. Puedes enviarla cuando quieras.");}
   catch(e){setDraftError((e as Error).message)}finally{setBusy(false)}
  }
@@ -303,7 +303,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
       <span key={c.id}>{channels.find(x=>x[0]===c.channel)?.[1]} ·
        {c.status==="draft"?" Borrador":isPending(c)?" Enviando":c.status==="sent"?" Enviada":c.status==="partial"?" Parcial":" Fallida"}
        {c.status!=="draft"?" ("+Number(c.sent_count)+" aceptados)":""}</span>)}</div>
-     {!chs.length&&<fieldset className="kreyv-offer-channels"><legend>Canales para enviar esta campaña</legend>{channels.map(([ch,label])=><label key={ch}><input type="checkbox" checked={selected.includes(ch)} disabled={!readyPrice(pricing?.channels[ch])||busy} onChange={()=>toggle(ch)}/>{label}</label>)}</fieldset>}
+     {!chs.length&&<fieldset className="kreyv-offer-channels"><legend>Canales para enviar esta campaña</legend>{channels.map(([ch,label])=><label key={ch}><input type="checkbox" checked={selected.includes(ch)} disabled={busy||(!selected.includes(ch)&&!pricing?.channels[ch]?.enabled)} onChange={()=>toggle(ch)}/>{label}</label>)}</fieldset>}
      <div className="kreyv-offer-campaign-bottom"><div>
       <small>{confirmed?"Precio total confirmado":"Presupuesto del envío"}</small>
       <strong>{confirmed?money(Number(offer.confirmed_cents),offer.confirmed_currency||currency):"Se calcula al confirmar"}</strong>
@@ -314,9 +314,9 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
      {done&&<span className="campaign-status campaign-status-sent">Envío finalizado</span>}
      </div>
      {editing&&draftAudience&&<div className="audience-draft-editor">
-      <CampaignAudienceBuilder value={draftAudience.config} onChange={config=>setDraftAudience(old=>old?{...old,config,price:null}:old)} price={draftLoading?null:draftAudience.price} loading={draftLoading} selected={draftAudience.channels} programType={programType} disabled={busy} error={draftError}/>
+      <CampaignAudienceBuilder value={draftAudience.config} onChange={config=>setDraftAudience(old=>old?{...old,config,price:null,priceKey:""}:old)} price={draftLoading?null:draftAudience.price} loading={draftLoading} selected={draftAudience.channels} programType={programType} disabled={busy} error={draftError}/>
       {draftAudience.price&&!draftLoading&&<p><strong>Precio estimado: {money(audienceTotal(draftAudience.price,draftAudience.channels),draftAudience.price.currency)}</strong></p>}
-      <div className="audience-draft-buttons"><button type="button" className="button button-dark button-sm" disabled={busy||draftLoading||!!draftError||!draftAudience.price||JSON.stringify(draftAudience.price.config)!==JSON.stringify(draftAudience.config)} onClick={()=>void saveDraftAudience()}>Guardar audiencia</button><button type="button" className="button button-outline button-sm" onClick={()=>setDraftAudience(null)}>Cancelar</button></div>
+      <div className="audience-draft-buttons"><button type="button" className="button button-dark button-sm" disabled={busy||draftLoading||!!draftError||!draftAudience.price||draftAudience.priceKey!==draftKey} onClick={()=>void saveDraftAudience()}>Guardar audiencia</button><button type="button" className="button button-outline button-sm" onClick={()=>setDraftAudience(null)}>Cancelar</button></div>
      </div>}
     </article>;
    })}

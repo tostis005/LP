@@ -9,7 +9,7 @@ export type AudiencePrice={monthly_budget?:MonthlyBudget;channels:Record<Audienc
 export const emptyAudience=():AudienceConfig=>({match:"all",rules:[],rank:null,budget_cents:null});
 export const audienceTotal=(price:AudiencePrice|null,channels:AudienceChannel[])=>channels.reduce((s,ch)=>s+Number(price?.channels[ch].total_cents||0),0);
 export function contactable(price:AudiencePrice|null,channels:AudienceChannel[]){
- const bits={email:1,whatsapp:2,push:4};const mask=channels.reduce((s,ch)=>s|bits[ch],0);
+ const bits={email:1,whatsapp:2,push:4};const mask=channels.filter(ch=>price?.channels[ch].enabled).reduce((s,ch)=>s|bits[ch],0);
  return Object.entries(price?.masks||{}).reduce((s,[key,n])=>s+((Number(key)&mask)!==0?Number(n):0),0);
 }
 export function audienceMetricLabels(program?:string):Record<Metric,string>{

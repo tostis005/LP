@@ -142,7 +142,7 @@ export async function POST(request:Request){
    }
    if(input.audience!=null){
     if(typeof input.audience!=="object"||Array.isArray(input.audience))throw new ApiError("Audiencia inválida.");
-    await client.query("SELECT public.save_offer_audience($1::uuid,$2::jsonb)",[id,JSON.stringify(input.audience)]);
+    await client.query(existing?"SELECT public.ensure_offer_audience($1::uuid,$2::jsonb)":"SELECT public.save_offer_audience($1::uuid,$2::jsonb)",[id,JSON.stringify(input.audience)]);
    }
    const prepared:Channel[]=[];
    for(const channel of channels){

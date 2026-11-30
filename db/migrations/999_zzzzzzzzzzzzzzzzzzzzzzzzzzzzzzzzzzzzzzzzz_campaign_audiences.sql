@@ -140,6 +140,18 @@ BEGIN
  ON CONFLICT(offer_id) DO UPDATE SET config=EXCLUDED.config WHERE offer_audience_settings.confirmed_at IS NULL;
 END $$;
 
+-- Legacy existing campaigns get a default audience without overwriting a separately saved configuration.
+CREATE FUNCTION public.ensure_offer_audience(p_offer uuid,p_config jsonb) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+DECLARE b uuid;
+BEGIN
+ SELECT o.business_id INTO b FROM public.business_offers o WHERE o.id=p_offer FOR UPDATE;
+ IF NOT FOUND OR NOT coalesce(public.is_business_manager(b),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.offer_audience_settings s WHERE s.offer_id=p_offer) THEN PERFORM public.save_offer_audience(p_offer,p_config); END IF;
+END $;
+REVOKE ALL ON FUNCTION public.ensure_offer_audience(uuid,jsonb) FROM PUBLIC,anon,lp_api,lp_auth;
+GRANT EXECUTE ON FUNCTION public.ensure_offer_audience(uuid,jsonb) TO authenticated;
+
 CREATE FUNCTION public.offer_audience_allows(p_offer uuid,p_customer uuid,p_channel text) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
  SELECT NOT EXISTS(SELECT 1 FROM public.offer_audience_settings s WHERE s.offer_id=p_offer)
