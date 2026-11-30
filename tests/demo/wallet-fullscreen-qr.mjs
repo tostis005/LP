@@ -14,10 +14,10 @@ assert.doesNotMatch(card,/Apple Wallet|Google Wallet/,"No Wallet setup warnings 
 assert.match(card,/setOpen\(true\)/);
 assert.match(card,/Guardar imagen con QR/);
 assert.match(card,/onClick=\{\(\)=>setExpandedQr\("card"\)\}/);
-assert.match(card,/onClick=\{\(\)=>setExpandedQr\("reward"\)\}/);
+assert.match(card,/<PrizeQr value=\{rewardQrUrl\} title=\{voucher.reward_label\}/,"Reward QR uses the shared expandable component");
 assert.match(card,/aria-modal="true"/);
 const scanDialog=src("components/ScanCodeDialog.tsx");
-assert.match(card,/<ScanCodeDialog/);assert.match(scanDialog,/qr-fullscreen-image/);
+assert.match(card,/<ScanCodeDialog/);assert.match(scanDialog,/qr-fullscreen-image/);assert.match(scanDialog,/<ExpandableQr value=\{value\} title=\{title\} heading="TU PREMIO" size=\{160\} hideHint/);assert.match(scanDialog,/onClick=\{e=>\{e.stopPropagation\(\);setExpanded\(true\)\}\}/);
 assert.match(card,/event.key==="Escape"/);
 assert.match(scanDialog,/document.body.style.overflow="hidden"/);
 assert.match(card,/data-card-qr=\{membership.id\}/,"PNG download keeps a discoverable QR");
