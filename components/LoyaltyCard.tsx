@@ -1,4 +1,5 @@
 "use client";
+import {ExpandableQr} from "./ScanCodeDialog";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
@@ -50,7 +51,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  const pulse=useBalancePulse(membership.balance,open,membership.id);
  const [liveMilestones,setLiveMilestones]=useState<MilestoneDetails|null>(null);
  const currentMilestones=liveMilestones||milestones;
- useEffect(()=>{if(!open)return;let live=true;db().rpc("stamp_milestone_details",{p_membership:membership.id}).then(({data,error})=>{if(live&&!error&&data)setLiveMilestones(data as MilestoneDetails);});return()=>{live=false;};},[open,membership.id,membership.balance,membership.total_earned]);
+ useEffect(()=>{if(!open)return;let live=true;const refresh=()=>{if(document.visibilityState==="hidden"||!navigator.onLine)return;void db().rpc("stamp_milestone_details",{p_membership:membership.id}).then(({data,error})=>{if(live&&!error&&data)setLiveMilestones(data as MilestoneDetails);});};refresh();const t=window.setInterval(refresh,15000);window.addEventListener("focus",refresh);return()=>{live=false;clearInterval(t);window.removeEventListener("focus",refresh);};},[open,membership.id,membership.balance,membership.total_earned]);
  const [displayBusy,setDisplayBusy]=useState(false),[confirmHide,setConfirmHide]=useState(false);
  const [favorite,setFavorite]=useState(!!membership.customer_favorite),[hidden,setHidden]=useState(!!membership.customer_hidden);
  useEffect(()=>{setFavorite(!!membership.customer_favorite);setHidden(!!membership.customer_hidden);},[membership.id,membership.customer_favorite,membership.customer_hidden]);
@@ -117,8 +118,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
   return()=>window.removeEventListener("kreyv:open-card",onOpen);
  },[membership.id]);
  useEffect(()=>{if(!open)return;let active=true;
-  db().from("reward_vouchers").select("token,reward_label").eq("membership_id",membership.id).eq("status","issued").maybeSingle().then(({data})=>{if(active)setVoucher(data as {token:string;reward_label:string}|null)});
-  return()=>{active=false};
+  const refresh=()=>{if(document.visibilityState==="hidden"||!navigator.onLine)return;void db().from("reward_vouchers").select("token,reward_label").eq("membership_id",membership.id).eq("status","issued").maybeSingle().then(({data,error})=>{if(active&&!error)setVoucher(data as {token:string;reward_label:string}|null)});};refresh();const t=window.setInterval(refresh,15000);window.addEventListener("focus",refresh);
+  return()=>{active=false;clearInterval(t);window.removeEventListener("focus",refresh)};
  },[open,membership.id,membership.balance,membership.total_earned]);
  function finishClose(){
   setExpandedQr(null);setHistoryPage(0);setOpen(false);setClosing(false);onClose?.();
@@ -202,7 +203,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <button type="button" className="button button-outline download-card-action" onClick={downloadCard}><Download size={17}/> Guardar imagen con QR</button>
 
  </section>
- {(currentMilestones.rules.length>0||currentMilestones.grants.length>0)&&<details className="customer-card-milestones" open={currentMilestones.grants.some(g=>g.available)||undefined}><summary>Experiencias y premios por sello</summary>{currentMilestones.rules.map(r=><p key={r.position}>Sello {r.position} · {r.label}</p>)}{currentMilestones.grants.filter(g=>g.available).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible. Muestra tu QR personal en caja para canjearlo.</p></div>)}{currentMilestones.grants.some(g=>g.redeemed)&&<p className="muted">{currentMilestones.grants.filter(g=>g.redeemed).length} premios intermedios canjeados</p>}</details>}
+ {(currentMilestones.rules.length>0||currentMilestones.grants.length>0)&&<details className="customer-card-milestones" open={currentMilestones.grants.some(g=>g.available)||undefined}><summary>Experiencias y premios por sello</summary>{currentMilestones.rules.map(r=><p key={r.position}>Sello {r.position} · {r.label}</p>)}{currentMilestones.grants.filter(g=>g.available).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible.</p><ExpandableQr value={"kreyvi:milestone:"+g.id} title={g.label} heading="TU PREMIO" hint="Mostrar premio en caja"/></div>)}{currentMilestones.grants.some(g=>g.redeemed)&&<p className="muted">{currentMilestones.grants.filter(g=>g.redeemed).length} premios intermedios canjeados</p>}</details>}
  {voucher&&<div className="reward-claim-panel"><div className="eyebrow">¡PREMIO DESBLOQUEADO!</div><strong>{voucher.reward_label}</strong><p>Enseña este segundo QR en el comercio. Solo se puede canjear una vez.</p><button type="button" className="qr-enlarge-button" onClick={()=>setExpandedQr("reward")} aria-label="Ampliar QR del premio">
   <span className="qr-box"><QRCodeSVG value={rewardQrUrl} size={180} level="M" marginSize={2}/></span>
   <span className="qr-enlarge-hint"><Maximize2 size={16}/> Ampliar QR del premio</span>

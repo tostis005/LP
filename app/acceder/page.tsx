@@ -22,7 +22,7 @@ export default function Login(){
  useEffect(()=>{
   const candidate=new URLSearchParams(window.location.search).get("next")||"";
   let target="/entrar";
-  if(safeJoinTarget(candidate)||/^\/app\/novedades\/[a-f0-9-]{36}$/i.test(candidate)){target=candidate;setLoginTarget(candidate);}
+  if(safeJoinTarget(candidate)||(/^\/app\/novedades\/[a-f0-9-]{36}$/i.test(candidate)||/^\/app\/premios(?:\?premio=[a-f0-9-]{36})?$/i.test(candidate))){target=candidate;setLoginTarget(candidate);}
   let active=true;
   db().auth.getUser().then(({data})=>{if(!active)return;if(data?.user){router.replace(target);return;}setSessionReady(true);}).catch(()=>{if(active)setSessionReady(true);});
   return()=>{active=false;};

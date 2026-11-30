@@ -9,6 +9,8 @@ export async function POST(request:Request){
   const raw=await request.text();if(raw.length>10000)throw new ApiError("Solicitud demasiado larga.",413);
   const x=JSON.parse(raw);const value=await asActor(actor,async c=>{
    if((await c.query("SELECT public.crm_is_marketing() AS marketing")).rows[0]?.marketing)throw new ApiError("No autorizado.",403);
+   if(x.scope==="wallet"&&x.action==="list")return (await c.query("SELECT public.customer_rewards_wallet() AS value")).rows[0].value;
+   if(x.scope==="staff_milestone"&&["lookup","redeem"].includes(x.action))return (await c.query("SELECT public.staff_reward_milestone_qr($1::uuid,$2::boolean) AS value",[id(x.token),x.action==="redeem"])).rows[0].value;
    if(x.scope==="owner")return (await c.query("SELECT public.growth_manage($1::uuid,$2::jsonb) AS value",[id(x.business),JSON.stringify(x)])).rows[0].value;
    if(x.scope==="customer"&&["list","claim","invite","link_open","link_dismiss"].includes(x.action))return (await c.query("SELECT public.growth_customer($1::uuid,$2::text,$3::uuid) AS value",[id(x.membership),x.action,x.action==="list"?null:id(x.campaign)])).rows[0].value;
    if(x.scope==="join")return (await c.query("SELECT public.growth_join($1::uuid,$2::uuid) AS value",[id(x.business),id(x.code)])).rows[0].value;
