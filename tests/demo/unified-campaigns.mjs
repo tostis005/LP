@@ -19,9 +19,15 @@ for(const token of ["CREATE TABLE public.offer_campaign_charges","PRIMARY KEY(of
  "NOT EXISTS(SELECT 1 FROM public.offer_campaign_charges"]){
  assert.ok(migration.includes(token),"Falta seguridad/contabilidad: "+token);
 }
-assert.match(quote,/business_mail_quote/);
-assert.match(quote,/business_whatsapp_quote/);
-assert.match(quote,/business_push_pricing/);
+const audience=read("db/migrations/999_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_campaign_audiences.sql");
+assert.match(quote,/campaign_audience_preview/);
+assert.match(audience,/campaign_audience_targets/);
+assert.match(audience,/offer_audience_members/);
+assert.match(audience,/offer_audience_allows/);
+assert.match(audience,/jsonb_build_object\('recipients',s.emails/);
+assert.match(audience,/jsonb_build_object\('recipients',s.whatsapp/);
+assert.match(audience,/jsonb_build_object\('recipients',s.pushes/);
+assert.match(audience,/p_expected_hash/);
 assert.match(quote,/unit_price_cents/);
 assert.match(send,/action==="confirm"/);
 assert.match(send,/"confirm","resume"/);
@@ -35,7 +41,7 @@ assert.match(form,/Confirmar y enviar/);
 assert.match(form,/api\/local\/offers\/pricing/);
 assert.match(form,/api\/local\/offers\/send/);
 assert.match(form,/Continuar envío/);
-assert.doesNotMatch(form,/presupuesto máximo/i);
+assert.match(form,/<CampaignAudienceBuilder/);assert.match(form,/overBudget/);
 assert.match(app,/standaloneDrafts/);
 assert.match(usage,/offer_campaign_charges/);
 assert.match(usage,/Pendiente de facturar/);
