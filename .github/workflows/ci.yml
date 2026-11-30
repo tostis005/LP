@@ -123,6 +123,8 @@ jobs:
         run: node tests/demo/crm-contact-batch.mjs
       - name: Validar canal comercial Caracas
         run: node tests/demo/crm-caracas-channel.mjs
+      - name: Validar canal global de campañas
+        run: node tests/demo/crm-commercial-channel.mjs
       - name: Comprobar TypeScript
         run: npm run typecheck
       - name: Construir Next.js
