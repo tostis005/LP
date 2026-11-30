@@ -23,6 +23,8 @@ import {adminBusinessHref,adminBusinessSections,managedBusinessHref,type AdminBu
 import {publicJoinUrl} from "@/lib/public-url";
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
+import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
+import {BusinessActivityHeatmap} from "@/components/BusinessActivityHeatmap";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
 import {EmployeeChart,CustomerPanel,TransactionsPanel,type EmployeeActivity} from "@/components/OwnerDataPanels";
 import {AutomaticExternalReport} from "@/components/AutomaticExternal";
@@ -365,6 +367,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     </div>}
    {tab==="settings"&&<div className="settings-grid owner-business-settings"><form className="panel-card owner-business-info" onSubmit={e=>{e.preventDefault();saveBusiness({name:biz.name,description:biz.description,category:biz.category,public_listing:biz.public_listing})}}><div className="panel-icon"><Settings2 size={22}/></div><h2>Información del negocio</h2><p className="muted">Así te descubrirán tus clientes.</p><p className="muted">Moneda del establecimiento: <strong>{currency}</strong></p><div className="form-stack"><label>Nombre comercial<input required value={biz.name} onChange={e=>setBiz({...biz,name:e.target.value})}/></label><label>¿Qué tipo de negocio tienes?<select value={biz.category||""} onChange={e=>setBiz({...biz,category:e.target.value})}><option value="">Seleccionar</option>{BUSINESS_CATEGORIES.map(v=><option key={v.name}>{v.name}</option>)}</select></label><label>Descripción<textarea rows={5} maxLength={500} value={biz.description||""} onChange={e=>setBiz({...biz,description:e.target.value})} placeholder="Cuéntales a tus clientes qué hace especial a tu negocio..."/></label><div className="check-control"><input id="public-listing" type="checkbox" checked={biz.public_listing} onChange={e=>setBiz({...biz,public_listing:e.target.checked})}/><label htmlFor="public-listing"><strong>Aparecer en el directorio público</strong><small>Tu negocio podrá descubrirse en el mapa cuando tenga una ubicación.</small></label></div><button className="button button-dark" disabled={busy}>Guardar cambios</button></div></form></div>}
 
+   {tab==="settings"&&!adminMode&&<BusinessHoursEditor key={selected} business={selected}/>}
    {tab==="card"&&cardArea==="design"&&<div className="designer-grid lp-new-designer">
     <section className="panel-card"><div className="panel-icon"><Brush size={22}/></div><h2>Diseño de la tarjeta</h2>
      <div className="form-stack">
@@ -489,6 +492,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </nav>
      {dataArea==="summary"&&<>
       <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
+       <BusinessActivityHeatmap key={selected} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount}/>
        <GrowthReports business={selected} days={periodDays}/>
        <AutomaticExternalReport business={selected} days={periodDays}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
