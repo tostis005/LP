@@ -28,8 +28,8 @@ const marks=read("components/StampMarks.tsx"),milestoneCss=read("components/stam
 assert.match(marks,/readableCardText\(color\|\|"#76283E",undefined\)/);assert.match(marks,/earnedStamp&&color\?\{color\}/);assert.doesNotMatch(marks,/earnedStamp&&!milestone/);
 assert.match(milestoneCss,/has-milestone:not\(\.is-filled\)\{[^}]*color-mix\(in srgb,var\(--milestone-paper\) 56%,transparent\)/);
 assert.match(milestoneCss,/stamp-milestone-mark\{[^}]*inset:0;[^}]*background:none/);
-assert.match(milestoneCss,/is-filled \.stamp-milestone-mark\{opacity:\.23/);
-assert.match(milestoneCss,/is-filled>svg.*width:73%.*z-index:1/);
+assert.match(marks,/showMilestone=!!milestone&&!earnedStamp/);assert.match(marks,/\{showMilestone&&<span className="stamp-milestone-mark"/);assert.doesNotMatch(milestoneCss,/is-filled \.stamp-milestone-mark/);
+assert.match(marks,/earnedStamp&&\(imageUrl/);
 assert.match(milestoneCss,/has-milestone\{[^}]*overflow:hidden/);
 const wheel=monochrome.slice(monochrome.indexOf('kind==="wheel"'),monochrome.indexOf('kind==="scratch"'));
 assert.match(wheel,/<circle cx="12" cy="12" r="9.5"/);assert.doesNotMatch(wheel,/fill="currentColor"|M9 1h6/);

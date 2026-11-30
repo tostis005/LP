@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
 import {ScanCodeDialog,ExpandableQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
-import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, Heart} from "lucide-react";
+import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
 import {programPromise} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
@@ -18,6 +18,7 @@ import {deviceCardQr} from "@/lib/client/device-card-qr";
 import {cacheCardDisplay} from "@/lib/client/offline";
 import {useBalancePulse} from "@/lib/client/balance-pulse";
 import {StampGrid} from "@/components/StampMarks";
+import {StampMilestoneIcon} from "@/components/StampMilestoneIcon";
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="map-placeholder">Preparando el mapa...</div>});
 
 /** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
@@ -204,13 +205,18 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <button type="button" className="button button-outline download-card-action" onClick={downloadCard}><Download size={17}/> Guardar imagen con QR</button>
 
  </section>
- <CustomerBusinessInfo key={business.id} business={business} program={program}/>
- {(currentMilestones.rules.length>0||currentMilestones.grants.length>0)&&<details className="customer-card-milestones" open={currentMilestones.grants.some(g=>g.available)||undefined}><summary>Experiencias y premios por sello</summary>{currentMilestones.rules.map(r=><p key={r.position}>Sello {r.position} · {r.label}</p>)}{currentMilestones.grants.filter(g=>g.available).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible.</p><ExpandableQr value={"kreyvi:milestone:"+g.id} title={g.label} heading="TU PREMIO" hint="Mostrar premio en caja"/></div>)}{currentMilestones.grants.some(g=>g.redeemed)&&<p className="muted">{currentMilestones.grants.filter(g=>g.redeemed).length} premios intermedios canjeados</p>}</details>}
+ {(program||currentMilestones.rules.length>0)&&<details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
+ {program?.type==="stamps"?<div className="customer-stamp-reward-list">{[...currentMilestones.rules].filter(r=>r.kind!=="review"&&r.kind!=="follow").sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div><small>Sello {r.position}</small><strong>{r.label}</strong></div></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div><small>Sello {program.reward_cost} · Recompensa de la tarjeta</small><strong>{program.reward_label||"Tu recompensa final"}</strong></div></div>}</div>:<p>{programPromise(program)}</p>}
+ </div></details>}
+ <details className="customer-card-accordion customer-card-promotions"><summary><span className="panel-icon"><Gift size={21}/></span><span className="customer-card-accordion-title">Premios y promociones</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
+ {currentMilestones.grants.filter(g=>g.available&&!g.redeemed).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible.</p><ExpandableQr value={"kreyvi:milestone:"+g.id} title={g.label} heading="TU PREMIO" hint="Mostrar premio en caja"/></div>)}
  {voucher&&<div className="reward-claim-panel"><div className="eyebrow">¡PREMIO DESBLOQUEADO!</div><strong>{voucher.reward_label}</strong><p>Enseña este segundo QR en el comercio. Solo se puede canjear una vez.</p><button type="button" className="qr-enlarge-button" onClick={()=>setExpandedQr("reward")} aria-label="Ampliar QR del premio">
   <span className="qr-box"><QRCodeSVG value={rewardQrUrl} size={180} level="M" marginSize={2}/></span>
   <span className="qr-enlarge-hint"><Maximize2 size={16}/> Ampliar QR del premio</span>
  </button></div>}
- <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned}/>
+ <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}/>
+ </div></details>
+ <CustomerBusinessInfo key={business.id} business={business} program={program}/>
  <section className="customer-card-visits"><h3>Historial de movimientos</h3>
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
    <span><strong>{visit.kind==="earn"?"Compra registrada":visit.kind==="redeem"?"Recompensa canjeada":visit.kind==="bonus"?"Premio de campaña":"Corrección"}{visit.reversed?" · Revertida":""}</strong><br/>{visit.amount_delta>0?"+":""}{units(visit.amount_delta,program?.type,business.currency)}{visit.reward_label?" · "+visit.reward_label:""}{visit.purchase_cents!=null?" · "+money(visit.purchase_cents,business.currency):""}</span>
@@ -218,14 +224,13 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
   </div>)}</div>}
   {(historyPage>0||historyMore)&&<div className="owner-data-pagination"><button type="button" className="button button-outline button-sm" disabled={historyPage===0||historyLoading} onClick={()=>setHistoryPage(n=>n-1)}>Anterior</button><span>Página {historyPage+1}</span><button type="button" className="button button-outline button-sm" disabled={!historyMore||historyLoading} onClick={()=>setHistoryPage(n=>n+1)}>Siguiente</button></div>}
  </section>
-  <section className="join-side-card"><Heart size={23}/><h3>Cada visita tiene algo bueno</h3><p>Descubre negocios, elige tus favoritos y lleva todas tus tarjetas en Kreyvi.</p><Link href="/app/descubrir" onClick={()=>closeCard(true)}>Seguir explorando <ArrowUpRight size={15}/></Link></section>
  <div className="customer-card-visibility">
   {hidden?<button className="button button-outline button-full" disabled={displayBusy} type="button" onClick={()=>void changeDisplay({customer_hidden:false})}><Eye size={18}/> Volver a añadir tarjeta</button>:
    confirmHide?<div className="customer-card-hide-confirm" role="group" aria-label="Confirmar retirar tarjeta"><strong>¿Quitar esta tarjeta de Mis tarjetas?</strong><p>Conservarás tus sellos, puntos, cashback, premios e historial. Puedes recuperarla cuando quieras.</p><div><button type="button" className="button button-outline" disabled={displayBusy} onClick={()=>setConfirmHide(false)}>Cancelar</button><button type="button" className="button button-dark" disabled={displayBusy} onClick={()=>void changeDisplay({customer_hidden:true})}>Quitar tarjeta</button></div></div>:
    <button type="button" className="customer-card-hide-action" disabled={displayBusy} onClick={()=>setConfirmHide(true)}><EyeOff size={18}/> Quitar de Mis tarjetas</button>}
  </div>
  {consentError&&<div className="alert error">{consentError}</div>}
- <Link className="button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}>Gestionar notificaciones de esta tarjeta</Link>
+ <Link className="customer-card-notifications-action button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}><Bell size={18}/> Gestionar notificaciones de esta tarjeta</Link>
  </div></div></div>}
  {open&&expandedQr&&(expandedQr==="card"||voucher)&&<ScanCodeDialog title={business.name} heading={expandedQr==="reward"?"TU PREMIO":"TU TARJETA"} live={!!pulse&&expandedQr==="card"} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
     <QRCodeSVG value={expandedQr==="reward"?rewardQrUrl:qrUrl} size={480} level="M" marginSize={4}/>
