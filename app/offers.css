@@ -134,3 +134,9 @@
 .kreyv-section-body>.kreyv-offer-channels{margin:0;min-width:0}
 @media(max-width:620px){.kreyv-campaign-section>.kreyv-editor-section{padding:13px 12px;gap:9px}.kreyv-section-body{padding:13px;gap:13px}.kreyv-campaign-section .kreyv-editor-step{width:34px;height:34px}.kreyv-campaign-section .kreyv-editor-section strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.kreyv-section-chevron{transition:none}}
+
+.kreyv-campaign-fields{display:grid;gap:18px;border:0;padding:0;margin:0;min-width:0}
+.kreyv-campaign-fields>.kreyv-campaign-section{min-width:0;border:1px solid var(--border,#e5d9df);border-radius:16px;background:var(--color-surface,#fff);overflow:hidden}
+.kreyv-existing-image{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.kreyv-existing-image img{width:140px;max-width:100%;height:auto;border-radius:12px}
+.kreyv-management-actions .campaign-delete-action{margin-right:auto;color:#a12c3b;border-color:#dbbac0}.kreyv-management-actions .campaign-delete-action:hover{background:#fdf0f2}
+@media(max-width:620px){.kreyv-management-actions .campaign-delete-action{margin-right:0}}

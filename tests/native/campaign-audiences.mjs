@@ -50,5 +50,11 @@ try{
  await actor(outsider);await deny("SELECT public.archive_unsent_offer($1,$2)",[business,draft]);
  await actor(owner);await q("SELECT public.archive_unsent_offer($1,$2)",[business,draft]);await deny("SELECT public.archive_unsent_offer($1,$2)",[business,draft]);
  await q("RESET ROLE");assert.ok((await q("SELECT archived_at FROM public.business_offers WHERE id=$1",[draft])).rows[0].archived_at);assert.equal((await q("SELECT count(*)::int n FROM public.offer_campaign_charges WHERE offer_id=$1",[offer])).rows[0].n,1);
+ await actor(owner);await q("SELECT public.archive_manual_offer($1,$2)",[business,offer]);
+ await q("RESET ROLE");assert.ok((await q("SELECT archived_at FROM public.business_offers WHERE id=$1",[offer])).rows[0].archived_at);assert.equal((await q("SELECT count(*)::int n FROM public.offer_campaign_charges WHERE offer_id=$1",[offer])).rows[0].n,1);
+ await actor(owner);const legacy=(await q("SELECT public.growth_manage($1,$2) AS v",[business,JSON.stringify({action:"create",kind:"follow",title:"Instagram QA",prize:"Invitación",action_url:"https://www.instagram.com/example/",action_message:"Síguenos en Instagram",zone:"UTC",start:new Date().toISOString().slice(0,10),end:new Date(Date.now()+86400000*30).toISOString().slice(0,10)})])).rows[0].v[0].offer_id;
+ assert.equal((await q("SELECT public.manager_manual_offer_incentive($1) AS v",[legacy])).rows[0].v.kind,"follow");
+ await actor(outsider);await deny("SELECT public.archive_manual_offer($1,$2)",[business,legacy]);await actor(owner);await q("SELECT public.archive_manual_offer($1,$2)",[business,legacy]);
+ await q("RESET ROLE");assert.ok((await q("SELECT archived_at FROM public.business_offers WHERE id=$1",[legacy])).rows[0].archived_at);
  await q("ROLLBACK");console.log("OK: compound audience, rank, price, draft, consent, isolation, immutable recipient snapshot and monthly cap");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

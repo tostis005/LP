@@ -28,7 +28,7 @@ export async function GET(request:Request){
     const ok=await client.query<{allowed:boolean}>("SELECT (public.is_business_manager($1::uuid) OR public.is_platform_admin()) AS allowed",[business]);
     if(!ok.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
     const offers=(await client.query(
-     "SELECT o.id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at,o.push_campaign_id,(SELECT g.kind FROM public.manager_growth_offer(o.id) g) AS growth_kind, "+
+     "SELECT o.id,o.title,o.preview,o.details,o.terms,o.image_url,o.kind,to_char(o.valid_from,'YYYY-MM-DD') AS valid_from,to_char(o.valid_until,'YYYY-MM-DD') AS valid_until,o.created_at,o.push_campaign_id,(public.manager_manual_offer_incentive(o.id)->>'kind') AS growth_kind, public.manager_manual_offer_incentive(o.id) AS incentive, "+
      "(SELECT count(*)::int FROM public.offer_receipts r WHERE r.offer_id=o.id) AS delivered, "+
      "(SELECT coalesce(json_agg(json_build_object('id',q.id,'channel',q.channel,'status',q.status,"+
      "'recipient_count',q.recipient_count,'sent_count',q.sent_count,'failed_count',q.failed_count)), '[]'::json) "+
@@ -39,7 +39,7 @@ export async function GET(request:Request){
      "(SELECT count(*)::int FROM public.offer_campaign_charges x WHERE x.offer_id=o.id) AS charged_channels, "+
      "(SELECT coalesce(sum(x.amount_cents),0)::bigint FROM public.offer_campaign_charges x WHERE x.offer_id=o.id) AS confirmed_cents, "+
      "(SELECT min(x.currency) FROM public.offer_campaign_charges x WHERE x.offer_id=o.id) AS confirmed_currency "+
-     "FROM public.business_offers o WHERE o.business_id=$1::uuid AND o.archived_at IS NULL AND (NOT o.growth_managed OR EXISTS(SELECT 1 FROM public.manager_growth_offer(o.id))) AND NOT EXISTS ("+
+     "FROM public.business_offers o WHERE o.business_id=$1::uuid AND o.archived_at IS NULL AND (NOT o.growth_managed OR public.manager_manual_offer_incentive(o.id) IS NOT NULL) AND NOT EXISTS ("+
      "SELECT 1 FROM public.automation_rules a WHERE a.offer_id=o.id) ORDER BY o.created_at DESC LIMIT 100",[business])).rows;
     const hidden=await client.query<{id:string}>(
      "SELECT c.id FROM public.marketing_campaigns c JOIN public.business_offers o ON o.id=c.offer_id WHERE o.business_id=$1::uuid AND o.archived_at IS NOT NULL UNION SELECT o.push_campaign_id AS id FROM public.business_offers o WHERE o.business_id=$1::uuid AND o.archived_at IS NOT NULL AND o.push_campaign_id IS NOT NULL UNION SELECT h.campaign_id AS id FROM public.demo_hidden_campaigns h WHERE h.business_id=$1::uuid",[business]);
@@ -77,9 +77,9 @@ export async function POST(request:Request){
     [actor.id,input.offer_id]));
    return Response.json({ok:true},{headers});
   }
-  if(input.action==="archive_draft"){
+  if(input.action==="archive_draft"||input.action==="archive_campaign"){
    if(!uuid.test(input.offer_id||"")||!uuid.test(input.business_id||""))throw new ApiError("Campaña inválida.");
-   await asActor(actor,async client=>client.query("SELECT public.archive_unsent_offer($1::uuid,$2::uuid)",[input.business_id,input.offer_id]));
+   await asActor(actor,async client=>client.query("SELECT public.archive_manual_offer($1::uuid,$2::uuid)",[input.business_id,input.offer_id]));
    return Response.json({ok:true},{headers});
   }
   if(input.action==="save_audience"){
@@ -87,9 +87,10 @@ export async function POST(request:Request){
    await asActor(actor,async client=>client.query("SELECT public.save_offer_audience($1::uuid,$2::jsonb)",[input.offer_id,JSON.stringify(input.audience)]));
    return Response.json({ok:true},{headers});
   }
+  const editing=input.action==="edit";
   const existing=input.action==="send_existing";
   const sendNow=input.action==="create_send"||existing;
-  if((input.action!=="create"&&!sendNow)||!uuid.test(input.business_id||""))throw new ApiError("Negocio inválido.");
+  if((input.action!=="create"&&!editing&&!sendNow)||!uuid.test(input.business_id||""))throw new ApiError("Negocio inválido.");
   if(sendNow&&(!Number.isSafeInteger(input.expected_total_cents)||Number(input.expected_total_cents)<0||(input.audience_hash!=null&&!/^[a-f0-9]{32}$/.test(input.audience_hash))))
    throw new ApiError("No se ha podido confirmar el precio de la campaña.");
   if(sendNow){
@@ -120,6 +121,11 @@ export async function POST(request:Request){
     throw new ApiError("La fecha de caducidad no es válida.");
   }
   const image=imagePath(input.image_url,new URL(request.url).origin,input.business_id!);
+  if(editing){
+   if(!uuid.test(input.offer_id||""))throw new ApiError("Campaña inválida.");
+   await asActor(actor,async client=>client.query("SELECT public.edit_manual_offer($1::uuid,$2::uuid,$3::jsonb)",[input.business_id,input.offer_id,JSON.stringify({...input,title,preview,details,terms,kind,image_url:image,channels,template_name:process.env.WHATSAPP_MARKETING_TEMPLATE||null,template_language:process.env.WHATSAPP_TEMPLATE_LANGUAGE||"es_MX"})]));
+   return Response.json({id:input.offer_id},{headers});
+  }
   const created=await asActor(actor,async client=>{
    const can=await client.query<{allowed:boolean}>(
     "SELECT public.is_business_manager($1::uuid) AS allowed",[input.business_id]);
