@@ -186,3 +186,9 @@ const {readPlainCode128,plainCode128Runs}=independent.exports;
 for(const value of ["0001234567890","6000000000000001","9710000000000002","Abc-012345"]){const runs=plainCode128Runs(value);const width=709,height=1536;const gray=new Uint8ClampedArray(width*height).fill(238);for(let y=1100;y<1210;y++){gray.fill(255,y*width+50,y*width+660);let x=100;for(let i=0;i<runs.length;i++){let n=runs[i]*3;if(i%2===0)gray.fill(10,y*width+x,y*width+x+n);x+=n;}}assert.equal(readPlainCode128(gray,width,height),value);}
 assert.doesNotMatch(extModal,/type="color"/);assert.match(extModal,/external-color-spectrum/);assert.match(extModal,/onPointerDown=/);assert.match(extModal,/external-neutral-colors/);assert.match(extModal,/Color personalizado/);assert.match(extBarcode,/plainCode128Runs/);
 console.log("Independent Code128 checksum, odd/even numeric IDs, ASCII and custom card colors.");
+
+assert.match(deck,/<StampGrid className="wallet-fitted-stamps"/);
+assert.match(read("components/StampMarks.tsx"),/--stamp-rows/);
+assert.match(deckCss,/container-type:size/);
+assert.match(deckCss,/100cqh - 8px/);
+assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);

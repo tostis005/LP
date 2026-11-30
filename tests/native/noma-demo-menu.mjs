@@ -36,5 +36,10 @@ try{
  const european=(await q("SELECT public.public_business_menu('interno-cafe-noma') AS v")).rows[0].v;
  assert.equal(european.currency,"EUR");assert.equal(european.categories.flatMap(c=>c.items).length,20);assert.equal(european.categories[0].items[0].price_cents,200);
  assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,0);
+ // Actual production can use a different slug and unaccented display name.
+ await q("DELETE FROM public.business_menus WHERE business_id=$1",[fresh]);
+ await q("UPDATE public.businesses SET name='Cafe Noma',slug='cafe-noma-qa-alternate' WHERE id=$1",[fresh]);
+ assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,1);
+ assert.equal((await q("SELECT public.public_business_menu('cafe-noma-qa-alternate') AS v")).rows[0].v.categories.flatMap(c=>c.items).length,20);
  await q("ROLLBACK");console.log("OK: Café Noma seeded published demo menu, 20 items, three translations, owner editing, legacy owner repair and non-destructive reseed");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

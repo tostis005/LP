@@ -1156,3 +1156,29 @@
 @media(prefers-reduced-motion:no-preference){.staff-client-screen,.staff-confirmation{animation:staff-screen-in .23s ease-out}.staff-scan-loading>svg{animation:staff-spin 1s linear infinite}}
 @keyframes staff-screen-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes staff-spin{to{transform:rotate(360deg)}}
 @media(max-width:700px){.workspace-staff .workspace-content{padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}.staff-fast-flow .staff-client-screen{padding:16px}.workspace-staff .workspace-header .workspace-user>span,.workspace-staff .workspace-header .user-avatar{display:none}.staff-scan-heading{margin-top:0}}
+
+/* One full-width information hub for owners and administrative support. */
+.workspace-business .business-information-hub,.workspace-admin .admin-merchant-support,.admin-merchant-support .business-workspace,.workspace-business .business-information-hub .integrated-location-layout,.workspace-business .business-information-hub .integrated-address-card,.workspace-business .business-information-hub .lp-address-picker,.workspace-business .business-information-hub .lp-address-map-group,.workspace-business .business-information-hub .lp-address-map{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+.business-information-hub{display:grid;gap:16px;align-items:start}
+.business-information-hub>section,.business-information-hub>div{width:100%;min-width:0;max-width:none;box-sizing:border-box}
+.business-information-hub [id]{scroll-margin-top:16px}
+.business-info-jumps{display:flex;flex-wrap:wrap;gap:8px;background:var(--color-surface);border:1px solid var(--color-bg-2);border-radius:14px;padding:9px}
+.business-info-jumps a{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:13px;font-weight:700;color:var(--color-brand);border-radius:9px;background:var(--color-bg);text-decoration:none}
+.business-info-jumps a:hover,.business-info-jumps a:focus-visible{background:var(--color-brand-100)}
+.workspace-business .business-information-hub .lp-address-map{height:clamp(320px,44vh,520px)}
+.workspace-business .owner-start-primary-links.owner-start-with-poster{grid-template-columns:repeat(3,minmax(0,1fr))}
+.install-promotion-panel{display:grid;gap:12px;min-width:0;width:100%;box-sizing:border-box}
+.install-promotion-heading{display:flex;align-items:center;gap:10px}
+.install-promotion-heading h2,.install-promotion-panel p{margin:0}
+.install-promotion-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border:1px solid var(--color-bg-2);background:var(--color-bg);border-radius:13px;cursor:pointer}
+.install-promotion-toggle div{display:grid;gap:4px;min-width:0}
+.install-promotion-toggle small{font-weight:400;color:var(--color-text-2)}
+.install-promotion-toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;display:block;flex:none;width:44px;height:26px;padding:0;margin:0;border:1px solid var(--color-bg-2);border-radius:20px;background:#aaa;cursor:pointer}
+.install-promotion-toggle input[type=checkbox]::before{content:"";position:absolute;width:20px;height:20px;left:2px;top:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.install-promotion-toggle input[type=checkbox]:checked{background:var(--color-brand);border-color:var(--color-brand)}
+.install-promotion-toggle input[type=checkbox]:checked::before{transform:translateX(18px)}
+.install-promotion-toggle input[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
+.install-promotion-toggle input[type=checkbox]:focus-visible{outline:2px solid var(--color-brand);outline-offset:3px}
+@media(max-width:700px){.business-information-hub{gap:12px}.business-info-jumps{gap:5px}.business-info-jumps a{font-size:11px;padding:9px}.workspace-business .business-information-hub .lp-address-map{height:290px}.workspace-business .owner-start-primary-links.owner-start-with-poster{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.workspace-business .business-information-hub .lp-address-search,.workspace-business .business-information-hub .lp-address-search .form-stack{width:100%;max-width:none;min-width:0}.workspace-business .business-information-hub .business-location-layout.integrated-location-layout{max-width:none;width:100%}.business-info-jumps a{scroll-margin-top:16px}

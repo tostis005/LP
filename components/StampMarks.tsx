@@ -25,7 +25,7 @@ export function StampGrid({total,earned,kind=DEFAULT_STAMP,imageUrl,color,classN
  const markerPaper=readableCardText(color||"#76283E",undefined);
  const rewardPositions=rewardSlots.flatMap((m,i)=>m?[i+1]:[]);
  const progress=locale==="en"?Math.min(filled,count)+" of "+count+" stamps":Math.min(filled,count)+" de "+count+" sellos";
- return <div className={"stamp-grid "+className+(count>=21?" is-very-dense":count>12?" is-dense":"")} role="img" aria-label={progress+(rewardPositions.length?(locale==="en"?". Experiences at stamps ":". Experiencias en los sellos ")+rewardPositions.join(", "):"")} style={{"--stamp-columns":String(cols)} as CSSProperties}>
+ return <div className={"stamp-grid "+className+(count>=21?" is-very-dense":count>12?" is-dense":"")} role="img" aria-label={progress+(rewardPositions.length?(locale==="en"?". Experiences at stamps ":". Experiencias en los sellos ")+rewardPositions.join(", "):"")} style={{"--stamp-columns":String(cols),"--stamp-rows":String(Math.ceil(count/cols))} as CSSProperties}>
   {Array.from({length:count},(_,i)=>{
    const milestone=rewardSlots[i],earnedStamp=i<filled,fresh=from!==undefined&&newStampIndex(i,from,filled);
    return <div className={"stamp-slot"+(earnedStamp?" is-filled":"")+(milestone?" has-milestone":"")+(fresh?" is-newly-earned":"")} key={i} title={milestone?(locale==="en"?"Stamp ":"Sello ")+(i+1)+" · "+milestone.label:undefined} style={{...(earnedStamp&&color?{color}:{}),...(milestone?{"--milestone-ink":markerInk,"--milestone-paper":markerPaper}:{}),...(fresh?{"--stamp-arrival-delay":Math.min(7,Math.max(0,i-Math.floor(from??0)))*85+"ms"}:{})} as CSSProperties}>

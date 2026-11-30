@@ -20,7 +20,14 @@ const navStart=owner.indexOf('owner-start-links owner-start-primary-links');
 const heroStart=owner.indexOf('className="owner-start-hero"');
 assert.ok(navStart>heroStart&&navStart<owner.indexOf('className="owner-start-card"'),"Business details follow the name and precede the card");
 assert.match(css,/\.workspace-business \.owner-start-primary-links\{[^}]*grid-template-columns:repeat\(3/);
-assert.match(owner,/title="Dirección y ubicación"/);
+assert.match(owner,/href="#ubicacion"/,"Address is now inside Information, not a parallel main tab");
+assert.match(owner,/href="#menu"/);
+assert.match(owner,/forLocations=informationTab/);
+assert.match(owner,/canEditMenu&&<BusinessMenuEditor/);
+assert.match(css,/\.workspace-business \.business-information-hub \.integrated-location-layout/);
+assert.match(css,/\.install-promotion-toggle input\[type=checkbox\]/);
+assert.match(read("components/AddressMap.tsx"),/map\.invalidateSize/);
+
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-visual-pill\{[^}]*align-self:flex-end/,"Reward club badge aligns to right card padding");
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-visual-side\{[^}]*align-items:stretch/);
 

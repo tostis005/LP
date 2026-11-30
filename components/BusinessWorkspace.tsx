@@ -85,7 +85,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  // La ruta pública se llama /negocio/tarjeta, pero el identificador interno es card.
  // Antes caía en Inicio y mostraba sus accesos directos en lugar del editor de tarjeta.
  const tab:Tab=section==="tarjeta"||section==="designer"||section==="program"?"card":tabs.find(t=>t.id===(section==="customers"||section==="transactions"?"reports":section))?.id||"overview";
- const inBusinessHome=tab==="overview"||tab==="settings"||tab==="locations"||tab==="poster";
+ const informationTab=tab==="settings"||tab==="locations";
+ const canEditMenu=adminMode||account.businesses.some(m=>m.business_id===selected&&m.active&&m.role==="owner");
+ const inBusinessHome=tab==="overview"||informationTab||tab==="poster";
  const dataArea=section==="customers"?"customers":section==="transactions"?"transactions":"summary";
  const [cardArea,setCardArea]=useState<CardArea>(section==="program"?"rules":"design");
  function openSection(next:Tab){
@@ -119,7 +121,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   // cuando se abre Datos y separa los errores de marketing de los informes.
   const empty=Promise.resolve({data:[],error:null});
   const forReport=tab==="reports"&&dataArea==="summary",forTeam=tab==="team",forCard=tab==="card";
-  const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=tab==="locations";
+  const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab;
   const [b,p,c,s,i,l,t,d,a,m,r,o,g,gs,rc,mr]=await Promise.all([
    db().from("businesses").select("*").eq("id",selected).maybeSingle(),
    db().from("loyalty_programs").select("*").eq("business_id",selected).maybeSingle(),
@@ -144,7 +146,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setStaff((s.data||[]) as Employee[]);setInvites(i.data||[]);setLocations((l.data||[]) as Location[]);
   const firstLocation=(l.data||[])[0] as Location|undefined;
   if(firstLocation){setLocationName(firstLocation.name);setAddress(firstLocation.address);setCity(firstLocation.city);setCountry(firstLocation.country);setLat(String(firstLocation.lat));setLng(String(firstLocation.lng))}
-  else {setLocationName("");setAddress("");setLat("");setLng("")}
+  else {setLocationName(b.data?.name||"");setAddress("");setCity("");setCountry("");setLat("");setLng("")}
   setActivity((a.data||[]) as EmployeeActivity[]);
    setMetrics((m.data||[]) as MetricRow[]);setGrowth((g.data||[]) as GrowthRow[]);setGrowthSummary((gs.data||[]) as MetricRow[]);setRanking((r.data||[]) as RankingRow[]);setRewardOptions((o.data||[]) as RewardOption[]);
   if(adminMode&&!b.data&&!b.error)setError("No se encontró este establecimiento.");
@@ -167,6 +169,13 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setLoading(false);
  },[selected,periodDays,marketingChannel,tab,dataArea,adminMode]);
  useEffect(()=>{reload()},[reload]);
+ useEffect(()=>{
+  if(!informationTab||loading||biz?.id!==selected||!prog)return;
+  const hash=window.location.hash.slice(1);
+  const target=hash|| (tab==="locations"?"ubicacion":"");
+  if(!["datos-comerciales","ubicacion","menu","horarios","promocion-instalacion"].includes(target))return;
+  const frame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:"start"}));return()=>cancelAnimationFrame(frame)
+ },[informationTab,loading,biz?.id,prog?.id,selected,tab]);
  function success(s:string){setNotice(s);setError("");showActionToast(s)}
  async function saveBusiness(fields:Partial<Business>){
   if(!selected)return;
@@ -239,13 +248,18 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   e.preventDefault();setError("");setNotice("");
   const location=locations[0];
   if(!lat||!lng){setError("Marca la posición de tu local en el mapa.");return}
-  if(!location){setError("KREYVI tiene que activar primero la dirección de este establecimiento.");return;}
+  if(!location&&!adminMode){setError("KREYVI tiene que activar primero la dirección de este establecimiento.");return;}
   setBusy(true);
-  const {error}=await db().from("business_locations").update({
-   name:locationName,address,city,country,lat:Number(lat),lng:Number(lng)
-  }).eq("id",location.id).eq("business_id",selected);
-  setBusy(false);
-  if(error){setError(error.message);return}
+  const fields={name:locationName,address,city,country,lat:Number(lat),lng:Number(lng)};
+  try{
+   if(adminMode){
+    const {error}=await db().rpc("admin_set_business_location",{p_business:selected,p_name:fields.name,p_address:fields.address,p_city:fields.city,p_country:fields.country,p_lat:fields.lat,p_lng:fields.lng});
+    if(error){setError(error.message);return}
+   }else if(location){
+    const {error,count}=await db().from("business_locations").update(fields).eq("id",location.id).eq("business_id",selected);
+    if(error||count!==1){setError(error?.message||"No se ha guardado la dirección. Revisa tus permisos.");return}
+   }
+  }finally{setBusy(false)}
   success("Dirección actualizada.");await reload();
  }
  function editDraft(d:Draft){setEditingDraft(d.id);setMarketingChannel(d.channel||"email");setMailSubject(d.subject);setMailBody(d.body_text);setCampaignView("editor");setError("");setNotice("");}
@@ -326,12 +340,12 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const currency=displayCurrency(biz?.currency);
  const formatBalance=(n:number)=>units(n,programType,currency);
  return <div className="business-workspace">
-  {adminMode&&<section className="admin-merchant-context"><Link className="inline-table-button" href="/admin/negocios">← Todos los negocios</Link><div className="admin-merchant-heading"><div><span className="eyebrow">GESTIÓN ADMINISTRATIVA DEL ESTABLECIMIENTO</span><h2>{biz?.name||(loading?"Cargando negocio…":"Establecimiento")}</h2></div><span className="table-pill">Actúas como administrador</span></div><p>Los cambios afectan a este establecimiento. Las campañas usan sus condiciones, destinatarios autorizados y tarifas.</p><nav className="admin-merchant-tabs" aria-label="Gestión del establecimiento">{(Object.entries(adminBusinessSections) as [AdminBusinessSection,string][]).filter(([key])=>key!=="customers"&&key!=="transactions").map(([key,label])=><Link key={key} href={adminBusinessHref(selected,key)} aria-current={key===tab||key==="tarjeta"&&tab==="card"?"page":undefined} className={key===tab||key==="tarjeta"&&tab==="card"?"active":""}>{label}</Link>)}</nav></section>}
+  {adminMode&&<section className="admin-merchant-context"><Link className="inline-table-button" href="/admin/negocios">← Todos los negocios</Link><div className="admin-merchant-heading"><div><span className="eyebrow">GESTIÓN ADMINISTRATIVA DEL ESTABLECIMIENTO</span><h2>{biz?.name||(loading?"Cargando negocio…":"Establecimiento")}</h2></div><span className="table-pill">Actúas como administrador</span></div><p>Los cambios afectan a este establecimiento. Las campañas usan sus condiciones, destinatarios autorizados y tarifas.</p><nav className="admin-merchant-tabs" aria-label="Gestión del establecimiento">{(Object.entries(adminBusinessSections) as [AdminBusinessSection,string][]).filter(([key])=>key!=="customers"&&key!=="transactions"&&key!=="locations").map(([key,label])=><Link key={key} href={adminBusinessHref(selected,key)} aria-current={key===tab||key==="settings"&&informationTab||key==="tarjeta"&&tab==="card"?"page":undefined} className={key===tab||key==="settings"&&informationTab||key==="tarjeta"&&tab==="card"?"active":""}>{label}</Link>)}</nav></section>}
   {!adminMode&&manageable.length>0&&<div className="business-selector"><span>Estás gestionando</span><select value={selected} onChange={e=>{setSelected(e.target.value);window.sessionStorage.setItem("loyally_selected_business",e.target.value);openSection("overview");setNotice("")}}>{manageable.map(b=><option key={b.business_id} value={b.business_id}>{b.businesses?.name||b.business_id}</option>)}</select><ChevronDown size={16}/></div>}
   {!selected?<div className="empty-state"><Store size={33}/><h3>Todavía no gestionas ningún negocio</h3><p>Solicita acceso a tu establecimiento para comenzar.</p></div>:<>
    <div className="workspace-section-layout">
     <header className="business-section-heading">
-     <div><span className="page-eyebrow">GESTIÓN</span><h2>{inBusinessHome?"Mi negocio":tabs.find(t=>t.id===tab)?.label||"Resumen"}</h2></div>
+     <div><span className="page-eyebrow">GESTIÓN</span><h2>{informationTab?"Información del negocio":inBusinessHome?"Mi negocio":tabs.find(t=>t.id===tab)?.label||"Resumen"}</h2></div>
      {tab==="card"&&<Link className="button button-outline button-sm" href={workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Vista previa <ArrowUpRight size={16}/></Link>}
     </header>
     
@@ -351,8 +365,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </div>
      {!adminMode&&<nav className="owner-start-links owner-start-primary-links owner-start-with-poster" aria-label="Configuración del negocio">
       <Link href={workspaceHref("/negocio")} className={tab==="overview"?"active":""} aria-current={tab==="overview"?"page":undefined}><CreditCard size={18}/> Tarjeta actual</Link>
-      <Link href={workspaceHref("/negocio/settings")} title="Información del negocio" className={tab==="settings"?"active":""} aria-current={tab==="settings"?"page":undefined}><Settings2 size={18}/> Información</Link>
-      <Link href={workspaceHref("/negocio/locations")} title="Dirección y ubicación" className={tab==="locations"?"active":""} aria-current={tab==="locations"?"page":undefined}><MapPin size={18}/> Ubicación</Link>
+      <Link href={workspaceHref("/negocio/settings")} title="Información del negocio" className={informationTab?"active":""} aria-current={informationTab?"page":undefined}><Settings2 size={18}/> Información</Link>
       <Link href={workspaceHref("/negocio/poster")} className={tab==="poster"?"active":""} aria-current={tab==="poster"?"page":undefined}><FileText size={18}/> QR para mostrador</Link>
      </nav>}
     </div>}
@@ -366,14 +379,30 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
        <MerchantCard business={biz} program={prog} milestones={previewMilestones} balance={prog.type==="stamps"?Math.min(previewEarned,prog.reward_cost):prog.type==="points"?120:15000} qrValue={publicJoinUrl(biz.slug)}/>
       </div>
      </section>
-     {!adminMode&&account.businesses.some(m=>m.business_id===selected&&m.active&&m.role==="owner")&&<Link href={workspaceHref("/negocio/settings")+"#menu"} className="button button-outline button-sm"><Menu size={17}/> Gestionar carta y menú <ArrowUpRight size={16}/></Link>}
-     {!adminMode&&<Link href={workspaceHref("/negocio/settings")+"#horarios"} className="button button-outline button-sm"><Clock3 size={17}/> Configurar horario <ArrowUpRight size={16}/></Link>}
+     {canEditMenu&&<Link href={workspaceHref("/negocio/settings")+"#menu"} className="button button-outline button-sm"><Menu size={17}/> Gestionar carta y menú <ArrowUpRight size={16}/></Link>}
+     <Link href={workspaceHref("/negocio/settings")+"#horarios"} className="button button-outline button-sm"><Clock3 size={17}/> Configurar horario <ArrowUpRight size={16}/></Link>
     </div>}
-   {tab==="settings"&&<div className="settings-grid owner-business-settings"><form className="panel-card owner-business-info" onSubmit={e=>{e.preventDefault();saveBusiness({name:biz.name,description:biz.description,category:biz.category,public_listing:biz.public_listing})}}><div className="panel-icon"><Settings2 size={22}/></div><h2>Información del negocio</h2><p className="muted">Así te descubrirán tus clientes.</p><p className="muted">Moneda del establecimiento: <strong>{currency}</strong></p><div className="form-stack"><label>Nombre comercial<input required value={biz.name} onChange={e=>setBiz({...biz,name:e.target.value})}/></label><label>¿Qué tipo de negocio tienes?<select value={biz.category||""} onChange={e=>setBiz({...biz,category:e.target.value})}><option value="">Seleccionar</option>{BUSINESS_CATEGORIES.map(v=><option key={v.name}>{v.name}</option>)}</select></label><label>Descripción<textarea rows={5} maxLength={500} value={biz.description||""} onChange={e=>setBiz({...biz,description:e.target.value})} placeholder="Cuéntales a tus clientes qué hace especial a tu negocio..."/></label><div className="check-control"><input id="public-listing" type="checkbox" checked={biz.public_listing} onChange={e=>setBiz({...biz,public_listing:e.target.checked})}/><label htmlFor="public-listing"><strong>Aparecer en el directorio público</strong><small>Tu negocio podrá descubrirse en el mapa cuando tenga una ubicación.</small></label></div><button className="button button-dark" disabled={busy}>Guardar cambios</button></div></form>{adminMode&&<InstallPromotionSetting key={selected} business={selected}/>}</div>}
+   {informationTab&&<div className="business-information-hub">
+    <nav className="business-info-jumps" aria-label="Información del establecimiento">
+     <a href="#datos-comerciales"><Store size={16}/> Datos comerciales</a><a href="#ubicacion"><MapPin size={16}/> Ubicación</a>{canEditMenu&&<a href="#menu"><Menu size={16}/> Carta y menú</a>}<a href="#horarios"><Clock3 size={16}/> Horario</a>{adminMode&&<a href="#promocion-instalacion"><Gift size={16}/> Sello adicional</a>}
+    </nav>
+    <div className="settings-grid owner-business-settings"><form id="datos-comerciales" className="panel-card owner-business-info" onSubmit={e=>{e.preventDefault();saveBusiness({name:biz.name,description:biz.description,category:biz.category,public_listing:biz.public_listing})}}><div className="panel-icon"><Settings2 size={22}/></div><h2>Información del negocio</h2><p className="muted">Así te descubrirán tus clientes.</p><p className="muted">Moneda del establecimiento: <strong>{currency}</strong></p><div className="form-stack"><label>Nombre comercial<input required value={biz.name} onChange={e=>setBiz({...biz,name:e.target.value})}/></label><label>¿Qué tipo de negocio tienes?<select value={biz.category||""} onChange={e=>setBiz({...biz,category:e.target.value})}><option value="">Seleccionar</option>{BUSINESS_CATEGORIES.map(v=><option key={v.name}>{v.name}</option>)}</select></label><label>Descripción<textarea rows={5} maxLength={500} value={biz.description||""} onChange={e=>setBiz({...biz,description:e.target.value})} placeholder="Cuéntales a tus clientes qué hace especial a tu negocio..."/></label><div className="check-control"><input id="public-listing" type="checkbox" checked={biz.public_listing} onChange={e=>setBiz({...biz,public_listing:e.target.checked})}/><label htmlFor="public-listing"><strong>Aparecer en el directorio público</strong><small>Tu negocio podrá descubrirse en el mapa cuando tenga una ubicación.</small></label></div><button className="button button-dark" disabled={busy}>Guardar cambios</button></div></form></div>
 
-   {tab==="settings"&&!adminMode&&account.businesses.some(m=>m.business_id===selected&&m.active&&m.role==="owner")&&<BusinessMenuEditor key={selected} business={selected} slug={biz.slug}/>}
-
-   {tab==="settings"&&!adminMode&&<BusinessHoursEditor key={selected} business={selected}/>}
+    <div id="ubicacion" className="business-location-layout integrated-location-layout">
+    {(locations.length>0||adminMode)?<form className="panel-card integrated-address-card" onSubmit={saveLocation}>
+     <div className="panel-icon"><MapPin size={23}/></div><h2>Ubicación del establecimiento</h2>
+     <div className="form-stack">
+      <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
+      <label>Nombre del establecimiento<input required minLength={2} value={locationName} placeholder={biz.name} onChange={e=>setLocationName(e.target.value)}/></label>
+      <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
+     </div>
+    </form>:<section className="panel-card integrated-address-card"><div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
+    {!adminMode&&<section className="panel-card business-location-intro"><div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div></section>}
+   </div>
+    {canEditMenu&&<BusinessMenuEditor key={selected} business={selected} slug={biz.slug}/>}
+    <BusinessHoursEditor key={selected} business={selected}/>
+    {adminMode&&<InstallPromotionSetting key={selected} business={selected}/>}
+   </div>}
    {tab==="card"&&cardArea==="design"&&<div className="designer-grid lp-new-designer">
     <section className="panel-card"><div className="panel-icon"><Brush size={22}/></div><h2>Diseño de la tarjeta</h2>
      <div className="form-stack">
@@ -478,17 +507,6 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <p className="tiny-note">El empleado podrá aceptar su invitación al acceder con este correo.</p>
      </form>
     </>}
-   </div>}
-   {tab==="locations"&&<div className="business-location-layout integrated-location-layout">
-    {locations.length>0?<form className="panel-card integrated-address-card" onSubmit={saveLocation}>
-     <div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2>
-     <div className="form-stack">
-      <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
-      <label>Nombre del establecimiento<input required minLength={2} value={locationName} onChange={e=>setLocationName(e.target.value)}/></label>
-      <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
-     </div>
-    </form>:<section className="panel-card integrated-address-card"><div className="panel-icon"><MapPin size={23}/></div><h2>Tu establecimiento</h2><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
-    <section className="panel-card business-location-intro"><div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div></section>
    </div>}
     {tab==="reports"&&<div className="owner-reports-stack">
      <nav className="business-card-tabs owner-data-tabs" aria-label="Datos del negocio">
