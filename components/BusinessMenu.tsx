@@ -1,0 +1,44 @@
+"use client";
+import {useEffect,useState} from "react";
+import {Utensils,Globe} from "lucide-react";
+import {menuLanguage,menuText,menuPrice,type PublicMenu} from "@/lib/business-menu";
+import {logoImageUrl} from "@/lib/asset-images";
+import "./business-menu.css";
+const labels:Record<string,{title:string;language:string;fallback:string;price:string}>={es:{title:"Carta y menú",language:"Idioma de la carta",fallback:"Algunos textos se muestran en su idioma original.",price:"Consultar precio"},en:{title:"Menu",language:"Menu language",fallback:"Some text is shown in the original language.",price:"Ask for price"},fr:{title:"Carte",language:"Langue de la carte",fallback:"Certains textes sont dans la langue originale.",price:"Prix sur demande"},de:{title:"Speisekarte",language:"Sprache",fallback:"Einige Texte erscheinen in der Originalsprache.",price:"Preis auf Anfrage"},it:{title:"Menù",language:"Lingua del menù",fallback:"Alcuni testi sono nella lingua originale.",price:"Prezzo su richiesta"},pt:{title:"Menu",language:"Idioma do menu",fallback:"Alguns textos estão no idioma original.",price:"Consultar preço"}};
+export function MenuContents({menu,language}:{menu:PublicMenu;language:string}){
+ const copy=labels[language]||labels.en;
+ const fallback=menu.categories.some(c=>menuText(c.translations,language,menu.default_language).fallback||c.items.some(i=>menuText(i.translations,language,menu.default_language).fallback));
+ return <div className="business-menu-content" lang={language} dir={["ar","he","fa","ur"].includes(language.split("-")[0])?"rtl":"ltr"}>
+  {fallback&&<p className="menu-fallback">{copy.fallback} ({menuLanguage(menu.default_language)})</p>}
+  {menu.categories.map(cat=><section key={cat.id} className="menu-public-category"><h3>{menuText(cat.translations,language,menu.default_language).name}</h3>
+   {cat.items.map(dish=>{const text=menuText(dish.translations,language,menu.default_language);return <article key={dish.id} className="menu-public-item">
+    {dish.image_url&&<img src={logoImageUrl(dish.image_url,256)} alt="" loading="lazy" decoding="async"/>}
+    <div className="menu-public-copy"><strong>{text.name}</strong>{text.description&&<p>{text.description}</p>}</div>
+    <span className="menu-public-price">{dish.price_cents===null?copy.price:menuPrice(dish.price_cents,menu.currency,language)}</span>
+   </article>})}
+  </section>)}
+ </div>;
+}
+export function BusinessMenu({slug}:{slug:string}){
+ const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState("");
+ useEffect(()=>{
+  let alive=true;const controller=new AbortController();setMenu(null);setLanguage("");
+  const load=async()=>{try{
+   const r=await fetch("/api/local/business-menu?slug="+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});if(!r.ok)return;
+   const result=await r.json() as {menu:PublicMenu|null};if(!alive||!result.menu)return;
+   const next=result.menu;let preference="";
+   try{preference=localStorage.getItem("kreyvi_menu_language")||""}catch{}
+   const browser=navigator.languages||[navigator.language];
+   setLanguage([preference,...browser,...browser.map(l=>l.split("-")[0]),next.default_language].find(l=>next.languages.includes(l))||next.default_language);
+   setMenu(next);
+  }catch{}};
+  void load();return()=>{alive=false;controller.abort()};
+ },[slug]);
+ if(!menu||!language)return null;
+ const copy=labels[language]||labels.en;
+ return <section className="join-side-card business-menu-public" aria-label={copy.title}>
+ <header className="menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>{copy.title}</h2>
+ {menu.languages.length>1&&<label className="menu-language-select"><Globe size={16}/><select aria-label={copy.language} value={language} onChange={e=>{setLanguage(e.target.value);try{localStorage.setItem("kreyvi_menu_language",e.target.value)}catch{}}}>{menu.languages.map(l=><option key={l} value={l} lang={l}>{menuLanguage(l)}</option>)}</select></label>}</header>
+ <MenuContents menu={menu} language={language}/>
+ </section>
+}
