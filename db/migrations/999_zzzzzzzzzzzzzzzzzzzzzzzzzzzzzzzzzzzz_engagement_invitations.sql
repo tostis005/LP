@@ -188,7 +188,6 @@ BEGIN
  (SELECT c0.id,c0.offer_id,c0.kind,c0.title,c0.prize,c0.prize_options,c0.win_percent,c0.receipt_required,c0.starts_at,c0.ends_at,c0.disabled_at,c0.zone,c0.cap,c0.created_at,c0.participation_frequency,c0.bonus_kind,c0.bonus_units,c0.validity_days,c0.weekdays,c0.start_time,c0.end_time,c0.multiplier,c0.target,c0.action_url,c0.action_message,public.manager_experience_stats(c0.id) AS stats FROM public.growth_campaigns c0 WHERE c0.business_id=p_business AND c0.offer_id IS NOT NULL AND c0.owner_archived_at IS NULL ORDER BY c0.created_at DESC LIMIT 100) q),'[]'::jsonb);
 END $$;
 DROP FUNCTION public.manager_stamp_milestones(uuid);
-CREATE OR REPLACE FUNCTION public.manager_stamp_milestones(uuid);
 CREATE FUNCTION public.manager_stamp_milestones(p_business uuid)
 RETURNS TABLE(id uuid,"position" integer,cycle_size integer,label text,active boolean,kind text,prize_options jsonb,cap integer,validity_days integer,awarded bigint,game_campaign_id uuid,game_title text,reward_option_id uuid,stats jsonb,action_url text,action_message text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
