@@ -56,3 +56,17 @@ assert.match(read("db/migrations/310_campaign_types_dates.sql"),/valid_from/);
 assert.match(form,/Tipo de campaña/);
 assert.doesNotMatch(form,/Guardar borrador/);
 assert.match(read("components/CustomerInboxBell.tsx"),/kreyv-unread-badge/);
+
+// The same editor for owner/admin keeps all four sections mounted and opened initially.
+const composer=form.slice(form.indexOf("{creating&&<form"),form.indexOf("</form>}",form.indexOf("{creating&&<form")));
+const steps=[...composer.matchAll(/<CampaignSection step="(\d+)" title="([^"]+)"/g)].map(m=>[m[1],m[2]]);
+assert.deepEqual(steps,[["01","¿Qué quieres comunicar?"],["02","Vigencia de la promoción"],["03","Audiencia"],["04","Canales de envío"]]);
+assert.match(form,/<details className="kreyv-campaign-section" open>/);
+assert.match(form,/<summary className="kreyv-editor-section"/);
+assert.match(form,/onInvalidCapture=.*setAttribute\("open",""\)/);
+assert.ok(composer.indexOf("Imagen de la campaña")<composer.indexOf("</CampaignSection>"));
+assert.ok(composer.indexOf("<CampaignIncentiveEditor")<composer.indexOf("</CampaignSection>"));
+assert.ok(composer.indexOf("<CampaignAudienceBuilder")<composer.indexOf('aria-label="Canales de envío"'));
+assert.ok(composer.lastIndexOf("</CampaignSection>")<composer.indexOf('className="kreyv-price-summary"'));
+assert.match(read("app/offers.css"),/\.kreyv-campaign-section\[open\] .kreyv-section-chevron/);
+console.log("OK: four consistently styled, independently collapsible campaign sections and separate price.");
