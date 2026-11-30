@@ -3,11 +3,11 @@ import {Check,Ticket,Gift,Cake,Users,Target,Zap,Sparkles,ArrowRight,CalendarDays
 import "./growth-campaigns.css";
 
 const meta={
- coupon:{label:"Premio directo",description:"Regala saldo, un producto o un descuento.",action:"Conseguir premio"},
+ coupon:{label:"Premio garantizado",description:"Regala saldo, un producto o un descuento.",action:"Conseguir premio"},
  multiplier:{label:"Doble o triple saldo",description:"Multiplica las recompensas en días y horas concretos.",action:"Compra y gana más"},
  wheel:{label:"Ruleta",description:"Gira la ruleta y descubre qué premio te toca.",action:"Girar ruleta"},
  scratch:{label:"Rasca y gana",description:"Rasca una tarjeta para descubrir el resultado.",action:"Rascar y revelar"},
- surprise:{label:"Regalo sorpresa",description:"Abre un regalo y descubre qué hay dentro.",action:"Abrir regalo"},
+ surprise:{label:"Caja sorpresa",description:"Abre un regalo y descubre qué hay dentro.",action:"Abrir regalo"},
  birthday:{label:"Cumpleaños",description:"Celebra el cumpleaños de tus clientes con un premio.",action:"Recibir mi regalo"},
  referral:{label:"Referidos",description:"Premia a ambos cuando el amigo haga su primera compra.",action:"Invitar a un amigo"},
  review:{label:"Solicitar reseña",description:"Invita a compartir una opinión sincera en una plataforma externa.",action:"Dejar una reseña"},

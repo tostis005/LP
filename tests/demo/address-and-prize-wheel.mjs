@@ -32,5 +32,5 @@ assert.ok(card.indexOf("Gestionar notificaciones de esta tarjeta")>card.indexOf(
 for(const src of [card,pub]){const section=src.slice(src.indexOf("integrated-address-card"));assert.ok(section.indexOf("join-mini-map")<section.indexOf('className="join-address"'));}
 assert.match(owner,/<AddressPicker mapFirst/);assert.match(picker,/\{mapFirst&&mapPanel\}/);
 assert.match(editor,/value=\{o.chance\|\|""\}/);assert.match(editor,/<GamePrizeFields/);assert.match(growth,/<ExperienceConfigurator/);assert.match(read("components/StampMilestoneSettings.tsx"),/<ExperienceConfigurator/);
-assert.match(growth,/await reveal\(entry\)/);assert.match(growth,/duration:5200,easing:"cubic-bezier/);assert.match(growth,/wheelResultSegment\(landing,result\)/);assert.match(growth,/key=\{i\} className="prize-wheel-number"/);assert.match(growth,/no representan las probabilidades reales/);
+const game=read("components/GameExperience.tsx");assert.match(game,/await reveal\(result\)/);assert.match(game,/duration:5200,easing:"cubic-bezier/);assert.match(game,/wheelResultSegment\(landing,result\)/);assert.match(game,/key=\{i\} className="prize-wheel-number"/);assert.match(game,/no representan las probabilidades reales/);
 console.log("Integrated address, customer priority, editable percentages and deterministic wheel landing.");

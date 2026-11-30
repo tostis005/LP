@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {previewOptions,simulatedGameResult,markScratch} from "../../lib/game-preview.ts";
+import {wheelSegments,wheelResultSegment} from "../../lib/campaign-wheel.ts";
+const opts=previewOptions([{label:"Café",chance:100,stock:4},{label:"",chance:0,stock:1}]);
+assert.equal(opts[1].label,"Premio 2");
+const win=simulatedGameResult(opts,true,0,7),lose=simulatedGameResult(opts,false,0,7);
+assert.equal(win.won,true);assert.equal(win.prize_label,"Café");assert.equal(lose.won,false);assert.equal(lose.prize_label,null);
+assert.throws(()=>simulatedGameResult(opts,true,1,7));assert.equal(wheelSegments(opts,100,true)[wheelResultSegment(wheelSegments(opts,100,true),lose)].index,-1);
+const cells=new Set();const start=markScratch(cells,{x:0,y:20},{x:640,y:20},40);assert.ok(start>0&&start<.48);assert.equal(markScratch(cells,{x:0,y:20},{x:640,y:20},40),start);for(let y=65;y<340;y+=45)markScratch(cells,{x:0,y},{x:640,y},40);assert.ok(cells.size/(32*17)>.9);
+console.log("Game preview: forced results, isolated simulation and continuous scratch coverage.");

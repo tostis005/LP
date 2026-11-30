@@ -1,5 +1,7 @@
 "use client";
 import type {ReactNode} from "react";
+import {GamePreviewButton} from "./GameExperience";
+import {isGameKind} from "@/lib/game-preview";
 import {CampaignTypePicker,CampaignPreview,PrizeTypePicker,attachedKinds,isLinkKind,type CampaignKind} from "./CampaignTypePicker";
 export type BonusKind="coupon"|"stamps"|"points"|"cashback";
 export type IncentiveOption={label:string;chance:number;stock:number;bonus_kind?:BonusKind;bonus_units?:number};
@@ -24,9 +26,9 @@ export function GamePrizeFields({options,onChange,programType,disabled=false,iss
 }
 export type ExperienceSettings={title:string;kind:CampaignKind;prize:string;bonus_kind:BonusKind;bonus_units:number;prize_options:IncentiveOption[];cap:number;validity_days:number;action_url?:string;action_message?:string};
 export function ExperienceConfigurator({value,onChange,kinds,programType,disabled=false,showTitle=true,showPicker=true,directFields,extraPreview,children,issued}:{value:ExperienceSettings;onChange:(patch:Partial<ExperienceSettings>)=>void;kinds:readonly CampaignKind[];programType?:string;disabled?:boolean;showTitle?:boolean;showPicker?:boolean;directFields?:ReactNode;extraPreview?:{multiplier?:number;target?:number};children?:ReactNode;issued?:Record<string,number>}){
- const isGame=["wheel","scratch","surprise"].includes(value.kind);
+ const isGame=isGameKind(value.kind);
  return <div className="form-stack">
- <section className="campaign-form-section"><h4>Tipo de experiencia</h4>{showPicker&&<CampaignTypePicker kinds={kinds} value={value.kind} onChange={kind=>{if(kind!==value.kind)onChange({kind,action_message:defaultLinkMessage(kind),action_url:""})}} disabled={disabled}/>}<CampaignPreview kind={value.kind} title={value.title} prize={value.prize} {...extraPreview}/></section>
+ <section className="campaign-form-section"><h4>Tipo de experiencia</h4>{showPicker&&<CampaignTypePicker kinds={kinds} value={value.kind} onChange={kind=>{if(kind!==value.kind)onChange({kind,action_message:defaultLinkMessage(kind),action_url:""})}} disabled={disabled}/>}<CampaignPreview kind={value.kind} title={value.title} prize={value.prize} {...extraPreview}/>{isGameKind(value.kind)&&<GamePreviewButton kind={value.kind} title={value.title} options={value.prize_options} validityDays={value.validity_days} disabled={disabled}/>}</section>
  {showTitle&&<section className="campaign-form-section"><h4>Nombre</h4><label>Nombre de la experiencia<input required minLength={3} maxLength={50} value={value.title} disabled={disabled} onChange={e=>onChange({title:e.target.value})}/></label></section>}
  {isLinkKind(value.kind)?<section className="campaign-form-section"><h4>Invitación</h4><label>Enlace de destino (HTTPS)<input type="url" required maxLength={2048} placeholder={value.kind==="review"?"https://g.page/r/…/review":"https://www.instagram.com/…/"} value={value.action_url||""} onChange={e=>onChange({action_url:e.target.value})}/></label><label>Mensaje al cliente<textarea required maxLength={280} rows={3} value={value.action_message??defaultLinkMessage(value.kind)} onChange={e=>onChange({action_message:e.target.value})}/></label></section>:value.kind==="multiplier"?directFields:<section className="campaign-form-section"><h4>Premios y condiciones</h4>
  {isGame?<GamePrizeFields issued={issued} options={value.prize_options} onChange={prize_options=>onChange({prize_options})} programType={programType} disabled={disabled}/>:directFields??<BonusFields programType={programType} kind={value.bonus_kind} units={value.bonus_units} label={value.prize} onChange={v=>onChange({bonus_kind:v.bonus_kind,bonus_units:v.bonus_units,prize:v.label})}/>}
