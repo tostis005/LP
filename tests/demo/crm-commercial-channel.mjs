@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
+const route=read("app/api/local/admin/crm/campaigns/commercial/route.ts"),flow=read(".github/workflows/crm-commercial-channel.yml"),worker=read("scripts/crm-commercial-command.mjs"),sql=read("db/migrations/999_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_crm_commercial_drafts.sql");
+assert.match(route,/crm_github_actor\(\)/);
+assert.match(route,/cfg\?\.enabled===true&&cfg\.authorized_by===actor\.id/);
+assert.match(route,/crm_email_blocked_for_first_contact/);
+assert.match(route,/crm_record_contacted_email/);
+assert.match(route,/p\.country_code=\$1/);
+assert.doesNotMatch(route,/country_code='(VE|MX)'|approved_at|interval '48 hours'/);
+assert.match(route,/daily_limit===null\?null/);
+assert.match(route,/resolveMx/);
+assert.match(route,/mailboxesValidated!==true/);
+assert.match(route,/timingSafeEqual/);
+assert.match(route,/ON CONFLICT DO NOTHING/);
+assert.match(route,/unsubscribe:true/);
+assert.match(route,/crm-github-commercial-v1/);
+assert.match(worker,/crm-github-commercial-v1/);
+assert.match(flow,/github\.event\.comment\.user\.id == 23707815/);
+assert.match(flow,/github\.event\.issue\.number == 84/);
+assert.match(flow,/StrictHostKeyChecking=yes/);
+assert.match(sql,/owner_id=auth\.uid\(\)/);
+assert.match(sql,/ENABLE ROW LEVEL SECURITY/);
+const cli=new URL("../../scripts/crm-commercial-command.mjs",import.meta.url);
+for(const args of [["send","1","0","test"],["send","1","2147483648","test"],["send","1","19","bad;cmd"],["preview","1","0",""],["send","1","19","../bad"]]){
+ const r=spawnSync(process.execPath,[cli.pathname,...args],{env:{PGUSER:"lp_auth",PGPASSWORD:"test"},encoding:"utf8"});assert.equal(r.status,2);
+}
+const shell=flow.split("        run: |\n").at(-1).split("\n").map(x=>x.startsWith("          ")?x.slice(10):x).join("\n");
+const parsed=spawnSync("bash",["-n"],{input:shell,encoding:"utf8"});assert.equal(parsed.status,0,parsed.stderr);
+console.log("CRM global: autorización existente, selección privada y órdenes acotadas correctas");
