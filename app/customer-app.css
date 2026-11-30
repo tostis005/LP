@@ -854,3 +854,11 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 @media(max-width:360px){.customer-card-accordion>summary{padding:6px 8px}.customer-card-accordion-content{padding:8px}.customer-card-accordion-title{font-size:13px}}
 
 .public-business-hours{display:grid;gap:4px;min-width:0;border-top:1px solid var(--color-bg-2);padding-top:6px;margin-top:0}.public-hours-heading{display:flex;align-items:center;gap:8px;color:var(--color-brand)}.public-hours-heading h3{font-size:15px!important;margin:0!important;line-height:1.2}.public-hours-week,.public-hours-exceptions{display:grid;gap:0}.public-hours-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:3px 6px;font-size:12px;line-height:1.35;min-width:0;border-radius:6px}.public-hours-row>span{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}.public-hours-row>strong{text-align:end;font-weight:600;font-variant-numeric:tabular-nums;max-width:65%;overflow-wrap:anywhere}.public-hours-row.is-today{background:var(--color-brand-100);color:var(--color-brand);font-weight:700}.public-hours-row small{font-size:10px;color:inherit}.public-hours-exceptions{margin-top:3px}.public-hours-exceptions>strong{font-size:12px;color:var(--color-brand);padding:3px 8px}
+
+/* Keep earned prizes compact and let the QR open the original full-screen scanner view. */
+.customer-card-promotions .customer-prize-qr{display:grid;justify-items:center;gap:5px;min-width:0;padding:8px 0}
+.workspace-customer .customer-card-promotions .customer-prize-qr .qr-enlarge-button{margin:0;padding:0;gap:0;width:auto;max-width:100%}
+.customer-card-promotions .customer-prize-qr .qr-box{display:grid;place-items:center;width:min(160px,100%);margin:0;padding:0;border-radius:10px;background:#fff}
+.customer-card-promotions .customer-prize-qr .qr-box svg{display:block;width:100%;height:auto;max-width:160px}
+.customer-card-promotions .customer-prize-expiry{font-size:12px;font-weight:600;color:var(--color-text-2);line-height:1.35;text-align:center}
+.customer-card-promotions .customer-prize-qr+.customer-prize-qr{border-top:1px solid var(--color-bg-2)}

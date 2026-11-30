@@ -6,7 +6,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
-import {ScanCodeDialog,ExpandableQr} from "@/components/ScanCodeDialog";
+import {ScanCodeDialog,PrizeQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
 import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
@@ -66,7 +66,7 @@ export function CustomerRewardsSection({children}:{children?:ReactNode}){
 }
 export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget}:{membership:Membership;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
  const [open,setOpen]=useState(autoOpen),[consentError,setConsentError]=useState(""),[voucher,setVoucher]=useState<{token:string;reward_label:string}|null>(null);
- const [expandedQr,setExpandedQr]=useState<"card"|"reward"|null>(null);
+ const [expandedQr,setExpandedQr]=useState<"card"|null>(null);
  const pulse=useBalancePulse(membership.balance,open,membership.id);
  const [liveMilestones,setLiveMilestones]=useState<MilestoneDetails|null>(null);
  const currentMilestones=liveMilestones||milestones;
@@ -224,11 +224,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  </section>
  <CustomerStampRewards program={program} rules={currentMilestones.rules}/>
  <CustomerRewardsSection>
- {currentMilestones.grants.filter(g=>g.available&&!g.redeemed).map(g=><div key={g.id} className="reward-claim-panel"><strong>{g.label}</strong><p>Premio disponible.</p><ExpandableQr value={"kreyvi:milestone:"+g.id} title={g.label} heading="TU PREMIO" hint="Mostrar premio en caja"/></div>)}
- {voucher&&<div className="reward-claim-panel"><div className="eyebrow">¡PREMIO DESBLOQUEADO!</div><strong>{voucher.reward_label}</strong><p>Enseña este segundo QR en el comercio. Solo se puede canjear una vez.</p><button type="button" className="qr-enlarge-button" onClick={()=>setExpandedQr("reward")} aria-label="Ampliar QR del premio">
-  <span className="qr-box"><QRCodeSVG value={rewardQrUrl} size={180} level="M" marginSize={2}/></span>
-  <span className="qr-enlarge-hint"><Maximize2 size={16}/> Ampliar QR del premio</span>
- </button></div>}
+ {currentMilestones.grants.filter(g=>g.available&&!g.redeemed).map(g=><PrizeQr key={g.id} value={"kreyvi:milestone:"+g.id} title={g.label}/>)}
+ {voucher&&<PrizeQr value={rewardQrUrl} title={voucher.reward_label}/>}
  <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}/>
  </CustomerRewardsSection>
  <CustomerBusinessInfo key={business.id} business={business} program={program}/>
@@ -247,8 +244,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  {consentError&&<div className="alert error">{consentError}</div>}
  <Link className="customer-card-notifications-action button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}><Bell size={18}/> Gestionar notificaciones de esta tarjeta</Link>
  </div></div></div>}
- {open&&expandedQr&&(expandedQr==="card"||voucher)&&<ScanCodeDialog title={business.name} heading={expandedQr==="reward"?"TU PREMIO":"TU TARJETA"} live={!!pulse&&expandedQr==="card"} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
-    <QRCodeSVG value={expandedQr==="reward"?rewardQrUrl:qrUrl} size={480} level="M" marginSize={4}/>
+ {open&&expandedQr&&<ScanCodeDialog title={business.name} heading="TU TARJETA" live={!!pulse} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
+    <QRCodeSVG value={qrUrl} size={480} level="M" marginSize={4}/>
  </ScanCodeDialog>}
  </>;
 }
