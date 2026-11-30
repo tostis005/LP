@@ -130,6 +130,8 @@ DECLARE o public.business_offers%rowtype;
 BEGIN
  SELECT * INTO o FROM public.business_offers WHERE id=p_offer FOR UPDATE;
  IF NOT FOUND OR NOT coalesce(public.is_business_manager(o.business_id),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
+ IF o.archived_at IS NOT NULL OR EXISTS(SELECT 1 FROM public.automation_rules a WHERE a.offer_id=p_offer)
+ OR EXISTS(SELECT 1 FROM public.growth_campaigns g WHERE g.offer_id=p_offer AND NOT g.receipt_required AND g.kind IN ('birthday','referral','challenge')) THEN RAISE EXCEPTION 'Esta campaña automática conserva sus propios criterios'; END IF;
  IF EXISTS(SELECT 1 FROM public.offer_campaign_charges WHERE offer_id=p_offer)
  OR EXISTS(SELECT 1 FROM public.marketing_campaigns WHERE offer_id=p_offer AND status<>'draft')
  OR EXISTS(SELECT 1 FROM public.push_campaigns WHERE id=o.push_campaign_id AND status<>'draft') THEN RAISE EXCEPTION 'No se puede cambiar la audiencia de una campaña iniciada'; END IF;
@@ -264,3 +266,65 @@ $$;
 REVOKE ALL ON FUNCTION public.campaign_audience_validate(jsonb),public.campaign_audience_rule(jsonb,jsonb),public.campaign_audience_targets(uuid,jsonb),public.campaign_audience_quote_internal(uuid,jsonb,uuid),public.offer_audience_allows(uuid,uuid,text) FROM PUBLIC,anon,authenticated,lp_api,lp_auth;
 REVOKE ALL ON FUNCTION public.campaign_audience_preview(uuid,jsonb,uuid),public.save_offer_audience(uuid,jsonb),public.confirm_offer_campaign(uuid,bigint,text),public.confirm_offer_campaign(uuid,bigint) FROM PUBLIC,anon,lp_api,lp_auth;
 GRANT EXECUTE ON FUNCTION public.campaign_audience_preview(uuid,jsonb,uuid),public.save_offer_audience(uuid,jsonb),public.confirm_offer_campaign(uuid,bigint,text),public.confirm_offer_campaign(uuid,bigint) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.claim_campaign_delivery(p_campaign uuid)
+RETURNS TABLE(delivery_id uuid,email text,subject text,body_text text,business_name text,unsubscribe_token uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE v_id uuid;
+BEGIN
+ LOOP
+ SELECT d.id INTO v_id FROM public.marketing_deliveries d
+ JOIN public.marketing_campaigns c ON c.id=d.campaign_id
+ WHERE d.campaign_id=p_campaign AND c.channel='email' AND c.status IN ('queued','sending')
+ AND (d.status='pending' OR (d.status='sending' AND d.reserved_at<now()-interval '10 minutes'))
+ ORDER BY d.created_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED;
+ IF NOT FOUND THEN RETURN; END IF;
+ UPDATE public.marketing_deliveries SET status='sending',reserved_at=now() WHERE id=v_id;
+ UPDATE public.marketing_campaigns SET status='sending' WHERE id=p_campaign AND status='queued';
+ IF NOT EXISTS(SELECT 1 FROM public.marketing_deliveries d
+ JOIN public.loyalty_memberships m ON m.customer_id=d.customer_id AND m.business_id=d.business_id
+ JOIN public.marketing_consents mc ON mc.customer_id=d.customer_id AND mc.business_id=d.business_id
+ JOIN public.businesses b ON b.id=d.business_id AND b.active
+ JOIN auth.users u ON u.id=d.customer_id AND u.email_confirmed_at IS NOT NULL
+ WHERE d.id=v_id AND mc.opted_in AND u.email IS NOT NULL) THEN
+  PERFORM public.finish_campaign_delivery(v_id,false); CONTINUE;
+ END IF;
+ RETURN QUERY SELECT d.id,u.email::text,c.subject,c.body_text,b.name,d.unsubscribe_token
+ FROM public.marketing_deliveries d JOIN public.marketing_campaigns c ON c.id=d.campaign_id
+ JOIN public.businesses b ON b.id=d.business_id JOIN auth.users u ON u.id=d.customer_id
+ WHERE d.id=v_id;
+ RETURN;
+ END LOOP;
+END $;
+
+CREATE OR REPLACE FUNCTION public.claim_whatsapp_delivery(p_campaign uuid)
+RETURNS TABLE(delivery_id uuid,phone text,body_text text,template_name text,template_language text)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE v_id uuid;
+BEGIN
+ LOOP
+ SELECT d.id INTO v_id FROM public.marketing_deliveries d
+ JOIN public.marketing_campaigns c ON c.id=d.campaign_id
+ WHERE d.campaign_id=p_campaign AND c.channel='whatsapp' AND c.status IN ('queued','sending')
+ AND (d.status='pending' OR (d.status='sending' AND d.reserved_at<now()-interval '10 minutes'))
+ ORDER BY d.created_at,d.id LIMIT 1 FOR UPDATE OF d SKIP LOCKED;
+ IF NOT FOUND THEN RETURN; END IF;
+ UPDATE public.marketing_deliveries SET status='sending',reserved_at=now() WHERE id=v_id;
+ UPDATE public.marketing_campaigns SET status='sending' WHERE id=p_campaign AND status='queued';
+ IF NOT EXISTS(SELECT 1 FROM public.marketing_deliveries d
+ JOIN public.loyalty_memberships m ON m.customer_id=d.customer_id AND m.business_id=d.business_id
+ JOIN public.marketing_consents mc ON mc.customer_id=d.customer_id AND mc.business_id=d.business_id
+ JOIN public.businesses b ON b.id=d.business_id AND b.active
+ JOIN auth.users u ON u.id=d.customer_id AND u.email_confirmed_at IS NOT NULL
+ WHERE d.id=v_id AND mc.whatsapp_opted_in AND coalesce(u.raw_user_meta_data->>'whatsapp','') ~ '^\+[1-9][0-9]{7,14},(u.raw_user_meta_data->>'whatsapp')::text,c.body_text,c.template_name,c.template_language
+ FROM public.marketing_deliveries d JOIN public.marketing_campaigns c ON c.id=d.campaign_id
+ JOIN auth.users u ON u.id=d.customer_id WHERE d.id=v_id;
+ RETURN;
+ END LOOP;
+END $;) THEN
+  PERFORM public.finish_campaign_delivery(v_id,false); CONTINUE;
+ END IF;
+ RETURN QUERY SELECT d.id,(u.raw_user_meta_data->>'whatsapp')::text,c.body_text,c.template_name,c.template_language
+ FROM public.marketing_deliveries d JOIN public.marketing_campaigns c ON c.id=d.campaign_id
+ JOIN auth.users u ON u.id=d.customer_id WHERE d.id=v_id;
+END $$;

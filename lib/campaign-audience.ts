@@ -4,7 +4,8 @@ export type Rule={metric:Metric;op:"gte"|"lte"|"eq"|"gt"|"lt";value:number};
 export type Rank={metric:Metric;direction:"desc"|"asc";mode:"percent"|"count";value:number};
 export type AudienceConfig={match:"all"|"any";rules:Rule[];rank:Rank|null;budget_cents:number|null};
 export type AudienceRate={recipients:number;unit_price_cents:number|null;total_cents:number|null;currency:string;enabled:boolean};
-export type AudiencePrice={channels:Record<AudienceChannel,AudienceRate>;audience:number;masks:Record<string,number>;hash:string;currency:string;config:AudienceConfig};
+export type MonthlyBudget={currency:string;limit_cents:number|null;reserved_cents:number;remaining_cents:number|null;currency_changed:boolean};
+export type AudiencePrice={monthly_budget?:MonthlyBudget;channels:Record<AudienceChannel,AudienceRate>;audience:number;masks:Record<string,number>;hash:string;currency:string;config:AudienceConfig};
 export const emptyAudience=():AudienceConfig=>({match:"all",rules:[],rank:null,budget_cents:null});
 export const audienceTotal=(price:AudiencePrice|null,channels:AudienceChannel[])=>channels.reduce((s,ch)=>s+Number(price?.channels[ch].total_cents||0),0);
 export function contactable(price:AudiencePrice|null,channels:AudienceChannel[]){

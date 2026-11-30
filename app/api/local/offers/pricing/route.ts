@@ -12,7 +12,11 @@ export async function GET(request:Request){
   if(!uuid.test(business)||(offer&&!uuid.test(offer)))throw new ApiError("Negocio o campaña inválidos.");
   if(raw&&raw.length>5000)throw new ApiError("Audiencia demasiado larga.",413);
   const config=raw?JSON.parse(raw):null;
-  const q=await asActor(actor,async client=>(await client.query<{value:AudiencePrice}>("SELECT public.campaign_audience_preview($1::uuid,$2::jsonb,$3::uuid) AS value",[business,config?JSON.stringify(config):null,offer])).rows[0].value);
+  const q=await asActor(actor,async client=>{
+   const quote=(await client.query<{value:AudiencePrice}>("SELECT public.campaign_audience_preview($1::uuid,$2::jsonb,$3::uuid) AS value",[business,config?JSON.stringify(config):null,offer])).rows[0].value;
+   quote.monthly_budget=(await client.query<{value:AudiencePrice["monthly_budget"]}>("SELECT public.manager_communication_budget($1::uuid,'get',NULL) AS value",[business])).rows[0].value;
+   return quote;
+  });
   const ready={email:process.env.LP_ENABLE_MARKETING_SEND==="true"&&smtpReady()&&!!process.env.NEXT_PUBLIC_SITE_URL,
    whatsapp:process.env.LP_ENABLE_WHATSAPP_SEND==="true"&&!!process.env.WHATSAPP_ACCESS_TOKEN&&!!process.env.WHATSAPP_PHONE_NUMBER_ID&&!!process.env.WHATSAPP_MARKETING_TEMPLATE,push:pushConfigured()};
   for(const ch of ["email","whatsapp","push"] as const){const rate=q.channels[ch];rate.enabled=ready[ch]&&rate.unit_price_cents!==null;}

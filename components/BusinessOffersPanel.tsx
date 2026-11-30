@@ -1,4 +1,5 @@
 "use client";
+import {CampaignMonthlyBudget} from "@/components/CampaignMonthlyBudget";
 import {CampaignAudienceBuilder} from "@/components/CampaignAudienceBuilder";
 import {emptyAudience,audienceTotal,type AudienceConfig,type AudiencePrice} from "@/lib/campaign-audience";
 import {CampaignIncentiveEditor,defaultIncentive,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
@@ -94,7 +95,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   catch(e){setError((e as Error).message)}finally{setDraftLoading(false)}
  }
  async function saveDraftAudience(){
-  if(!draftAudience||draftLoading)return;setBusy(true);setDraftError("");
+  if(!draftAudience||draftLoading||!draftAudience.price||JSON.stringify(draftAudience.price.config)!==JSON.stringify(draftAudience.config))return;setBusy(true);setDraftError("");
   try{await post("/api/local/offers",{action:"save_audience",offer_id:draftAudience.id,audience:draftAudience.config});setDraftAudience(null);setNotice("Audiencia guardada. Puedes enviarla cuando quieras.");}
   catch(e){setDraftError((e as Error).message)}finally{setBusy(false)}
  }
@@ -104,11 +105,12 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const selectedTotal=useMemo(()=>selected.reduce((sum,ch)=>sum+Number(pricing?.channels[ch]?.total_cents||0),0),[selected,pricing]);
  const currency=pricing?.currency||"MXN";
  const overBudget=audience.budget_cents!==null&&selectedTotal>audience.budget_cents;
+ const overMonthly=pricing?.monthly_budget?.remaining_cents!=null&&selectedTotal>pricing.monthly_budget.remaining_cents;
  function totalFor(chs:Channel[],price:Price){
   if(!chs.length||chs.some(ch=>!readyPrice(price.channels[ch])))throw new Error("Selecciona canales disponibles con destinatarios.");
   const codes=new Set(chs.map(ch=>price.channels[ch].currency));
   if(codes.size!==1)throw new Error("Los canales deben utilizar la misma moneda.");
-  const total=audienceTotal(price,chs);if(price.config.budget_cents!==null&&total>price.config.budget_cents)throw new Error("La audiencia supera el presupuesto máximo. Ajusta las reglas o los canales.");return total;
+  const total=audienceTotal(price,chs);if(price.config.budget_cents!==null&&total>price.config.budget_cents)throw new Error("La audiencia supera el presupuesto máximo. Ajusta las reglas o los canales.");if(price.monthly_budget?.remaining_cents!=null&&total>price.monthly_budget.remaining_cents)throw new Error("La campaña supera el presupuesto mensual disponible.");return total;
  }
  async function deliver(offerId:string,campaignsToSend:Campaign[]){
   // Enviar lotes acotados: se puede reanudar sin confirmar ni facturar una segunda vez.
@@ -219,6 +221,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    <button type="button" className="button button-dark button-sm" disabled={busy} onClick={()=>{setShowEditor(v=>!v);setError("");setNotice("")}}>
     {showEditor?"Cerrar":"Crear campaña"} <Plus size={16}/></button>
   </div>
+  <CampaignMonthlyBudget business={businessId} refreshKey={offers.map(o=>o.confirmed_cents).join(",")} onChanged={()=>void loadPricing(audience).catch(()=>{})}/>
   {showEditor&&<form className="form-stack kreyv-offer-editor kreyv-campaign-form" onSubmit={create}>
    <div className="kreyv-editor-section"><span className="kreyv-editor-step">01</span><div><strong>¿Qué quieres comunicar?</strong><p>Elige el contenido y los canales por los que lo enviarás.</p></div></div>
    <label>Tipo de campaña
@@ -273,9 +276,10 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     <button className="button button-outline button-sm" type="button" disabled={busy||priceLoading}
      onClick={()=>void loadPricing(audience).catch(e=>setError((e as Error).message))}><RefreshCcw size={15}/>Actualizar destinatarios</button>
    </div>
+   {quoteCurrent&&overMonthly&&<p role="status" className="audience-over">El importe supera el presupuesto mensual disponible.</p>}
    <div className="kreyv-campaign-actions">
     <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||!selected.length}>Guardar para más adelante</button>
-    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||!quoteCurrent||overBudget||!pricing||
+    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||!quoteCurrent||overBudget||overMonthly||!pricing||
      !selected.length||selected.some(ch=>!readyPrice(pricing?.channels[ch]))||
      title.trim().length<3||preview.trim().length<3||details.trim().length<3}>
      {busy?"Enviando campaña…":"Confirmar y enviar"} <ArrowUpRight size={16}/>
@@ -312,7 +316,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
      {editing&&draftAudience&&<div className="audience-draft-editor">
       <CampaignAudienceBuilder value={draftAudience.config} onChange={config=>setDraftAudience(old=>old?{...old,config,price:null}:old)} price={draftLoading?null:draftAudience.price} loading={draftLoading} selected={draftAudience.channels} programType={programType} disabled={busy} error={draftError}/>
       {draftAudience.price&&!draftLoading&&<p><strong>Precio estimado: {money(audienceTotal(draftAudience.price,draftAudience.channels),draftAudience.price.currency)}</strong></p>}
-      <div className="audience-draft-buttons"><button type="button" className="button button-dark button-sm" disabled={busy||draftLoading||!!draftError} onClick={()=>void saveDraftAudience()}>Guardar audiencia</button><button type="button" className="button button-outline button-sm" onClick={()=>setDraftAudience(null)}>Cancelar</button></div>
+      <div className="audience-draft-buttons"><button type="button" className="button button-dark button-sm" disabled={busy||draftLoading||!!draftError||!draftAudience.price||JSON.stringify(draftAudience.price.config)!==JSON.stringify(draftAudience.config)} onClick={()=>void saveDraftAudience()}>Guardar audiencia</button><button type="button" className="button button-outline button-sm" onClick={()=>setDraftAudience(null)}>Cancelar</button></div>
      </div>}
     </article>;
    })}
