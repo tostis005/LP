@@ -10,3 +10,11 @@ export function milestoneAt(rules:readonly MilestoneRule[],position:number,total
 export function availableMilestonePositions(total:number,rules:readonly {position:number;active:boolean}[],includeFinal=false){
  return Array.from({length:Math.max(0,Math.min(includeFinal?30:29,Math.floor(total)-(includeFinal?0:1)))},(_,i)=>i+1).filter(i=>!rules.some(r=>r.active&&r.position===i));
 }
+
+/** Group ordering follows the first currently assigned stamp, not creation order or retired positions. */
+export function experiencePositions(rules:readonly {position:number;active:boolean}[]){
+ const active=rules.filter(r=>r.active);return [...new Set((active.length?active:rules).map(r=>r.position))].sort((a,b)=>a-b);
+}
+export function orderedExperienceGroups<T extends {position:number;active:boolean}>(groups:ReadonlyMap<string,T[]>){
+ return Array.from(groups.entries()).sort(([ka,a],[kb,b])=>(experiencePositions(a)[0]??Infinity)-(experiencePositions(b)[0]??Infinity)||Number(b.some(r=>r.active))-Number(a.some(r=>r.active))||ka.localeCompare(kb));
+}

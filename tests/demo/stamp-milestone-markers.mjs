@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {milestoneAt,availableMilestonePositions} from "../../lib/milestones.ts";
+import {milestoneAt,availableMilestonePositions,experiencePositions,orderedExperienceGroups} from "../../lib/milestones.ts";
 const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const rules=[{position:2,label:"Galleta"},{position:4,label:"Café"},{position:6,label:"Final"}];
 assert.equal(milestoneAt(rules,2,6).label,"Galleta");
@@ -16,3 +16,8 @@ assert.match(read("components/StampMilestoneSettings.tsx"),/freePositions.includ
 assert.equal(milestoneAt([{position:6,label:"Ruleta",kind:"wheel"}],6,6).label,"Ruleta");
 assert.deepEqual(availableMilestonePositions(6,[{position:2,active:true}],true),[1,3,4,5,6]);
 console.log("Intermediate stamp markers preserve earned icons, prevent duplicate positions and retain compact card proportions.");
+
+const groupRows=new Map([["later",[{position:7,active:true}]],["edited",[{position:1,active:false},{position:5,active:true},{position:3,active:true}]],["first",[{position:2,active:true}]],["retired",[{position:4,active:false}]]]);
+assert.deepEqual(experiencePositions(groupRows.get("edited")),[3,5]);assert.deepEqual(orderedExperienceGroups(groupRows).map(([key])=>key),["first","edited","retired","later"]);
+const settings=read("components/StampMilestoneSettings.tsx");assert.match(settings,/orderedExperienceGroups\(groups\)/);assert.match(settings,/className="stamp-position-grid"/);assert.match(settings,/aria-pressed=\{checked\}/);assert.doesNotMatch(settings,/type="checkbox"/);
+assert.match(read("components/growth-campaigns.css"),/\.stamp-position-grid\{display:grid/);
