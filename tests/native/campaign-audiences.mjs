@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import pg from "pg";
+const pool=new pg.Pool({host:process.env.PGHOST||"127.0.0.1",port:Number(process.env.PGPORT||5432),database:process.env.POSTGRES_DB,user:process.env.POSTGRES_USER,password:process.env.POSTGRES_PASSWORD,max:1});
+const c=await pool.connect(),q=(s,a=[])=>c.query(s,a),[owner,staff,outsider,business,other,...customers]=Array.from({length:10},()=>randomUUID());
+async function actor(id){await q("RESET ROLE");await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[id]);await q("SET LOCAL ROLE authenticated")}
+async function deny(s,a){await q("SAVEPOINT denied");try{await assert.rejects(()=>q(s,a))}finally{await q("ROLLBACK TO SAVEPOINT denied");await q("RELEASE SAVEPOINT denied")}}
+const cfg=(rules=[],rank=null,budget_cents=null,match="all")=>({match,rules,rank,budget_cents});
+const rule=(metric,op,value)=>({metric,op,value});
+const quote=async(config,offer=null)=>(await q("SELECT public.campaign_audience_preview($1,$2::jsonb,$3::uuid) AS v",[business,config?JSON.stringify(config):null,offer])).rows[0].v;
+try{
+ await q("BEGIN");
+ for(const id of [owner,staff,outsider,...customers])await q("INSERT INTO auth.users(id,email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES($1,$2,'test',jsonb_build_object('full_name','QA Segment'),now())",[id,id+"@example.test"]);
+ for(const id of [business,other]){await q("INSERT INTO public.businesses(id,name,slug,active,public_listing) VALUES($1,'QA audience',$2,true,true)",[id,"audience-"+id]);await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',30,10,0)",[id]);}
+ await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'owner'),($1,$3,'employee')",[business,owner,staff]);
+ await q("INSERT INTO public.business_marketing_rates(business_id,price_cents,whatsapp_price_cents,push_price_cents,currency) VALUES($1,5,7,12,'MXN')",[business]);
+ const members=[];
+ for(let i=0;i<customers.length;i++){const m=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id,card_token",[business,customers[i]])).rows[0];members.push(m);await q("UPDATE public.loyalty_memberships SET balance=$2,total_earned=$2 WHERE id=$1",[m.id,i*5]);await q("INSERT INTO public.marketing_consents(business_id,customer_id,opted_in,push_opted_in,whatsapp_opted_in) VALUES($1,$2,$3,false,false) ON CONFLICT DO NOTHING",[business,customers[i],i!==3]);await q("UPDATE public.marketing_consents SET opted_in=$3,push_opted_in=false,whatsapp_opted_in=false WHERE business_id=$1 AND customer_id=$2",[business,customers[i],i!==3]);}
+ await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2)",[other,outsider]);
+ await actor(staff);await q("SELECT public.staff_award_card($1,5000,1,NULL)",[members[4].card_token]);
+ await actor(outsider);await deny("SELECT public.campaign_audience_preview($1,$2,NULL)",[business,JSON.stringify(cfg())]);
+ await actor(owner);await deny("SELECT public.campaign_audience_targets($1,$2)",[business,JSON.stringify(cfg())]);await deny("SELECT public.campaign_audience_preview($1,$2,NULL)",[other,JSON.stringify(cfg())]);
+ assert.equal((await quote(cfg())).audience,5);
+ assert.equal((await quote(cfg([rule("earned","gte",10),rule("balance","lte",15)]))).audience,2);
+ assert.equal((await quote(cfg([rule("earned","gte",20),rule("earned","eq",0)],null,null,"any"))).audience,2);
+ assert.equal((await quote(cfg([rule("visits","gte",1),rule("spend","gte",50)]))).audience,1);
+ assert.equal((await quote(cfg([rule("inactive_days","gte",0)]))).audience,1);
+ assert.equal((await quote(cfg([],{metric:"earned",direction:"desc",mode:"count",value:1}))).audience,1);
+ const selection=cfg([rule("earned","gte",5)],{metric:"earned",direction:"desc",mode:"percent",value:50},10);
+ const price=await quote(selection);assert.equal(price.audience,2);assert.equal(price.channels.email.recipients,1);assert.equal(price.channels.email.total_cents,5);
+ const offer=(await q("INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind) VALUES($1,$2,'Segment test','Segment preview','Segment details','notice') RETURNING id",[business,owner])).rows[0].id;
+ await q("SELECT public.save_offer_audience($1,$2)",[offer,JSON.stringify(selection)]);
+ const campaign=(await q("INSERT INTO public.marketing_campaigns(business_id,created_by,subject,body_text,channel,status,offer_id) VALUES($1,$2,'Segment test','Segment details','email','draft',$3) RETURNING id",[business,owner,offer])).rows[0].id;
+ assert.equal((await quote(null,offer)).hash,price.hash);
+ await deny("SELECT public.queue_business_campaign($1,20)",[campaign]);await deny("SELECT public.confirm_offer_campaign($1,5)",[offer]);
+ await deny("SELECT public.confirm_offer_campaign($1,5,$2)",[offer,"0".repeat(32)]);
+ await q("SELECT public.manager_communication_budget($1,'save',4)",[business]);await deny("SELECT public.confirm_offer_campaign($1,5,$2)",[offer,price.hash]);
+ await q("SELECT public.manager_communication_budget($1,'save',5)",[business]);
+ const confirmed=(await q("SELECT public.confirm_offer_campaign($1,5,$2) AS v",[offer,price.hash])).rows[0].v;assert.equal(Number(confirmed),5);
+ const budget=(await q("SELECT public.manager_communication_budget($1,'get',NULL) AS v",[business])).rows[0].v;assert.equal(budget.remaining_cents,0);
+ await deny("SELECT public.save_offer_audience($1,$2)",[offer,JSON.stringify(cfg())]);
+ await q("RESET ROLE");await deny("INSERT INTO public.automation_external_deliveries(offer_id,business_id,customer_id,channel,price_cents,currency,status) VALUES($1,$2,$3,'email',1,'MXN','sending')",[offer,business,customers[4]]);const deliveries=(await q("SELECT customer_id FROM public.marketing_deliveries WHERE campaign_id=$1",[campaign])).rows;assert.deepEqual(deliveries.map(x=>x.customer_id),[customers[4]]);
+ await q("UPDATE public.marketing_consents SET opted_in=false WHERE business_id=$1 AND customer_id=$2",[business,customers[4]]);
+ await q("SET LOCAL ROLE lp_auth");assert.equal((await q("SELECT * FROM public.claim_campaign_delivery($1)",[campaign])).rowCount,0);
+ await q("RESET ROLE");assert.equal((await q("SELECT status FROM public.marketing_deliveries WHERE campaign_id=$1",[campaign])).rows[0].status,"failed");
+ await q("ROLLBACK");console.log("OK: compound audience, rank, price, draft, consent, isolation, immutable recipient snapshot and monthly cap");
+}finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
