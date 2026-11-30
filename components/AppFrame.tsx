@@ -48,7 +48,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   viewport?.addEventListener("resize",update);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",update);window.removeEventListener("pageshow",update);viewport?.removeEventListener("resize",update);body.classList.remove("kreyvi-wallet-home");body.style.removeProperty("--kreyvi-home-viewport");};
  },[walletHome]);
- const activePath=area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio/settings","/negocio/locations","/negocio/overview","/negocio/poster"].includes(pathname)?"/negocio":pathname;
+ const activePath=area==="customer"&&pathname==="/app/premios"?"/app":area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio/settings","/negocio/locations","/negocio/overview","/negocio/poster"].includes(pathname)?"/negocio":pathname;
  const [user,setUser]=useState<User|null>(null),[roles,setRoles]=useState<BusinessRole[]>([]),[admin,setAdmin]=useState(false);
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[version,setVersion]=useState(0),[cached,setCached]=useState(false),[staffCached,setStaffCached]=useState(false);
  useEffect(()=>{let live=true;
@@ -61,7 +61,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
    if(!configured()){if(live){setError("No podemos abrir tu cuenta ahora mismo. Inténtalo de nuevo.");setLoading(false)}return}
    try{
     const auth=await db().auth.getUser(); if(auth.error) throw auth.error;
-    if(!auth.data.user){clearOfflineAccount();setStaffCached(false);if(live){setCached(false);setUser(null);setLoading(true);router.replace("/acceder?next="+encodeURIComponent(pathname))}return}
+    if(!auth.data.user){clearOfflineAccount();setStaffCached(false);if(live){setCached(false);setUser(null);setLoading(true);router.replace("/acceder?next="+encodeURIComponent(pathname==="/app/premios"&&/^\?premio=[a-f0-9-]{36}$/i.test(window.location.search)?pathname+window.location.search:pathname))}return}
     if(saved&&saved.id!==auth.data.user.id){clearOfflineAccount();saved=null;if(live){setCached(false);setUser(null);setLoading(true);}}
     const roleCheck=await fetch("/api/local/admin/marketing-users?self=1",{cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{throw Error("No se pudo conectar con el servidor.")});
     if(roleCheck.status>=500)throw Error("No se pudo conectar con el servidor.");

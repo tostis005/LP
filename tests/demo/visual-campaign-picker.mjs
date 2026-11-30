@@ -2,7 +2,7 @@ import assert from "node:assert/strict";import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const picker=read("components/CampaignTypePicker.tsx"),owner=read("components/GrowthCampaigns.tsx"),editor=read("components/CampaignIncentiveEditor.tsx"),css=read("components/growth-campaigns.css");
 for(const k of ["coupon","multiplier","wheel","scratch","surprise","birthday","referral","challenge"])assert.match(picker,new RegExp(k+":"));
-assert.match(picker,/type="button".*aria-pressed=/);assert.match(picker,/kind==="wheel".*<svg/);assert.match(picker,/kind==="scratch".*<svg/);
+assert.match(picker,/type="button".*aria-pressed=/);assert.match(picker,/kind==="wheel".*kind==="scratch".*kind==="surprise".*<StampMilestoneIcon/);
 assert.match(owner,/<CampaignTypePicker/);assert.match(editor,/<CampaignTypePicker/);assert.match(editor,/<PrizeTypePicker/);
 assert.match(owner,/<ExperienceConfigurator/);assert.match(editor,/<CampaignPreview/);assert.match(read("components/StampMilestoneSettings.tsx"),/<ExperienceConfigurator/);assert.doesNotMatch(owner,/<select value=\{kind\}/);assert.doesNotMatch(editor,/<select value=\{value.kind\}/);
 assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);assert.match(css,/prefers-reduced-motion/);
@@ -31,3 +31,6 @@ assert.match(editor,/Probabilidad \(%\)/);
 assert.match(editor,/value=\{value.action_message\?\?defaultLinkMessage\(value.kind\)\}/);
 
 const offers=read("components/BusinessOffersPanel.tsx"),offerApi=read("app/api/local/offers/route.ts");assert.match(offers,/Crear campaña/);assert.match(offers,/send_existing/);assert.match(offerApi,/manager_growth_offer/);assert.match(stamps,/physicalKinds=\["coupon","wheel","scratch","surprise"\]/);assert.doesNotMatch(stamps,/<RewardCatalog/);assert.match(stamps,/stamp_repeat:repeat/);assert.match(workspace,/currency=\{currency\} communication/);
+
+const wallet=read("components/RewardsWallet.tsx"),home=read("app/app/page.tsx"),reminders=read("lib/server/reward-reminders.ts");
+assert.match(home,/<RewardsShortcut/);assert.match(wallet,/href="\/app\/premios"/);assert.match(wallet,/<GameDialog/);assert.match(wallet,/<ScanCodeDialog/);assert.match(wallet,/Canjeados y caducados/);assert.match(reminders,/reward_expiry_reminder_allowed/);assert.match(reminders,/reward_token:d.token/);

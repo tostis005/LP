@@ -27,7 +27,7 @@ assert.match(migration,/v_until<CURRENT_DATE/);
 assert.doesNotMatch(migration,/v_from>CURRENT_DATE/);
 assert.match(login,/setLoginTarget\(candidate\)/);
 assert.match(frame,/acceder\?next=/);
-assert.match(sender,/url:item.offer_id\?"\/app\/novedades\/"/);
+assert.match(sender,/item.offer_id\?"\/app\/novedades\/"/);assert.match(sender,/item.reward_token\?"\/app\/premios\?premio="/);
 
 const listeners={};
 const events=[];
