@@ -4,7 +4,7 @@ const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const owner=read("components/BusinessWorkspace.tsx"),frame=read("components/AppFrame.tsx"),data=read("components/BusinessAnalytics.tsx"),panels=read("components/OwnerDataPanels.tsx"),sql=read("db/migrations/440_owner_data_panel.sql"),api=read("lib/server/data-api.ts");
 const home=owner.slice(owner.indexOf('{inBusinessHome&&'),owner.indexOf('{informationTab&&<div'));
 assert.doesNotMatch(home,/negocio\/customers/);
-assert.match(home,/negocio\/settings/);assert.doesNotMatch(home,/negocio\/locations/);assert.match(owner,/href="#ubicacion"/);
+assert.match(home,/negocio\/settings/);assert.doesNotMatch(home,/negocio\/locations/);assert.match(owner,/id:"ubicacion"/);
 assert.match(frame,/label:"Datos",icon:<BarChart3/);
 for(const tab of ["reports","transactions","customers"])assert.ok(owner.includes('workspaceHref("/negocio/'+tab+'")'));
 assert.match(data,/RewardDonut/);assert.match(data,/strokeDasharray/);
