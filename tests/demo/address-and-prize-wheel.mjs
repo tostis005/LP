@@ -30,7 +30,9 @@ const card=read("components/LoyaltyCard.tsx"),owner=read("components/BusinessWor
 assert.doesNotMatch(card,/Así funciona su programa|join-reward-large/);
 assert.ok(card.indexOf("<CustomerBusinessInfo key=")<card.indexOf("Historial de movimientos"));
 assert.ok(card.indexOf("Gestionar notificaciones de esta tarjeta")>card.indexOf("customer-card-visibility"));
-const section=card.slice(card.indexOf("integrated-address-card"));assert.ok(section.indexOf("join-mini-map")>=0&&section.indexOf("join-mini-map")<section.indexOf('className="join-address"'));assert.match(pub,/<CustomerBusinessInfo[^>]*publicLocations=/);
+assert.match(pub,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\} publicLocations=\{locations\}/);
+const section=card.slice(card.indexOf("integrated-address-card"));
+assert.ok(section.indexOf("join-mini-map")>=0&&section.indexOf('className="join-address"')>=0&&section.indexOf("join-mini-map")<section.indexOf('className="join-address"'));
 assert.match(owner,/<AddressPicker mapFirst/);assert.match(picker,/\{mapFirst&&mapPanel\}/);
 assert.match(editor,/value=\{o.chance\|\|""\}/);assert.match(editor,/<GamePrizeFields/);assert.match(growth,/<ExperienceConfigurator/);assert.match(read("components/StampMilestoneSettings.tsx"),/<ExperienceConfigurator/);
 const game=read("components/GameExperience.tsx");assert.match(game,/await reveal\(result\)/);assert.match(game,/duration:5200,easing:"cubic-bezier/);assert.match(game,/wheelResultSegment\(landing,result\)/);assert.match(game,/key=\{i\} className="prize-wheel-number"/);assert.doesNotMatch(game,/Condiciones y probabilidades|sectores son ilustrativos|probabilidades reales|% inicial|Premios sujetos a disponibilidad/);assert.match(game,/s.index<0\?"—":s.index\+1\}\. \{s.label\}/);
