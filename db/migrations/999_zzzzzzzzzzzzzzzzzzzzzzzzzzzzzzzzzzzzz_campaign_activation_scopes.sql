@@ -47,9 +47,14 @@ BEGIN
  WHERE r.business_id=NEW.business_id AND r.active
  AND (o.id IS NOT NULL OR (c.id IS NOT NULL AND coalesce(nullif(current_setting('kreyvi.stamp_capture_at',true),'')::timestamptz,now())>=r.created_at))
  AND (NOT r.communication OR EXISTS(SELECT 1 FROM public.marketing_consents mc WHERE mc.business_id=NEW.business_id AND mc.customer_id=NEW.customer_id AND (mc.opted_in OR mc.push_opted_in OR mc.whatsapp_opted_in)))
- AND (coalesce(c.stamp_repeat,'cycle')='cycle' OR (k=CASE WHEN OLD.balance<r.position THEN 0 ELSE ((OLD.balance-r.position)/r.cycle_size)+1 END AND NOT EXISTS(SELECT 1 FROM public.stamp_milestone_grants prev JOIN public.stamp_milestone_rules pr ON pr.id=prev.rule_id WHERE pr.game_campaign_id=c.id AND pr.position=r.position AND prev.membership_id=NEW.id)))
+ AND (coalesce(c.stamp_repeat,'cycle')='cycle' OR (k=CASE WHEN OLD.balance<r.position THEN 0 ELSE ((OLD.balance-r.position)/r.cycle_size)+1 END AND NOT EXISTS(SELECT 1 FROM public.stamp_milestone_grants prev JOIN public.stamp_milestone_rules pr ON pr.id=prev.rule_id WHERE pr.game_campaign_id=c.id AND (r.communication OR pr.position=r.position) AND prev.membership_id=NEW.id)))
  AND r.position+k*r.cycle_size>OLD.balance AND r.position+k*r.cycle_size<=NEW.balance
- ON CONFLICT DO NOTHING RETURNING rule_id)
+ ON CONFLICT DO NOTHING RETURNING rule_id,membership_id,threshold_total,issued_at,label), guaranteed AS (
+ INSERT INTO public.growth_entries(campaign_id,membership_id,threshold_total,won,prize_label,bonus_kind,bonus_units,expires_at)
+ SELECT c.id,i.membership_id,i.threshold_total,true,i.label,'coupon',0,i.issued_at+make_interval(days=>c.validity_days)
+ FROM issued i JOIN public.stamp_milestone_rules r ON r.id=i.rule_id JOIN public.growth_campaigns c ON c.id=r.game_campaign_id
+ WHERE c.kind='coupon' AND c.bonus_kind='coupon'
+ ON CONFLICT DO NOTHING RETURNING token)
  INSERT INTO public.offer_receipts(offer_id,customer_id)
  SELECT DISTINCT c.communication_offer_id,NEW.customer_id FROM issued i JOIN public.stamp_milestone_rules r ON r.id=i.rule_id JOIN public.growth_campaigns c ON c.id=r.game_campaign_id WHERE r.communication AND c.communication_offer_id IS NOT NULL
  ON CONFLICT(offer_id,customer_id) DO UPDATE SET received_at=now(),seen_at=NULL;

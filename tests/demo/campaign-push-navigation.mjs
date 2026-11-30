@@ -11,8 +11,8 @@ const login=read("app/acceder/page.tsx");
 const frame=read("components/AppFrame.tsx");
 const migration=read("db/migrations/320_offer_start_is_validity_not_send_time.sql");
 
-assert.match(form,/<option value="notice">Enviar aviso<\/option>/);
-assert.match(form,/<option value="offer">Crear oferta<\/option>/);
+assert.match(form,/\["notice","Aviso o novedad"\]/);
+assert.match(form,/\["offer","Oferta o promoción"\]/);
 assert.doesNotMatch(form,/<option value="news">/);
 assert.doesNotMatch(form,/Guardar borrador/);
 assert.doesNotMatch(form,/Quedará pendiente de facturar/);
