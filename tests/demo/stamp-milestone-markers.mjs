@@ -7,7 +7,7 @@ assert.equal(milestoneAt(rules,2,6).label,"Galleta");
 assert.equal(milestoneAt(rules,1,6),undefined);
 assert.equal(milestoneAt(rules,6,6),undefined);
 assert.deepEqual(availableMilestonePositions(6,[{position:2,active:true},{position:4,active:false}]),[1,3,4,5]);
-assert.match(read("components/StampMarks.tsx"),/earnedStamp&&\(imageUrl/);
+assert.match(read("components/StampMarks.tsx"),/earnedStamp&&!milestone&&\(imageUrl/);
 assert.match(read("components/StampMarks.tsx"),/stamp-milestone-mark/);
 assert.match(read("components/CustomerCardDeck.tsx"),/p.reward_cost<=30&&details\(card\).rules.length>0/);
 assert.match(read("components/BusinessWorkspace.tsx"),/milestones=\{previewMilestones\}/);
@@ -21,3 +21,5 @@ const groupRows=new Map([["later",[{position:7,active:true}]],["edited",[{positi
 assert.deepEqual(experiencePositions(groupRows.get("edited")),[3,5]);assert.deepEqual(orderedExperienceGroups(groupRows).map(([key])=>key),["first","edited","retired","later"]);
 const settings=read("components/StampMilestoneSettings.tsx");assert.match(settings,/orderedExperienceGroups\(groups\)/);assert.match(settings,/className="stamp-position-grid"/);assert.match(settings,/aria-pressed=\{checked\}/);assert.doesNotMatch(settings,/type="checkbox"/);
 assert.match(read("components/growth-campaigns.css"),/\.stamp-position-grid\{display:grid/);
+
+const monochrome=read("components/StampMilestoneIcon.tsx");assert.match(monochrome,/stroke="currentColor"/);assert.doesNotMatch(monochrome,/#(?:[0-9a-f]{3}|[0-9a-f]{6})\b/i);assert.match(read("components/StampMarks.tsx"),/<StampMilestoneIcon/);assert.doesNotMatch(read("components/StampMarks.tsx"),/<CampaignArt/);

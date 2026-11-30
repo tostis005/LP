@@ -55,3 +55,5 @@
 .stamp-position-help{font-size:11px;line-height:1.5;color:var(--color-text-2,#6c5660)}
 @media(max-width:560px){.stamp-position-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.stamp-position-picker{padding:10px}.stamp-position-tile{min-height:44px}}
 @media(max-width:380px){.stamp-position-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.experience-link-invite{display:grid;gap:9px}.experience-link-invite p{margin:0;font-size:14px;line-height:1.5}.experience-link-invite>div{display:flex;gap:8px;flex-wrap:wrap}.experience-link-invite>div .button{flex:1 1 auto}.campaign-form-section textarea{width:100%;min-width:0;resize:vertical}

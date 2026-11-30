@@ -1,6 +1,5 @@
 "use client";
-import {Gift} from "lucide-react";
-import {CampaignArt} from "./CampaignTypePicker";
+import {StampMilestoneIcon} from "./StampMilestoneIcon";
 import {milestoneAt,type MilestoneRule} from "@/lib/milestones";
 import "./stamp-milestones.css";
 import type {CSSProperties,ReactNode} from "react";
@@ -23,12 +22,12 @@ export function StampGrid({total,earned,kind=DEFAULT_STAMP,imageUrl,color,classN
  const rewardSlots=Array.from({length:count},(_,i)=>milestoneAt(milestones,i+1,count));
  const rewardPositions=rewardSlots.flatMap((m,i)=>m?[i+1]:[]);
  const progress=locale==="en"?Math.min(filled,count)+" of "+count+" stamps":Math.min(filled,count)+" de "+count+" sellos";
- return <div className={"stamp-grid "+className+(count>=21?" is-very-dense":count>12?" is-dense":"")} role="img" aria-label={progress+(rewardPositions.length?(locale==="en"?". Extra rewards at stamps ":". Premios intermedios en los sellos ")+rewardPositions.join(", "):"")} style={{"--stamp-columns":String(cols)} as CSSProperties}>
+ return <div className={"stamp-grid "+className+(count>=21?" is-very-dense":count>12?" is-dense":"")} role="img" aria-label={progress+(rewardPositions.length?(locale==="en"?". Experiences at stamps ":". Experiencias en los sellos ")+rewardPositions.join(", "):"")} style={{"--stamp-columns":String(cols)} as CSSProperties}>
   {Array.from({length:count},(_,i)=>{
    const milestone=rewardSlots[i],earnedStamp=i<filled,fresh=from!==undefined&&newStampIndex(i,from,filled);
-   return <div className={"stamp-slot"+(earnedStamp?" is-filled":"")+(milestone?" has-milestone":"")+(fresh?" is-newly-earned":"")} key={i} title={milestone?(locale==="en"?"Stamp ":"Sello ")+(i+1)+" · "+milestone.label:undefined} style={{...(earnedStamp&&color?{color}:{}),...(fresh?{"--stamp-arrival-delay":Math.min(7,Math.max(0,i-Math.floor(from??0)))*85+"ms"}:{})} as CSSProperties}>
-    {earnedStamp&&(imageUrl?<img src={stampImageUrl(imageUrl,96)} alt="" loading="lazy" decoding="async" draggable={false}/>:<StampMark kind={kind} size={24}/>)}
-    {milestone&&<span className={"stamp-milestone-mark"+(earnedStamp?" is-earned":"")} aria-hidden="true">{milestone.kind==="wheel"||milestone.kind==="scratch"||milestone.kind==="surprise"?<CampaignArt kind={milestone.kind}/>:<Gift size={21} strokeWidth={1.8}/> }</span>}
+   return <div className={"stamp-slot"+(earnedStamp?" is-filled":"")+(milestone?" has-milestone":"")+(fresh?" is-newly-earned":"")} key={i} title={milestone?(locale==="en"?"Stamp ":"Sello ")+(i+1)+" · "+milestone.label:undefined} style={{...((earnedStamp||milestone)&&color?{color}:{}),...(fresh?{"--stamp-arrival-delay":Math.min(7,Math.max(0,i-Math.floor(from??0)))*85+"ms"}:{})} as CSSProperties}>
+    {earnedStamp&&!milestone&&(imageUrl?<img src={stampImageUrl(imageUrl,96)} alt="" loading="lazy" decoding="async" draggable={false}/>:<StampMark kind={kind} size={24}/>)}
+    {milestone&&<span className={"stamp-milestone-mark"+(earnedStamp?" is-earned":"")} aria-hidden="true"><StampMilestoneIcon kind={milestone.kind}/></span>}
    </div>;
   })}
  </div>;

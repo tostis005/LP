@@ -51,5 +51,18 @@ try{
  await q("SELECT public.manager_disable_stamp_game($1)",[campaign]);
  await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,4,NULL)",[m.card_token]);await q("SELECT public.staff_redeem_card_choice($1,NULL,$2)",[m.card_token,reward]);await q("SELECT public.staff_award_card($1,0,2,NULL)",[m.card_token]);
  await actor(ids.customer);assert.equal((await list()).length,0);
+ // A review invitation unlocks only after a new stamp, never issues a reward and disappears after a response.
+ await actor(ids.owner);
+ const review=(await q(add,[ids.business,"[3]",JSON.stringify({kind:"review",title:"Opinión sincera",action_url:"https://g.page/r/example/review"})])).rows[0].id;
+ await deny(add,[ids.business,"[4]",JSON.stringify({kind:"follow",title:"Enlace incorrecto",action_url:"javascript:alert(1)"})]);
+ await actor(ids.customer);const all=async()=> (await q("SELECT public.growth_customer($1,'list',NULL) AS v",[m.id])).rows[0].v;
+ assert.ok(!(await all()).some(x=>x.id===review));
+ await deny(claim,[m.id,review]);
+ await actor(ids.staff);await q("SELECT public.staff_award_card($1,0,1,NULL)",[m.card_token]);
+ await actor(ids.customer);const invite=(await all()).find(x=>x.id===review);assert.equal(invite.kind,"review");assert.equal(invite.milestone_position,3);assert.equal(invite.entry,null);
+ await deny(claim,[m.id,review]);await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,review]);await q("SELECT public.growth_customer($1,'link_open',$2)",[m.id,review]);assert.ok(!(await all()).some(x=>x.id===review));
+ await actor(ids.owner);const linkStats=(await q("SELECT * FROM public.manager_stamp_milestones($1)",[ids.business])).rows.find(x=>x.game_campaign_id===review).stats;
+ assert.equal(linkStats.clicks,1);assert.equal(linkStats.wins,0);
+ await q("RESET ROLE");assert.equal((await q("SELECT count(*)::int AS n FROM public.growth_entries WHERE campaign_id=$1",[review])).rows[0].n,0);
  await q("ROLLBACK");console.log("OK stamp games: threshold, authorization, cycles, shared inventory, common coupon and reports.");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

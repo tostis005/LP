@@ -16,3 +16,5 @@ assert.match(picker,/referral:\{label:"Referidos"/);assert.match(picker,/automat
 console.log("Automatic campaigns directly discoverable");
 
 const management=read("components/ExperienceManagement.tsx"),stamps=read("components/StampMilestoneSettings.tsx");assert.match(management,/Resultados acumulados/);assert.match(management,/experience-summary-metrics/);assert.match(management,/Eliminar/);assert.match(stamps,/manager_edit_experience/);assert.match(owner,/action:editing\?"edit":"create"/);assert.match(stamps,/<ExperienceDialog/);assert.match(owner,/<ExperienceDialog/);assert.match(css,/\.experience-summary\{display:grid/);
+
+assert.match(picker,/review:\{label:"Solicitar reseña"/);assert.match(picker,/follow:\{label:"Seguir en redes"/);assert.match(editor,/action_url/);assert.match(owner,/link_open/);assert.match(owner,/link_dismiss/);assert.match(stamps,/action_url:url/);
