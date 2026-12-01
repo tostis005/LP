@@ -19,8 +19,13 @@ async function admin(request:Request){
 }
 // Exact barrio, explicit source review, active status, no prior contact.
 async function candidates(c:PoolClient,id:string|null=null):Promise<Candidate[]>{
- const q="SELECT p.id,p.name,lower(btrim(p.public_email)) AS email,p.category,p.public_email_source AS source_url,p.instagram FROM public.crm_prospects p WHERE p.country_code='VE' AND lower(btrim(p.municipality))='chacao' AND lower(btrim(p.neighborhood))='los palos grandes' AND p.category IN ('Restaurantes y cafeterías','Heladerías') AND p.closed_at IS NULL AND p.status IN ('qualified','pending_review') AND p.contact_review='source_found' AND p.public_email_checked_at IS NOT NULL AND p.public_email_source ~ '^https?://' AND p.public_email IS NOT NULL AND lower(btrim(p.public_email)) ~ '^[^[:space:]@,;<>]+@[a-z0-9.-]+[.][a-z]{2,}$' AND NOT public.crm_email_blocked_for_first_contact(p.public_email) AND (nullif(btrim(p.email),'') IS NULL OR NOT public.crm_email_blocked_for_first_contact(p.email)) AND ($1::uuid IS NULL OR p.id=$1::uuid) ORDER BY lower(p.name),p.id LIMIT 200";
+ const q="SELECT p.id,p.name,lower(btrim(p.public_email)) AS email,p.category,p.public_email_source AS source_url,p.instagram FROM public.crm_prospects p WHERE p.country_code='VE' AND lower(regexp_replace(btrim(p.municipality),'[[:space:]]+',' ','g')) IN ('chacao','municipio chacao') AND lower(regexp_replace(btrim(p.neighborhood),'[[:space:]]+',' ','g')) IN ('los palos grandes','urbanización los palos grandes','urbanizacion los palos grandes','urb. los palos grandes') AND lower(btrim(p.category)) IN ('restaurantes y cafeterías','restaurantes y cafeterias','heladerías','heladerias','restaurante','restaurantes','cafetería','cafeteria','cafeterías','cafeterias','heladería','heladeria') AND p.closed_at IS NULL AND p.status IN ('qualified','pending_review') AND p.contact_review='source_found' AND p.public_email_checked_at IS NOT NULL AND p.public_email_source ~ '^https?://' AND p.public_email IS NOT NULL AND lower(btrim(p.public_email)) ~ '^[^[:space:]@,;<>]+@[a-z0-9.-]+[.][a-z]{2,}$' AND NOT public.crm_email_blocked_for_first_contact(p.public_email) AND (nullif(btrim(p.email),'') IS NULL OR NOT public.crm_email_blocked_for_first_contact(p.email)) AND ($1::uuid IS NULL OR p.id=$1::uuid) ORDER BY lower(p.name),p.id LIMIT 200";
  return (await c.query<Candidate>(q,[id])).rows;
+}
+async function audienceDiagnostics(c:PoolClient){
+ const sql="WITH geo AS (SELECT p.* FROM public.crm_prospects p WHERE p.country_code='VE' AND lower(regexp_replace(btrim(p.municipality),'[[:space:]]+',' ','g')) IN ('chacao','municipio chacao') AND lower(regexp_replace(btrim(p.neighborhood),'[[:space:]]+',' ','g')) IN ('los palos grandes','urbanización los palos grandes','urbanizacion los palos grandes','urb. los palos grandes')), sector AS (SELECT p.* FROM geo p WHERE lower(btrim(p.category)) IN ('restaurantes y cafeterías','restaurantes y cafeterias','heladerías','heladerias','restaurante','restaurantes','cafetería','cafeteria','cafeterías','cafeterias','heladería','heladeria')), active AS (SELECT p.* FROM sector p WHERE p.closed_at IS NULL AND p.status IN ('qualified','pending_review')), address AS (SELECT * FROM active WHERE nullif(btrim(public_email),'') IS NOT NULL OR nullif(btrim(email),'') IS NOT NULL), reviewed AS (SELECT p.* FROM address p WHERE p.contact_review='source_found' AND p.public_email_checked_at IS NOT NULL AND p.public_email_source ~ '^https?://' AND p.public_email IS NOT NULL AND lower(btrim(p.public_email)) ~ '^[^[:space:]@,;<>]+@[a-z0-9.-]+[.][a-z]{2,}$') SELECT (SELECT count(*)::int FROM geo) AS geo,(SELECT count(*)::int FROM sector) AS sector,(SELECT count(*)::int FROM active) AS active,(SELECT count(*)::int FROM address) AS address,(SELECT count(*)::int FROM reviewed) AS reviewed";
+ const d=(await c.query(sql)).rows[0],rows=await candidates(c);
+ return [d.geo,d.sector,d.active,d.address,d.reviewed,rows.length,new Set(rows.map(p=>p.email)).size].map(Number);
 }
 async function config(c:PoolClient){return (await c.query("SELECT authorized_by,fiscal_address,approved,enabled AND approved_at>now()-interval '48 hours' AS enabled FROM public.crm_caracas_campaign WHERE id=true")).rows[0];}
 async function remaining(c:PoolClient){
@@ -89,7 +94,7 @@ async function authorizeRemote(actor:Actor,count:number,orderId:string){
  if(!plan)return json({state:"not_ready",queued:0,reason:"CRM_REJECTED_403"});
  if(plan.already)return json({state:"enabled",queued:0,eligible:plan.eligible});
  // Never silently choose a different subset or a larger audience than requested.
- if(plan.rows.length!==count||new Set(plan.rows.map(p=>p.email)).size!==count)return json({state:"not_ready",queued:0,eligible:plan.eligible,reason:"AUDIENCE_MISMATCH"});
+ if(plan.rows.length!==count||new Set(plan.rows.map(p=>p.email)).size!==count)return json({state:"not_ready",queued:0,eligible:plan.eligible,reason:"AUDIENCE_MISMATCH",audience:await asActor(actor,audienceDiagnostics),validator:process.env.SENDCOREX_VALIDATION_API_KEY?"configured":"missing"});
  if(!process.env.SENDCOREX_VALIDATION_API_KEY)return json({state:"not_ready",queued:0,eligible:plan.eligible,reason:"VALIDATOR_UNCONFIGURED"});
  try{const identity=await callMailbox(actor,{command:"whoami"});if(String(identity?.mailbox?.email||"").toLowerCase()!==plan.sender)return json({state:"not_ready",queued:0,reason:"CRM_REJECTED_409"});}catch(e){return json({state:"not_ready",queued:0,reason:mailboxFailureCode(e)});}
  const inserted=await asActor(actor,async c=>(await c.query("INSERT INTO public.crm_github_orders(order_id,requested_count) VALUES($1,$2) ON CONFLICT DO NOTHING",[orderId,count])).rowCount);
@@ -124,10 +129,26 @@ async function githubCommand(request:Request,raw:string){
  if(!timingSafeEqual(expected,Buffer.from(sig,"hex")))return json({state:"unauthorized",queued:0});
  const v=JSON.parse(raw);
  if(!v||!["preview","send","authorize"].includes(v.command)||typeof v.orderId!=="string"||!/^[0-9]{1,20}$/.test(v.orderId)||Object.keys(v).length!==(v.command==="preview"?2:3)||v.command==="send"&&(!Number.isInteger(v.count)||v.count<1||v.count>5)||v.command==="authorize"&&(!Number.isInteger(v.count)||v.count<1||v.count>19))return json({state:"invalid",queued:0});
- const user=(await authPool.query("SELECT id,email,raw_user_meta_data FROM auth.users WHERE id=CASE WHEN $1::text='authorize' THEN public.crm_github_actor() ELSE public.crm_caracas_campaign_actor() END AND email_confirmed_at IS NOT NULL",[v.command])).rows[0];
+ const user=(await authPool.query("SELECT id,email,raw_user_meta_data FROM auth.users WHERE id=CASE WHEN $1::text='authorize' THEN public.crm_github_actor() WHEN $1::text='preview' THEN COALESCE(public.crm_caracas_campaign_actor(),public.crm_github_actor()) ELSE public.crm_caracas_campaign_actor() END AND email_confirmed_at IS NOT NULL",[v.command])).rows[0];
  if(!user)return json({state:"disabled",queued:0,eligible:0});
  const actor:Actor={id:user.id,email:user.email,user_metadata:user.raw_user_meta_data||{}};
  if(v.command==="authorize")return authorizeRemote(actor,v.count,v.orderId);
+ if(v.command==="preview"){
+  const diagnostic=await asActor(actor,async c=>{
+   if(!(await c.query("SELECT public.is_platform_admin() AS allowed")).rows[0]?.allowed)return null;
+   const shared=(await c.query("SELECT enabled,authorized_by FROM public.crm_github_channel WHERE id=true")).rows[0],cfg=await config(c),mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
+   const enabled=cfg?.enabled===true&&cfg.authorized_by===actor.id;
+   if(!enabled&&(!shared?.enabled||shared.authorized_by!==actor.id))return null;
+   const audience=await audienceDiagnostics(c),validator=process.env.SENDCOREX_VALIDATION_API_KEY?"configured":"missing";
+   const rows=await candidates(c),eligible=enabled?Math.min((await remaining(c)),rows.filter(p=>cfg.approved.some((a:Pair)=>a.id===p.id&&a.email===p.email)).length):audience[6];
+   return {state:enabled?"enabled":"disabled",queued:0,eligible,audience,validator,sender:senderAllowed(mailbox?.email)?String(mailbox.email).toLowerCase():""};
+  });
+  if(!diagnostic)return json({state:"disabled",queued:0});
+  const {sender,...result}=diagnostic;
+  if(!sender)return json({...result,state:"not_ready",reason:"CRM_REJECTED_409"});
+  try{const identity=await callMailbox(actor,{command:"whoami"});if(String(identity?.mailbox?.email||"").toLowerCase()!==sender)return json({...result,state:"not_ready",reason:"CRM_REJECTED_409"});}catch(e){return json({...result,state:"not_ready",reason:mailboxFailureCode(e)});}
+  return json(result);
+ }
  const plan=await asActor(actor,async c=>{
   if(!(await c.query("SELECT public.is_platform_admin() AS allowed")).rows[0]?.allowed)return null;
   const cfg=await config(c),mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
@@ -137,7 +158,6 @@ async function githubCommand(request:Request,raw:string){
  });
  if(!plan)return json({state:"not_ready",queued:0});
  try{const identity=await callMailbox(actor,{command:"whoami"});if(String(identity?.mailbox?.email||"").toLowerCase()!==plan.sender)return json({state:"not_ready",queued:0,reason:"CRM_REJECTED_409"});}catch(e){return json({state:"not_ready",queued:0,reason:mailboxFailureCode(e)});}
- if(v.command==="preview")return json({state:"enabled",queued:0,eligible:plan.rows.length});
  const inserted=await asActor(actor,async c=>(await c.query("INSERT INTO public.crm_github_orders(order_id,requested_count) VALUES($1,$2) ON CONFLICT DO NOTHING",[v.orderId,v.count])).rowCount);
  if(!inserted)return json({state:"already_processed",queued:0});
  let queued=0,state="completed",reason="NONE";
