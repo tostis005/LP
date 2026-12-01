@@ -200,7 +200,7 @@ assert.match(deckCss,/container-type:size/);
 assert.match(deckCss,/100cqh - 8px/);
 assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);
 
-assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\}\/>\s*<\/section>\s*<BusinessMenu/);
+assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\}\/>\s*<\/div><\/details>\s*<BusinessMenu/,"Opening hours stay inside the location accordion, before the menu");
 const publicProfile=read("app/unirse/[slug]/page.tsx");
 assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\} publicLocations=\{locations\}/);
 assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerRewardsSection")&&publicProfile.indexOf("<CustomerRewardsSection")<publicProfile.indexOf("<CustomerBusinessInfo"));
@@ -224,7 +224,7 @@ assert.match(publicProfile,/className="customer-card-detail-body"/);
 assert.match(cardMenu,/className="customer-card-detail-body"/);
 console.log("OK: compact 44px accordion headers, 30px icons, no duplicate address/hour separators, shared customer/public spacing.");
 
-// Earned rewards on the card show only an expandable QR and its actual expiration.
+// Earned rewards have a visible label, an expandable QR and their actual expiration.
 const prizeQr=read("components/ScanCodeDialog.tsx"),growthCustomer=read("components/GrowthCampaigns.tsx"),loyalty=read("components/LoyaltyCard.tsx");
 assert.match(growthCustomer,/displayed\.map\(c=>embedded&&c\.entry\?<PrizeQr/);
 assert.match(growthCustomer,/expiresAt=\{c\.entry\.expires_at\}/);
