@@ -233,3 +233,9 @@ assert.match(prizeQr,/Vence el \{expiry\.toLocaleDateString/);
 assert.match(loyalty,/<PrizeQr key=\{g\.id\} value=\{"kreyvi:milestone:"\+g\.id\}/);
 assert.match(loyalty,/<PrizeQr value=\{rewardQrUrl\} title=\{voucher\.reward_label\}/);
 assert.match(css,/\.customer-card-promotions \.customer-prize-qr\{/);
+
+// Public card keeps the shared mobile body and uses two real content columns on desktop.
+assert.match(publicProfile,/className="public-card-primary"/);
+assert.match(publicProfile,/className="public-card-secondary"/);
+assert.match(compactProfile,/\.public-customer-profile \.public-card-primary,\.public-customer-profile \.public-card-secondary\{display:contents\}/);
+assert.match(compactProfile,/@media\(min-width:850px\)\{[\s\S]*?\.public-customer-profile \.customer-card-detail-body\{display:grid;grid-template-columns:minmax\(0, \.9fr\) minmax\(0,1\.1fr\)/);

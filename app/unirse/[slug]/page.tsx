@@ -86,7 +86,7 @@ export default function JoinPage(){
   {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:!offer||!business||!program?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
    <main className="public-customer-detail customer-card-detail-panel">
     <header className="customer-card-detail-header"><h1>Tu tarjeta</h1></header>
-    <div className="customer-card-detail-body public-detail-columns">
+    <div className="customer-card-detail-body">
      <div className="public-card-primary">
     <div className="loyally-modal-card-preview merchant-card-detail">
      <MerchantCard business={business} program={program} milestones={milestones} balance={isBusinessAccount?0:existingBalance}/>

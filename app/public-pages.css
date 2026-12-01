@@ -248,7 +248,7 @@
  .public-customer-profile .public-customer-detail{width:min(100%,1100px);margin:26px auto 56px}
  .public-customer-profile .customer-card-detail-header{margin-bottom:18px}
  .public-customer-profile .customer-card-detail-header h1{font-size:22px}
- .public-customer-profile .public-detail-columns{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+ .public-customer-profile .customer-card-detail-body{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:24px;align-items:start}
  .public-customer-profile .public-card-primary,.public-customer-profile .public-card-secondary{display:flex;flex-direction:column;gap:12px;min-width:0}
  .public-customer-profile .public-card-primary>.merchant-card-detail{max-width:none;margin:0}
  .public-customer-profile .public-card-secondary .join-side-card{padding:16px}
