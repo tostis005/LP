@@ -130,3 +130,6 @@ assert.match(directory,/matches:matchesBusiness/);
 assert.match(directory,/hasPrograms=loyaltySubscriptions\(u\).length>0/);
 assert.match(directory,/staffBusinessNames\(u\)/);
 assert.match(directory,/staffBusinesses\(u\).map/);
+
+assert.match(directory,/<KreyviSwitch checked=\{active\} onChange=\{e=>setActive\(e.target.checked\)\}/);
+assert.match(read("app/workspace.css"),/\.marketing-user-editor \.marketing-active-control input\.kreyvi-switch\{flex:0 0 44px;min-width:44px\}/);
