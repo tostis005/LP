@@ -9,6 +9,9 @@ on:
       - 'components/AppBottomNav.tsx'
       - 'components/CustomerCardDeck.tsx'
       - 'components/DirectoryMap.tsx'
+      - 'components/LoyaltyCard.tsx'
+      - 'components/BusinessMenu.tsx'
+      - 'components/ScanCodeDialog.tsx'
       - 'tests/browser/customer-responsive.mjs'
       - '.github/workflows/customer-responsive.yml'
   workflow_dispatch:
@@ -16,7 +19,7 @@ permissions:
   contents: read
 jobs:
   chromium:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
