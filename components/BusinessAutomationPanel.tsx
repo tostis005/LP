@@ -39,6 +39,7 @@ function conditionLabel(rule:Pick<Rule,"trigger_kind"|"target_visits"|"target_st
 export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:{businessId:string;programType:string;currency?:string}){
  const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [rules,setRules]=useState<Rule[]>([]),[mode,setMode]=useState<Mode>(null),[editing,setEditing]=useState<Rule|null>(null);
+ const [uploadingMessage,setUploadingMessage]=useState(false);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [name,setName]=useState(""),[trigger,setTrigger]=useState<Trigger| "">("");
  const [delay,setDelay]=useState("0"),[threshold,setThreshold]=useState(""),[windowDays,setWindowDays]=useState("");
@@ -66,7 +67,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
   setPreview(rule.preview);setDetails(rule.details);setSavedImage(rule.image_url||null);
  }
  async function save(e:React.FormEvent){
-  e.preventDefault();setError("");setNotice("");
+  e.preventDefault();if(uploadingMessage)return;setError("");setNotice("");
   if(mode==="new"&&!trigger){setError("Selecciona primero qué debe activar la campaña.");return}
   if(details.trim().length<3){setError("Escribe el contenido completo del mensaje.");return}
   setBusy(true);
@@ -166,7 +167,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       <label>Nombre interno de la campaña<input required minLength={3} maxLength={70} value={name} onChange={e=>setName(e.target.value)} placeholder="Nombre visible para tu equipo"/></label>
       <label>Título para el cliente<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Título del aviso"/></label>
       <label>Resumen<input required minLength={3} maxLength={120} value={preview} onChange={e=>setPreview(e.target.value)} placeholder="Resumen breve"/></label>
-      <div className="form-stack"><strong>Mensaje completo</strong><RichMessageEditor channel="campaign" maxLength={6000} disabled={busy} value={details} onChange={setDetails} placeholder="Escribe el contenido de la campaña"/></div>
+      <div className="form-stack"><strong>Mensaje completo</strong><RichMessageEditor businessId={businessId} onUploadState={setUploadingMessage} channel="campaign" maxLength={6000} disabled={busy} value={details} onChange={setDetails} placeholder="Escribe el contenido de la campaña"/></div>
       {savedImage&&<div className="kreyv-existing-image"><img src={savedImage} alt="Imagen de la campaña"/><button disabled={busy} type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);setPhoto(null)}}>Quitar imagen</button></div>}
       <label>Imagen de la campaña (opcional)<input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label>
       {mode==="new"&&<CampaignIncentiveEditor programType={programType} value={incentive} onChange={v=>{setIncentive(v);if(v)setInstruction("")}} disabled={busy}/>}
@@ -180,7 +181,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
    </div>
    <div className="automation-builder-bottom">
     <p><Gift size={16}/> Canal: Avisos de KREYVI · No modifica el saldo.</p>
-    <button className="button button-dark" disabled={busy||mode==="new"&&!trigger}><Save size={17}/>{busy?"Guardando...":mode==="edit"?"Guardar mensaje":"Crear y activar campaña"}</button>
+    <button className="button button-dark" disabled={busy||uploadingMessage||mode==="new"&&!trigger}><Save size={17}/>{busy?"Guardando...":mode==="edit"?"Guardar mensaje":"Crear y activar campaña"}</button>
    </div>
   </form>}
   {!mode&&<section className="automation-list" aria-label="Campañas automáticas configuradas">

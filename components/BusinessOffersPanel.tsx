@@ -60,6 +60,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const locked=!!detail&&(Number(detail.charged_channels||0)>0||(!legacyLink&&(Number(detail.delivered||0)>0||!!detail.incentive?.has_history))||detail.campaigns.some(c=>c.status!=="draft"));
  const pending=!!detail?.campaigns.some(isPending);
  const audienceKey=JSON.stringify(audience),quoteCurrent=pricingKey===audienceKey&&!priceLoading&&!priceError;
+ const [uploadingMessage,setUploadingMessage]=useState(false);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [savedImage,setSavedImage]=useState<string|null>(null),[detailLoading,setDetailLoading]=useState(false);
  const imageRef=useRef<HTMLInputElement>(null);
@@ -191,7 +192,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  }
  async function create(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
-  if(busy||locked||detailLoading)return;
+  if(busy||locked||detailLoading||uploadingMessage)return;
   const saveOnly=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="save";
   if(!selected.length){setError("Selecciona al menos un canal.");return;}
   if(!saveOnly&&(!pricing||!quoteCurrent)){setError("Actualiza la audiencia antes de enviar.");return;}
@@ -261,7 +262,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     <textarea required minLength={3} maxLength={120} rows={2} value={preview} onChange={e=>setPreview(e.target.value)}
      placeholder="Ven con un amigo y disfruta de la promoción."/></label>
    <div className="form-stack"><strong>Contenido completo</strong>
-    <RichMessageEditor channel="campaign" maxLength={6000} disabled={busy||locked||detailLoading} value={details} onChange={setDetails} placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></div>
+    <RichMessageEditor businessId={businessId} onUploadState={setUploadingMessage} channel="campaign" maxLength={6000} disabled={busy||locked||detailLoading} value={details} onChange={setDetails} placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></div>
    {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
    {savedImage&&<div className="kreyv-existing-image"><img src={offerImageUrl(savedImage,480)} alt="Imagen de la campaña"/>{!locked&&<button type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);if(imageRef.current)imageRef.current.value=""}}>Quitar imagen</button>}</div>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
@@ -314,8 +315,8 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     {detail&&<button type="button" className="button button-outline campaign-delete-action" disabled={busy||detailLoading||pending} onClick={()=>void removeDraft(detail)}>{locked?"Eliminar campaña":"Eliminar borrador"}</button>}
     {locked&&!pending&&detail&&<button type="button" className="button button-outline" disabled={busy||detailLoading} onClick={()=>{setDetailId(null);setNotice("Copia editable. No se ha enviado ni guardado todavía.");setError("");setPriceLoading(false);}}>Duplicar para editar</button>}
     {pending&&detail&&<button type="button" className="button button-dark" disabled={busy} onClick={()=>void sendOffer(detail)}>Continuar envío</button>}
-    {!locked&&<><button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||detailLoading||!selected.length}>{detailId?"Guardar cambios":"Guardar para más adelante"}</button>
-    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||detailLoading||!quoteCurrent||overBudget||overMonthly||!pricing||
+    {!locked&&<><button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||uploadingMessage||detailLoading||!selected.length}>{detailId?"Guardar cambios":"Guardar para más adelante"}</button>
+    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||uploadingMessage||detailLoading||!quoteCurrent||overBudget||overMonthly||!pricing||
      !selected.length||selected.some(ch=>!readyPrice(pricing?.channels[ch]))||
      title.trim().length<3||preview.trim().length<3||details.trim().length<3}>
      {busy?"Enviando campaña…":"Confirmar y enviar"} <ArrowUpRight size={16}/>

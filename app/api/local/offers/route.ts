@@ -1,4 +1,4 @@
-import {imagePath} from "@/lib/server/campaign-image";
+import {imagePath,validateCampaignImages} from "@/lib/server/campaign-image";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {smtpReady} from "@/lib/server/auth";
 import {pushConfigured} from "@/lib/server/web-push";
@@ -112,6 +112,7 @@ export async function POST(request:Request){
    if(!dateValid(expiry)||expiry<new Date().toISOString().slice(0,10))
     throw new ApiError("La fecha de caducidad no es válida.");
   }
+  validateCampaignImages(details,new URL(request.url).origin,input.business_id!);
   const image=imagePath(input.image_url,new URL(request.url).origin,input.business_id!);
   if(editing){
    if(!uuid.test(input.offer_id||""))throw new ApiError("Campaña inválida.");
