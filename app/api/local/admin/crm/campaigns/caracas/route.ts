@@ -70,18 +70,30 @@ async function sendOne(actor:Actor,pair:Pair){
 }
 // Remote authorization uses the existing owner-approved commercial channel and
 // validates real mailboxes without exposing recipients or secrets to GitHub.
-async function validatorKey(actor:Actor):Promise<string|null>{
- // Only use the existing dashboard credential for this explicitly requested operation
- // if SendCoreX itself grants tools:validate; never expose key or validation history.
- const key=process.env.SENDCOREX_VALIDATION_API_KEY||await asActor(actor,async c=>{
-  const stored=(await c.query("SELECT logs_secret FROM public.crm_mailbox WHERE id=true")).rows[0]?.logs_secret;
-  return stored?unseal(stored).token:null;
- });
- if(!key)return null;
- const response=await fetch("https://g.sendcorex.com/v1/tool/validate",{method:"POST",headers:{"Authorization":key,"Content-Type":"application/json"},body:JSON.stringify({commands:[{command:"list_validations",args:{limit:1}}]}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
- const data=await response.json().catch(()=>null);
- return response.ok&&data?.results?.[0]?.type==="SUCCESS"?key:null;
+type ValidatorProbe={key:string|null;status:string};
+async function probeValidator(actor:Actor):Promise<ValidatorProbe>{
+ const stored=await asActor(actor,async c=>(await c.query("SELECT logs_secret FROM public.crm_mailbox WHERE id=true")).rows[0]?.logs_secret);
+ const keys:Array<{key:string;source:string}>=[];
+ if(process.env.SENDCOREX_VALIDATION_API_KEY?.trim())keys.push({key:process.env.SENDCOREX_VALIDATION_API_KEY.trim(),source:"env"});
+ if(stored){
+  try{const key=unseal(stored).token.trim();if(key&&!keys.some(k=>k.key===key))keys.push({key,source:"crm"});}
+  catch{if(!keys.length)return {key:null,status:"crm_decrypt_failed"};}
+ }
+ if(!keys.length)return {key:null,status:"no_key"};
+ let status="provider_error";
+ for(const {key,source} of keys){
+  try{
+   const response=await fetch("https://g.sendcorex.com/v1/tool/validate",{method:"POST",headers:{"Authorization":key,"Content-Type":"application/json"},body:JSON.stringify({commands:[{command:"list_validations",args:{limit:1}}]}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
+   const data=await response.json().catch(()=>null),result=data?.results?.[0];
+   if(response.ok&&result?.type==="SUCCESS")return {key,status:source+"_ready"};
+   const code=result?.code??data?.code;
+   const suffix=code==="MISSING_SCOPE"?"missing_scope":code==="WRONG_CREDENTIAL_TYPE"?"wrong_type":code==="INVALID_API_KEY"||response.status===401?"invalid_key":response.status===429?"rate_limited":"provider_error";
+   status=source+"_"+suffix;
+  }catch{status=source+"_network_error";}
+ }
+ return {key:null,status};
 }
+async function validatorKey(actor:Actor):Promise<string|null>{return (await probeValidator(actor)).key;}
 async function verifyMailboxes(rows:Candidate[],key:string):Promise<Set<string>>{
  const response=await fetch("https://g.sendcorex.com/v1/tool/validate",{method:"POST",headers:{"Authorization":key,"Content-Type":"application/json"},body:JSON.stringify({commands:[{command:"validate_emails",args:{emails:rows.map(p=>p.email)}}]}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(120000)});
  const data=await response.json().catch(()=>null),r=data?.results?.[0];
@@ -158,7 +170,8 @@ async function githubCommand(request:Request,raw:string){
   });
   if(!diagnostic)return json({state:"disabled",queued:0});
   const {sender,...info}=diagnostic;
-  const result={...info,validator:await validatorKey(actor)?"configured":"missing"};
+  const probe=await probeValidator(actor);
+  const result={...info,validator:probe.key?"configured":"missing",validatorStatus:probe.status};
   if(!sender)return json({...result,state:"not_ready",reason:"CRM_REJECTED_409"});
   try{const identity=await callMailbox(actor,{command:"whoami"});if(String(identity?.mailbox?.email||"").toLowerCase()!==sender)return json({...result,state:"not_ready",reason:"CRM_REJECTED_409"});}catch(e){return json({...result,state:"not_ready",reason:mailboxFailureCode(e)});}
   return json(result);
