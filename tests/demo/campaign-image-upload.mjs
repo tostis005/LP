@@ -1,3 +1,5 @@
+import ts from "typescript";
+import {runInNewContext} from "node:vm";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(p,"utf8");
@@ -30,7 +32,7 @@ assert.match(rich,/aria-label="Insertar imágenes"/);
 assert.match(rich,/hidden multiple accept="image\/png,image\/jpeg,image\/webp"/);
 assert.match(rich,/storage\.from\("business-assets"\)\.upload/);
 assert.match(rich,/campaignImageMarkup\(path\)/);
-assert.match(rich,/insertHTML/);
+assert.match(rich,/target\.insertNode\(fragment\)/);
 assert.match(editor,/businessId=\{businessId\} onUploadState=\{setUploadingMessage\}/);
 assert.match(automation,/businessId=\{businessId\} onUploadState=\{setUploadingMessage\}/);
 assert.match(richHtml,/CAMPAIGN_IMAGE_PATH\.test/);
@@ -38,3 +40,23 @@ assert.match(imageValidator,/imagePath\(path,origin,business\)/);
 assert.match(campaign,/validateCampaignImages\(details/);
 assert.match(read("app/api/local/automations/route.ts"),/validateCampaignImages\(trim\(input.details\)/);
 console.log("OK: inline campaign images, business-scoped validation and save guard during upload.");
+
+const mod={exports:{}};
+runInNewContext(ts.transpileModule(richHtml,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:mod,exports:mod.exports});
+const {campaignImageMarkup,campaignImagePaths,safeCampaignHtml,campaignEmailHtml,campaignPlainText}=mod.exports;
+const asset="/api/assets/business-assets/11111111-1111-1111-1111-111111111111/oferta-22222222-2222-2222-2222-222222222222.webp";
+const second=asset.replace(/22222222/g,"33333333");
+const content="**Hola**\n"+campaignImageMarkup(asset)+"\nVisítanos\n"+campaignImageMarkup(second);
+assert.deepEqual(Array.from(campaignImagePaths(content)),[asset,second]);
+const rendered=safeCampaignHtml(content);
+assert.ok(rendered.indexOf("<strong>Hola</strong>")<rendered.indexOf(asset));
+assert.ok(rendered.indexOf(asset)<rendered.indexOf("Visítanos"));
+assert.ok(rendered.indexOf("Visítanos")<rendered.indexOf(second));
+assert.equal((rendered.match(/<img /g)||[]).length,2);
+assert.ok(campaignEmailHtml(content,"Café","https://example.com/baja").includes("https://kreyviapp.com"+asset));
+assert.ok(!campaignPlainText(content).includes(asset));
+for(const url of ["javascript:alert(1)","https://evil.example/image.png","data:image/png;base64,AAAA","/api/assets/business-assets/../evil.png"]){
+ assert.doesNotMatch(safeCampaignHtml(campaignImageMarkup(url)),/<img /);
+}
+assert.doesNotMatch(safeCampaignHtml('<img src=x onerror=alert(1)>'),/<img /);
+console.log("OK: inline image round-trip, ordering, email rendering and unsafe URL rejection.");

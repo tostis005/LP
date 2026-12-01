@@ -75,12 +75,16 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
     if(!range.current||!root.contains(range.current.commonAncestorContainer)){target.selectNodeContents(root);target.collapse(false);}
     // Insert at the saved cursor without deleting any selected text.
     target.collapse(false);selection?.removeAllRanges();selection?.addRange(target);
-    document.execCommand("insertHTML",false,'<br><img alt="Imagen de campaña" src="'+path+'" style="display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px"><br>');
-    if(selection?.rangeCount)range.current=selection.getRangeAt(0).cloneRange();
+    // Insert directly into the DOM: the editor is temporarily read-only while uploading.
+    const fragment=document.createDocumentFragment(),before=document.createElement("br"),img=document.createElement("img"),after=document.createElement("br");
+    img.src=path;img.alt="Imagen de campaña";img.style.cssText="display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px";
+    fragment.append(before,img,after);target.insertNode(fragment);
+    const next=document.createRange();next.setStartAfter(after);next.collapse(true);
+    range.current=next.cloneRange();selection?.removeAllRanges();selection?.addRange(next);
     emit();
    }
   }catch(err){if(alive.current)setImageError(err instanceof Error?err.message:"No se pudo subir la imagen.");}
-  finally{uploadingRef.current=false;if(alive.current){setUploading(false);onUploadState?.(false);}}
+  finally{uploadingRef.current=false;onUploadState?.(false);if(alive.current)setUploading(false);}
  }
  function insertEmoji(emoji:string){command("insertText",emoji);setEmojis(false);}
  function link(){
