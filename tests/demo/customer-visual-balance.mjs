@@ -116,7 +116,7 @@ assert.match(cardMenu,/g.available&&!g.redeemed/);
 assert.match(read("components/BusinessMenu.tsx"),/integrated-address-heading menu-public-header/);
 assert.match(read("components/business-menu.css"),/menu-public-category\{padding:0;border:0/);
 assert.match(read("components/business-menu.css"),/border-bottom:2px solid var\(--color-brand/);
-assert.match(cardMenu,/<\/section>\s*<BusinessMenu slug=\{business.slug\}/);
+assert.match(cardMenu,/<\/div><\/details>\s*<BusinessMenu slug=\{business.slug\}/,"Location accordion closes before the separate menu accordion");
 assert.match(css,/\.customer-card-detail-header\{position:relative;/,"Favorite and close scroll with the detail");
 assert.doesNotMatch(css,/\.customer-card-detail-header\{[^}]*position:(?:sticky|fixed)/);
 assert.doesNotMatch(home,/\.from\("loyalty_transactions"\)/,"Home no longer fetches its removed activity feed");
