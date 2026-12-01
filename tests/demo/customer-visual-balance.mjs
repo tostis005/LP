@@ -265,3 +265,6 @@ assert.match(prizeQr,/className="customer-prize-title"\>\{title\}/);
 assert.match(loyalty,/<details className="customer-card-accordion customer-card-location"/);
 assert.match(loyalty,/<details className="customer-card-accordion customer-card-history">/);
 assert.match(read("components/BusinessMenu.tsx"),/<details className="customer-card-accordion business-menu-public customer-card-menu"/);
+
+assert.match(loyalty,/className="customer-card-accordion customer-card-location" aria-label="Ubicación y horario"/);
+assert.match(loyalty,/className="customer-card-accordion-title">Ubicación y horario<\/span>/);
