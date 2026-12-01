@@ -4,6 +4,17 @@ function escapeHtml(input:string){
  return input.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
   .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
+// Inline images are stored as paths, not embedded HTML or data URLs.
+export const CAMPAIGN_IMAGE_PATH=/^\/api\/assets\/business-assets\/[0-9a-f-]{36}\/oferta-[0-9a-f-]{36}\.(?:png|jpe?g|webp)$/i;
+const imageToken=/!\[Imagen de campaña\]\(([^)\r\n]+)\)/g;
+export function campaignImagePaths(body:string):string[]{
+ return Array.from(body.matchAll(imageToken),m=>m[1]);
+}
+export function campaignImageMarkup(path:string){return "![Imagen de campaña]("+path+")";}
+function inlineImageHtml(path:string){
+ if(!CAMPAIGN_IMAGE_PATH.test(path))return "";
+ return '<img alt="Imagen de campaña" src="https://kreyviapp.com'+escapeHtml(path)+'" style="display:block;max-width:100%;width:auto;height:auto;margin:12px auto;border-radius:8px">';
+}
 function formatInline(raw:string){
  const safe=escapeHtml(raw);
  return safe.replace(/\*\*([^*\n]{1,500})\*\*/g,"<strong>$1</strong>")
@@ -20,6 +31,8 @@ export function safeCampaignHtml(markdown:string):string{
   const m=line.match(/^\s*[-•]\s+(.+)$/);
   if(m){if(!list){parts.push("<ul>");list=true;}parts.push("<li>"+formatInline(m[1])+"</li>");continue;}
   if(list){parts.push("</ul>");list=false;}
+  const image=line.trim().match(/^!\[Imagen de campaña\]\(([^)]+)\)$/);
+  if(image&&CAMPAIGN_IMAGE_PATH.test(image[1])){parts.push(inlineImageHtml(image[1]));continue;}
   if(!line.trim()){parts.push("<div style=\"height:10px\"></div>");continue;}
   parts.push("<p style=\"margin:0 0 9px;line-height:1.65\">"+formatInline(line)+"</p>");
  }
@@ -27,12 +40,12 @@ export function safeCampaignHtml(markdown:string):string{
  return parts.join("");
 }
 export function campaignPlainText(markdown:string):string{
- return markdown.replace(/\*\*([^*]+)\*\*/g,"$1")
+ return markdown.replace(imageToken,"[Imagen de campaña]").replace(/\*\*([^*]+)\*\*/g,"$1")
   .replace(/_([^_]+)_/g,"$1")
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1 ($2)").trim();
 }
 export function campaignWhatsAppText(markdown:string):string{
- return markdown.replace(/\*\*([^*\n]+)\*\*/g,"*$1*")
+ return markdown.replace(imageToken,"[Imagen de campaña]").replace(/\*\*([^*\n]+)\*\*/g,"*$1*")
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1 $2").trim();
 }
 export function campaignEmailHtml(body:string,brand:string,unsubscribeUrl:string,imagePath?:string|null):string{
