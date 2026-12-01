@@ -1,7 +1,6 @@
 import {lookup,resolveMx} from "node:dns/promises";
 import {BlockList} from "node:net";
 import {request} from "node:https";
-import type {PoolClient} from "pg";
 import {asActor,type Actor} from "@/lib/server/db";
 
 const blocked=new BlockList();
@@ -19,7 +18,7 @@ async function publicPage(raw:string):Promise<string>{
  const address=addresses[0].address;
  return new Promise<string>((resolve)=>{
   let done=false;const finish=(s:string)=>{if(!done){done=true;resolve(s);}};
-  const r=request(u,{method:"GET",family:4,autoSelectFamily:false,lookup:(_host,_opts,cb)=>cb(null,address,4),signal:AbortSignal.timeout(6500),headers:{"User-Agent":"Kreyvi CRM public contact review/1.0","Accept":"text/html"}},res=>{
+  const r=request(u,{method:"GET",family:4,lookup:(_host,_opts,cb)=>cb(null,address,4),signal:AbortSignal.timeout(6500),headers:{"User-Agent":"Kreyvi CRM public contact review/1.0","Accept":"text/html"}},res=>{
    if(res.statusCode!==200||!String(res.headers["content-type"]||"").toLowerCase().includes("text/html")){res.destroy();finish("");return;}
    const buffers:Buffer[]=[];let size=0;
    res.on("data",(b:Buffer)=>{size+=b.length;if(size>768000){res.destroy();finish("");}else buffers.push(b);});
