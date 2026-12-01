@@ -209,8 +209,9 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  </div>}
  {open&&<div className={"modal-backdrop qr-modal-backdrop customer-card-detail-backdrop"+(closing?" is-closing":"")} onMouseDown={()=>closeCard()}><div className="modal-card qr-modal customer-card-detail-panel" role="dialog" aria-modal="true" aria-label={"Tarjeta y QR de "+business.name} onMouseDown={e=>e.stopPropagation()}>
  <div className="customer-card-detail-header"><h2>Tu tarjeta</h2><div className="customer-card-header-actions"><button type="button" className={"customer-card-favorite"+(favorite?" is-favorite":"")} disabled={displayBusy||hidden} aria-label={favorite?"Quitar de destacadas":"Destacar tarjeta"} aria-pressed={favorite} title={favorite?"Quitar de destacadas":"Destacar tarjeta"} onClick={()=>void changeDisplay({customer_favorite:!favorite})}><Star size={22} fill={favorite?"currentColor":"none"}/></button><button ref={detailCloseRef} type="button" className="modal-close" aria-label="Cerrar" onClick={()=>closeCard()}><X size={20}/></button></div></div>
- <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
  <div className="customer-card-detail-body">
+ <div className="customer-card-primary-column">
+ <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
  {!expandedQr&&feedback}
  <section className="customer-card-qr-section" aria-label="QR personal">
   <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Ampliar QR de "+business.name}>
@@ -228,6 +229,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  {voucher&&<PrizeQr value={rewardQrUrl} title={voucher.reward_label}/>}
  <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}/>
  </CustomerRewardsSection>
+ </div>
+ <div className="customer-card-secondary-column">
  <CustomerBusinessInfo key={business.id} business={business} program={program}/>
  <section className="customer-card-visits"><h3>Historial de movimientos</h3>
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
@@ -243,7 +246,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  </div>
  {consentError&&<div className="alert error">{consentError}</div>}
  <Link className="customer-card-notifications-action button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}><Bell size={18}/> Gestionar notificaciones de esta tarjeta</Link>
- </div></div></div>}
+ </div></div></div></div>}
  {open&&expandedQr&&<ScanCodeDialog title={business.name} heading="TU TARJETA" live={!!pulse} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
     <QRCodeSVG value={qrUrl} size={480} level="M" marginSize={4}/>
  </ScanCodeDialog>}

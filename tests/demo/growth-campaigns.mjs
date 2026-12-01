@@ -7,3 +7,7 @@ assert.match(sql,/FOR UPDATE/);assert.match(sql,/public.is_business_staff/);asse
 assert.match(sql,/coalesce\(p_captured_at,now\(\)\)/);
 assert.match(sql,/marketing_consents/);assert.match(ui,/GrowthReports/);assert.match(staff,/kreyvi:coupon:/);
 console.log("Growth campaigns: scoped functions, claims, coupon scanner and offline promotion time.");
+
+assert.match(ui,/className="campaign-weekday-buttons"/);
+assert.match(ui,/aria-pressed=\{days.includes\(i\+1\)\}/);
+assert.doesNotMatch(ui,/type="checkbox" checked=\{days.includes/);

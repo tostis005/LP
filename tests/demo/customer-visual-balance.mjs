@@ -239,3 +239,11 @@ assert.match(publicProfile,/className="public-card-primary"/);
 assert.match(publicProfile,/className="public-card-secondary"/);
 assert.match(compactProfile,/\.public-customer-profile \.public-card-primary,\.public-customer-profile \.public-card-secondary\{display:contents\}/);
 assert.match(compactProfile,/@media\(min-width:850px\)\{[\s\S]*?\.public-customer-profile \.customer-card-detail-body\{display:grid;grid-template-columns:minmax\(0, \.9fr\) minmax\(0,1\.1fr\)/);
+
+const desktopCustomer=read("app/customer-entry.css");
+assert.match(desktopCustomer,/@media\(min-width:901px\)/);
+assert.match(desktopCustomer,/\.workspace-customer>\.sidebar\{display:flex/);
+assert.match(desktopCustomer,/\.customer-wallet-stack\.is-desktop-grid\{display:grid/);
+assert.match(deck,/desktop\?items\.map/);
+assert.match(cardMenu,/className="customer-card-primary-column"/);
+assert.match(cardMenu,/className="customer-card-secondary-column"/);

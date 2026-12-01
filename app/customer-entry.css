@@ -114,11 +114,13 @@ input[type=datetime-local]::-webkit-date-and-time-value{
  .workspace-customer .customer-notification-settings>.customer-settings-header{grid-column:1/-1;margin:0}
  .workspace-customer .customer-notification-settings>.panel-card{margin-top:0!important;min-width:0}
  .workspace-customer .customer-profile-only{max-width:900px;margin:0}
- .workspace-customer .qr-modal.customer-card-detail-panel{width:min(1000px,calc(100vw - 60px));max-width:1000px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-content:start;align-items:start}
- .workspace-customer .customer-card-detail-panel>.customer-card-detail-header{grid-column:1/-1;margin:0}
- .workspace-customer .customer-card-detail-panel>.merchant-card-detail{grid-column:1;grid-row:2;width:100%;max-width:460px;margin:0}
- .workspace-customer .customer-card-detail-panel>.customer-card-detail-body{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:12px 16px}
- .workspace-customer .customer-card-detail-panel .customer-card-qr-section{grid-column:1/-1}
- .workspace-customer .customer-card-detail-panel .customer-card-visits,.workspace-customer .customer-card-detail-panel .customer-card-visibility{grid-column:1/-1}
- .workspace-customer .customer-card-detail-panel>.merchant-card-detail{grid-column:1/-1;justify-self:center}
+ .workspace-customer .qr-modal.customer-card-detail-panel{width:min(1040px,calc(100vw - 60px));max-width:1040px;display:block}
+ .workspace-customer .customer-card-detail-panel>.customer-card-detail-header{margin-bottom:18px}
+ .workspace-customer .customer-card-detail-panel>.customer-card-detail-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:24px}
+ .workspace-customer .customer-card-detail-panel .customer-card-primary-column,.workspace-customer .customer-card-detail-panel .customer-card-secondary-column{display:flex;flex-direction:column;gap:12px;min-width:0}
+ .workspace-customer .customer-card-primary-column>.merchant-card-detail{width:100%;max-width:none;margin:0}
+ .workspace-customer .customer-card-qr-section{max-width:none}
+ body:has(.workspace-customer>.sidebar){padding-bottom:0}
 }
+
+@media(max-width:900px){.customer-card-primary-column,.customer-card-secondary-column{display:contents}}

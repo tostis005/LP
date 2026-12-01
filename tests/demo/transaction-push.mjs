@@ -32,3 +32,5 @@ assert.equal(copy({...base,amount_delta:-10}).title,"Recompensa canjeada");
 assert.doesNotMatch(read("components/PushPreferences.tsx"),/Avisos de compras y recompensas|toggleTransaction/);
 assert.match(read("lib/server/campaign-push.ts"),/claim_push_delivery/);
 assert.match(read("app/api/local/push/transaction-worker/route.ts"),/dispatchPendingCampaignPush/);
+
+assert.match(read("db/migrations/999_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_push_worker_window.sql"),/c.confirmed_at>=now\(\)-interval '24 hours'/);

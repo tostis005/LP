@@ -18,6 +18,7 @@ export async function dispatchPendingCampaignPush(limit=5){
  if(!pushConfigured())return 0;
  const rows=(await authPool.query<{id:string;offer_id:string|null}>("SELECT * FROM public.pending_push_campaigns($1::integer)",[limit])).rows;
  let processed=0;
- for(const row of rows){const r=await dispatchCampaignPush(row.id,row.offer_id,1);processed+=r.sent+r.failed;}
+ const batch=Math.max(1,Math.floor(limit/Math.max(1,rows.length)));
+ for(const row of rows){const r=await dispatchCampaignPush(row.id,row.offer_id,batch);processed+=r.sent+r.failed;}
  return processed;
 }
