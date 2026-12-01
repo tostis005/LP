@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import {mkdir} from "node:fs/promises";
+const origin="http://127.0.0.1:3000";
+const uuid=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
+const now=new Date().toISOString(),customer=uuid(1),offerId=uuid(91);
+const user={id:customer,email:"cliente@example.test",email_verified:true,created_at:now,user_metadata:{full_name:"Cliente de prueba con nombre largo",whatsapp:"+525512345678"}};
+const businesses=Array.from({length:5},(_,i)=>({id:uuid(10+i),name:["Cafetería de especialidad con un nombre largo","Panadería artesanal","Restaurante de barrio","Heladería","Negocio disponible"][i],slug:"fixture-"+i,description:"Información del negocio y sus recompensas.",logo_url:null,category:"Cafetería",accent_color:"#762344",card_background:null,card_text:null,currency:"MXN",public_listing:true,active:true}));
+const programs=businesses.map((b,i)=>({id:uuid(20+i),business_id:b.id,type:"stamps",reward_cost:10,reward_label:"Una recompensa especial por tus compras",cashback_bps:0,points_per_euro:1}));
+const memberships=businesses.slice(0,4).map((b,i)=>({id:uuid(30+i),business_id:b.id,customer_id:customer,card_token:uuid(40+i),balance:4,total_earned:4,created_at:now,businesses:b,customer_favorite:i===0,customer_hidden:false}));
+const locations=businesses.map((b,i)=>({id:uuid(50+i),business_id:b.id,name:b.name,address:"Avenida de prueba número 123",city:"Ciudad de prueba",country:"México",lat:32.52+i*.01,lng:-117.04+i*.01,businesses:b,visible:true}));
+const offers=Array.from({length:4},(_,i)=>({id:i===0?offerId:uuid(92+i),business_id:businesses[0].id,business_name:businesses[0].name,title:"Promoción de prueba "+(i+1),preview:"Una promoción para nuestros clientes.",details:"Detalle de la promoción. ".repeat(12),terms:"Consulta las condiciones de la promoción.",kind:"offer",image_url:null,valid_from:null,valid_until:null,received_at:now,seen_at:null}));
+const rewards={prizes:businesses.slice(0,3).map((b,i)=>({id:uuid(70+i),membership:memberships[i].id,business:b.name,slug:b.slug,logo:null,kind:"coupon",label:"Premio de prueba",title:"Premio de prueba",source:"milestone",status:"available",issued_at:now,expires_at:null,redeemed_at:null})),experiences:[]};
+const browser=await chromium.launch({headless:true});
+await mkdir("artifacts/customer-responsive",{recursive:true});
+try{
+ const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
+ await context.route("**/api/local/**",async route=>{
+  const url=new URL(route.request().url()),path=url.pathname;
+  let input={};try{input=route.request().postDataJSON()||{}}catch{}
+  let response={};
+  if(path.endsWith("/auth")){await new Promise(r=>setTimeout(r,600));response={data:{user}};}
+  else if(path.endsWith("/admin/marketing-users"))response={marketing:false};
+  else if(path.endsWith("/query")){
+   let data=[];
+   if(input.table==="loyalty_memberships")data=memberships;
+   if(input.table==="loyalty_programs")data=programs;
+   if(input.table==="business_locations")data=locations;
+   if(input.table==="businesses")data=businesses;
+   if(input.table==="profiles")data={full_name:user.user_metadata.full_name,birth_date:"1990-01-01",gender:"other"};
+   if(input.table==="platform_admins")data=null;
+   if(input.table==="marketing_consents")data=businesses.map(b=>({business_id:b.id,opted_in:true,whatsapp_opted_in:true,push_opted_in:true}));
+   response={data,count:Array.isArray(data)?data.length:1};
+  }else if(path.endsWith("/rpc")){
+   let data=[];
+   if(input.name==="customer_external_cards")data={id:null,cards:[]};
+   if(input.name==="stamp_milestone_details")data={rules:[],grants:[]};
+   if(input.name==="public_business_details")data=[{business_id:businesses[0].id,locations_json:[locations[0]]}];
+   response={data};
+  }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
+  else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?rewards:[]};
+  else if(path.endsWith("/push/config"))response={enabled:false,publicKey:""};
+  else if(path.endsWith("/push/preferences"))response={businesses:[]};
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(response)});
+ });
+ // No external tile requests or live business/customer data.
+ await context.route("https://*.tile.openstreetmap.org/**",r=>r.abort());
+ await context.addInitScript(()=>{
+  window.__mobileNavFlash=false;
+  const sample=()=>{
+   if(innerWidth>=901){
+    const nav=document.querySelector(".loyalty-nav-customer");
+    if(nav&&getComputedStyle(nav).display!=="none"&&nav.getBoundingClientRect().height>0)window.__mobileNavFlash=true;
+   }
+   requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+ });
+ const page=await context.newPage();
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const routes=[
+  ["/app",".customer-wallet-stack","wallet"],
+  ["/app/descubrir",".directory-card-premium","discover"],
+  ["/app/novedades",".kreyv-news-item","news"],
+  ["/app/novedades/"+offerId,".kreyv-offer-main","news-detail"],
+  ["/app/ajustes",".customer-channel-business","settings"],
+  ["/app/perfil",".customer-profile-fields","profile"],
+  ["/app/premios",".rewards-item","rewards"]
+ ];
+ async function check(width,name){
+  await page.waitForFunction(()=>!document.querySelector(".customer-loading-shell"));
+  await page.waitForFunction(w=>innerWidth===w,width);
+  const metrics=await page.evaluate(()=>{
+   const box=el=>el?.getBoundingClientRect();
+   const side=document.querySelector(".workspace-customer>.sidebar"),main=document.querySelector(".workspace-main"),content=document.querySelector(".workspace-content"),nav=document.querySelector(".loyalty-nav-customer");
+   return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,side:side&&getComputedStyle(side).display,main:box(main)?.width,content:box(content)?.width,nav:nav&&getComputedStyle(nav).display,flash:window.__mobileNavFlash};
+  });
+  assert.ok(metrics.scroll<=width+2,name+" horizontal document overflow: "+JSON.stringify(metrics));
+  if(width>=901){
+   assert.equal(metrics.side,"flex",name+" desktop sidebar");
+   assert.ok(metrics.nav===null||metrics.nav==="none",name+" mobile nav visible");
+   assert.equal(metrics.flash,false,name+" mobile nav flashed while loading");
+   assert.ok(metrics.main>width-300&&metrics.content>=metrics.main-2,name+" workspace is unnecessarily constrained: "+JSON.stringify(metrics));
+  }else{
+   assert.equal(metrics.side,"none",name+" mobile sidebar");
+   await page.locator(".loyalty-nav-customer").waitFor({state:"visible",timeout:15000});
+  }
+ }
+ for(const [path,selector,name] of routes){
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:90000});
+  await page.locator(selector).first().waitFor({state:"visible",timeout:45000});
+  for(const width of [1440,1024,901,1920,390]){
+   await page.setViewportSize({width,height:width===390?844:900});
+   if(name==="wallet"&&width>=901)await page.locator(".customer-wallet-stack.is-desktop-grid").waitFor({state:"visible"});
+   if(name==="wallet"&&width===390)await page.waitForFunction(()=>!document.querySelector(".customer-wallet-stack.is-desktop-grid"));
+   await page.waitForTimeout(120);
+   await check(width,name);
+   if(width===1440||width===390)await page.screenshot({path:"artifacts/customer-responsive/"+name+"-"+width+".png",fullPage:true});
+  }
+  console.log("OK responsive "+path);
+ }
+ // Real client-side navigation while authentication requests are deliberately delayed.
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+ await page.locator(".customer-wallet-stack.is-desktop-grid").waitFor({state:"visible",timeout:45000});
+ for(const path of ["/app/descubrir","/app/novedades","/app/ajustes","/app/perfil","/app"]){
+  await page.locator('.sidebar a[href="'+path+'"]').click();
+  await page.waitForURL(origin+path);
+  await page.waitForFunction(()=>!!document.querySelector(".workspace-customer:not(.customer-loading-shell) .workspace-content"));
+  await check(1440,path);
+ }
+ assert.deepEqual(errors,[],"Unhandled page errors");
+ console.log("OK: all seven customer routes at five widths; no desktop bottom-nav flash during SPA navigation.");
+}finally{await browser.close()}
