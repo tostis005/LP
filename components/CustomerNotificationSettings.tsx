@@ -13,7 +13,7 @@ type CardChoice={id:string;business_id:string;name:string;color:string;email:boo
 const controls:{id:Channel;label:string;description:string;Icon:typeof Mail}[]=[
  {id:"email",label:"Correo electrónico",description:"Ofertas, premios y novedades por email",Icon:Mail},
  {id:"whatsapp",label:"WhatsApp",description:"Promociones y regalos en tu número de WhatsApp",Icon:MessageCircle},
- {id:"push",label:"Notificaciones push",description:"Avisos en este móvil, si permites las notificaciones",Icon:BellRing}
+ {id:"push",label:"Promociones push",description:"Campañas comerciales de este negocio, si permites las notificaciones",Icon:BellRing}
 ];
 const column:Record<Channel,keyof CardChoice>={email:"email",whatsapp:"whatsapp",push:"push"};
 
@@ -91,7 +91,7 @@ export function CustomerNotificationSettings({account}:{account:Account}){
  }
  return <section className="panel-card customer-channel-settings">
   <div className="panel-icon"><Settings2 size={22}/></div>
-  <h2>Notificaciones de mis tarjetas</h2>
+  <h2>Promociones de mis tarjetas</h2>
 
   {loading?<p className="muted">Cargando tus tarjetas...</p>:cards.length===0?
    <div className="empty-state compact"><Store size={25}/><h3>Todavía no tienes tarjetas</h3><p>Descubre un negocio y guarda su tarjeta para configurar sus avisos.</p><Link href="/app/descubrir" className="button button-dark">Descubrir negocios</Link></div>:

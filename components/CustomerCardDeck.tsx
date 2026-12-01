@@ -21,9 +21,11 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  const [position,setPosition]=useState(0),[openId,setOpenId]=useState<string|null>(null),[dragging,setDragging]=useState(false);
  const [transitionFrom,setTransitionFrom]=useState<DOMRect|undefined>();
  const [radius,setRadius]=useState(95);
+ const [desktop,setDesktop]=useState(false);
+ useEffect(()=>{const mq=window.matchMedia("(min-width: 901px)");const sync=()=>setDesktop(mq.matches);sync();mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync)},[]);
  const pos=useRef(0),frame=useRef(0),wheelTimer=useRef<ReturnType<typeof setTimeout>|null>(null),drag=useRef<Drag|null>(null),suppress=useRef(0),stage=useRef<HTMLDivElement>(null),count=items.length;
  useLayoutEffect(()=>{
-  const node=stage.current;if(!node)return;
+  const node=stage.current;if(!node||desktop)return;
   let frame=0;
   const viewport=window.visualViewport;
   const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
@@ -48,7 +50,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   navObserver?.observe(document.body,{childList:true});const nav=document.querySelector(".loyalty-nav-customer");if(nav)observer?.observe(nav);
   window.addEventListener("resize",resize);viewport?.addEventListener("resize",resize);viewport?.addEventListener("scroll",resize);
   return()=>{cancelAnimationFrame(frame);observer?.disconnect();navObserver?.disconnect();window.removeEventListener("resize",resize);viewport?.removeEventListener("resize",resize);viewport?.removeEventListener("scroll",resize);node.style.removeProperty("--wallet-available-height");};
- },[count]);
+ },[count,desktop]);
  const update=(value:number)=>{pos.current=value;setPosition(value);};
  function cancel(){cancelAnimationFrame(frame.current);if(wheelTimer.current){clearTimeout(wheelTimer.current);wheelTimer.current=null;}}
  function settle(target:number){
@@ -71,23 +73,23 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   window.addEventListener("kreyv:open-card",listener);return()=>window.removeEventListener("kreyv:open-card",listener);
  },[cards,external]);
  useEffect(()=>{
-  const node=stage.current;if(!node||count<2)return;
+  const node=stage.current;if(!node||desktop||count<2)return;
   function onWheel(e:WheelEvent){if(Math.abs(e.deltaY)<Math.abs(e.deltaX))return;e.preventDefault();cancel();const delta=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*node!.clientHeight:e.deltaY;update(pos.current+delta/wheelStep);wheelTimer.current=setTimeout(()=>settle(Math.round(pos.current)),120);}
   node.addEventListener("wheel",onWheel,{passive:false});
   return()=>{node.removeEventListener("wheel",onWheel);cancel();};
- },[count]);
+ },[count,desktop]);
  // Older touch browsers without Pointer Events still support one-finger rotation.
  useEffect(()=>{
-  const node=stage.current;if(!node||count<2||"PointerEvent" in window)return;
+  const node=stage.current;if(!node||desktop||count<2||"PointerEvent" in window)return;
   let touch:{id:number;x:number;y:number;start:number;last:number;time:number;velocity:number;moved:boolean}|null=null;
   const start=(e:TouchEvent)=>{if(e.touches.length!==1){touch=null;setDragging(false);return;}const t=e.touches[0];cancel();suppress.current=0;touch={id:t.identifier,x:t.clientX,y:t.clientY,start:pos.current,last:t.clientY,time:performance.now(),velocity:0,moved:false};};
   const moveTouch=(e:TouchEvent)=>{const d=touch;if(!d)return;const t=Array.from(e.touches).find(t=>t.identifier===d.id);if(!t)return;const dy=t.clientY-d.y,dx=t.clientX-d.x;if(!d.moved){if(Math.abs(dy)<5||Math.abs(dy)<Math.abs(dx))return;d.moved=true;setDragging(true);}if(e.cancelable)e.preventDefault();const now=performance.now(),elapsed=Math.max(8,now-d.time);d.velocity=d.velocity*.55-(t.clientY-d.last)/wheelStep/elapsed*.45;d.last=t.clientY;d.time=now;update(d.start-dy/wheelStep);};
   const end=(e:TouchEvent)=>{const d=touch;if(!d)return;if(!Array.from(e.changedTouches).some(t=>t.identifier===d.id))return;touch=null;setDragging(false);if(d.moved){suppress.current=Date.now()+350;settle(wheelDestination(pos.current,e.type==="touchcancel"||performance.now()-d.time>110?0:d.velocity));}};
   node.addEventListener("touchstart",start,{passive:true});node.addEventListener("touchmove",moveTouch,{passive:false});node.addEventListener("touchend",end);node.addEventListener("touchcancel",end);
   return()=>{node.removeEventListener("touchstart",start);node.removeEventListener("touchmove",moveTouch);node.removeEventListener("touchend",end);node.removeEventListener("touchcancel",end);cancel();};
- },[count]);
+ },[count,desktop]);
  function pointerDown(e:ReactPointerEvent<HTMLDivElement>){
-  if(count<2||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;
+  if(desktop||count<2||!e.isPrimary||(e.pointerType==="mouse"&&e.button!==0))return;
   cancel();suppress.current=0;
   // Capture on the pressed card (not the stage) so taps still activate the button.
   const capture=(e.target instanceof Element?e.target.closest<HTMLButtonElement>(".customer-wallet-tab"):null)||e.currentTarget;
@@ -117,15 +119,15 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  useLayoutEffect(()=>{cancel();if(count>0){const index=items.findIndex(c=>c.id===openId);update(index>=0?index:0);}else update(0);},[orderKey]);
  useEffect(()=>{if(externalSelected){const i=items.findIndex(c=>c.id===externalSelected);if(i>=0){cancel();setTransitionFrom(undefined);update(i);setOpenId(externalSelected);onExternalOpened?.()}}},[externalSelected,orderKey]);
  const selected=cards.find(c=>c.id===openId),selectedExternal=external.find(c=>c.id===openId);
- return <section className="customer-wallet-deck" aria-label="Mis tarjetas: rueda vertical">
+ return <section className="customer-wallet-deck" aria-label={desktop?"Mis tarjetas":"Mis tarjetas: rueda vertical"}>
   <div className="customer-wallet-controls"><span aria-live={dragging?"off":"polite"}>{current+1} de {count}</span><div><button type="button" aria-label="Tarjeta anterior" onClick={()=>move(-1)} disabled={count<2}><ChevronUp size={21}/></button><button type="button" aria-label="Siguiente tarjeta" onClick={()=>move(1)} disabled={count<2}><ChevronDown size={21}/></button></div></div>
-  <div ref={stage} className={"customer-wallet-stack"+(dragging?" is-dragging":"")+(count===1?" is-single":"")} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>pointerEnd(e)} onPointerCancel={e=>pointerEnd(e,true)} onLostPointerCapture={e=>{if(drag.current?.capture===e.target)pointerEnd(e,true);}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(e.detail!==0&&Date.now()<suppress.current){e.preventDefault();e.stopPropagation();}}} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();move(e.key==="ArrowDown"?1:-1);}}}>
-   {wheelSlots(position,count).map(({index,offset})=>{
+  <div ref={stage} className={"customer-wallet-stack"+(desktop?" is-desktop-grid":"")+(dragging?" is-dragging":"")+(count===1?" is-single":"")} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>pointerEnd(e)} onPointerCancel={e=>pointerEnd(e,true)} onLostPointerCapture={e=>{if(drag.current?.capture===e.target)pointerEnd(e,true);}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(e.detail!==0&&Date.now()<suppress.current){e.preventDefault();e.stopPropagation();}}} onKeyDown={e=>{if(!desktop&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();move(e.key==="ArrowDown"?1:-1);}}}>
+   {(desktop?items.map((_,index)=>({index,offset:0})):wheelSlots(position,count)).map(({index,offset})=>{
     const item=items[index],g=wheelTransform(offset,radius);
-    if(item.personal){const c=item.personal;return <button type="button" key={c.id} className={"customer-wallet-tab customer-wallet-external"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:c.color,color:readableCardText(c.color,"#fff"),transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:g.opacity<.05?"none":undefined}} data-wallet-card={c.id} onClick={e=>open(item,e.currentTarget)} tabIndex={index===current?0:-1} aria-label={"Abrir tarjeta personal de "+c.name}><ExternalCardFace card={c} compact/></button>}
+    if(item.personal){const c=item.personal;return <button type="button" key={c.id} className={"customer-wallet-tab customer-wallet-external"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:c.color,color:readableCardText(c.color,"#fff"),transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={c.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta personal de "+c.name}><ExternalCardFace card={c} compact/></button>}
     const card=item.native!,b=card.businesses,p=program(card),color=b.accent_color||"#5e1a2b",photo=cardBackgroundUrl(b.card_background);
     const text=readableCardText(color,b.card_text_color||"#fff",!!photo&&!/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)),stamps=p?.type==="stamps";
-    return <button type="button" key={card.id} className={"customer-wallet-tab"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:color,color:text,backgroundImage:photo?(/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)?"linear-gradient(0deg,transparent,transparent)":/^\/brand\/card-designs\/(showcase|gallery)-/.test(photo)?"linear-gradient(135deg,#0002,#0001)":"linear-gradient(135deg,#0007,#0004)")+",url("+photo+")":undefined,transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:g.opacity<.05?"none":undefined}} data-wallet-card={card.id} onClick={e=>open(item,e.currentTarget)} tabIndex={index===current?0:-1} aria-label={"Abrir tarjeta de "+b.name}>
+    return <button type="button" key={card.id} className={"customer-wallet-tab"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:color,color:text,backgroundImage:photo?(/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)?"linear-gradient(0deg,transparent,transparent)":/^\/brand\/card-designs\/(showcase|gallery)-/.test(photo)?"linear-gradient(135deg,#0002,#0001)":"linear-gradient(135deg,#0007,#0004)")+",url("+photo+")":undefined,transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={card.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta de "+b.name}>
      <span className="customer-wallet-card-head"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,192)} alt="" draggable={false}/>:<Gift size={22}/>}</span><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong>{card.customer_favorite&&<Star size={17} fill="#f2ca7e" color="#f2ca7e" aria-label="Destacada"/>}<ArrowUpRight size={19}/></span>
      <div className="customer-wallet-card-body">{stamps&&(p.reward_cost<=12||(p.reward_cost<=30&&details(card).rules.length>0))?<StampGrid className="wallet-fitted-stamps" total={p.reward_cost} earned={card.balance} kind={b.stamp_icon} imageUrl={b.stamp_image_url} color={b.stamp_color} milestones={details(card).rules} animateEarned/>:<strong className="customer-wallet-balance"><LiveBalanceValue balance={card.balance} animate>{stamps?Math.min(card.balance,p.reward_cost)+" / "+p.reward_cost+" sellos":units(card.balance,p?.type,b.currency)}</LiveBalanceValue></strong>}</div>
      <span className="customer-wallet-card-foot"><span>{p?.reward_label||"Tu próxima recompensa"}</span><img src="/brand/kreyv-pegada-vino-mostaza-claro.svg" alt="Kreyvi" draggable={false}/></span>

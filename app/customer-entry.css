@@ -87,3 +87,38 @@ input[type=datetime-local]::-webkit-date-and-time-value{
  }
  .public-login.kreyvi-simple-login,.loyal-app-entry{min-width:0;max-width:100%}
 }
+
+/* Full customer workspace on desktop; the phone experience remains unchanged. */
+@media(min-width:901px){
+ .workspace-customer:has(>.sidebar){display:flex;min-height:100dvh;max-width:none;width:100%}
+ .workspace-customer>.sidebar{display:flex;flex:0 0 clamp(216px,19vw,253px);width:clamp(216px,19vw,253px);background:var(--color-surface);height:100dvh;position:sticky;top:0;overflow-y:auto}
+ .workspace-customer>.sidebar .sidebar-caption{display:block}
+ .workspace-customer>.sidebar .sidebar-brand{padding-bottom:22px}
+ .workspace-customer>.workspace-main{flex:1;width:0;min-width:0}
+ .workspace-customer:has(>.sidebar) .customer-native-header{display:none}
+ .workspace-customer:has(>.sidebar) .workspace-header{display:flex;background:var(--color-surface);border-bottom:1px solid var(--color-bg-2)}
+ .workspace-customer .workspace-header .mobile-brand,.workspace-customer .workspace-header .mobile-logout{display:none}
+ .workspace-customer .workspace-content,.workspace-customer.customer-wallet-home .workspace-content{width:100%;max-width:1440px;box-sizing:border-box;padding:28px clamp(22px,3vw,48px) 40px;margin:0 auto}
+ body:has(.workspace-customer>.sidebar) .loyalty-global-bottom-nav.loyalty-nav-customer{display:none!important}
+ .workspace-customer .customer-home-top{max-width:none;margin:0 0 24px;gap:12px}
+ .workspace-customer .customer-home-top .customer-home-compact h2{font-size:30px}
+ .workspace-customer .customer-home-top .customer-home-compact a,.workspace-customer .customer-home-top .external-add-link{font-size:13px;min-height:38px}
+ .workspace-customer .customer-home-shortcuts{gap:12px;flex-wrap:wrap}
+ .workspace-customer .customer-wallet-deck{max-width:none;margin:0}
+ .workspace-customer .customer-wallet-controls{display:none}
+ .workspace-customer .customer-wallet-stack.is-desktop-grid,.workspace-customer.customer-wallet-home .customer-wallet-stack.is-desktop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;height:auto;min-height:0;max-height:none;overflow:visible;background:none;perspective:none;cursor:default;touch-action:auto;isolation:auto;padding:4px 0 20px;border-radius:0}
+ .workspace-customer .customer-wallet-stack.is-desktop-grid .customer-wallet-tab{position:relative;inset:auto;width:100%;height:auto;max-height:none;min-height:192px;aspect-ratio:1.65;transform:none!important;opacity:1!important;z-index:auto!important;pointer-events:auto!important;cursor:pointer;touch-action:auto;transition:box-shadow .18s}
+ .workspace-customer .customer-wallet-stack.is-desktop-grid .customer-wallet-tab:hover{box-shadow:0 12px 25px #35132135}
+ .workspace-customer .customer-wallet-stack.is-desktop-grid .customer-wallet-lower-label{display:none}
+ .workspace-customer .customer-notification-settings{max-width:none;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px;align-items:start}
+ .workspace-customer .customer-notification-settings>.customer-settings-header{grid-column:1/-1;margin:0}
+ .workspace-customer .customer-notification-settings>.panel-card{margin-top:0!important;min-width:0}
+ .workspace-customer .customer-profile-only{max-width:900px;margin:0}
+ .workspace-customer .qr-modal.customer-card-detail-panel{width:min(1000px,calc(100vw - 60px));max-width:1000px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-content:start;align-items:start}
+ .workspace-customer .customer-card-detail-panel>.customer-card-detail-header{grid-column:1/-1;margin:0}
+ .workspace-customer .customer-card-detail-panel>.merchant-card-detail{grid-column:1;grid-row:2;width:100%;max-width:460px;margin:0}
+ .workspace-customer .customer-card-detail-panel>.customer-card-detail-body{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:12px 16px}
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section{grid-column:1/-1}
+ .workspace-customer .customer-card-detail-panel .customer-card-visits,.workspace-customer .customer-card-detail-panel .customer-card-visibility{grid-column:1/-1}
+ .workspace-customer .customer-card-detail-panel>.merchant-card-detail{grid-column:1/-1;justify-self:center}
+}

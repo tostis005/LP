@@ -76,3 +76,5 @@
 .campaign-art-icon{background:var(--color-brand-100,#f2e3e9);color:var(--color-brand,#762344);border:1px solid color-mix(in srgb,currentColor 13%,transparent);box-sizing:border-box;border-radius:15px}
 .campaign-art-icon>svg{width:57%;height:57%;flex:none}
 .stamp-position-state .campaign-art-icon{border:0;background:transparent;color:inherit}
+
+.campaign-weekdays{display:grid;gap:8px;min-width:0;border:0;padding:0;margin:0}.campaign-weekdays legend{font-size:13px;font-weight:750;margin-bottom:7px}.campaign-weekday-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.campaign-weekday-buttons button{min-width:0;min-height:44px;border:1px solid var(--color-bg-2);background:var(--color-surface);color:var(--color-text-2);border-radius:11px;font:inherit;font-size:12px;font-weight:750;padding:5px 2px;cursor:pointer}.campaign-weekday-buttons button[aria-pressed=true]{background:var(--color-brand);border-color:var(--color-brand);color:var(--color-on-brand,#fff)}.campaign-weekday-buttons button:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px}.campaign-weekdays small{color:var(--color-text-2)}

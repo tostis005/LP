@@ -48,7 +48,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   viewport?.addEventListener("resize",update);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",update);window.removeEventListener("pageshow",update);viewport?.removeEventListener("resize",update);body.classList.remove("kreyvi-wallet-home");body.style.removeProperty("--kreyvi-home-viewport");};
  },[walletHome]);
- const activePath=area==="customer"&&pathname==="/app/premios"?"/app":area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio/settings","/negocio/locations","/negocio/overview","/negocio/poster"].includes(pathname)?"/negocio":pathname;
+ const activePath=area==="customer"&&pathname==="/app/premios"?"/app":area==="customer"&&pathname.startsWith("/app/novedades/")?"/app/novedades":area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio/settings","/negocio/locations","/negocio/overview","/negocio/poster"].includes(pathname)?"/negocio":pathname;
  const [user,setUser]=useState<User|null>(null),[roles,setRoles]=useState<BusinessRole[]>([]),[admin,setAdmin]=useState(false);
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[version,setVersion]=useState(0),[cached,setCached]=useState(false),[staffCached,setStaffCached]=useState(false);
  useEffect(()=>{let live=true;
