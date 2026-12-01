@@ -1,3 +1,4 @@
+import {imagePath} from "@/lib/server/campaign-image";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -6,7 +7,7 @@ type Input={
  action?:"create"|"toggle"|"edit"; business_id?:string;rule_id?:string;active?:boolean;
  name?:string;trigger_kind?:"signup"|"stamps"|"visits"|"no_visit"|"inactivity"|"first_redeem";delay_days?:number;
  target_stamps?:number;window_days?:number;target_visits?:number;inactivity_days?:number;staff_instruction?:string;
- title?:string;preview?:string;details?:string;incentive?:unknown
+ title?:string;preview?:string;details?:string;image_url?:string|null;incentive?:unknown
 };
 const trim=(s:unknown)=>typeof s==="string"?s.trim():"";
 export async function GET(request:Request){
@@ -20,7 +21,7 @@ export async function GET(request:Request){
    if(!allowed.rows[0]?.allowed)throw new ApiError("No autorizado.",403);
    return (await client.query(
     "SELECT r.id,r.offer_id,r.name,r.trigger_kind,r.delay_days,r.target_stamps,r.window_days,r.target_visits,r.inactivity_days,r.staff_instruction,r.active,r.created_at,"+
-    "o.title,o.preview,o.details,o.growth_attached FROM public.automation_rules r "+
+    "o.title,o.preview,o.details,o.image_url,o.growth_attached FROM public.automation_rules r "+
     "JOIN public.business_offers o ON o.id=r.offer_id "+
     "WHERE r.business_id=$1::uuid ORDER BY r.created_at DESC LIMIT 75",[business])).rows;
   });
@@ -49,6 +50,7 @@ export async function POST(request:Request){
    });
    return Response.json({ok:true},{headers:{"Cache-Control":"no-store"}});
   }
+  const image=imagePath(input.image_url,new URL(request.url).origin,business);
   if(input.action==="edit"){
    if(!uuid.test(input.rule_id||""))throw new ApiError("Automatización inválida.");
    const name=trim(input.name),title=trim(input.title),preview=trim(input.preview),details=trim(input.details);
@@ -62,8 +64,8 @@ export async function POST(request:Request){
     if(!existing.rowCount)throw new ApiError("Esta automatización no pertenece a tu negocio.",403);
     await client.query("UPDATE public.automation_rules SET name=$1,updated_at=now() WHERE id=$2::uuid",
      [name,input.rule_id]);
-    await client.query("UPDATE public.business_offers SET title=$1,preview=$2,details=$3 WHERE id=$4::uuid AND business_id=$5::uuid",
-     [title,preview,details,existing.rows[0].offer_id,business]);
+    await client.query("UPDATE public.business_offers SET title=$1,preview=$2,details=$3,image_url=CASE WHEN $6::boolean THEN $7::text ELSE image_url END WHERE id=$4::uuid AND business_id=$5::uuid",
+     [title,preview,details,existing.rows[0].offer_id,business,input.image_url!==undefined,image]);
    });
    return Response.json({ok:true},{headers:{"Cache-Control":"no-store"}});
   }
@@ -98,9 +100,9 @@ export async function POST(request:Request){
     "SELECT count(*)::integer n FROM public.automation_rules WHERE business_id=$1::uuid",[business]);
    if(count.rows[0].n>=30)throw new ApiError("Puedes crear hasta 30 automatizaciones por negocio.");
    const o=await client.query<{id:string}>(
-    "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind) "+
-    "VALUES($1::uuid,$2::uuid,$3,$4,$5,'notice') RETURNING id",
-    [business,actor.id,title,preview,details]);
+    "INSERT INTO public.business_offers(business_id,created_by,title,preview,details,kind,image_url) "+
+    "VALUES($1::uuid,$2::uuid,$3,$4,$5,'notice',$6) RETURNING id",
+    [business,actor.id,title,preview,details,image]);
    const rule=await client.query<{id:string}>(
     "INSERT INTO public.automation_rules(business_id,created_by,offer_id,name,trigger_kind,delay_days,target_stamps,window_days,target_visits,inactivity_days,staff_instruction) "+
     "VALUES($1::uuid,$2::uuid,$3::uuid,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",

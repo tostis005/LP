@@ -1,4 +1,6 @@
 "use client";
+import {RichMessageEditor} from "@/components/RichMessageEditor";
+import {db} from "@/lib/supabase";
 import {AutomaticExternal} from "@/components/AutomaticExternal";
 import {CampaignIncentiveEditor,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useState} from "react";
@@ -6,7 +8,7 @@ import {BellRing,Check,Clock3,Gift,PauseCircle,PlayCircle,Plus,Save,SlidersHoriz
 type Trigger="signup"|"no_visit"|"visits"|"stamps"|"inactivity"|"first_redeem";
 type Rule={id:string;offer_id:string;name:string;trigger_kind:Trigger;delay_days:number;target_stamps:number|null;
  window_days:number|null;target_visits:number|null;inactivity_days:number|null;
- staff_instruction:string;active:boolean;created_at:string;title:string;preview:string;details:string};
+ staff_instruction:string;active:boolean;created_at:string;title:string;preview:string;details:string;image_url?:string|null};
 type Mode="new"|"edit"|null;
 const triggerItems:{value:Trigger;label:string;detail:string;group:string}[]=[
  {value:"signup",label:"Se registra una tarjeta nueva",detail:"Da la bienvenida y anima a hacer la primera compra.",group:"Activar clientes nuevos"},
@@ -41,6 +43,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  const [name,setName]=useState(""),[trigger,setTrigger]=useState<Trigger| "">("");
  const [delay,setDelay]=useState("0"),[threshold,setThreshold]=useState(""),[windowDays,setWindowDays]=useState("");
  const [visits,setVisits]=useState(""),[inactivityDays,setInactivityDays]=useState(""),[instruction,setInstruction]=useState("");
+ const [savedImage,setSavedImage]=useState<string|null>(null),[photo,setPhoto]=useState<File|null>(null);
  const [title,setTitle]=useState(""),[preview,setPreview]=useState(""),[details,setDetails]=useState("");
  const refresh=useCallback(async()=>{
   setLoading(true);
@@ -52,7 +55,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  function reset(){
   setMode(null);setEditing(null);setName("");setTrigger("");setDelay("0");
   setThreshold("");setWindowDays("");setVisits("");setInactivityDays("");setInstruction("");
-  setIncentive(null);setTitle("");setPreview("");setDetails("");
+  setIncentive(null);setSavedImage(null);setPhoto(null);setTitle("");setPreview("");setDetails("");
  }
  function begin(){
   reset();setError("");setNotice("");setMode("new");
@@ -60,16 +63,26 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  function edit(rule:Rule){
   reset();setError("");setNotice("");setEditing(rule);setMode("edit");
   setName(rule.name);setTrigger(rule.trigger_kind);setTitle(rule.title);
-  setPreview(rule.preview);setDetails(rule.details);
+  setPreview(rule.preview);setDetails(rule.details);setSavedImage(rule.image_url||null);
  }
  async function save(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
   if(mode==="new"&&!trigger){setError("Selecciona primero qué debe activar la campaña.");return}
+  if(details.trim().length<3){setError("Escribe el contenido completo del mensaje.");return}
   setBusy(true);
   try{
+   let image=savedImage;
+   if(photo){
+    if(photo.size>5*1024*1024||!["image/png","image/jpeg","image/webp"].includes(photo.type))throw Error("La imagen debe ser JPG, PNG o WEBP, de hasta 5 MB.");
+    const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";
+    const key=businessId+"/oferta-"+crypto.randomUUID()+"."+ext;
+    const uploaded=await db().storage.from("business-assets").upload(key,photo,{contentType:photo.type});
+    if(uploaded.error)throw uploaded.error;
+    image=new URL(db().storage.from("business-assets").getPublicUrl(uploaded.data?.path||key).data.publicUrl).pathname;
+   }
    if(mode==="edit"&&editing){
     await call("/api/local/automations",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({action:"edit",business_id:businessId,rule_id:editing.id,name,title,preview,details})});
+     body:JSON.stringify({action:"edit",business_id:businessId,rule_id:editing.id,name,title,preview,details,image_url:image})});
     setNotice("Mensaje actualizado. El disparador y las condiciones siguen siendo los mismos.");
    }else{
     const response=await call("/api/local/automations",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -80,7 +93,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       window_days:trigger==="stamps"?numberOrNull(windowDays):null,
       target_visits:trigger==="visits"?numberOrNull(visits):null,
       inactivity_days:trigger==="no_visit"||trigger==="inactivity"?numberOrNull(inactivityDays):null,
-      staff_instruction:trigger==="stamps"?instruction:"",title,preview,details,incentive:incentivePayload(incentive)
+      staff_instruction:trigger==="stamps"?instruction:"",title,preview,details,image_url:image,incentive:incentivePayload(incentive)
      })});
     if(!response.id)throw Error("No se ha confirmado la creación de la campaña.");
     setNotice("Campaña automática creada. Se activará cuando se cumpla la regla con nuevos eventos.");
@@ -153,7 +166,9 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       <label>Nombre interno de la campaña<input required minLength={3} maxLength={70} value={name} onChange={e=>setName(e.target.value)} placeholder="Nombre visible para tu equipo"/></label>
       <label>Título para el cliente<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Título del aviso"/></label>
       <label>Resumen<input required minLength={3} maxLength={120} value={preview} onChange={e=>setPreview(e.target.value)} placeholder="Resumen breve"/></label>
-      <label>Mensaje completo<textarea required minLength={3} maxLength={6000} rows={4} value={details} onChange={e=>setDetails(e.target.value)} placeholder="Escribe el contenido de la campaña"/></label>
+      <div className="form-stack"><strong>Mensaje completo</strong><RichMessageEditor channel="campaign" maxLength={6000} disabled={busy} value={details} onChange={setDetails} placeholder="Escribe el contenido de la campaña"/></div>
+      {savedImage&&<div className="kreyv-existing-image"><img src={savedImage} alt="Imagen de la campaña"/><button disabled={busy} type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);setPhoto(null)}}>Quitar imagen</button></div>}
+      <label>Imagen de la campaña (opcional)<input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label>
       {mode==="new"&&<CampaignIncentiveEditor programType={programType} value={incentive} onChange={v=>{setIncentive(v);if(v)setInstruction("")}} disabled={busy}/>}
       {mode==="new"&&trigger==="stamps"&&!incentive&&<label>Instrucción especial para caja (opcional)
        <textarea maxLength={250} rows={3} value={instruction} onChange={e=>setInstruction(e.target.value)}

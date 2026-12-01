@@ -23,7 +23,8 @@ export async function dispatchAutomaticExternal(){
    else if(d.channel==="email"){
     if(!(await authPool.query("SELECT 1 FROM auth.users WHERE lower(email)=lower($1) AND email_confirmed_at IS NOT NULL",[d.email])).rowCount)throw Error("Correo pendiente de verificación");
     const body=d.details+"\n\n[Ver aviso en KREYVI]("+link+")";
-    await sendMail(d.email,d.title,campaignPlainText(body)+"\n\nDejar de recibir promociones: "+unsubscribe,campaignEmailHtml(body,d.business_name,unsubscribe),undefined,10000);
+    const image=(await authPool.query<{image_url:string|null}>("SELECT image_url FROM public.business_offers WHERE id=$1::uuid",[d.offer_id])).rows[0]?.image_url;
+    await sendMail(d.email,d.title,campaignPlainText(body)+"\n\nDejar de recibir promociones: "+unsubscribe,campaignEmailHtml(body,d.business_name,unsubscribe,image),undefined,10000);
    }else{
     if(!/^\+[1-9][0-9]{7,14}$/.test(d.phone))throw Error("phone");
     const message=campaignWhatsAppText(d.preview+"\n\nVer aviso: "+link+"\nBaja: "+unsubscribe);

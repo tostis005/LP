@@ -41,8 +41,8 @@ export async function POST(request:Request){
   const id=String(input.campaign_id||"");
   if(!/^[a-f0-9-]{36}$/i.test(id))throw new ApiError("Campaña inválida.");
   const meta=await asActor(actor,async client=>{
-   const result=await client.query<{status:string;channel:Channel;template_name:string|null;template_language:string|null;offer_id:string|null;authorized:boolean}>(
-    "SELECT status,channel,template_name,template_language,offer_id,(public.is_business_manager(business_id) OR public.is_platform_admin()) AS authorized FROM public.marketing_campaigns WHERE id=$1",[id]);
+   const result=await client.query<{status:string;channel:Channel;template_name:string|null;template_language:string|null;offer_id:string|null;image_url:string|null;authorized:boolean}>(
+    "SELECT status,channel,template_name,template_language,offer_id,(SELECT image_url FROM public.business_offers WHERE id=marketing_campaigns.offer_id) AS image_url,(public.is_business_manager(business_id) OR public.is_platform_admin()) AS authorized FROM public.marketing_campaigns WHERE id=$1",[id]);
    if(!result.rowCount||!result.rows[0].authorized)throw new ApiError("No autorizado.",403);
    return result.rows[0];
   });
@@ -79,7 +79,7 @@ export async function POST(request:Request){
      const extended=d.body_text+(offerUrl?"\n\n[Ver oferta completa en KREYVI]("+offerUrl+")":"");
      const text=campaignPlainText(extended)+"\n\n---\nRecibes este mensaje porque aceptaste recibir campañas de "+d.business_name+
       ". Para dejar de recibirlas: "+unsubscribe;
-     await sendMail(d.email,d.subject,text,campaignEmailHtml(extended,d.business_name,unsubscribe));
+     await sendMail(d.email,d.subject,text,campaignEmailHtml(extended,d.business_name,unsubscribe,meta.image_url));
     }else await sendWhatsapp(item as WhatsappDelivery,offerUrl||undefined);
     ok=true;sent++;
    }catch(e){
