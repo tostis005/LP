@@ -35,7 +35,9 @@ async function sync(userId:string){
  if(sub&&!sameKey(sub.options.applicationServerKey,config.publicKey)){
   // La clave VAPID puede cambiar durante un despliegue. Una suscripción con
   // una clave anterior puede provocar rechazos aunque el móvil tenga permiso.
+  const endpoint=sub.endpoint;
   await sub.unsubscribe();
+  await fetch("/api/local/push/preferences",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"unsubscribe",endpoint})}).catch(()=>{});
   sub=null;
  }
  if(!sub){

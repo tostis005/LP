@@ -130,11 +130,13 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   const final=await request("/api/local/offers/send?offer_id="+encodeURIComponent(offerId)) as unknown as SendState;
   const push=final.campaigns.find(c=>c.channel==="push");
   const pushProblems=push&&Number(push.failed_count)>0;
-  if(pushProblems&&Number(push.sent_count)===0){
+  if(push&&Number(push.recipient_count)===0){
+   setError("No había destinatarios push con una tarjeta, consentimiento comercial y una suscripción activa para esta campaña. El envío de prueba del móvil no confirma el consentimiento comercial.");
+  }else if(pushProblems&&Number(push.sent_count)===0){
    setError("La campaña se ha procesado, pero el proveedor no ha aceptado ninguna notificación push. Los clientes deben comprobar o reparar sus suscripciones en Ajustes.");
   }else{
    setNotice("Campaña procesada: "+sent+" mensajes aceptados por los proveedores, "+failed+" rechazados."+
-    (pending?" Quedan envíos pendientes; puedes continuarlos desde la campaña.":"")+
+    (pending?" Quedan envíos pendientes; el servidor continuará los envíos recientes y también puedes reanudarlos desde la campaña.":"")+
     (pushProblems?" Algunas notificaciones push fueron rechazadas.":"")+
     " La aceptación del proveedor no garantiza que Android haya mostrado el aviso.");
   }

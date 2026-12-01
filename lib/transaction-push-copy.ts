@@ -5,6 +5,7 @@ function cash(cents:number,currency:string){
  return new Intl.NumberFormat("es-MX",{style:"currency",currency:code,currencyDisplay:"narrowSymbol",minimumFractionDigits:cents%100===0?0:2,maximumFractionDigits:2}).format(cents/100)+" "+code;
 }
 export function transactionPushCopy(n:TransactionNotice){
+ if(n.amount_delta<=0)return {title:"Recompensa canjeada",body_text:"Se ha registrado el canje de tu premio. Consulta el historial de tu tarjeta."};
  const stamps=n.program_type==="stamps",points=n.program_type==="points";
  if(!stamps&&!points)return {title:"Cashback recibido",body_text:"Has acumulado "+cash(n.amount_delta,n.currency)+". Tu saldo disponible es de "+cash(n.balance,n.currency)+"."};
  const earned=stamps?count(n.amount_delta,"sello","sellos"):count(n.amount_delta,"punto","puntos");

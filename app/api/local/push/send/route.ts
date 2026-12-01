@@ -1,5 +1,6 @@
-import {actorFromRequest,asActor,authPool,checkOrigin,responseError,ApiError} from "@/lib/server/db";
-import {pushConfigured,sendWebPush,type PushDelivery} from "@/lib/server/web-push";
+import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
+import {pushConfigured} from "@/lib/server/web-push";
+import {dispatchCampaignPush} from "@/lib/server/campaign-push";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
@@ -21,25 +22,7 @@ export async function POST(request:Request){
    return r.rows[0];
   });
   if(!campaign?.allowed)throw new ApiError("No autorizado para enviar esta campaña.",403);
-  let sent=0,failed=0;
-  // Máximo 35 destinatarios por petición. La UI puede reanudar los restantes.
-  for(let i=0;i<35;i++){
-   const q=await authPool.query<PushDelivery>("SELECT * FROM public.claim_push_delivery($1::uuid)",[id]);
-   const item=q.rows[0];
-   if(!item)break;
-   let ok=false,expired=false;
-   try{
-    await sendWebPush({...item,offer_id:campaign.offer_id});
-    ok=true;sent++;
-   }catch(error){
-    failed++;
-    const status=(error as {statusCode?:number}).statusCode;
-    expired=status===404||status===410;
-    console.warn("Proveedor push rechazó una entrega",status||"error");
-   }
-   await authPool.query("SELECT public.finish_push_delivery($1::uuid,$2::boolean,$3::boolean)",
-    [item.delivery_id,ok,expired]);
-  }
+  const {sent,failed}=await dispatchCampaignPush(id,campaign.offer_id,10);
   const status=await asActor(actor,async client=>(await client.query(
    "SELECT status,recipient_count,sent_count,failed_count FROM public.push_campaigns WHERE id=$1::uuid",
    [id])).rows[0] as {status:string;recipient_count:number;sent_count:number;failed_count:number}|undefined);

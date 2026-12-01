@@ -51,7 +51,7 @@ try{
  await q("SELECT public.finish_transaction_push($1,true,false,false)",[receipt[0].transaction_id]);
  assert.equal((await q("SELECT * FROM public.claim_transaction_push($1)",[receipt[0].transaction_id])).rowCount,0);
  await identity(id.customer);
- assert.equal((await q("SELECT public.customer_transaction_push_preference($1,false) AS enabled",[endpoints[0]])).rows[0].enabled,false);
+ assert.equal((await q("SELECT public.customer_transaction_push_preference($1,false) AS enabled",[endpoints[0]])).rows[0].enabled,true,"An old client cannot disable transactional notices separately");
  await identity(id.staff);
  await q("SELECT set_config('kreyvi.card_device_qr','',true)");
  await rejected(award,[...args.slice(0,5),4,...args.slice(6)],/Identificador de operación ya utilizado/);

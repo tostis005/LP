@@ -23,3 +23,12 @@ assert.match(read("lib/server/web-push.ts"),/\/app\?card=/);
 assert.match(read("components/LoyaltyCard.tsx"),/deviceToken\|\|membership.card_token/);
 assert.match(read("scripts/automation-worker.mjs"),/transactionCycle/);
 console.log("OK: precise credit notices, one private device, dedicated consent, no campaign billing, direct card link.");
+
+const current=read("db/migrations/999_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_push_delivery_reliability.sql");
+assert.match(current,/SET transaction_opted_in=true WHERE NOT transaction_opted_in/);
+assert.match(current,/NEW.kind NOT IN \('earn','redeem'\)/);
+assert.match(current,/w.customer_id=m.customer_id AND w.active/);
+assert.equal(copy({...base,amount_delta:-10}).title,"Recompensa canjeada");
+assert.doesNotMatch(read("components/PushPreferences.tsx"),/Avisos de compras y recompensas|toggleTransaction/);
+assert.match(read("lib/server/campaign-push.ts"),/claim_push_delivery/);
+assert.match(read("app/api/local/push/transaction-worker/route.ts"),/dispatchPendingCampaignPush/);
