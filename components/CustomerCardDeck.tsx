@@ -22,7 +22,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  const [transitionFrom,setTransitionFrom]=useState<DOMRect|undefined>();
  const [radius,setRadius]=useState(95);
  const [desktop,setDesktop]=useState(false);
- useEffect(()=>{const mq=window.matchMedia("(min-width: 901px)");const sync=()=>setDesktop(mq.matches);sync();mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync)},[]);
+ useLayoutEffect(()=>{const mq=window.matchMedia("(min-width: 901px)");const sync=()=>setDesktop(mq.matches);sync();mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync)},[]);
  const pos=useRef(0),frame=useRef(0),wheelTimer=useRef<ReturnType<typeof setTimeout>|null>(null),drag=useRef<Drag|null>(null),suppress=useRef(0),stage=useRef<HTMLDivElement>(null),count=items.length;
  useLayoutEffect(()=>{
   const node=stage.current;if(!node||desktop)return;

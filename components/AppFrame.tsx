@@ -102,17 +102,19 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  async function logout(){if(!window.confirm("¿Quieres cerrar tu sesión en KREYVI?"))return;if(user&&awards(user.id).length&&!window.confirm("Hay compras pendientes que solo podrás sincronizar al volver a iniciar sesión. ¿Continuar?"))return;const result=await db().auth.signOut();if(result.error){setError(result.error.message);return}clearOfflineAccount();router.replace("/acceder")}
  const hasBusiness=roles.some(x=>x.role==="owner"||x.role==="manager");
  const allowed=area==="customer"?!admin&&roles.length===0:area==="admin"?admin:area==="business"?hasBusiness:roles.some(x=>x.role==="employee");
+ const sidebar=<aside className="sidebar"><div className="sidebar-brand"><Brand href="/entrar"/></div><div className="sidebar-caption">NAVEGACIÓN</div><nav className="side-links" aria-label="Menú principal">
+   {menus[area].map(i=><Link key={i.href} href={i.href} aria-current={activePath===i.href?"page":undefined} className={"side-link"+(activePath===i.href?" active":"")}>{i.icon}{i.label}</Link>)}
+  </nav><div className="sidebar-spacer"/><button type="button" className="side-logout" disabled={loading||!user} onClick={logout}><LogOut size={17}/> Cerrar sesión</button>
+  </aside>;
  if(area==="customer"&&cached)return <CachedCustomerSpace/>;
+ if(loading&&area==="customer")return <div className="workspace workspace-customer customer-loading-shell">{sidebar}<div className="workspace-main"><header className="workspace-header"><div className="workspace-header-label">Mi cuenta</div><div className="customer-loading-account" aria-hidden="true"/></header><div className="workspace-content"><div className="workspace-title"><div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div></div><KreyviLoading compact/></div></div></div>;
  if(loading)return <KreyviLoading/>;
  if(error)return <div className="empty-page"><h2>No hemos podido abrir tu espacio</h2><p>{error}</p><Link className="button button-dark" href="/acceder">Volver al acceso</Link></div>;
  if(!user)return <KreyviLoading label="Abriendo el acceso"/>;
  if(!allowed)return <div className="empty-page"><h2>Esta zona es privada</h2><p>No tienes permisos para acceder a esta sección.</p>{awards(user.id).length>0&&<p>Compras pendientes o rechazadas: {awards(user.id).length}. Las operaciones anteriores a la baja se sincronizan al recuperar la conexión.</p>}<Link className="button button-dark" href={admin?"/admin":roles.some(x=>x.role!=="employee")?"/negocio":roles.length?"/empleado":"/app"}>Volver a mi espacio</Link></div>;
  const account:Account={user,businesses:roles,admin,refresh:()=>setVersion(v=>v+1)};
  return <div className={"workspace workspace-"+area+(walletHome?" customer-wallet-home":"")}>
-  <aside className="sidebar"><div className="sidebar-brand"><Brand href="/entrar"/></div><div className="sidebar-caption">NAVEGACIÓN</div><nav className="side-links" aria-label="Menú principal">
-   {menus[area].map(i=><Link key={i.href} href={i.href} aria-current={activePath===i.href?"page":undefined} className={"side-link"+(activePath===i.href?" active":"")}>{i.icon}{i.label}</Link>)}
-  </nav><div className="sidebar-spacer"/><button type="button" className="side-logout" onClick={logout}><LogOut size={17}/> Cerrar sesión</button>
-  </aside>
+  {sidebar}
   <div className="workspace-main">{area==="customer"&&<div className="customer-native-header"><Brand href="/app"/><CustomerInboxBell/></div>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div><div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":area==="staff"?"Escáner":"Mi cuenta"}</div><div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary><UserRound size={18}/> Mi cuenta <ChevronRight size={15}/></summary><div className="business-account-dropdown">
   <Link href="/negocio/settings"><Store size={17}/> Datos del negocio</Link>
   

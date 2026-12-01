@@ -247,3 +247,13 @@ assert.match(desktopCustomer,/\.customer-wallet-stack\.is-desktop-grid\{display:
 assert.match(deck,/desktop\?items\.map/);
 assert.match(cardMenu,/className="customer-card-primary-column"/);
 assert.match(cardMenu,/className="customer-card-secondary-column"/);
+
+// The desktop menu cannot flash even before the authenticated frame mounts.
+assert.match(desktopCustomer,/\.loyalty-global-bottom-nav\.loyalty-nav-customer\{display:none!important\}/);
+assert.doesNotMatch(desktopCustomer,/body:has\(\.workspace-customer>\.sidebar\) \.loyalty-global-bottom-nav/);
+assert.match(read("components/AppFrame.tsx"),/if\(loading&&area==="customer"\)return <div className="workspace workspace-customer customer-loading-shell">/);
+assert.match(desktopCustomer,/\.customer-home-top \.customer-home-compact\{width:100%;max-width:none/);
+assert.match(desktopCustomer,/\.workspace-customer \.kreyv-offer-detail\{width:100%;max-width:none/);
+assert.match(read("app/app/novedades/[id]/page.tsx"),/className="kreyv-offer-main"/);
+assert.match(desktopCustomer,/\.customer-profile-only>\.form-stack\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+assert.match(read("components/DirectoryMap.tsx"),/map.invalidateSize\(/);

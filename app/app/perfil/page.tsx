@@ -27,7 +27,7 @@ function Profile({account}:{account:Account}){
  }
  return <form className="panel-card customer-profile-only" onSubmit={save}>
   <div className="panel-icon"><UserRound size={22}/></div><h2>Mi información</h2>
-  <div className="form-stack">
+  <div className="form-stack customer-profile-fields">
    <label>Nombre completo<input value={name} onChange={e=>setName(e.target.value)} placeholder="Tu nombre" required/></label>
    <label>Fecha de nacimiento (opcional)<input type="date" min="1900-01-01" max={new Date().toISOString().slice(0,10)} value={birthDate} onChange={e=>setBirthDate(e.target.value)}/></label>
    <label>Género (opcional)<select value={gender} onChange={e=>setGender(e.target.value)}><option value="">Prefiero no indicarlo</option><option value="man">Hombre</option><option value="woman">Mujer</option><option value="other">Otro</option></select></label>

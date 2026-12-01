@@ -10,6 +10,11 @@ export type DirectoryPin=Omit<Location,"businesses">&{
  hasCard?:boolean;
  cardId?:string;
 };
+function ResizeMap(){
+ const map=useMap();
+ useEffect(()=>{const node=map.getContainer();let frame=0;const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>map.invalidateSize({pan:false,debounceMoveend:true}))};const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);resize();return()=>{observer?.disconnect();cancelAnimationFrame(frame)}},[map]);
+ return null;
+}
 function Recenter({center}:{center:[number,number]}){
  const map=useMap();
  useEffect(()=>{map.setView(center,Math.max(map.getZoom(),11))},[center,map]);
@@ -38,6 +43,7 @@ function DismissOnMapClick({onDismiss}:{onDismiss?:()=>void}){
 export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void}){
  return <MapContainer center={center} zoom={11} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
   <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
+  <ResizeMap/>
   <Recenter center={center}/>
   <DismissOnMapClick onDismiss={onDismiss}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>

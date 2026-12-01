@@ -31,7 +31,7 @@ export default function OfferDetailPage(){
    {error&&<div className="alert error" role="alert">{error}</div>}
    {offer&&<article className="panel-card">
     {offer.image_url&&<img src={offerImageUrl(offer.image_url,960)} alt="" className="kreyv-offer-hero" decoding="async"/>}
-    <span className="page-eyebrow">{offer.business_name}</span>
+    <div className="kreyv-offer-main"><span className="page-eyebrow">{offer.business_name}</span>
     <h2>{offer.title}</h2><p className="kreyv-offer-lead">{offer.preview}</p>
     {offer.kind==="offer"&&offer.valid_from&&<p className="kreyv-offer-validity">Disponible desde {new Date(offer.valid_from+"T12:00:00").toLocaleDateString("es-ES")}</p>}
     {offer.valid_until&&<div className="kreyv-offer-validity"><CalendarDays size={17}/>
@@ -39,7 +39,7 @@ export default function OfferDetailPage(){
     <h3>{offer.kind==="offer"?"Detalle de la promoción":offer.kind==="news"?"La novedad":"Información"}</h3><p className="kreyv-offer-copy">{offer.details}</p>
     {offer.terms&&<><h3>Condiciones</h3><p className="kreyv-offer-copy">{offer.terms}</p></>}
     {offer.growth_managed&&offer.membership_id&&offer.business_slug&&<GrowthCustomer membership={offer.membership_id} slug={offer.business_slug} offerId={offer.id}/>}
-    <Link className="button button-dark" href={offer.growth_managed&&offer.membership_id?"/app?card="+encodeURIComponent(offer.membership_id):"/app"}><Gift size={17}/> Ver mis tarjetas</Link>
+    <Link className="button button-dark" href={offer.growth_managed&&offer.membership_id?"/app?card="+encodeURIComponent(offer.membership_id):"/app"}><Gift size={17}/> Ver mis tarjetas</Link></div>
    </article>}
   </div>}
  </AppFrame>;
