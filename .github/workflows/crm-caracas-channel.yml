@@ -96,6 +96,6 @@ jobs:
             echo 'CRM_RESULT error 0 0'; exit 1
           fi
           printf '%s\n' "$result"
-          printf '%s\n' "$output" | grep -E '^CRM_AUDIENCE [0-9]{1,10}( [0-9]{1,10}){6}$|^CRM_VALIDATOR (configured|missing)$' || true
+          printf '%s\n' "$output" | grep -E '^CRM_AUDIENCE [0-9]{1,10}( [0-9]{1,10}){6}$|^CRM_VALIDATOR (configured|missing)$|^CRM_VALIDATOR_STATUS (no_key|crm_decrypt_failed|provider_error|(env|crm)_(ready|missing_scope|wrong_type|invalid_key|rate_limited|provider_error|network_error))$' || true
           printf '%s\n' "$output" | grep -E '^CRM_REASON (NONE|TOKEN_EXPIRED|INVALID_TOKEN|MISSING_AUTH_HEADER|READ_ONLY_ACCESS|RECIPIENT_UNSUBSCRIBED|NO_CREDITS|RATE_LIMITED|INVALID_ARGS|INVALID_TOADDRESS|SENDER_NOT_FOUND|SENDER_NO_DOMAIN|AUTH_UNAVAILABLE|INTERNAL|MARKETING_LIMIT_REACHED|DAILY_LIMIT|ACCOUNT_RESTRICTED|SPAM_DETECTED|UNSUBSCRIBE_UNAVAILABLE|FORBIDDEN_HTML_CONTENT|PAID_PLAN_REQUIRED|PROVIDER_NETWORK|PROVIDER_REJECTED|REFRESH_FAILED|DB_PERMISSION|DB_CONSTRAINT|CRM_REJECTED_[0-9]{3}|DEADLINE|QUEUE_UNCONFIRMED|AUDIENCE_MISMATCH|VALIDATOR_UNCONFIGURED|VALIDATION_PARTIAL|UNKNOWN)$' || true
           exit "$rc"

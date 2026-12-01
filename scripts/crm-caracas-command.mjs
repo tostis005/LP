@@ -16,6 +16,7 @@ try{
  console.log("CRM_RESULT "+j.state+" "+queued+" "+eligible);
  if(Array.isArray(j.audience)&&j.audience.length===7&&j.audience.every((n)=>Number.isInteger(n)&&n>=0&&n<=2147483647))console.log("CRM_AUDIENCE "+j.audience.join(" "));
  if(j.validator==="configured"||j.validator==="missing")console.log("CRM_VALIDATOR "+j.validator);
+ if(typeof j.validatorStatus==="string"&&/^(no_key|crm_decrypt_failed|provider_error|(env|crm)_(ready|missing_scope|wrong_type|invalid_key|rate_limited|provider_error|network_error))$/.test(j.validatorStatus))console.log("CRM_VALIDATOR_STATUS "+j.validatorStatus);
  if(j.reason)console.log("CRM_REASON "+(reasons.has(j.reason)?j.reason:"UNKNOWN"));
  if(["unauthorized","invalid","error","not_ready","stopped"].includes(j.state)||command!=="preview"&&j.state==="disabled")process.exitCode=1;
 }catch{console.log("CRM_RESULT error 0 0");process.exitCode=1;}
