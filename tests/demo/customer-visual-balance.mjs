@@ -257,3 +257,11 @@ assert.match(desktopCustomer,/\.workspace-customer \.kreyv-offer-detail\{width:1
 assert.match(read("app/app/novedades/[id]/page.tsx"),/className="kreyv-offer-main"/);
 assert.match(desktopCustomer,/\.customer-profile-only>\.form-stack\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert.match(read("components/DirectoryMap.tsx"),/map.invalidateSize\(/);
+
+// Regression: a size-contained merchant card must have a definite width, even on a phone.
+assert.match(desktopCustomer,/\.customer-card-detail-panel \.merchant-card-detail\{width:100%;min-width:0;max-width:460px/);
+assert.match(loyalty,/className="customer-card-qr-title">QR de tu tarjeta/);
+assert.match(prizeQr,/className="customer-prize-title"\>\{title\}/);
+assert.match(loyalty,/<details className="customer-card-accordion customer-card-location"/);
+assert.match(loyalty,/<details className="customer-card-accordion customer-card-history">/);
+assert.match(read("components/BusinessMenu.tsx"),/<details className="customer-card-accordion business-menu-public customer-card-menu"/);

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {Utensils,RefreshCw} from "lucide-react";
+import {Utensils,RefreshCw,ChevronDown} from "lucide-react";
 import {MenuLanguagePicker} from "@/components/MenuLanguagePicker";
 import {menuLanguage,menuText,menuPrice,type PublicMenu} from "@/lib/business-menu";
 import {logoImageUrl} from "@/lib/asset-images";
@@ -35,13 +35,12 @@ export function BusinessMenu({slug}:{slug:string}){
   }catch{if(alive)setError(true)}};
   void load();return()=>{alive=false;controller.abort()};
  },[slug,retry]);
- if(error)return <section className="join-side-card business-menu-public"><header className="integrated-address-heading menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>Carta y menú</h2></header><p role="status">No hemos podido consultar la carta.</p><button type="button" className="button button-outline button-sm" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={15}/> Reintentar</button></section>;
+ if(error)return <details className="customer-card-accordion business-menu-public customer-card-menu"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><p role="status">No hemos podido consultar la carta.</p><button type="button" className="button button-outline button-sm" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={15}/> Reintentar</button></div></details>;
  if(!menu||!language||loadedSlug!==slug)return null;
  const copy=labels[language]||labels.en;
- return <section className="join-side-card business-menu-public" id="carta" aria-label={copy.title}>
- <header className="integrated-address-heading menu-public-header"><div className="panel-icon"><Utensils size={21}/></div><h2>{copy.title}</h2>
- </header>
+ return <details className="customer-card-accordion business-menu-public customer-card-menu" id="carta" aria-label={copy.title}>
+ <summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">{copy.title}</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
  {menu.languages.length>1&&<div className="menu-public-languages" role="group" aria-label={copy.language}>{menu.languages.length<=4?menu.languages.map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>{setLanguage(l);try{localStorage.setItem("kreyvi_menu_language",l)}catch{}}}>{menuLanguage(l)}</button>):<MenuLanguagePicker options={menu.languages} value={language} placeholder={copy.language} label={copy.language} onChange={l=>{setLanguage(l);try{localStorage.setItem("kreyvi_menu_language",l)}catch{}}}/>}</div>}
  <MenuContents menu={menu} language={language}/>
- </section>
+ </div></details>
 }

@@ -128,7 +128,7 @@ input[type=datetime-local]::-webkit-date-and-time-value{
  body:has(.workspace-customer>.sidebar){padding-bottom:0}
 }
 
-@media(max-width:900px){.customer-card-primary-column,.customer-card-secondary-column{display:contents}}
+@media(max-width:900px){.customer-card-primary-column,.customer-card-secondary-column{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;gap:8px}}
 
 /* Desktop layout is controlled by the viewport, not by authentication or loaded DOM. */
 @media(min-width:901px){
@@ -195,3 +195,9 @@ input[type=datetime-local]::-webkit-date-and-time-value{
  .customer-loading-shell .kreyvi-loading-brand{width:min(200px,62vw)}
  .workspace-customer .kreyv-offer-main{display:contents}
 }
+
+/* Explicit width before inline-size containment: auto margins otherwise collapse the card. */
+.workspace-customer .customer-card-detail-panel .merchant-card-detail{width:100%;min-width:0;max-width:460px;align-self:center;flex-shrink:0;margin:0 auto 8px}
+.workspace-customer .customer-card-detail-panel .merchant-card-detail>.stamp-visual-card{width:100%;max-width:100%;min-width:0;margin:0}
+.workspace-customer .customer-card-detail-panel .customer-card-detail-body{width:100%;min-width:0;align-items:stretch}
+@media(min-width:901px){.workspace-customer .customer-card-primary-column>.merchant-card-detail{max-width:none;margin:0}}

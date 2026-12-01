@@ -32,8 +32,8 @@ export function ExpandableQr({value,title,heading="TU TARJETA",size=200,margin=4
  {expanded&&<ScanCodeDialog title={title} heading={heading} help={help} onClose={()=>setExpanded(false)}><QRCodeSVG value={value} size={480} level="M" marginSize={4}/></ScanCodeDialog>}</>;
 }
 
-/** Claimable reward in the card detail: only the QR and a real expiry if available. */
+/** Each claimable reward has its actual label, its own QR, and its expiry when known. */
 export function PrizeQr({value,title,expiresAt}:{value:string;title:string;expiresAt?:string|null}){
  const expiry=expiresAt?new Date(expiresAt):null;
- return <div className="customer-prize-qr"><ExpandableQr value={value} title={title} heading="TU PREMIO" size={160} hideHint/>{expiry&&Number.isFinite(expiry.getTime())&&<small className="customer-prize-expiry">Vence el {expiry.toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"})}</small>}</div>;
+ return <div className="customer-prize-qr"><strong className="customer-prize-title">{title}</strong><ExpandableQr value={value} title={title} heading="TU PREMIO" size={160} hideHint/>{expiry&&Number.isFinite(expiry.getTime())&&<small className="customer-prize-expiry">Vence el {expiry.toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"})}</small>}</div>;
 }

@@ -28,16 +28,17 @@ try{
    if(input.table==="business_locations")data=locations;
    if(input.table==="businesses")data=businesses;
    if(input.table==="profiles")data={full_name:user.user_metadata.full_name,birth_date:"1990-01-01",gender:"other"};
-   if(input.table==="platform_admins")data=null;
+   if(input.table==="platform_admins"||input.table==="reward_vouchers")data=null;
    if(input.table==="marketing_consents")data=businesses.map(b=>({business_id:b.id,opted_in:true,whatsapp_opted_in:true,push_opted_in:true}));
    response={data,count:Array.isArray(data)?data.length:1};
   }else if(path.endsWith("/rpc")){
    let data=[];
    if(input.name==="customer_external_cards")data={id:null,cards:[]};
-   if(input.name==="stamp_milestone_details")data={rules:[],grants:[]};
+   if(input.name==="stamp_milestone_details")data={rules:[{position:2,label:"Café gratis"},{position:4,label:"Postre gratis"}],grants:[{id:uuid(71),position:2,label:"Café gratis",available:true,redeemed:false},{id:uuid(72),position:4,label:"Postre gratis",available:true,redeemed:false}]};
    if(input.name==="public_business_details")data=[{business_id:businesses[0].id,locations_json:[locations[0]]}];
    response={data};
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
+  else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
   else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?rewards:[]};
   else if(path.endsWith("/push/config"))response={enabled:false,publicKey:""};
   else if(path.endsWith("/push/preferences"))response={businesses:[]};
@@ -109,6 +110,33 @@ try{
   await page.waitForURL(origin+path);
   await page.waitForFunction(()=>!!document.querySelector(".workspace-customer:not(.customer-loading-shell) .workspace-content"));
   await check(1440,path);
+ }
+ // Open the actual card modal on a phone and desktop, not just the wallet grid.
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});
+  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+  await page.locator(".customer-wallet-stack .customer-wallet-tab.is-front").first().click({timeout:45000});
+  const detail=page.locator(".customer-card-detail-panel");
+  await detail.waitFor({state:"visible"});
+  await detail.locator(".stamp-visual-card").waitFor({state:"visible"});
+  const bounds=await detail.locator(".stamp-visual-card").boundingBox();
+  assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
+  await detail.locator(".customer-card-menu").waitFor({state:"visible"});
+  const accordions=detail.locator("details.customer-card-accordion");
+  assert.equal(await accordions.count(),5);
+  assert.equal(await detail.locator("details.customer-card-accordion[open]").count(),0,"All detail sections start collapsed");
+  await detail.locator(".customer-card-promotions>summary").click();
+  await detail.getByText("Café gratis",{exact:true}).filter({visible:true}).waitFor({state:"visible"});
+  assert.equal(await detail.locator(".customer-prize-title").count(),2);
+  await detail.locator(".customer-card-promotions>summary").click();
+  for(const section of ["location","menu","history"]){
+   const row=detail.locator(".customer-card-"+section);
+   await row.locator("summary").click();
+   assert.ok(await row.evaluate(el=>el.open));
+   await row.locator("summary").click();
+  }
+  await page.screenshot({path:"artifacts/customer-responsive/card-detail-"+width+".png",fullPage:true});
+  await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
  }
  assert.deepEqual(errors,[],"Unhandled page errors");
  console.log("OK: all seven customer routes at five widths; no desktop bottom-nav flash during SPA navigation.");
