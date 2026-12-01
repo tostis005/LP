@@ -162,9 +162,15 @@ assert.ok(joinUi.indexOf('className="join-action-panel"')<joinUi.indexOf('<Custo
 assert.match(joinUi,/<MerchantCard business=\{business\}/);
 
 assert.match(posterUi,/QR para mostrador/);
-assert.match(posterUi,/showTitle&&/);
-assert.match(posterUi,/showSubtitle&&/);
-assert.match(posterUi,/showFooter&&/);
+// The poster is intentionally fixed: all copy must always be present.
+assert.doesNotMatch(posterUi,/showTitle|showSubtitle|showFooter|poster-options|type="checkbox"/);
+assert.match(posterUi,/TU CLUB DE RECOMPENSAS/);
+assert.match(posterUi,/Consigue tu tarjeta digital gratis\./);
+assert.match(posterUi,/Escanea y empieza/);
+assert.match(posterUi,/Sin descargar ninguna app/);
+assert.match(posterUi,/<svg x="22\.5" y="68"/);
+assert.match(posterUi,/Descargar PDF/);
+assert.match(posterUi,/Descargar PNG/);
 assert.match(posterUi,/Escanea y/);
 
 const sharedStampCard=readFileSync(new URL("../../components/StampCard.tsx",import.meta.url),"utf8");

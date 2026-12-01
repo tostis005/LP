@@ -1,3 +1,4 @@
+import {imagePath} from "@/lib/server/campaign-image";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {smtpReady} from "@/lib/server/auth";
 import {pushConfigured} from "@/lib/server/web-push";
@@ -7,15 +8,6 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Channel="email"|"whatsapp"|"push";
 type NewOffer={action?:string;business_id?:string;title?:string;preview?:string;details?:string;
  terms?:string;image_url?:string|null;valid_until?:string|null;valid_from?:string|null;kind?:"offer"|"news"|"notice";channels?:Channel[];offer_id?:string;expected_total_cents?:number;audience_hash?:string;audience?:unknown;incentive?:unknown};
-function imagePath(raw:string|null|undefined,origin:string,business:string){
- if(!raw)return null;
- let url:URL;
- try{url=new URL(raw,origin)}catch{throw new ApiError("La imagen no es válida.");}
- if(url.origin!==origin||url.search||url.hash||
-  !new RegExp("^/api/assets/business-assets/"+business+"/[a-z0-9][a-z0-9._-]{0,140}\\.(?:png|jpe?g|webp)$","i").test(url.pathname))
-  throw new ApiError("Selecciona una imagen subida a este negocio.");
- return url.pathname;
-}
 const headers={"Cache-Control":"no-store"};
 export async function GET(request:Request){
  try{

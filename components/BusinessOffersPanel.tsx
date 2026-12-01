@@ -1,4 +1,5 @@
 "use client";
+import {RichMessageEditor} from "@/components/RichMessageEditor";
 import {CampaignMonthlyBudget} from "@/components/CampaignMonthlyBudget";
 import {CampaignAudienceBuilder} from "@/components/CampaignAudienceBuilder";
 import {emptyAudience,audienceTotal,type AudienceConfig,type AudiencePrice} from "@/lib/campaign-audience";
@@ -259,9 +260,8 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    <label>Texto breve de la notificación <small>({preview.length}/120)</small>
     <textarea required minLength={3} maxLength={120} rows={2} value={preview} onChange={e=>setPreview(e.target.value)}
      placeholder="Ven con un amigo y disfruta de la promoción."/></label>
-   <label>Contenido completo <small>({details.length}/6000)</small>
-    <textarea required minLength={3} maxLength={6000} rows={6} value={details} onChange={e=>setDetails(e.target.value)}
-     placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></label>
+   <div className="form-stack"><strong>Contenido completo</strong>
+    <RichMessageEditor channel="campaign" maxLength={6000} disabled={busy||locked||detailLoading} value={details} onChange={setDetails} placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></div>
    {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
    {savedImage&&<div className="kreyv-existing-image"><img src={offerImageUrl(savedImage,480)} alt="Imagen de la campaña"/>{!locked&&<button type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);if(imageRef.current)imageRef.current.value=""}}>Quitar imagen</button>}</div>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)

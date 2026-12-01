@@ -1,4 +1,5 @@
 "use client";
+import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {BusinessMenu} from "@/components/BusinessMenu";
 import {PublicBusinessHours} from "@/components/PublicBusinessHours";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
@@ -207,7 +208,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  {offersCount>0&&<Link className="kreyv-loyalty-offers" href={"/app/novedades?business="+business.id}>Ver ofertas de este negocio ({offersCount})</Link>}
  </div>}
  {open&&<div className={"modal-backdrop qr-modal-backdrop customer-card-detail-backdrop"+(closing?" is-closing":"")} onMouseDown={()=>closeCard()}><div className="modal-card qr-modal customer-card-detail-panel" role="dialog" aria-modal="true" aria-label={"Tarjeta y QR de "+business.name} onMouseDown={e=>e.stopPropagation()}>
- <div className="customer-card-detail-header"><h2>Tu tarjeta</h2><div className="customer-card-header-actions"><button type="button" className={"customer-card-favorite"+(favorite?" is-favorite":"")} disabled={displayBusy||hidden} aria-label={favorite?"Quitar de destacadas":"Destacar tarjeta"} aria-pressed={favorite} title={favorite?"Quitar de destacadas":"Destacar tarjeta"} onClick={()=>void changeDisplay({customer_favorite:!favorite})}><Star size={22} fill={favorite?"currentColor":"none"}/></button><button ref={detailCloseRef} type="button" className="modal-close" aria-label="Cerrar" onClick={()=>closeCard()}><X size={20}/></button></div></div>
+ <div className="customer-card-detail-header"><h2>Tu tarjeta</h2><div className="customer-card-header-actions"><ShareBusinessButton slug={business.slug} name={business.name}/><button type="button" className={"customer-card-favorite"+(favorite?" is-favorite":"")} disabled={displayBusy||hidden} aria-label={favorite?"Quitar de destacadas":"Destacar tarjeta"} aria-pressed={favorite} title={favorite?"Quitar de destacadas":"Destacar tarjeta"} onClick={()=>void changeDisplay({customer_favorite:!favorite})}><Star size={22} fill={favorite?"currentColor":"none"}/></button><button ref={detailCloseRef} type="button" className="modal-close" aria-label="Cerrar" onClick={()=>closeCard()}><X size={20}/></button></div></div>
  <div className="customer-card-detail-body">
  <div className="customer-card-primary-column">
  <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>

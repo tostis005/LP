@@ -1,4 +1,5 @@
 "use client";
+import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {CustomerBusinessInfo,CustomerStampRewards,CustomerRewardsSection} from "@/components/LoyaltyCard";
 import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {growth} from "@/lib/client/growth";
@@ -85,7 +86,7 @@ export default function JoinPage(){
   <div className="join-top"><Brand/>{!isBusinessAccount&&<Link href="/app/descubrir" className="text-link"><ArrowLeft size={16}/> Explorar negocios</Link>}</div>
   {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:!offer||!business||!program?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
    <main className="public-customer-detail customer-card-detail-panel">
-    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1></header>
+    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1><div className="customer-card-header-actions"><ShareBusinessButton slug={business.slug} name={business.name}/></div></header>
     <div className="customer-card-detail-body">
      <div className="public-card-primary">
     <div className="loyally-modal-card-preview merchant-card-detail">

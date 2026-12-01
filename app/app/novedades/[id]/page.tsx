@@ -1,4 +1,5 @@
 "use client";
+import {safeCampaignHtml} from "@/lib/marketing-rich";
 import {useCallback,useEffect,useState} from "react";
 import Link from "next/link";
 import {ArrowLeft,CalendarDays,Gift} from "lucide-react";
@@ -36,7 +37,7 @@ export default function OfferDetailPage(){
     {offer.kind==="offer"&&offer.valid_from&&<p className="kreyv-offer-validity">Disponible desde {new Date(offer.valid_from+"T12:00:00").toLocaleDateString("es-ES")}</p>}
     {offer.valid_until&&<div className="kreyv-offer-validity"><CalendarDays size={17}/>
      {expired?"Esta oferta ha caducado":"Válida hasta el "+new Date(offer.valid_until+"T12:00:00").toLocaleDateString("es-ES")}</div>}
-    <h3>{offer.kind==="offer"?"Detalle de la promoción":offer.kind==="news"?"La novedad":"Información"}</h3><p className="kreyv-offer-copy">{offer.details}</p>
+    <h3>{offer.kind==="offer"?"Detalle de la promoción":offer.kind==="news"?"La novedad":"Información"}</h3><div className="kreyv-offer-copy" dangerouslySetInnerHTML={{__html:safeCampaignHtml(offer.details)}}/>
     {offer.terms&&<><h3>Condiciones</h3><p className="kreyv-offer-copy">{offer.terms}</p></>}
     {offer.growth_managed&&offer.membership_id&&offer.business_slug&&<GrowthCustomer membership={offer.membership_id} slug={offer.business_slug} offerId={offer.id}/>}
     <Link className="button button-dark" href={offer.growth_managed&&offer.membership_id?"/app?card="+encodeURIComponent(offer.membership_id):"/app"}><Gift size={17}/> Ver mis tarjetas</Link></div>
