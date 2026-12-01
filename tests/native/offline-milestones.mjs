@@ -46,6 +46,10 @@ try{
  const receipt=(await q("SELECT * FROM public.transaction_push_receipts WHERE membership_id=$1",[m.id])).rows;
  assert.equal(receipt.length,1,"An idempotent purchase queues one notice");
  assert.equal(receipt[0].amount_delta,3);assert.equal(receipt[0].balance,3);
+ const prizeNotices=(await q("SELECT * FROM public.reward_push_events WHERE membership_id=$1",[m.id])).rows;
+ assert.equal(prizeNotices.length,1,"Intermediate physical prize queues one private notice");
+ assert.equal(prizeNotices[0].event_kind,"won");
+ assert.equal(prizeNotices[0].customer_id,id.customer);
  const delivery=(await q("SELECT * FROM public.claim_transaction_push($1)",[receipt[0].transaction_id])).rows;
  assert.equal(delivery.length,1);assert.equal(delivery[0].endpoint,endpoints[0],"Only the scanned phone receives the receipt");
  await q("SELECT public.finish_transaction_push($1,true,false,false)",[receipt[0].transaction_id]);

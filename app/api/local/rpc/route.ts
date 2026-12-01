@@ -15,6 +15,7 @@ export async function POST(request:Request){
   const args={...(input.args||{})};
   const rawToken=typeof args.p_token==="string"?args.p_token:"";
   const award=input.name==="staff_award_card"||input.name==="staff_sync_award";
+  const redemption=["staff_redeem_card","staff_redeem_card_choice","staff_redeem_voucher","staff_redeem_voucher_choice","staff_claim_stamp_milestone"].includes(input.name);
   const cardOperation=award||["staff_lookup_card","staff_redeem_card","staff_redeem_card_choice"].includes(input.name);
   if(actor&&cardOperation&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(rawToken)){
    const resolved=await authPool.query<{token:string}>("SELECT public.resolve_device_card_token($1::uuid) AS token",[rawToken]);
@@ -22,9 +23,9 @@ export async function POST(request:Request){
   }
   const {result,eventId}=await asActor(actor,async c=>{
    if(actor&&(await c.query("SELECT public.crm_is_marketing() AS marketing")).rows[0]?.marketing)throw Object.assign(new Error("No autorizado"),{code:"42501"});
-   if(award&&args.p_token!==rawToken)await c.query("SELECT set_config('kreyvi.card_device_qr',$1,true)",[rawToken]);
+   if((award||redemption)&&args.p_token!==rawToken)await c.query("SELECT set_config('kreyvi.card_device_qr',$1,true)",[rawToken]);
    const result=await callRpc(c,input.name,args);
-   const eventId=award?(await c.query<{id:string|null}>("SELECT nullif(current_setting('kreyvi.transaction_push_id',true),'') AS id")).rows[0]?.id:null;
+   const eventId=(award||redemption)?(await c.query<{id:string|null}>("SELECT nullif(current_setting('kreyvi.transaction_push_id',true),'') AS id")).rows[0]?.id:null;
    return {result,eventId};
   });
   if(eventId){try{await dispatchTransactionPush(eventId)}catch{console.warn("Aviso de compra pendiente de reintento");}}

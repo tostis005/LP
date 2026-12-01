@@ -43,5 +43,5 @@ export async function sendWebPush(item:PushDelivery){
  });
  await webpush.sendNotification({endpoint:item.endpoint,keys:{p256dh:item.p256dh,auth:item.auth}},
   // Mantener el aviso hasta 24 h si Android retrasa la entrega por ahorro de batería.
-  payload,{TTL:86400,urgency:item.membership_id?"high":"normal",timeout:5000});
+  payload,{TTL:86400,urgency:item.membership_id||item.offer_id?"high":"normal",timeout:5000});
 }

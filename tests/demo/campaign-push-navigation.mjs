@@ -79,3 +79,8 @@ listeners.push({data:{json:()=>({title:"Sellos",body:"Nuevo saldo",url:"/app?car
 await display;assert.equal(invalidations.length,1);assert.equal(invalidations[0].type,"KREYVI_CARD_CHANGED");assert.deepEqual(Object.keys(invalidations[0]),["type"],"Push only invalidates, never supplies trusted customer data.");
 
 assert.match(form,/<CampaignAudienceBuilder/);assert.match(form,/Guardar para más adelante/);assert.match(form,/audience_hash/);assert.match(route,/public.save_offer_audience/);
+
+invalidations.length=0;
+listeners.push({data:{json:()=>({title:"Promoción",url:page})},waitUntil(task){display=task}});
+await display;assert.equal(invalidations[0].type,"KREYVI_INBOX_CHANGED");assert.deepEqual(Object.keys(invalidations[0]),["type"]);
+assert.match(sender,/urgency:item.membership_id\|\|item.offer_id\?"high":"normal"/);

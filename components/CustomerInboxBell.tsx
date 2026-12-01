@@ -16,10 +16,13 @@ function useUnread(){
   void update();
   const focus=()=>void update();
   const visible=()=>{if(document.visibilityState==="visible")void update()};
+  const message=(event:MessageEvent)=>{if(event.data?.type==="KREYVI_INBOX_CHANGED")void update()};
+  navigator.serviceWorker?.addEventListener("message",message);
   window.addEventListener("focus",focus);
   window.addEventListener("kreyv:inbox-read",focus);
   document.addEventListener("visibilitychange",visible);
   return()=>{
+   navigator.serviceWorker?.removeEventListener("message",message);
    window.removeEventListener("focus",focus);
    window.removeEventListener("kreyv:inbox-read",focus);
    document.removeEventListener("visibilitychange",visible);

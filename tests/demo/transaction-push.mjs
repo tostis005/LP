@@ -34,3 +34,11 @@ assert.match(read("lib/server/campaign-push.ts"),/claim_push_delivery/);
 assert.match(read("app/api/local/push/transaction-worker/route.ts"),/dispatchPendingCampaignPush/);
 
 assert.match(read("db/migrations/999_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_push_worker_window.sql"),/c.confirmed_at>=now\(\)-interval '24 hours'/);
+
+const rewardEvents=read("db/migrations/999_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_reward_push_events.sql");
+assert.match(rewardEvents,/UNIQUE\(source,source_id,event_kind\)/);
+assert.match(rewardEvents,/NOT NEW.communication AND NEW.reward_option_id IS NOT NULL/);
+assert.match(rewardEvents,/IF NOT NEW.won THEN RETURN NEW/);
+assert.match(rewardEvents,/OLD.redeemed_at IS NULL AND NEW.redeemed_at IS NOT NULL/);
+assert.match(read("app/api/local/push/transaction-worker/route.ts"),/dispatchRewardPush/);
+assert.doesNotMatch(rewardEvents,/push_usage_ledger|marketing_consents|push_campaigns/);
