@@ -63,16 +63,71 @@ async function sendOne(actor:Actor,pair:Pair){
  if(data?.queued===true)await asActor(actor,async c=>{await c.query("SELECT public.crm_record_contacted_email($1)",[reserved.row.email]);});
  return data?.queued===true;
 }
+// Remote authorization uses the existing owner-approved commercial channel and
+// validates real mailboxes without exposing recipients or secrets to GitHub.
+async function verifyMailboxes(rows:Candidate[]):Promise<Set<string>>{
+ const key=process.env.SENDCOREX_VALIDATION_API_KEY;
+ if(!key)throw new ApiError("Falta la clave del verificador de buzones.",503);
+ const response=await fetch("https://g.sendcorex.com/v1/tool/validate",{method:"POST",headers:{"Authorization":key,"Content-Type":"application/json"},body:JSON.stringify({commands:[{command:"validate_emails",args:{emails:rows.map(p=>p.email)}}]}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(120000)});
+ const data=await response.json().catch(()=>null),r=data?.results?.[0];
+ if(!response.ok||r?.type!=="SUCCESS"||!Array.isArray(r.data?.results))throw new ApiError("Verificación de buzones no disponible.",503);
+ const results=r.data.results as {email:string;valid:boolean;checks?:{check:string;status:string}[]}[];
+ if(results.length!==rows.length||new Set(results.map(x=>x.email)).size!==rows.length||rows.some(p=>!results.some(x=>x.email===p.email)))throw new ApiError("Respuesta incompleta del verificador.",503);
+ return new Set(results.filter(x=>x.valid===true&&["Email Deliverability","Catch-all Mail Exchanger Check"].every(name=>x.checks?.some(c=>c.check===name&&c.status==="Passed"))).map(x=>x.email));
+}
+async function authorizeRemote(actor:Actor,count:number,orderId:string){
+ const plan=await asActor(actor,async c=>{
+  if(!(await c.query("SELECT public.is_platform_admin() AS allowed")).rows[0]?.allowed)return null;
+  const shared=(await c.query("SELECT fiscal_address,enabled,authorized_by FROM public.crm_github_channel WHERE id=true")).rows[0];
+  const mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
+  if(!shared?.enabled||shared.authorized_by!==actor.id||!senderAllowed(mailbox?.email))return null;
+  const cfg=await config(c);
+  if(cfg?.enabled&&cfg.authorized_by===actor.id)return {already:true,rows:[],address:"",sender:"",eligible:(await candidates(c)).filter(p=>cfg.approved.some((a:Pair)=>a.id===p.id&&a.email===p.email)).length};
+  const rows=await candidates(c);
+  return {already:false,rows,address:fiscal(shared.fiscal_address),sender:String(mailbox.email).toLowerCase(),eligible:rows.length};
+ });
+ if(!plan)return json({state:"not_ready",queued:0,reason:"CRM_REJECTED_403"});
+ if(plan.already)return json({state:"enabled",queued:0,eligible:plan.eligible});
+ // Never silently choose a different subset or a larger audience than requested.
+ if(plan.rows.length!==count||new Set(plan.rows.map(p=>p.email)).size!==count)return json({state:"not_ready",queued:0,eligible:plan.eligible,reason:"AUDIENCE_MISMATCH"});
+ if(!process.env.SENDCOREX_VALIDATION_API_KEY)return json({state:"not_ready",queued:0,eligible:plan.eligible,reason:"VALIDATOR_UNCONFIGURED"});
+ try{const identity=await callMailbox(actor,{command:"whoami"});if(String(identity?.mailbox?.email||"").toLowerCase()!==plan.sender)return json({state:"not_ready",queued:0,reason:"CRM_REJECTED_409"});}catch(e){return json({state:"not_ready",queued:0,reason:mailboxFailureCode(e)});}
+ const inserted=await asActor(actor,async c=>(await c.query("INSERT INTO public.crm_github_orders(order_id,requested_count) VALUES($1,$2) ON CONFLICT DO NOTHING",[orderId,count])).rowCount);
+ if(!inserted)return json({state:"already_processed",queued:0});
+ let approved:Pair[]=[];
+ try{
+  const valid=await verifyMailboxes(plan.rows);
+  approved=plan.rows.filter(p=>valid.has(p.email)).map(({id,email})=>({id,email}));
+  // DNS check supplements rather than replaces the mailbox-level verification.
+  for(const p of approved)await checkMx(p.email);
+  if(!approved.length)throw new ApiError("Ningún buzón validado.",409);
+  await asActor(actor,async c=>{
+   await c.query("SELECT pg_advisory_xact_lock(hashtext('crm-sendcorex-send'))");
+   const shared=(await c.query("SELECT fiscal_address,enabled,authorized_by FROM public.crm_github_channel WHERE id=true")).rows[0];
+   const mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0],cfg=await config(c);
+   if(!shared?.enabled||shared.authorized_by!==actor.id||shared.fiscal_address!==plan.address||String(mailbox?.email||"").toLowerCase()!==plan.sender||cfg?.enabled)throw new ApiError("Configuración modificada.",409);
+   const available=await candidates(c);
+   if(available.length!==plan.rows.length||plan.rows.some(p=>!available.some(a=>a.id===p.id&&a.email===p.email)))throw new ApiError("La selección cambió.",409);
+   await c.query("INSERT INTO public.crm_caracas_campaign(id,authorized_by,fiscal_address,approved,enabled,approved_at) VALUES(true,$1::uuid,$2,$3::jsonb,true,now()) ON CONFLICT(id) DO UPDATE SET authorized_by=EXCLUDED.authorized_by,fiscal_address=EXCLUDED.fiscal_address,approved=EXCLUDED.approved,enabled=true,approved_at=now()",[actor.id,plan.address,JSON.stringify(approved)]);
+   await c.query("UPDATE public.crm_github_orders SET state='completed' WHERE order_id=$1",[orderId]);
+  });
+  return json({state:"enabled",queued:0,eligible:approved.length,reason:approved.length===count?"NONE":"VALIDATION_PARTIAL"});
+ }catch(e){
+  await asActor(actor,async c=>{await c.query("UPDATE public.crm_github_orders SET state='stopped' WHERE order_id=$1",[orderId]);});
+  return json({state:"not_ready",queued:0,eligible:0,reason:mailboxFailureCode(e)});
+ }
+}
 async function githubCommand(request:Request,raw:string){
  const time=request.headers.get("x-crm-github-time")||"",sig=request.headers.get("x-crm-github-signature")||"",secret=process.env.AUTH_PGPASSWORD;
  if(!secret||!/^\d{13}$/.test(time)||Math.abs(Date.now()-Number(time))>60000||!/^[a-f0-9]{64}$/.test(sig))return json({state:"unauthorized",queued:0});
  const expected=createHmac("sha256",secret).update("crm-github-caracas-v1:"+time+":"+raw).digest();
  if(!timingSafeEqual(expected,Buffer.from(sig,"hex")))return json({state:"unauthorized",queued:0});
  const v=JSON.parse(raw);
- if(!v||!["preview","send"].includes(v.command)||typeof v.orderId!=="string"||!/^[0-9]{1,20}$/.test(v.orderId)||Object.keys(v).length!==(v.command==="send"?3:2)||v.command==="send"&&(!Number.isInteger(v.count)||v.count<1||v.count>5))return json({state:"invalid",queued:0});
- const user=(await authPool.query("SELECT id,email,raw_user_meta_data FROM auth.users WHERE id=public.crm_caracas_campaign_actor() AND email_confirmed_at IS NOT NULL")).rows[0];
+ if(!v||!["preview","send","authorize"].includes(v.command)||typeof v.orderId!=="string"||!/^[0-9]{1,20}$/.test(v.orderId)||Object.keys(v).length!==(v.command==="preview"?2:3)||v.command==="send"&&(!Number.isInteger(v.count)||v.count<1||v.count>5)||v.command==="authorize"&&(!Number.isInteger(v.count)||v.count<1||v.count>19))return json({state:"invalid",queued:0});
+ const user=(await authPool.query("SELECT id,email,raw_user_meta_data FROM auth.users WHERE id=CASE WHEN $1::text='authorize' THEN public.crm_github_actor() ELSE public.crm_caracas_campaign_actor() END AND email_confirmed_at IS NOT NULL",[v.command])).rows[0];
  if(!user)return json({state:"disabled",queued:0,eligible:0});
  const actor:Actor={id:user.id,email:user.email,user_metadata:user.raw_user_meta_data||{}};
+ if(v.command==="authorize")return authorizeRemote(actor,v.count,v.orderId);
  const plan=await asActor(actor,async c=>{
   if(!(await c.query("SELECT public.is_platform_admin() AS allowed")).rows[0]?.allowed)return null;
   const cfg=await config(c),mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];

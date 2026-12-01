@@ -12,7 +12,7 @@ export function AdminCrmCaracasCampaign(){
  async function load(){const p:Plan=await call();setPlan(p);setFiscal(p.fiscalAddress);setSelected([]);setPermitted(false);setVerified(false);setReconciled(false);}
  const approvedRemaining=plan?.candidates.filter(c=>plan.approved.some(a=>a.id===c.id&&a.email===c.email)).length??0;
  return <section className="admin-inspector" style={{margin:"12px 0"}}>
- <div className="content-heading"><div><strong>Campaña comercial · Los Palos Grandes</strong><small>Venezuela · Chacao · Solo gastronomía. Órdenes GitHub separadas de Puebla.</small></div><button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>void run(load)}>Preparar selección</button></div>
+ <div className="content-heading"><div><strong>Campaña comercial · Los Palos Grandes</strong><small>Venezuela · Chacao · Solo gastronomía. Envíos separados de Puebla; la autorización remota reutiliza el canal comercial y valida buzones.</small></div><button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>void run(load)}>Preparar selección</button></div>
  {error&&<div role="alert" className="alert error">{error}</div>}
  {notice&&<div role="status" className="alert">{notice}</div>}
  {plan&&<div className="form-stack"><p>Remitente: {plan.sender||"No conectado"} · Intentos disponibles: {plan.remaining} · Autorización: {plan.enabled?"Activa":"Inactiva"}</p>
