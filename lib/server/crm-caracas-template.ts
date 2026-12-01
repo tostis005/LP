@@ -1,22 +1,18 @@
 export const caracasSubject=(name:string)=>"¿Cómo conseguir que más clientes vuelvan a "+name.slice(0,170)+"?";
-export const caracasText=(name:string,address:string)=>`Hola, equipo de ${name}:
+export const caracasText=(name:string,address:string,contactName?:string)=>`Hola ${contactName?.trim()||"equipo de "+name},
 
-Quería presentarles Kreyvi, una plataforma que hemos desarrollado para ayudar a cafeterías, restaurantes y heladerías a convertir clientes ocasionales en clientes habituales.
+Soy Daksha, venezolana. Estoy trayendo Kreyvi a Venezuela y me gustaría que ${name} estuviera entre los primeros.
 
-A través de un sistema de fidelización y recompensas, ayudamos a los negocios a:
-- Conseguir que sus clientes vuelvan con mayor frecuencia.
-- Incentivar el consumo y aumentar las ventas.
-- Mantener una comunicación directa con sus clientes.
-- Reactivar a aquellos clientes que llevan tiempo sin visitar el establecimiento.
-- Conocer mejor los hábitos de consumo de sus clientes.
+Es una app de lealtad para restaurantes, cafés y comercios donde la gente compra seguido. Armas tu programa en unos minutos, sin tocar tu caja, y premias como quieras: sellos, puntos o cashback.
 
-Todo ello de una forma sencilla, personalizada con la imagen de su negocio y sin complicar la operativa del establecimiento.
+Además, ves quién regresa, quién dejó de venir y a qué horas se te cae el movimiento. También puedes comunicarte directamente con tus clientes, enviarles promociones personalizadas e incentivar que vuelvan.
 
-Estamos seleccionando algunos establecimientos de Caracas para presentarles Kreyvi y creemos que podría encajar muy bien con ${name}.
+Como parte de la entrada a Venezuela, vamos a darle condiciones de fundador a algunos comercios que vemos relevantes para arrancar. ¿Tienes 15 minutos esta semana para que te lo enseñe?
 
-¿Les gustaría que les enseñáramos cómo podría funcionar en su negocio?
+Saludos,
+Daksha Romero
+CEO y Co-Founder, Kreyvi
+kreyviapp.com
 
-Un saludo,
-Equipo de Kreyvi
 ${address}
 Si prefieren no recibir más correos, respondan "baja".`;
