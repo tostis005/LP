@@ -141,3 +141,6 @@ body.kreyvi-wallet-home{padding-bottom:0}
 
 .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps .stamp-slot.is-filled{transform:rotate(-5deg)}
 .customer-profile-popup-body .profile-birthday-fields input:focus,.customer-profile-popup-body .profile-email-input input:focus{outline:none}
+
+/* Do not reserve a shortcut row when it contains only a closed reminder dialog. */
+.customer-home-shortcuts:not(:has(>a,>button,>dialog[open])){display:none}

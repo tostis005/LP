@@ -272,3 +272,8 @@ assert.match(loyalty,/className="customer-card-accordion-title">Ubicación<\/spa
 assert.match(loyalty,/<details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary>/);
 assert.match(loyalty,/className="customer-card-accordion-title">Horario<\/span>/);
 assert.doesNotMatch(loyalty,/Ubicación y horario/);
+
+const rewardShortcutSource=read("components/RewardsWallet.tsx");
+assert.match(rewardShortcutSource,/games=data\.experiences\.filter\(e=>isGameKind\(e\.kind\)\)\.length/);
+assert.match(rewardShortcutSource,/if\(loading\|\|error\|\|\(!count&&!games\)\)return null/);
+assert.match(rewardShortcutSource,/\.filter\(Boolean\)\.join\(" · "\)/);

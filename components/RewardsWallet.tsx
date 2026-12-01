@@ -18,8 +18,10 @@ function useRewards(user:string,interval=15000){
  return {data,loading,error,refresh};
 }
 export function RewardsShortcut({user}:{user:string}){
- const {data,loading,error}=useRewards(user,30000),count=data.prizes.filter(p=>prizeAvailable(p)).length,experiences=data.experiences.length;
- return <Link className="rewards-shortcut" href="/app/premios"><Gift size={17}/><span><strong>Mis premios</strong><small>{loading||error?"":count+" "+(count===1?"premio":"premios")+" · "+experiences+" "+(experiences===1?"juego":"juegos")}</small></span><ChevronRight size={15}/></Link>;
+ const {data,loading,error}=useRewards(user,30000),count=data.prizes.filter(p=>prizeAvailable(p)).length,games=data.experiences.filter(e=>isGameKind(e.kind)).length;
+ if(loading||error||(!count&&!games))return null;
+ const summary=[count>0?count+" "+(count===1?"premio":"premios"):"",games>0?games+" "+(games===1?"juego":"juegos"):""].filter(Boolean).join(" · ");
+ return <Link className="rewards-shortcut" href="/app/premios"><Gift size={17}/><span><strong>Mis premios</strong><small>{summary}</small></span><ChevronRight size={15}/></Link>;
 }
 function expiry(p:WalletPrize){if(!p.expires_at)return "Sin fecha de caducidad";const days=Math.ceil((new Date(p.expires_at).getTime()-Date.now())/86400000);return days<=0?"Caducado":days===1?"Vence en menos de 24 horas":"Vence en "+days+" días";}
 function date(value:string|null){return value?new Date(value).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):"";}

@@ -11,6 +11,7 @@ const memberships=businesses.slice(0,4).map((b,i)=>({id:uuid(30+i),business_id:b
 const locations=businesses.map((b,i)=>({id:uuid(50+i),business_id:b.id,name:b.name,address:"Avenida de prueba número 123",city:"Ciudad de prueba",country:"México",lat:32.52+i*.01,lng:-117.04+i*.01,businesses:b,visible:true}));
 const offers=Array.from({length:4},(_,i)=>({id:i===0?offerId:uuid(92+i),business_id:businesses[0].id,business_name:businesses[0].name,title:"Promoción de prueba "+(i+1),preview:"Una promoción para nuestros clientes.",details:"Detalle de la promoción. ".repeat(12),terms:"Consulta las condiciones de la promoción.",kind:"offer",image_url:null,valid_from:null,valid_until:null,received_at:now,seen_at:null}));
 const rewards={prizes:businesses.slice(0,3).map((b,i)=>({id:uuid(70+i),membership:memberships[i].id,business:b.name,slug:b.slug,logo:null,kind:"coupon",label:"Premio de prueba",title:"Premio de prueba",source:"milestone",status:"available",issued_at:now,expires_at:null,redeemed_at:null})),experiences:[]};
+let walletResponse=rewards;
 const browser=await chromium.launch({headless:true});
 await mkdir("artifacts/customer-responsive",{recursive:true});
 try{
@@ -40,7 +41,7 @@ try{
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
   else if(path.endsWith("/business-hours"))response={hours:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
   else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
-  else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?rewards:[]};
+  else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?walletResponse:[]};
   else if(path.endsWith("/push/config"))response={enabled:false,publicKey:""};
   else if(path.endsWith("/push/preferences"))response={businesses:[]};
   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(response)});
@@ -141,6 +142,27 @@ try{
   }
   await page.screenshot({path:"artifacts/customer-responsive/card-detail-"+width+".png",fullPage:true});
   await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
+ }
+ // The shortcut displays only non-zero available categories.
+ await page.setViewportSize({width:390,height:900});
+ const game={id:uuid(95),membership:memberships[0].id,business:businesses[0].name,slug:businesses[0].slug,kind:"wheel",title:"Ruleta",prize:"Regalo",prize_options:[],win_percent:100,entry:null};
+ const prize=rewards.prizes[0];
+ for(const [fixture,expected] of [
+  [{prizes:[],experiences:[]},null],
+  [{prizes:[prize],experiences:[]},"1 premio"],
+  [{prizes:[],experiences:[game]},"1 juego"],
+  [{prizes:rewards.prizes,experiences:[game,{...game,id:uuid(96)}]},"3 premios · 2 juegos"],
+  [{prizes:[{...prize,status:"redeemed"},{...prize,id:uuid(97),expires_at:"2000-01-01T00:00:00Z"}],experiences:[]},null],
+  [{prizes:[],experiences:[{...game,kind:"coupon"}]},null]
+ ]){
+  walletResponse=fixture;
+  const loaded=page.waitForResponse(r=>r.url().endsWith("/api/local/growth")&&r.request().postDataJSON()?.scope==="wallet");
+  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+  await loaded;
+  await page.locator(".customer-wallet-stack").waitFor({state:"visible"});
+  const shortcut=page.locator(".rewards-shortcut");
+  if(expected===null){await shortcut.waitFor({state:"detached"});assert.equal(await shortcut.count(),0);}
+  else{await shortcut.waitFor({state:"visible"});assert.equal(await shortcut.locator("small").innerText(),expected);}
  }
  assert.deepEqual(errors,[],"Unhandled page errors");
  console.log("OK: all seven customer routes at five widths; no desktop bottom-nav flash during SPA navigation.");
