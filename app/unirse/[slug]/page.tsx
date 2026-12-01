@@ -86,10 +86,11 @@ export default function JoinPage(){
   {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:!offer||!business||!program?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
    <main className="public-customer-detail customer-card-detail-panel">
     <header className="customer-card-detail-header"><h1>Tu tarjeta</h1></header>
+    <div className="customer-card-detail-body public-detail-columns">
+     <div className="public-card-primary">
     <div className="loyally-modal-card-preview merchant-card-detail">
      <MerchantCard business={business} program={program} milestones={milestones} balance={isBusinessAccount?0:existingBalance}/>
     </div>
-    <div className="customer-card-detail-body">
      {!isBusinessAccount&&<section className="join-action-panel" aria-label="Conseguir mi tarjeta">
       {success||joined?<div className="join-subscribed"><Check size={20}/><div><strong>¡Ya tienes tu tarjeta!</strong><p>La encontrarás junto a tus demás tarjetas. Puedes abrirla, enseñarla en el negocio o guardarla en tu dispositivo.</p></div><div className="join-subscribed-links"><Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark">Abrir mi tarjeta <ArrowUpRight size={16}/></Link></div></div>:
       <div className="join-subscribe">
@@ -102,8 +103,11 @@ export default function JoinPage(){
      </section>}
      <CustomerStampRewards program={program} rules={milestones}/>
      <CustomerRewardsSection/>
+     </div>
+     <div className="public-card-secondary">
      <CustomerBusinessInfo key={business.id} business={business} program={program} publicLocations={locations} hasCard={!isBusinessAccount&&joined}/>
      {!isBusinessAccount&&<section className="public-profile-share" aria-label="Compartir ficha pública"><ExpandableQr value={publicJoinUrl(params.slug)} title={business.name} heading="COMPARTIR FICHA" hint="Compartir ficha pública" help="Escanea este código para abrir la ficha pública del negocio."/></section>}
+     </div>
     </div>
    </main>
   }

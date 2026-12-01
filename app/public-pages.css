@@ -240,3 +240,17 @@
 .customer-card-detail-body .customer-card-accordion{border-radius:12px}
 .customer-card-detail-body .customer-card-promotions .growth-customer-embedded{gap:6px}
 .customer-card-detail-body .customer-card-visits h3{font-size:14px;margin:0 0 6px}
+
+/* Public card: retain the compact mobile flow, use real content columns on wider screens. */
+.public-customer-profile .public-card-primary,.public-customer-profile .public-card-secondary{display:contents}
+.public-customer-profile .public-card-primary>.merchant-card-detail{margin-bottom:8px}
+@media(min-width:850px){
+ .public-customer-profile .public-customer-detail{width:min(100%,1100px);margin:26px auto 56px}
+ .public-customer-profile .customer-card-detail-header{margin-bottom:18px}
+ .public-customer-profile .customer-card-detail-header h1{font-size:22px}
+ .public-customer-profile .public-detail-columns{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+ .public-customer-profile .public-card-primary,.public-customer-profile .public-card-secondary{display:flex;flex-direction:column;gap:12px;min-width:0}
+ .public-customer-profile .public-card-primary>.merchant-card-detail{max-width:none;margin:0}
+ .public-customer-profile .public-card-secondary .join-side-card{padding:16px}
+ .public-customer-profile .public-card-secondary .customer-business-description{padding:0 2px}
+}
