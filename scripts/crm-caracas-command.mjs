@@ -2,7 +2,7 @@
 import {createHmac} from "node:crypto";
 const [command,orderId,rawCount,...extra]=process.argv.slice(2);
 const count=Number(rawCount);
-if(!["preview","send","authorize"].includes(command)||!/^[0-9]{1,20}$/.test(orderId||"")||extra.length||process.env.PGUSER!=="lp_auth"||!process.env.PGPASSWORD||command==="send"&&(!/^[1-9][0-9]{0,9}$/.test(rawCount||"")||!Number.isInteger(count)||count>5)||command==="authorize"&&(!/^[1-9][0-9]?$/.test(rawCount||"")||!Number.isInteger(count)||count>19)||command==="preview"&&rawCount!=="0")process.exit(2);
+if(!["preview","send","authorize"].includes(command)||!/^[0-9]{1,20}$/.test(orderId||"")||extra.length||process.env.PGUSER!=="lp_auth"||!process.env.PGPASSWORD||command==="send"&&(!/^[1-9][0-9]{0,9}$/.test(rawCount||"")||!Number.isInteger(count)||count>5)||command==="authorize"&&(!/^[1-9][0-9]?$/.test(rawCount||"")||!Number.isInteger(count)||count>30)||command==="preview"&&rawCount!=="0")process.exit(2);
 try{
  const body=JSON.stringify(command==="preview"?{command,orderId}:{command,orderId,count}),time=String(Date.now());
  const signature=createHmac("sha256",process.env.PGPASSWORD).update("crm-github-caracas-v1:"+time+":"+body).digest("hex");
