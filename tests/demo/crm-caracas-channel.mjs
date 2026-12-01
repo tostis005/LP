@@ -18,7 +18,7 @@ assert.match(template,/respondan "baja"/);
 assert.match(route,/text:caracasText\(reserved\.row\.name,reserved\.address\)/);
 assert.match(route,/country_code='VE'/);
 assert.match(route,/IN \('chacao','municipio chacao'\)/);
-assert.match(route,/IN \('los palos grandes','urbanización los palos grandes'/);
+assert.doesNotMatch(route,/AND lower\(regexp_replace\(btrim\(p\.neighborhood\)/);
 assert.match(route,/IN \('restaurantes y cafeterías','restaurantes y cafeterias','heladerías'/);
 assert.match(route,/audienceDiagnostics/);
 assert.match(route,/COALESCE\(public\.crm_caracas_campaign_actor\(\),public\.crm_github_actor\(\)\)/);
@@ -37,12 +37,15 @@ assert.match(route,/crm-github-caracas-v1/);
 assert.match(worker,/crm-github-caracas-v1/);
 assert.match(route,/ON CONFLICT DO NOTHING/);
 assert.match(route,/v\.count>5/);
-assert.match(route,/v\.count>19/);
+assert.match(route,/v\.count>30/);
+assert.match(route,/list_validations/);
+assert.match(route,/logs_secret/);
+assert.match(route,/approved\.length<count/);
 assert.match(route,/public\.crm_github_actor\(\)/);
 assert.match(route,/SENDCOREX_VALIDATION_API_KEY/);
 assert.match(route,/Email Deliverability/);
 assert.match(route,/Catch-all Mail Exchanger Check/);
-assert.match(route,/plan\.rows\.length!==count/);
+assert.match(route,/shortlist\.length<count/);
 assert.match(route,/AUDIENCE_MISMATCH/);
 assert.match(flow,/\/crm caracas authorize /);
 assert.match(worker,/"authorize"/);
@@ -61,7 +64,7 @@ assert.match(flow,/\/crm caracas preview/);
 assert.doesNotMatch(flow,/\/crm puebla/);
 const cli=new URL("../../scripts/crm-caracas-command.mjs",import.meta.url);
 for(const bad of ["0","-1","1.5","6","19","5;echo BAD"]){const r=spawnSync(process.execPath,[cli.pathname,"send","1",bad],{env:{PGUSER:"lp_auth",PGPASSWORD:"test"},encoding:"utf8"});assert.equal(r.status,2);}
-for(const bad of ["0","-1","1.5","20","19;echo BAD"]){const r=spawnSync(process.execPath,[cli.pathname,"authorize","1",bad],{env:{PGUSER:"lp_auth",PGPASSWORD:"test"},encoding:"utf8"});assert.equal(r.status,2);}
+for(const bad of ["0","-1","1.5","31","30;echo BAD"]){const r=spawnSync(process.execPath,[cli.pathname,"authorize","1",bad],{env:{PGUSER:"lp_auth",PGPASSWORD:"test"},encoding:"utf8"});assert.equal(r.status,2);}
 const shell=flow.split("        run: |\n").at(-1).split("\n").map(x=>x.startsWith("          ")?x.slice(10):x).join("\n");
 const parsed=spawnSync("bash",["-n"],{input:shell,encoding:"utf8"});assert.equal(parsed.status,0,parsed.stderr);
 console.log("Caracas: alcance, autorización explícita, límite y sintaxis correctos");
