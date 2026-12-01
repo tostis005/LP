@@ -116,7 +116,7 @@ assert.match(cardMenu,/g.available&&!g.redeemed/);
 assert.match(read("components/BusinessMenu.tsx"),/integrated-address-heading menu-public-header/);
 assert.match(read("components/business-menu.css"),/menu-public-category\{padding:0;border:0/);
 assert.match(read("components/business-menu.css"),/border-bottom:2px solid var\(--color-brand/);
-assert.match(cardMenu,/<\/div><\/details>\s*<BusinessMenu slug=\{business.slug\}/,"Location accordion closes before the separate menu accordion");
+assert.match(cardMenu,/<\/div><\/details>\s*<details className="customer-card-accordion customer-card-hours"/,"Location closes before the independent opening-hours accordion");
 assert.match(css,/\.customer-card-detail-header\{position:relative;/,"Favorite and close scroll with the detail");
 assert.doesNotMatch(css,/\.customer-card-detail-header\{[^}]*position:(?:sticky|fixed)/);
 assert.doesNotMatch(home,/\.from\("loyalty_transactions"\)/,"Home no longer fetches its removed activity feed");
@@ -200,7 +200,7 @@ assert.match(deckCss,/container-type:size/);
 assert.match(deckCss,/100cqh - 8px/);
 assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);
 
-assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\}\/>\s*<\/div><\/details>\s*<BusinessMenu/,"Opening hours stay inside the location accordion, before the menu");
+assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\} embedded\/><\/div><\/details>\s*<BusinessMenu/,"Hours have their own collapsed section before the menu");
 const publicProfile=read("app/unirse/[slug]/page.tsx");
 assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\} publicLocations=\{locations\}/);
 assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerRewardsSection")&&publicProfile.indexOf("<CustomerRewardsSection")<publicProfile.indexOf("<CustomerBusinessInfo"));
@@ -218,7 +218,7 @@ assert.match(css,/\.customer-card-accordion>summary\{[^}]*padding:6px 10px;[^}]*
 assert.match(css,/\.customer-card-accordion>summary \.panel-icon\{[^}]*width:30px;height:30px/);
 assert.match(css,/\.customer-card-accordion:not\(\[open\]\)>\.customer-card-accordion-content\{display:none\}/);
 assert.match(compactProfile,/\.integrated-address-card \.join-address\{margin:0;padding:0;border:0;gap:2px/);
-assert.match(compactProfile,/\.integrated-address-card \.public-business-hours\{margin:0;padding:6px 0 0;border:0;border-top:1px/);
+assert.match(compactProfile,/\.customer-card-hours \.public-business-hours\{margin:0;padding:0;border:0;gap:4px/);
 assert.match(read("components/PublicBusinessHours.tsx"),/public-hours-heading"><span className="panel-icon"><Clock3/);
 assert.match(publicProfile,/className="customer-card-detail-body"/);
 assert.match(cardMenu,/className="customer-card-detail-body"/);
@@ -266,5 +266,9 @@ assert.match(loyalty,/<details className="customer-card-accordion customer-card-
 assert.match(loyalty,/<details className="customer-card-accordion customer-card-history">/);
 assert.match(read("components/BusinessMenu.tsx"),/<details className="customer-card-accordion business-menu-public customer-card-menu"/);
 
-assert.match(loyalty,/className="customer-card-accordion customer-card-location" aria-label="Ubicación y horario"/);
-assert.match(loyalty,/className="customer-card-accordion-title">Ubicación y horario<\/span>/);
+assert.match(loyalty,/className="customer-card-accordion customer-card-location" aria-label="Ubicación"/);
+assert.match(loyalty,/className="customer-card-accordion-title">Ubicación<\/span>/);
+
+assert.match(loyalty,/<details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary>/);
+assert.match(loyalty,/className="customer-card-accordion-title">Horario<\/span>/);
+assert.doesNotMatch(loyalty,/Ubicación y horario/);

@@ -872,3 +872,5 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 .customer-card-location .join-mini-map{width:100%;min-height:180px;height:200px;margin:0}
 .customer-card-location .join-address{overflow-wrap:anywhere}
 .customer-card-detail-body .customer-card-history .customer-card-visits>div{min-width:0}
+
+.customer-card-hours .public-business-hours{margin:0;padding:0;border:0;gap:4px}.customer-card-hours .public-hours-row{padding:6px 8px}.customer-card-hours .customer-card-accordion-content>p{margin:0}

@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
 import {ScanCodeDialog,PrizeQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
-import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History} from "lucide-react";
+import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History, Clock3} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
 import {programPromise} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
@@ -41,14 +41,14 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   {business.description&&<p className="customer-business-description">{business.description}</p>}
-  <details className="customer-card-accordion customer-card-location" aria-label="Ubicación y horario"><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación y horario</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
+  <details className="customer-card-accordion customer-card-location" aria-label="Ubicación"><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
   {pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
    {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:visibleLocations===null?<p role="status">Cargando ubicaciones…</p>:visibleLocations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:visibleLocations.map(l=><div className="join-address" key={l.id}>
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
-   <PublicBusinessHours slug={business.slug}/>
   </div></details>
+  <details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary><span className="panel-icon"><Clock3 size={21}/></span><span className="customer-card-accordion-title">Horario</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><PublicBusinessHours slug={business.slug} embedded/></div></details>
   <BusinessMenu slug={business.slug}/>
  </>;
 }

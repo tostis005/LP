@@ -38,6 +38,7 @@ try{
    if(input.name==="public_business_details")data=[{business_id:businesses[0].id,locations_json:[locations[0]]}];
    response={data};
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
+  else if(path.endsWith("/business-hours"))response={hours:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
   else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
   else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?rewards:[]};
   else if(path.endsWith("/push/config"))response={enabled:false,publicKey:""};
@@ -123,16 +124,19 @@ try{
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
   const accordions=detail.locator("details.customer-card-accordion");
-  assert.equal(await accordions.count(),5);
+  assert.equal(await accordions.count(),6);
   assert.equal(await detail.locator("details.customer-card-accordion[open]").count(),0,"All detail sections start collapsed");
   await detail.locator(".customer-card-promotions>summary").click();
   await detail.getByText("Café gratis",{exact:true}).filter({visible:true}).waitFor({state:"visible"});
   assert.equal(await detail.locator(".customer-prize-title").count(),2);
   await detail.locator(".customer-card-promotions>summary").click();
-  for(const section of ["location","menu","history"]){
+  for(const section of ["location","hours","menu","history"]){
    const row=detail.locator(".customer-card-"+section);
    await row.locator("summary").click();
    assert.ok(await row.evaluate(el=>el.open));
+   if(section==="location"){await row.locator(".join-address").first().waitFor({state:"visible"});assert.equal(await row.locator(".public-business-hours").count(),0);}
+   if(section==="hours"){await row.locator(".public-hours-row").first().waitFor({state:"visible"});assert.equal(await row.locator(".public-hours-row").count(),7);assert.equal(await row.locator(".join-mini-map").count(),0);assert.equal(await detail.locator(".customer-card-location").evaluate(el=>el.open),false);}
+
    await row.locator("summary").click();
   }
   await page.screenshot({path:"artifacts/customer-responsive/card-detail-"+width+".png",fullPage:true});
