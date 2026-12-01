@@ -1,4 +1,5 @@
 "use client";
+import {KreyviSwitch} from "@/components/KreyviSwitch";
 import {useCallback,useEffect,useState} from "react";
 import {Check,Download,ReceiptText,RefreshCcw} from "lucide-react";
 type Charge={offer_id:string;business_id:string;business_name:string;offer_title:string;
@@ -53,7 +54,7 @@ export function AdminCampaignCharges(){
     <a className="button button-dark button-sm" href={"/api/local/admin/campaign-charges?format=csv&all="+String(all)}><Download size={16}/> Exportar CSV</a>
    </div>
   </div>
-  <label className="kreyv-expired-toggle"><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Mostrar también facturados</label>
+  <label className="kreyv-expired-toggle"><KreyviSwitch checked={all} onChange={e=>setAll(e.target.checked)}/> Mostrar también facturados</label>
   {error&&<div className="alert error" role="alert">{error}</div>}
   {notice&&<div className="alert success"><Check size={16}/>{notice}</div>}
   {!!rows.length&&<div className="campaign-overview-grid">{Object.entries(totalByCurrency).map(([currency,total])=>

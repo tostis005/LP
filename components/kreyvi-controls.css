@@ -12,3 +12,9 @@ input.kreyvi-switch[type=checkbox]:focus-visible{outline:2px solid var(--color-b
 .kreyvi-setting-row small{font-size:12px;line-height:1.4;font-weight:400;color:var(--color-text-2,#75646c)}
 .kreyvi-discard.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 15px;border-radius:11px;background:var(--color-surface,#fff);color:var(--color-brand,#762344);border:1px solid var(--color-bg-2,#e9ded8);font-weight:650}
 .kreyvi-discard.button:hover:not(:disabled){background:var(--color-brand-100,#f1e4ea);border-color:var(--color-brand,#762344)}
+
+.scan-settings-group{min-width:0;display:grid;gap:8px;margin:6px 0;padding:14px;border:1px solid var(--color-bg-2,#e9ded8);border-radius:15px}
+.scan-settings-group>legend{padding:0 6px;font-size:15px;font-weight:750;color:var(--color-brand,#762344)}
+.scan-settings-group>p{margin:0 0 4px;font-size:13px;line-height:1.45}
+.scan-settings-group .kreyvi-setting-row{margin:0}
+@media(max-width:480px){.scan-settings-group{padding:10px}.scan-settings-group .kreyvi-setting-row{padding:12px}}
