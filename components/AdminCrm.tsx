@@ -265,7 +265,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
    <span className="muted" aria-live="polite">{data?format(total):"—"} negocios · {data?format(data.count.with_email):"—"} con correo · {data?format(data.count.unique_emails):"—"} correos únicos{hasFilters?" · filtros activos":""}</span>
    <button type="button" className="button button-dark crm-map-toggle" aria-expanded={showMap} onClick={()=>setShowMap(v=>!v)}><MapPinned size={21}/>{showMap?"Ocultar mapa":"Ver mapa de negocios"}</button>
   </div>
-  {showMap&&<CrmMap key={revision} query={new URLSearchParams({show_closed:showClosed?"1":"0",country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,q:search,...columnFilters}).toString()}/>}
+  {showMap&&<CrmMap key={revision} allowSendMessage={!marketingOnly} query={new URLSearchParams({show_closed:showClosed?"1":"0",country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,q:search,...columnFilters}).toString()}/>}
   <div className="crm-results-status" role="status">{loading?<span className="crm-inline-progress"><Loader2 size={15} className="crm-list-spinner"/> Actualizando resultados…</span>:<span>{error?"No se han actualizado los resultados.":"Resultados del directorio"}</span>}</div>
   <div className="crm-table-shell" aria-busy={loading}>
    <div className="crm-table-top-scroll" ref={topScroll} tabIndex={0} aria-label="Desplazamiento horizontal superior" onScroll={e=>{if(tableScroll.current&&tableScroll.current.scrollLeft!==e.currentTarget.scrollLeft)tableScroll.current.scrollLeft=e.currentTarget.scrollLeft;}}><div style={{width:scrollWidth}}/></div>
