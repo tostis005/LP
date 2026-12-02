@@ -40,13 +40,11 @@ export async function POST(request:Request){
    const mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
    const domain=String(mailbox?.email||"").trim().toLowerCase().split("@")[1];
    if(!domain||domain==="kreyvi.com"||domain.endsWith(".kreyvi.com"))throw new ApiError("Configura el buzón comercial independiente de Sendcorex.");
-   const shared=(await c.query("SELECT fiscal_address,daily_limit,authorized_by FROM public.crm_github_channel WHERE id=true")).rows[0];
+   const shared=(await c.query("SELECT fiscal_address,authorized_by FROM public.crm_github_channel WHERE id=true")).rows[0];
    const local=template==="caracas"?(await c.query("SELECT fiscal_address FROM public.crm_caracas_campaign WHERE id=true AND authorized_by=$1::uuid",[actor.id])).rows[0]:null;
    const address=String(local?.fiscal_address||(shared?.authorized_by===actor.id?shared.fiscal_address:"")||"").trim();
    if(address.length<10||address.length>500||/[{}]/.test(address)||/https?:\/\//i.test(address))throw new ApiError("Configura primero la dirección fiscal en la sección de correo comercial.");
-   const attempts=Number((await c.query("SELECT count(*)::int AS n FROM public.crm_mail_attempts WHERE created_at>now()-interval '24 hours'")).rows[0].n);
-   const limit=template==="caracas"?Math.min(30,Number(shared?.daily_limit??30)):shared?.daily_limit===null?Infinity:Number(shared?.daily_limit??30);
-   if(attempts>=limit)throw new ApiError("Límite diario configurado del CRM alcanzado.",429);
+   // Manual administrator sends do not consume a CRM daily quota. Provider limits still apply.
    const attempt=randomUUID();
    await c.query("INSERT INTO public.crm_mail_attempts(id,recipient) VALUES($1::uuid,$2)",[attempt,email]);
    return {email,name,address,template,attempt};
