@@ -128,8 +128,8 @@
 .kreyv-campaign-section .kreyv-section-copy>span{font-size:12px;line-height:1.45;color:var(--color-text-2,#75636b)}
 .kreyv-section-chevron{flex:none;color:var(--color-text-2,#75636b);transition:transform .18s ease}
 .kreyv-campaign-section[open] .kreyv-section-chevron{transform:rotate(180deg)}
-.kreyv-section-body{display:grid;gap:16px;padding:18px;min-width:0}
-.kreyv-section-body>label{min-width:0}
+.kreyv-section-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px;min-width:0}
+.kreyv-section-body>label,.kreyv-section-body>.form-stack{min-width:0;max-width:100%}
 .kreyv-section-body>.audience-builder{border:0;padding:0;background:transparent}
 .kreyv-section-body>.kreyv-offer-channels{margin:0;min-width:0}
 @media(max-width:620px){.kreyv-campaign-section>.kreyv-editor-section{padding:13px 12px;gap:9px}.kreyv-section-body{padding:13px;gap:13px}.kreyv-campaign-section .kreyv-editor-step{width:34px;height:34px}.kreyv-campaign-section .kreyv-editor-section strong{font-size:15px}}
