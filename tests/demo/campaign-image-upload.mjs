@@ -53,3 +53,16 @@ assert.ok(!campaignPlainText(body).includes(path));
 assert.ok(!safeCampaignHtml("![Imagen](https://evil.example/track.png)").includes("<img"));
 assert.ok(!safeCampaignHtml("<img src=x onerror=alert(1)>").includes("<img"));
 console.log("OK: inline business assets, safe message rendering, link dialog and audience switch.");
+
+assert.match(richEditor,/<ImagePlus size=\{17\}\/>/);
+assert.doesNotMatch(richEditor,/<span>Imagen<\/span>/);
+const emojiGroups=JSON.parse(richEditor.match(/const EMOJI_GROUPS=([\s\S]*?);\nconst EMOJI_COUNT=/)[1]);
+assert.ok(new Set(emojiGroups.flatMap(group=>group.emojis)).size>=300);
+for(const name of ["Restaurantes y comida","Cafeterías y panaderías","Heladerías y dulces","Barberías y peluquerías","Estética, belleza y bienestar"]){
+ assert.ok(emojiGroups.some(group=>group.label===name),name);
+}
+assert.match(richEditor,/aria-label="Plegar panel de emojis" onClick=\{closeEmojis\}/);
+assert.match(richEditor,/function closeEmojis\(\)\{setEmojis\(false\)/);
+assert.match(richEditor,/emojiGroup==="Todos"\|\|group.label===emojiGroup/);
+assert.match(read("app/workspace.css"),/\.rich-message-emojis\{max-height:238px;overflow:auto/);
+console.log("OK: uniform image icon and categorized commerce emojis with explicit collapse.");
