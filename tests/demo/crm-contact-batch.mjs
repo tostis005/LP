@@ -235,3 +235,15 @@ assert.equal(caracas.decideCaracas(ccGeo,[mapOld],new Map(),new Set())[0].action
 assert.equal(caracas.decideCaracas(ccGeo,[{...mapOld,latitude:"10.49",longitude:"-66.85"}],new Map(),new Set())[0].action,"skip");
 assert.equal(caracas.decideCaracas(ccGeo,[{...mapOld,address:"Otra sucursal"}],new Map(),new Set())[0].action,"skip");
 console.log("CRM Caracas: optional coordinates, source and region validation, no pin movement across branches.");
+
+// Manual administrator messages must not be blocked by campaign daily quotas.
+for(const manualPath of ["app/api/local/admin/crm/send-message/route.ts","app/api/local/admin/crm/mailbox/route.ts"]){
+ const manual=read(manualPath);
+ assert.doesNotMatch(manual,/count\(\*\)::int AS n FROM public\.crm_mail_attempts/);
+ assert.doesNotMatch(manual,/daily_limit/);
+ assert.match(manual,/crm_email_blocked_for_first_contact/);
+ assert.match(manual,/pg_advisory_xact_lock\(hashtext\('crm-sendcorex-send'\)\)/);
+ assert.match(manual,/INSERT INTO public\.crm_mail_attempts/);
+ assert.match(manual,/unsubscribe:true/);
+}
+console.log("CRM manual sends: no internal daily quota; exclusion, reservation and duplicate controls retained.");
