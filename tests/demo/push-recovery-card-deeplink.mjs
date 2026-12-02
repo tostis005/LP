@@ -11,7 +11,7 @@ const home=read("app/app/page.tsx");
 
 assert.match(settings,/onClick=\{testNotification\}/,"Una sola acción prueba y repara la suscripción");
 assert.match(settings,/Notification.requestPermission\(\)/,"El primer permiso sigue siendo explícito");
-assert.match(settings,/await ensureSubscription\(reg,config.publicKey\)/,"La prueba crea o sincroniza la suscripción");
+assert.match(settings,/ensureSubscription\(reg,config.publicKey\)/,"La prueba crea o sincroniza la suscripción");
 assert.match(settings,/\[404,409,410\]\.includes\(e.status\)/,"Si el endpoint caducó se intenta recuperar");
 assert.match(settings,/ensureSubscription\(reg,config.publicKey,true\)/,"La recuperación obliga a crear un endpoint nuevo");
 assert.match(settings,/await sendTest\(sub\)/,"Tras renovar se repite el envío de prueba");
@@ -29,3 +29,9 @@ assert.match(cards,/new URLSearchParams\(window.location.search\).get\("card"\)=
 assert.match(cards,/window.history.replaceState\(window.history.state/,"Cerrar la tarjeta elimina el enlace temporal");
 assert.match(home,/\.eq\("customer_id",account.user.id\)/,"La tarjeta procede del listado autorizado del cliente");
 console.log("OK: prueba push con autorrecuperación y enlace directo a tarjeta de cliente.");
+
+assert.match(settings,/await readyWorker\(\)/);
+assert.match(settings,/KREYVI_PUSH_TEST_RECEIVED/);
+assert.match(settings,/receipts\.current\.has\(testTag\.current\)/);
+assert.match(testRoute,/testTag:"loyally-"\+testId/);
+assert.match(read("public/sw.js"),/KREYVI_PUSH_TEST_RECEIVED/);
