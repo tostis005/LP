@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useId,useRef,useState} from "react";
-import {Bold,Italic,Link2,List,ListOrdered,Smile,Eye,Edit3,ImagePlus,X,ChevronUp,ChevronLeft,ChevronRight} from "lucide-react";
+import {Bold,Italic,Link2,List,ListOrdered,Smile,Eye,Edit3,ImagePlus,X,ChevronUp} from "lucide-react";
 import {db} from "@/lib/supabase";
 import {safeCampaignHtml,campaignInlineImagePath} from "@/lib/marketing-rich";
 
@@ -450,10 +450,7 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
  const editor=useRef<HTMLDivElement>(null),lastEmitted=useRef<string|null>(null),savedRange=useRef<Range|null>(null),fileInput=useRef<HTMLInputElement>(null);
  const [preview,setPreview]=useState(false),[emojis,setEmojis]=useState(false);
  const [emojiGroup,setEmojiGroup]=useState("Todos");
- const emojiPanelId=useId(),emojiToggle=useRef<HTMLButtonElement>(null),emojiScroll=useRef<HTMLDivElement>(null),emojiCategories=useRef<HTMLDivElement>(null);
- const [categoryScroll,setCategoryScroll]=useState({left:false,right:true});
- function moveCategories(direction:number){const el=emojiCategories.current;if(el)el.scrollBy({left:direction*Math.max(100,el.clientWidth*.75),behavior:"smooth"});}
- useEffect(()=>{if(!emojis)return;const el=emojiCategories.current;if(!el)return;const update=()=>setCategoryScroll({left:el.scrollLeft>1,right:el.scrollLeft+el.clientWidth<el.scrollWidth-1});update();el.addEventListener("scroll",update,{passive:true});const observer=new ResizeObserver(update);observer.observe(el);return()=>{el.removeEventListener("scroll",update);observer.disconnect();};},[emojis]);
+ const emojiPanelId=useId(),emojiToggle=useRef<HTMLButtonElement>(null),emojiScroll=useRef<HTMLDivElement>(null);
  function closeEmojis(){setEmojis(false);emojiToggle.current?.focus({preventScroll:true});}
  const [linkOpen,setLinkOpen]=useState(false),[linkText,setLinkText]=useState(""),[linkUrl,setLinkUrl]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false);
  useEffect(()=>{
@@ -537,12 +534,8 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
   {uploading&&<p className="rich-message-status" role="status">Subiendo imagen…</p>}
   {emojis&&<div id={emojiPanelId} className="rich-message-emoji-panel" role="group" aria-label="Selector de emojis" onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();closeEmojis()}}}>
    <div className="rich-emoji-header"><div><strong>Emojis</strong><small>{EMOJI_COUNT} opciones para tu campaña</small></div><button type="button" className="rich-emoji-close" aria-label="Plegar panel de emojis" onClick={closeEmojis}>Plegar <ChevronUp size={16}/></button></div>
-   <div className="rich-emoji-category-navigation">
-    <button type="button" className="rich-emoji-scroll-arrow" aria-label="Categorías anteriores" disabled={!categoryScroll.left} onClick={()=>moveCategories(-1)}><ChevronLeft size={16}/></button>
-    <div ref={emojiCategories} className="rich-emoji-categories" role="group" aria-label="Categorías de emojis" tabIndex={0}>
-     {["Todos",...EMOJI_GROUPS.map(group=>group.label)].map(label=><button key={label} type="button" aria-pressed={emojiGroup===label} onClick={()=>{setEmojiGroup(label);if(emojiScroll.current)emojiScroll.current.scrollTop=0}}>{label}</button>)}
-    </div>
-    <button type="button" className="rich-emoji-scroll-arrow" aria-label="Más categorías" disabled={!categoryScroll.right} onClick={()=>moveCategories(1)}><ChevronRight size={16}/></button>
+   <div className="rich-emoji-categories" role="group" aria-label="Categorías de emojis">
+    {["Todos",...EMOJI_GROUPS.map(group=>group.label)].map(label=><button key={label} type="button" aria-pressed={emojiGroup===label} onClick={()=>{setEmojiGroup(label);if(emojiScroll.current)emojiScroll.current.scrollTop=0}}>{label}</button>)}
    </div>
    <div ref={emojiScroll} className="rich-message-emojis" role="region" aria-label="Emojis disponibles, desplazamiento vertical" tabIndex={0}>
     {EMOJI_GROUPS.filter(group=>emojiGroup==="Todos"||group.label===emojiGroup).map(group=><section key={group.label} className="rich-emoji-group" aria-label={group.label}>
