@@ -36,6 +36,8 @@ function Profile({account}:{account:Account}){
    <InternationalPhoneInput label="Teléfono (opcional)" value={whatsapp} onChange={setWhatsapp}/>
    {msg&&<div className="alert success"><CheckCircle2 size={17}/>{msg}</div>}
    {error&&<div className="alert error">{error}</div>}
+  </div>
+  <div className="customer-profile-actions">
    <button disabled={busy||!ready} type="submit" className="button button-dark">{busy?"Guardando...":"Guardar cambios"}</button>
    <button type="button" className="customer-logout-button" onClick={async()=>{if(!window.confirm("¿Quieres cerrar tu sesión en KREYVI?"))return;await db().auth.signOut();window.location.assign("/acceder")}}><LogOut size={17}/> Cerrar sesión</button>
   </div>
