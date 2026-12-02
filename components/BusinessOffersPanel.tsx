@@ -281,7 +281,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    </>:<p className="muted">Este tipo de campaña no necesita fechas de vigencia. El mensaje se envía al confirmar.</p>}
    </CampaignSection>
    <CampaignSection step="03" title="Audiencia" description="Elige los clientes de este negocio que quieres alcanzar.">
-   {locked?<p className="muted">Destinatarios registrados: {detail?.campaigns.map(c=>channels.find(x=>x[0]===c.channel)?.[1]+": "+c.recipient_count).join(" · ")||"Sin envíos registrados"}.</p>:<CampaignAudienceBuilder value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy||detailLoading}/>}
+   {locked?<p className="muted">Destinatarios registrados: {detail?.campaigns.map(c=>channels.find(x=>x[0]===c.channel)?.[1]+": "+c.recipient_count).join(" · ")||"Sin envíos registrados"}.</p>:<CampaignAudienceBuilder key={detailId||"new"} value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy||detailLoading}/>}
    </CampaignSection>
    <CampaignSection step="04" title="Canales de envío" description="Elige cómo recibirán el mensaje. La audiencia y el precio se actualizan automáticamente.">
    <fieldset className="kreyv-offer-channels" aria-label="Canales de envío">
@@ -314,11 +314,11 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    </div>
    {!locked&&quoteCurrent&&overMonthly&&<p role="status" className="audience-over">El importe supera el presupuesto mensual disponible.</p>}
    <div className="kreyv-campaign-actions kreyv-management-actions">
-    {detail&&<button type="button" className="button button-outline campaign-delete-action" disabled={busy||detailLoading||pending} onClick={()=>void removeDraft(detail)}>{locked?"Eliminar campaña":"Eliminar borrador"}</button>}
+    {detail&&<button type="button" className="button button-outline campaign-delete-action" disabled={busy||inlineUploading||detailLoading||pending} onClick={()=>void removeDraft(detail)}>{locked?"Eliminar campaña":"Eliminar borrador"}</button>}
     {locked&&!pending&&detail&&<button type="button" className="button button-outline" disabled={busy||detailLoading} onClick={()=>{setDetailId(null);setNotice("Copia editable. No se ha enviado ni guardado todavía.");setError("");setPriceLoading(false);}}>Duplicar para editar</button>}
     {pending&&detail&&<button type="button" className="button button-dark" disabled={busy} onClick={()=>void sendOffer(detail)}>Continuar envío</button>}
-    {!locked&&<><button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||detailLoading||!selected.length}>{detailId?"Guardar cambios":"Guardar para más adelante"}</button>
-    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||detailLoading||!quoteCurrent||overBudget||overMonthly||!pricing||
+    {!locked&&<><button type="submit" name="intent" value="save" className="button button-outline" disabled={busy||inlineUploading||detailLoading||!selected.length}>{detailId?"Guardar cambios":"Guardar para más adelante"}</button>
+    <button type="submit" name="intent" value="send" className="button button-dark" disabled={busy||inlineUploading||detailLoading||!quoteCurrent||overBudget||overMonthly||!pricing||
      !selected.length||selected.some(ch=>!readyPrice(pricing?.channels[ch]))||
      title.trim().length<3||preview.trim().length<3||details.trim().length<3}>
      {busy?"Enviando campaña…":"Confirmar y enviar"} <ArrowUpRight size={16}/>
