@@ -1,6 +1,7 @@
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {smtpReady} from "@/lib/server/auth";
 import {pushConfigured} from "@/lib/server/web-push";
+import {dispatchCampaignPush} from "@/lib/server/campaign-push";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const uuid=/^[a-f0-9-]{36}$/i;
@@ -64,6 +65,15 @@ export async function POST(request:Request){
    throw new ApiError("Confirma el precio antes del primer envío.");
   }
   const after=await snapshot(actor,id);
+  // A confirmed or resumed campaign starts sending on the server, independently
+  // of the browser. The same queue prevents double delivery and double billing.
+  const push=after.campaigns.find(c=>c.channel==="push"&&["queued","sending"].includes(c.status));
+  if(push&&pushConfigured()){
+   try{await dispatchCampaignPush(push.id,id,1);}
+   catch{console.warn("Campaña push confirmada: entrega pendiente de reanudación");}
+   try{return Response.json(await snapshot(actor,id),{headers:{"Cache-Control":"no-store"}});}
+   catch{console.warn("No se pudo actualizar el estado de la campaña push");}
+  }
   return Response.json(after,{headers:{"Cache-Control":"no-store"}});
  }catch(e){return responseError(e)}
 }
