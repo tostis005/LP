@@ -198,3 +198,13 @@ qOsm.length=0;const resultOsm=await osm.importOsm(clientOsm,fOsm,"apply",prevOsm
 assert.match(library,/crm_staged_csv/);assert.match(library,/parseOsmCsv/);
 assert.match(mapUi,/Con Facebook/);assert.match(mapUi,/Con WhatsApp/);
 console.log("CRM Venezuela: source identity, no email required, social data, missing geography, preview and non-destructive apply.");
+
+// The map reuses the individual template endpoint and cannot offer it to marketing staff.
+assert.match(crmUi,/allowSendMessage=\{!marketingOnly\}/);
+assert.match(mapUi,/allowSendMessage=false/);
+assert.match(mapUi,/onSendMessage=\{allowSendMessage\?sendMessage:undefined\}/);
+assert.match(mapUi,/onSendMessage&&email&&emailLink\(email\)/);
+assert.match(mapUi,/\/api\/local\/admin\/crm\/send-message/);
+assert.match(mapUi,/j\.queued!==true/);
+assert.match(mapUi,/sending\.current\.has\(id\)\|\|queued\.current\.has\(id\)/);
+console.log("CRM map: admin-only individual template action, queue feedback and repeat-click guard.");
