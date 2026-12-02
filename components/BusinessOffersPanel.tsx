@@ -206,19 +206,22 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   if(busy||inlineUploading||locked||detailLoading)return;
   const saveOnly=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="save";
   if(!selected.length){setError("Selecciona al menos un canal.");return;}
-  if(!saveOnly&&(!pricing||!quoteCurrent)){setError("Actualiza la audiencia antes de enviar.");return;}
-  let amount=0;
-  if(!saveOnly&&pricing){try{amount=totalFor(selected,pricing)}catch(e){setError((e as Error).message);return;}}
-  const detail=saveOnly||!pricing?[]:selected.map(ch=>{
-   const r=pricing.channels[ch];
-   return channels.find(x=>x[0]===ch)?.[1]+": "+r.recipients+" × "+
-    money(Number(r.unit_price_cents),r.currency)+" = "+money(Number(r.total_cents),r.currency);
-  });
-  // El borrador no tiene cargos ni envíos; la confirmación sigue siendo atómica.
-  if(!detailId&&!saveOnly&&!window.confirm("¿Enviar esta campaña ahora?\n\n"+detail.join("\n")+
-   "\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,currency)))return;
+  if(!saveOnly&&(!pricing||!quoteCurrent)){setError("El cálculo de destinatarios debe completarse antes de enviar.");return;}
   setBusy(true);
   try{
+   // Actualiza destinatarios, tarifas y presupuesto antes de pedir la confirmación.
+   // Los borradores existentes se vuelven a consultar en sendOffer después de guardarlos.
+   const fresh=saveOnly||detailId?null:await loadPricing(audience);
+   const amount=fresh?totalFor(selected,fresh):0;
+   if(fresh){
+    const breakdown=selected.map(ch=>{
+     const r=fresh.channels[ch];
+     return channels.find(x=>x[0]===ch)?.[1]+": "+r.recipients+" × "+
+      money(Number(r.unit_price_cents),r.currency)+" = "+money(Number(r.total_cents),r.currency);
+    });
+    if(!window.confirm("¿Enviar esta campaña ahora?\n\n"+breakdown.join("\n")+
+     "\n\nPRECIO TOTAL DE LA CAMPAÑA: "+money(amount,fresh.channels[selected[0]].currency)))return;
+   }
    let image=savedImage||"";
    const photo=imageRef.current?.files?.[0];
    if(photo){
@@ -236,7 +239,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     details:details.trim(),terms:kind==="offer"?terms.trim():"",kind,
     valid_from:kind==="offer"?validFrom||null:null,
     valid_until:kind==="offer"?validUntil||null:null,
-    image_url:image||null,channels:selected,audience,expected_total_cents:saveOnly?undefined:amount,audience_hash:saveOnly?undefined:pricing?.hash,incentive:incentivePayload(incentive)
+    image_url:image||null,channels:selected,audience,expected_total_cents:fresh?amount:undefined,audience_hash:fresh?.hash,incentive:incentivePayload(incentive)
    }) as {id?:string;campaigns?:Campaign[]};
    if(!created.id||(!detailId&&!saveOnly&&!created.campaigns))throw new Error("No se pudo guardar o iniciar el envío.");
    if(detailId){setSavedImage(image||null);if(imageRef.current)imageRef.current.value="";const updated=(await refresh()).find(o=>o.id===detailId);if(!updated)throw new Error("No se pudo recuperar la campaña guardada.");if(!saveOnly){await sendOffer(updated);}else{setNotice("Cambios guardados.");}onCreated();return;}
@@ -305,7 +308,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
        {!locked&&quoteCurrent&&pricing?.base_channels&&<small>{pricing.base_channels[ch]} clientes habilitados en el negocio</small>}
       </span>
       <span className="kreyv-priced-channel-cost">
-       {locked?detail?.campaigns.filter(c=>c.channel===ch).map(c=><span key={c.id}>{c.sent_count} aceptados · {c.status==="draft"?"Borrador":isPending(c)?"En proceso":c.status==="sent"?"Enviada":c.status==="partial"?"Parcial":"Fallida"}</span>):!quoteCurrent?"Actualizando…":r?<>
+       {locked?detail?.campaigns.filter(c=>c.channel===ch).map(c=><span key={c.id}>{c.sent_count} aceptados · {c.status==="draft"?"Borrador":isPending(c)?"En proceso":c.status==="sent"?"Enviada":c.status==="partial"?"Parcial":"Fallida"}</span>):!quoteCurrent?priceError?"No disponible":"Actualizando…":r?<>
         <b>{r.recipients} × {r.unit_price_cents!==null?money(r.unit_price_cents,r.currency):"—"}</b>
         <strong>{r.total_cents!==null?money(r.total_cents,r.currency):"—"}</strong>
         {!enabled&&<small>{!r.enabled?"Canal no disponible":r.recipients===0?"Sin destinatarios":""}</small>}
@@ -317,9 +320,9 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    </CampaignSection>
    </fieldset>
    <div className="kreyv-price-summary"><div><span>Precio total de la campaña</span>
-    <strong>{locked&&detail?Number(detail.charged_channels)>0?money(Number(detail.confirmed_cents),detail.confirmed_currency||currency):"Sin cargo confirmado":quoteCurrent?money(selectedTotal,currency):"Calculando…"}</strong></div>
-    {!locked&&<button className="button button-outline button-sm" type="button" disabled={busy||priceLoading||detailLoading}
-     onClick={()=>void loadPricing(audience).catch(e=>setError((e as Error).message))}><RefreshCcw size={15}/>Actualizar destinatarios</button>}
+    <strong>{locked&&detail?Number(detail.charged_channels)>0?money(Number(detail.confirmed_cents),detail.confirmed_currency||currency):"Sin cargo confirmado":quoteCurrent?money(selectedTotal,currency):priceError?"No disponible":"Calculando…"}</strong></div>
+    {!locked&&!!priceError&&<button className="button button-outline button-sm" type="button" disabled={busy||priceLoading||detailLoading}
+     onClick={()=>{setError("");void loadPricing(audience).catch(()=>{});}}><RefreshCcw size={15}/>Reintentar cálculo</button>}
    </div>
    {!locked&&quoteCurrent&&overMonthly&&<p role="status" className="audience-over">El importe supera el presupuesto mensual disponible.</p>}
    <div className="kreyv-campaign-actions kreyv-management-actions">
