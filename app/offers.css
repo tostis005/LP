@@ -140,3 +140,6 @@
 .kreyv-existing-image{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.kreyv-existing-image img{width:140px;max-width:100%;height:auto;border-radius:12px}
 .kreyv-management-actions .campaign-delete-action{margin-right:auto;color:#a12c3b;border-color:#dbbac0}.kreyv-management-actions .campaign-delete-action:hover{background:#fdf0f2}
 @media(max-width:620px){.kreyv-management-actions .campaign-delete-action{margin-right:0}}
+
+/* Keep campaign removal independent of opening the editor. */
+.kreyv-offer-campaign-bottom>.kreyv-offer-list-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}.kreyv-offer-list-actions .campaign-delete-action{color:#a12c3b;border-color:#dbbac0}.kreyv-offer-list-actions .campaign-delete-action:hover:not(:disabled){background:#fdf0f2}.kreyv-offer-list-actions .campaign-delete-action:disabled{opacity:.55;cursor:not-allowed}@media(max-width:420px){.kreyv-offer-campaign-bottom>.kreyv-offer-list-actions{width:100%;margin-left:0;justify-content:flex-end}.kreyv-offer-list-actions>.button{flex:0 1 auto;white-space:nowrap}}
