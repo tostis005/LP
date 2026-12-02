@@ -8,3 +8,12 @@ export function imagePath(raw:string|null|undefined,origin:string,business:strin
   throw new ApiError("Selecciona una imagen subida a este negocio.");
  return url.pathname;
 }
+
+/** Inline images follow the same business-bound path policy as cover images. */
+export function validateInlineCampaignImages(message:string,origin:string,business:string){
+ for(const match of message.matchAll(/!\[[^\]\n]*\]\(([^)\s]+)\)/g)){
+  const raw=match[1];
+  if(!raw.startsWith("/api/assets/business-assets/")||raw.includes("..")||imagePath(raw,origin,business)!==raw)
+   throw new ApiError("Las imágenes del mensaje deben estar subidas a este negocio.");
+ }
+}
