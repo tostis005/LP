@@ -115,20 +115,22 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  }
  async function deliver(offerId:string,campaignsToSend:Campaign[]){
   // Enviar lotes acotados: se puede reanudar sin confirmar ni facturar una segunda vez.
-  let sent=0,failed=0,pending=false;
+  let pending=false;
   for(const campaign of campaignsToSend){
    if(!isPending(campaign))continue;
    let current=campaign;
    for(let n=0;n<100;n++){
     if(!isPending(current))break;
-    const result=await post(campaign.channel==="push"?"/api/local/push/send":"/api/local/marketing/send",{campaign_id:campaign.id});
-    sent+=Number(result.sent||0);failed+=Number(result.failed||0);
+    await post(campaign.channel==="push"?"/api/local/push/send":"/api/local/marketing/send",{campaign_id:campaign.id});
     const status=await request("/api/local/offers/send?offer_id="+encodeURIComponent(offerId)) as unknown as SendState;
     current=status.campaigns.find(c=>c.id===campaign.id)||current;
    }
    if(isPending(current))pending=true;
   }
   const final=await request("/api/local/offers/send?offer_id="+encodeURIComponent(offerId)) as unknown as SendState;
+  // The server and worker may have sent deliveries before the browser began.
+  const sent=final.campaigns.reduce((total,c)=>total+Number(c.sent_count||0),0);
+  const failed=final.campaigns.reduce((total,c)=>total+Number(c.failed_count||0),0);
   const push=final.campaigns.find(c=>c.channel==="push");
   const pushProblems=push&&Number(push.failed_count)>0;
   if(push&&Number(push.recipient_count)===0){
