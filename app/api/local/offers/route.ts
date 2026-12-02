@@ -2,6 +2,7 @@ import {imagePath} from "@/lib/server/campaign-image";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {smtpReady} from "@/lib/server/auth";
 import {pushConfigured} from "@/lib/server/web-push";
+import {dispatchCampaignPush} from "@/lib/server/campaign-push";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -178,6 +179,21 @@ export async function POST(request:Request){
    }
    return {id,channels:prepared};
   });
+  // asActor has committed the authorised queue. Start the actual Web Push
+  // delivery here, even if the browser closes before its next request.
+  if(sendNow&&created.campaigns){
+   const push=created.campaigns.find(c=>c.channel==="push"&&["queued","sending"].includes(c.status));
+   if(push){
+    try{await dispatchCampaignPush(push.id,created.id,1);}
+    catch{console.warn("Campaña push confirmada: entrega pendiente de reanudación");}
+    // Keep the original confirmed response if a status refresh is unavailable.
+    try{
+     const latest=await asActor(actor,async client=>(await client.query<typeof push>(
+      "SELECT id,'push'::text AS channel,status,recipient_count,sent_count,failed_count FROM public.push_campaigns WHERE id=$1::uuid",[push.id])).rows[0]);
+     if(latest)Object.assign(push,latest);
+    }catch{console.warn("No se pudo actualizar el estado de la campaña push");}
+   }
+  }
   return Response.json(created,{status:201,headers});
  }catch(error){return responseError(error);}
 }
