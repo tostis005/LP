@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Bell,BellOff,CheckCircle2,ShieldCheck} from "lucide-react";
 import {showActionToast} from "@/lib/action-toast";
 
@@ -33,7 +33,7 @@ async function register(sub:PushSubscription){
 async function clearOldSubscription(sub:PushSubscription){
  const endpoint=sub.endpoint;
  const removed=await sub.unsubscribe();
- if(!removed)throw new Error("No se pudo renovar la suscripción del teléfono. Vuelve a intentarlo.");
+ if(!removed)throw new Error("No se pudo renovar la suscripción del dispositivo. Vuelve a intentarlo.");
  // Se retira solo un endpoint obsoleto; no se modifican los consentimientos de los negocios.
  await postPush("/api/local/push/preferences",{action:"unsubscribe",endpoint}).catch(()=>{});
 }
@@ -49,6 +49,13 @@ async function ensureSubscription(reg:ServiceWorkerRegistration,publicKey:string
  await register(sub);
  return sub;
 }
+function withTimeout<T>(promise:Promise<T>,ms:number,message:string):Promise<T>{
+ return new Promise((resolve,reject)=>{const timer=window.setTimeout(()=>reject(new Error(message)),ms);promise.then(value=>{window.clearTimeout(timer);resolve(value)},error=>{window.clearTimeout(timer);reject(error)});});
+}
+async function readyWorker(){
+ await withTimeout(navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}),12000,"No se pudo preparar el navegador para recibir notificaciones. Recarga KREYVI e inténtalo de nuevo.");
+ return withTimeout(navigator.serviceWorker.ready,15000,"El navegador no ha activado el servicio de notificaciones. Recarga la página y vuelve a probar.");
+}
 function sendTest(sub:PushSubscription){
  return postPush("/api/local/push/test",{endpoint:sub.endpoint});
 }
@@ -59,6 +66,13 @@ export function PushPreferences({showBusinesses=true}:{showBusinesses?:boolean}=
  const [supported,setSupported]=useState(false),[deviceActive,setDeviceActive]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
+ const testTag=useRef(""),receipts=useRef(new Set<string>());
+ useEffect(()=>{
+  if(!("serviceWorker" in navigator))return;
+  const received=(event:MessageEvent)=>{if(event.data?.type!=="KREYVI_PUSH_TEST_RECEIVED"||typeof event.data.tag!=="string"||!event.data.tag.startsWith("loyally-test-"))return;const tag=event.data.tag;if(receipts.current.size>=30)receipts.current.clear();receipts.current.add(tag);if(testTag.current===tag)setNotice("Prueba recibida por este navegador. Si no ves el aviso, revisa las notificaciones del sistema y el modo No molestar.");};
+  navigator.serviceWorker.addEventListener("message",received);
+  return()=>navigator.serviceWorker.removeEventListener("message",received);
+ },[]);
  useEffect(()=>{
   let mounted=true;
   async function load(){
@@ -89,29 +103,31 @@ export function PushPreferences({showBusinesses=true}:{showBusinesses?:boolean}=
   return()=>{mounted=false;};
  },[]);
  async function testNotification(){
-  setBusy(true);setError("");setNotice("");
+  setBusy(true);setError("");setNotice("");testTag.current="";receipts.current.clear();
   try{
    if(!config.enabled||!config.publicKey)throw new Error("Las notificaciones no están disponibles en este momento.");
-   if(!supported)throw new Error("Este navegador no admite notificaciones push. En iPhone, abre KREYVI desde el icono de inicio.");
-   if(Notification.permission==="denied")throw new Error("Las notificaciones están bloqueadas en el teléfono. Actívalas en los ajustes del sistema y vuelve a probar.");
+   if(!supported)throw new Error("Este navegador no admite notificaciones push. Usa un navegador compatible; en iPhone, abre KREYVI desde el icono de inicio.");
+   if(Notification.permission==="denied")throw new Error("Las notificaciones están bloqueadas. Permite las notificaciones de KREYVI en los permisos de este sitio y en los ajustes del sistema.");
    // El permiso inicial solo puede solicitarse al pulsar el botón.
    if(Notification.permission!=="granted"){
     const permission=await Notification.requestPermission();
-    if(permission!=="granted")throw new Error("Necesitas permitir las notificaciones del teléfono para recibir avisos.");
+    if(permission!=="granted")throw new Error("Necesitas permitir las notificaciones en este navegador para recibir avisos.");
    }
-   const reg=await navigator.serviceWorker.ready;
-   let sub=await ensureSubscription(reg,config.publicKey);
+   const reg=await readyWorker();
+   let sub=await withTimeout(ensureSubscription(reg,config.publicKey),20000,"No se pudo activar la suscripción push. Comprueba la conexión y los permisos del navegador.");
    setDeviceActive(true);
+   let result;
    try{
-    await sendTest(sub);
+    result=await sendTest(sub);
    }catch(e){
     // Un endpoint rechazado (409) puede recuperarse sin mostrar un botón de reparación.
     if(!(e instanceof PushRequestError)||![404,409,410].includes(e.status))throw e;
-    sub=await ensureSubscription(reg,config.publicKey,true);
-    await sendTest(sub);
+    sub=await withTimeout(ensureSubscription(reg,config.publicKey,true),20000,"No se pudo renovar la suscripción push de este dispositivo.");
+    result=await sendTest(sub);
    }
-   setNotice("Notificación de prueba enviada.");
-   showActionToast("Prueba de notificaciones enviada.");
+   testTag.current=typeof result.testTag==="string"?result.testTag:"";
+   setNotice(testTag.current&&receipts.current.has(testTag.current)?"Prueba recibida por este navegador. Si no ves el aviso, revisa las notificaciones del sistema y el modo No molestar.":"El proveedor ha aceptado el envío de prueba. Si no aparece, comprueba los permisos del navegador, las notificaciones del sistema y el modo No molestar.");
+   showActionToast("Prueba enviada al proveedor.");
   }catch(e){
    if(typeof Notification!=="undefined"&&Notification.permission!=="granted")setDeviceActive(false);
    setError((e as Error).message);
@@ -131,6 +147,7 @@ export function PushPreferences({showBusinesses=true}:{showBusinesses?:boolean}=
  return <section className="panel-card" style={{marginTop:22}}>
   <div className="panel-icon"><Bell size={22}/></div>
   <h2>Probar notificaciones</h2>
+  <p className="muted">La prueba se envía únicamente al dispositivo y navegador que estás utilizando.</p>
 
   {loading?<p className="muted">Comprobando notificaciones...</p>:<>
    {!config.enabled&&<div className="info-callout"><ShieldCheck size={18}/>Las notificaciones no están disponibles en este momento.</div>}
