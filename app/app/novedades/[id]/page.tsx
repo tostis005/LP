@@ -32,7 +32,7 @@ export default function OfferDetailPage(){
    {error&&<div className="alert error" role="alert">{error}</div>}
    {offer&&<article className="panel-card">
     {offer.image_url&&<img src={offerImageUrl(offer.image_url,960)} alt="" className="kreyv-offer-hero" decoding="async"/>}
-    <div className="kreyv-offer-main"><span className="page-eyebrow">{offer.business_name}</span>
+    <div className="kreyv-offer-main"><span className="kreyv-offer-business-name">{offer.business_name}</span>
     <h2>{offer.title}</h2><p className="kreyv-offer-lead">{offer.preview}</p>
     {offer.kind==="offer"&&offer.valid_from&&<p className="kreyv-offer-validity">Disponible desde {new Date(offer.valid_from+"T12:00:00").toLocaleDateString("es-ES")}</p>}
     {offer.valid_until&&<div className="kreyv-offer-validity"><CalendarDays size={17}/>
