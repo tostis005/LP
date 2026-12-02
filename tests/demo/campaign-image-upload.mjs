@@ -64,5 +64,16 @@ for(const name of ["Restaurantes y comida","Cafeterías y panaderías","Helader�
 assert.match(richEditor,/aria-label="Plegar panel de emojis" onClick=\{closeEmojis\}/);
 assert.match(richEditor,/function closeEmojis\(\)\{setEmojis\(false\)/);
 assert.match(richEditor,/emojiGroup==="Todos"\|\|group.label===emojiGroup/);
-assert.match(read("app/workspace.css"),/\.rich-message-emojis\{max-height:238px;overflow:auto/);
+assert.match(read("app/workspace.css"),/\.rich-message-emojis\{max-height:238px;overflow-x:hidden;overflow-y:scroll/);
 console.log("OK: uniform image icon and categorized commerce emojis with explicit collapse.");
+
+assert.match(richEditor,/ref=\{emojiCategories\} className="rich-emoji-categories"/);
+assert.match(richEditor,/onClick=\{\(\)=>moveCategories\(1\)\}/);
+assert.match(richEditor,/onClick=\{\(\)=>moveCategories\(-1\)\}/);
+assert.match(richEditor,/className="rich-emoji-footer"><button[^>]*onClick=\{closeEmojis\}>Plegar panel/);
+const emojiCss=read("app/workspace.css");
+assert.match(emojiCss,/\.rich-emoji-categories\{[^}]*overflow-x:scroll;overflow-y:hidden/);
+assert.match(emojiCss,/\.rich-emoji-categories::-webkit-scrollbar\{height:9px;display:block/);
+assert.match(emojiCss,/grid-template-columns:28px minmax\(0,1fr\) 28px/);
+assert.match(read("app/offers.css"),/\.kreyv-section-body\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+console.log("OK: contained scrolling emoji categories, horizontal and vertical scrollbars and bottom fold button.");
