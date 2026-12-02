@@ -44,3 +44,8 @@ assert.match(migration,/visible=true/);
 assert.doesNotMatch(migration,/UPDATE public\.businesses SET public_listing=true\s*;/);
 assert.match(seed,/'GRACIAS POR VOLVER',true,true/);
 console.log("OK: five business tabs, unified card, three voluntary channels, save confirmation and QA shops visibility.");
+
+assert.match(workspace,/!adminMode&&manageable\.length>1&&<div className="business-selector">/);
+assert.doesNotMatch(workspace,/manageable\.length>0&&<div className="business-selector">/);
+assert.match(workspace,/useState\(adminMode\?adminBusinessId!:manageable\[0\]\?\.business_id\|\|""\)/);
+console.log("OK: business selector only for multiple manageable businesses; single business remains selected.");
