@@ -125,7 +125,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
    <div className="content-heading"><div><span className="page-eyebrow">{mode==="edit"?"EDITAR CAMPAÑA":"NUEVA CAMPAÑA"}</span>
     <h3>{mode==="edit"?"Editar campaña":"Nueva campaña automática"}</h3>
     {mode==="edit"&&<p>Para cambiar la condición, crea otra campaña.</p>}</div>
-    <button type="button" className="button button-outline button-sm" disabled={busy} onClick={reset}>Cancelar</button></div>
+    <button type="button" className="button button-outline button-sm" disabled={busy||inlineUploading} onClick={reset}>Cancelar</button></div>
    <div className="automation-builder">
     <section className="automation-builder-step">
      <div className="automation-step-heading"><span className="automation-step-index">1</span><div><h4>Disparador</h4></div><SlidersHorizontal size={20}/></div>
@@ -182,7 +182,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
    </div>
    <div className="automation-builder-bottom">
     <p><Gift size={16}/> Canal: Avisos de KREYVI · No modifica el saldo.</p>
-    <button className="button button-dark" disabled={busy||mode==="new"&&!trigger}><Save size={17}/>{busy?"Guardando...":mode==="edit"?"Guardar mensaje":"Crear y activar campaña"}</button>
+    <button className="button button-dark" disabled={busy||inlineUploading||mode==="new"&&!trigger}><Save size={17}/>{busy?"Guardando...":mode==="edit"?"Guardar mensaje":"Crear y activar campaña"}</button>
    </div>
   </form>}
   {!mode&&<section className="automation-list" aria-label="Campañas automáticas configuradas">
