@@ -84,3 +84,14 @@ invalidations.length=0;
 listeners.push({data:{json:()=>({title:"Promoción",url:page})},waitUntil(task){display=task}});
 await display;assert.equal(invalidations[0].type,"KREYVI_INBOX_CHANGED");assert.deepEqual(Object.keys(invalidations[0]),["type"]);
 assert.match(sender,/urgency:item.membership_id\|\|item.offer_id\?"high":"normal"/);
+
+ // Confirmation must initiate real push after the authorised database transaction.
+ const confirmRoute=read("app/api/local/offers/send/route.ts");
+ assert.match(route,/const created=await asActor[\s\S]*?\n  \}\);[\s\S]*?await dispatchCampaignPush\(push.id,created.id,1\)/);
+ assert.match(confirmRoute,/confirm_offer_campaign[\s\S]*?const after=await snapshot\(actor,id\)[\s\S]*?await dispatchCampaignPush\(push.id,id,1\)/);
+ const dispatch=read("lib/server/campaign-push.ts");
+ const testRoute=read("app/api/local/push/test/route.ts");
+ assert.match(dispatch,/await sendWebPush\(/);
+ assert.match(testRoute,/await sendWebPush\(/);
+ assert.match(form,/const sent=final.campaigns.reduce/);
+ assert.match(form,/const failed=final.campaigns.reduce/);
