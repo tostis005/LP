@@ -222,3 +222,16 @@ assert.match(library,/caracasFilename\(filename\)/);
 assert.match(library,/importCaracas\(c,staged,v.mode,v.plan\)/);
 assert.match(libraryUi,/crm-caracas-/);
 console.log("CRM Caracas: normalization, existing identity, unique email, excluded addresses, ambiguous channel and missing geography.");
+
+const ccGeoHeader=caracasHeader.trimEnd()+",latitud,longitud,url_ubicacion\n";
+const ccGeoRow=ccRow("Café existente","","Chacao").trimEnd()+",10.49529,-66.85230,https://example.com/map\n";
+const ccGeo=caracas.parseCaracasCsv(Buffer.from(ccGeoHeader+ccGeoRow));
+assert.equal(ccGeo[0].latitude,"10.49529");
+assert.equal(ccGeo[0].longitude,"-66.85230");
+assert.throws(()=>caracas.parseCaracasCsv(Buffer.from(ccGeoHeader+ccGeoRow.replace("10.49529","1.0"))),/Coordenadas inválidas/);
+assert.throws(()=>caracas.parseCaracasCsv(Buffer.from(ccGeoHeader+ccGeoRow.replace("https://example.com/map",""))),/Coordenadas inválidas/);
+const mapOld={...ccExisting[0],address:"Calle de prueba",source_url:"https://example.com/contacto",latitude:"",longitude:""};
+assert.equal(caracas.decideCaracas(ccGeo,[mapOld],new Map(),new Set())[0].action,"update");
+assert.equal(caracas.decideCaracas(ccGeo,[{...mapOld,latitude:"10.49",longitude:"-66.85"}],new Map(),new Set())[0].action,"skip");
+assert.equal(caracas.decideCaracas(ccGeo,[{...mapOld,address:"Otra sucursal"}],new Map(),new Set())[0].action,"skip");
+console.log("CRM Caracas: optional coordinates, source and region validation, no pin movement across branches.");

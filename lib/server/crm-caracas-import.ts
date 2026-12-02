@@ -14,8 +14,8 @@ const nameKey=(v:unknown)=>norm(v).replace(/^(restaurant|restaurante)\s+/,"").tr
 const url=(v:string)=>{try{const u=new URL(v);return ["http:","https:"].includes(u.protocol)&&!u.username&&!u.password?u.href:"";}catch{return "";}};
 const social=(v:unknown)=>String(v||"").toLowerCase().trim().replace(/^https?:\/\/(?:www\.)?instagram\.com\//,"").replace(/^@/,"").replace(/\/$/,"");
 const phone=(v:unknown)=>String(v||"").replace(/\D/g,"").replace(/^58(?=\d{10}$)/,"").replace(/^0(?=\d{10}$)/,"");
-type Candidate={row:number;name:string;category:string;state:string;municipality:string;city:string;neighborhood:string;address:string;email:string;website:string;instagram:string;facebook:string;phone:string;whatsapp:string;source:string};
-type Existing={id:string;name:string;country_code:string;municipality:string;state:string;city:string;status:string;closed_at:unknown;email:string|null;public_email:string|null;website:string;instagram:string;phone:string;whatsapp:string;address:string;neighborhood:string;facebook:string;state_code:string;municipality_code:string;locality_code:string;source_url:string};
+type Candidate={row:number;name:string;category:string;state:string;municipality:string;city:string;neighborhood:string;address:string;email:string;website:string;instagram:string;facebook:string;phone:string;whatsapp:string;source:string;latitude:string;longitude:string;locationSource:string};
+type Existing={id:string;name:string;country_code:string;municipality:string;state:string;city:string;status:string;closed_at:unknown;email:string|null;public_email:string|null;website:string;instagram:string;phone:string;whatsapp:string;address:string;neighborhood:string;facebook:string;state_code:string;municipality_code:string;locality_code:string;source_url:string;latitude:string|null;longitude:string|null};
 type Decision={row:number;name:string;city:string;email:string;source:string;address:string;action:"update"|"create"|"skip";id:string;reason:string};
 export function parseCaracasCsv(data:Uint8Array):Candidate[]{
  let header:string[]|null=null;const out:Candidate[]=[];
@@ -27,11 +27,17 @@ export function parseCaracasCsv(data:Uint8Array):Candidate[]{
   if(get("pais")!=="Venezuela"||norm(get("localidad"))!=="caracas"||!name||name.length>240||!category||category.length>120||!source||source.length>2048||email&&!validEmail(email)||m&&!city||get("estado")&&norm(get("estado"))!==norm(state))throw new ApiError("Datos inválidos en fila "+(out.length+2)+".");
   const address=get("direccion"),neighborhood=get("barrio"),website=get("web"),instagram=get("instagram"),facebook=get("facebook"),tel=get("telefono"),wa=get("whatsapp");
   if(address.length>500||neighborhood.length>150||[website,instagram,facebook].some(x=>x.length>2048||x&&!url(x))||[tel,wa].some(x=>x.length>40))throw new ApiError("Datos de contacto inválidos en fila "+(out.length+2)+".");
-  out.push({row:out.length+2,name,category,state,municipality:city,city:"Caracas",neighborhood,address,email,website,instagram,facebook,phone:tel,whatsapp:wa,source});
+  const latitude=get("latitud"),longitude=get("longitud"),locationSource=get("url_ubicacion");
+  const decimal=/^-?\d+(?:\.\d+)?$/;
+  if((latitude||longitude)&&(!decimal.test(latitude)||!decimal.test(longitude)||Number(latitude)<10.30||Number(latitude)>10.65||Number(longitude)<-67.15||Number(longitude)>-66.65||!city||!address||!url(locationSource)))throw new ApiError("Coordenadas inválidas o sin fuente en fila "+(out.length+2)+".");
+  if(locationSource&&(!url(locationSource)||locationSource.length>2048))throw new ApiError("Fuente de ubicación inválida.");
+  out.push({row:out.length+2,name,category,state,municipality:city,city:"Caracas",neighborhood,address,email,website,instagram,facebook,phone:tel,whatsapp:wa,source,latitude,longitude,locationSource});
  });
  if(!out.length||out.length>10000)throw new ApiError("El archivo debe contener entre 1 y 10.000 contactos.");
  return out;
 }
+// Never move an existing pin or attach coordinates to a different branch.
+const canFillCoordinates=(v:Candidate,p:Existing)=>!!v.latitude&&!!v.longitude&&!String(p.latitude||"").trim()&&!String(p.longitude||"").trim()&&(!p.address||norm(p.address)===norm(v.address));
 export function decideCaracas(candidates:Candidate[],existing:Existing[],owners:Map<string,string[]>,excluded:Set<string>):Decision[]{
  const seenEmail=new Set<string>(),seenIdentity=new Set<string>(),used=new Set<string>();
  return candidates.map(v=>{
@@ -65,9 +71,9 @@ export function decideCaracas(candidates:Candidate[],existing:Existing[],owners:
    const oldEmails=[p.email,p.public_email].map(emailNorm).filter(Boolean);
    if(v.email&&oldEmails.length&&!oldEmails.includes(v.email))return skip("Correo diferente del existente: revisar antes de sustituir");
    if(oldEmails.some(e=>excluded.has(e)))return skip("Ficha excluida");
-   if(!v.email&&!v.website&&!v.instagram&&!v.phone&&!v.whatsapp&&!v.facebook)return skip("Sin datos nuevos");
+   if(!v.email&&!v.website&&!v.instagram&&!v.phone&&!v.whatsapp&&!v.facebook&&!v.address&&!canFillCoordinates(v,p))return skip("Sin datos nuevos");
    const updates=[["website",v.website],["instagram",v.instagram],["phone",v.phone],["whatsapp",v.whatsapp],["facebook",v.facebook],["address",v.address],["neighborhood",v.neighborhood],["source_url",v.source]] as const;
-   if(!(v.email&&!p.public_email)&&!updates.some(([k,x])=>x&&!p![k]))return skip("La ficha ya tiene los campos aportados");
+   if(!(v.email&&!p.public_email)&&!updates.some(([k,x])=>x&&!p![k])&&!canFillCoordinates(v,p))return skip("La ficha ya tiene los campos aportados");
    used.add(p.id);
    return {...base,action:"update",id:p.id,reason:"Coincidencia de identidad; completar campos vacíos"};
   }
@@ -84,7 +90,7 @@ export async function importCaracas(c:PoolClient,file:{filename:string;sha256:st
   await c.query("SELECT pg_advisory_xact_lock(hashtext('crm-sendcorex-send'))");
   if((await c.query("SELECT 1 FROM public.crm_import_runs WHERE source='WEB' AND filename=$1 AND report->>'sha256'=$2",[file.filename,file.sha256])).rowCount)throw new ApiError("Esta versión ya se ha importado.",409);
  }
- const existing=(await c.query<Existing>("SELECT id,name,country_code,municipality,state,city,status,closed_at,email,public_email,website,instagram,phone,whatsapp,address,neighborhood,facebook,state_code,municipality_code,locality_code,source_url FROM public.crm_prospects WHERE country_code='VE' AND (lower(state) IN ('miranda','distrito capital','estado miranda') OR lower(city)='caracas')"+(mode==="apply"?" FOR UPDATE":""))).rows;
+ const existing=(await c.query<Existing>("SELECT id,name,country_code,municipality,state,city,status,closed_at,email,public_email,website,instagram,phone,whatsapp,address,neighborhood,facebook,state_code,municipality_code,locality_code,source_url,latitude,longitude FROM public.crm_prospects WHERE country_code='VE' AND (lower(state) IN ('miranda','distrito capital','estado miranda') OR lower(city)='caracas')"+(mode==="apply"?" FOR UPDATE":""))).rows;
  const emails=[...new Set([...candidates.map(v=>v.email),...existing.flatMap(p=>[emailNorm(p.email),emailNorm(p.public_email)])].filter(Boolean))];
  const candidateEmails=[...new Set(candidates.map(v=>v.email).filter(Boolean))];
  const owners=new Map<string,string[]>();
@@ -103,12 +109,14 @@ export async function importCaracas(c:PoolClient,file:{filename:string;sha256:st
   if(d.action==="skip")continue;
   const v=candidates[d.row-2];
   if(d.action==="update"){
-   const r=await c.query("UPDATE public.crm_prospects SET website=COALESCE(NULLIF(website,''),$2),instagram=COALESCE(NULLIF(instagram,''),$3),phone=COALESCE(NULLIF(phone,''),$4),whatsapp=COALESCE(NULLIF(whatsapp,''),$5),facebook=COALESCE(NULLIF(facebook,''),$6),address=COALESCE(NULLIF(address,''),$7),neighborhood=COALESCE(NULLIF(neighborhood,''),$8),source_url=COALESCE(NULLIF(source_url,''),$9),public_email=COALESCE(public_email,NULLIF($10,'')),public_email_source=CASE WHEN public_email IS NULL AND $10<>'' THEN $9 ELSE public_email_source END,public_email_checked_at=CASE WHEN public_email IS NULL AND $10<>'' THEN now() ELSE public_email_checked_at END,contact_review=CASE WHEN public_email IS NULL AND $10<>'' THEN 'source_found' ELSE contact_review END,contact_review_url=CASE WHEN public_email IS NULL AND $10<>'' THEN $9 ELSE contact_review_url END,contact_reviewed_at=CASE WHEN public_email IS NULL AND $10<>'' THEN now() ELSE contact_reviewed_at END,updated_at=now() WHERE id=$1::uuid AND closed_at IS NULL AND status NOT IN ('do_not_contact','discarded','converted') RETURNING id",[d.id,v.website,v.instagram,v.phone,v.whatsapp,v.facebook,v.address,v.neighborhood,v.source,v.email]);
+   const old=existing.find(p=>p.id===d.id)!;
+   const geocode=canFillCoordinates(v,old);
+   const r=await c.query("UPDATE public.crm_prospects SET website=COALESCE(NULLIF(website,''),$2),instagram=COALESCE(NULLIF(instagram,''),$3),phone=COALESCE(NULLIF(phone,''),$4),whatsapp=COALESCE(NULLIF(whatsapp,''),$5),facebook=COALESCE(NULLIF(facebook,''),$6),address=COALESCE(NULLIF(address,''),$7),neighborhood=COALESCE(NULLIF(neighborhood,''),$8),source_url=COALESCE(NULLIF(source_url,''),$9),public_email=COALESCE(public_email,NULLIF($10,'')),public_email_source=CASE WHEN public_email IS NULL AND $10<>'' THEN $9 ELSE public_email_source END,public_email_checked_at=CASE WHEN public_email IS NULL AND $10<>'' THEN now() ELSE public_email_checked_at END,contact_review=CASE WHEN public_email IS NULL AND $10<>'' THEN 'source_found' ELSE contact_review END,contact_review_url=CASE WHEN public_email IS NULL AND $10<>'' THEN $9 ELSE contact_review_url END,contact_reviewed_at=CASE WHEN public_email IS NULL AND $10<>'' THEN now() ELSE contact_reviewed_at END,latitude=CASE WHEN $11<>'' AND NULLIF(btrim(latitude),'') IS NULL AND NULLIF(btrim(longitude),'') IS NULL THEN $11 ELSE latitude END,longitude=CASE WHEN $11<>'' AND NULLIF(btrim(latitude),'') IS NULL AND NULLIF(btrim(longitude),'') IS NULL THEN $12 ELSE longitude END,source_data=CASE WHEN $11<>'' THEN COALESCE(source_data,'{}'::jsonb)||jsonb_build_object('caracas_location_source',$13::text) ELSE source_data END,updated_at=now() WHERE id=$1::uuid AND closed_at IS NULL AND status NOT IN ('do_not_contact','discarded','converted') RETURNING id",[d.id,v.website,v.instagram,v.phone,v.whatsapp,v.facebook,v.address,v.neighborhood,v.source,v.email,geocode?v.latitude:"",geocode?v.longitude:"",geocode?v.locationSource:""]);
    if(!r.rowCount)throw new ApiError("La ficha cambió. Vuelve a analizar.",409);
   }else{
    const region=existing.find(p=>municipality(p.municipality)===municipality(v.municipality)&&norm(p.city)==="caracas");
    const stateCode=region?.state_code||"ve-"+slug(v.state),municipalityCode=region?.municipality_code||stateCode+"-"+slug(v.municipality),localityCode=region?.locality_code||municipalityCode+"-caracas";
-   const r=await c.query("INSERT INTO public.crm_prospects(source,source_id,origin,name,country_code,state_code,state,municipality_code,municipality,locality_code,city,activity_code,activity,category,email,website,instagram,phone,whatsapp,facebook,address,neighborhood,source_url,public_email,public_email_source,public_email_checked_at,contact_review,contact_review_url,contact_reviewed_at) VALUES('WEB',$1,'Web pública',$2,'VE',$3,$4,$5,$6,$7,'Caracas','',$8,$8,NULL,$9,$10,$11,$12,$13,$14,$15,$16,NULLIF($17,''),CASE WHEN $17<>'' THEN $16 END,CASE WHEN $17<>'' THEN now() END,CASE WHEN $17<>'' THEN 'source_found' ELSE 'pending' END,CASE WHEN $17<>'' THEN $16 END,CASE WHEN $17<>'' THEN now() END) ON CONFLICT(source,source_id) DO NOTHING RETURNING id",[d.id,v.name,stateCode,v.state,municipalityCode,v.municipality,localityCode,v.category,v.website,v.instagram,v.phone,v.whatsapp,v.facebook,v.address,v.neighborhood,v.source,v.email]);
+   const r=await c.query("INSERT INTO public.crm_prospects(source,source_id,origin,name,country_code,state_code,state,municipality_code,municipality,locality_code,city,activity_code,activity,category,email,website,instagram,phone,whatsapp,facebook,address,neighborhood,source_url,public_email,public_email_source,public_email_checked_at,contact_review,contact_review_url,contact_reviewed_at,latitude,longitude,source_data) VALUES('WEB',$1,'Web pública',$2,'VE',$3,$4,$5,$6,$7,'Caracas','',$8,$8,NULL,$9,$10,$11,$12,$13,$14,$15,$16,NULLIF($17,''),CASE WHEN $17<>'' THEN $16 END,CASE WHEN $17<>'' THEN now() END,CASE WHEN $17<>'' THEN 'source_found' ELSE 'pending' END,CASE WHEN $17<>'' THEN $16 END,CASE WHEN $17<>'' THEN now() END,$18,$19,CASE WHEN $20<>'' THEN jsonb_build_object('caracas_location_source',$20::text) ELSE '{}'::jsonb END) ON CONFLICT(source,source_id) DO NOTHING RETURNING id",[d.id,v.name,stateCode,v.state,municipalityCode,v.municipality,localityCode,v.category,v.website,v.instagram,v.phone,v.whatsapp,v.facebook,v.address,v.neighborhood,v.source,v.email,v.latitude,v.longitude,v.locationSource]);
    if(!r.rowCount)throw new ApiError("La ficha ya existe. Vuelve a analizar.",409);
   }
  }
