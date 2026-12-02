@@ -1,10 +1,11 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Bold,Italic,Link2,List,ListOrdered,Smile,Eye,Edit3} from "lucide-react";
-import {safeCampaignHtml} from "@/lib/marketing-rich";
+import {Bold,Italic,Link2,List,ListOrdered,Smile,Eye,Edit3,ImagePlus,X} from "lucide-react";
+import {db} from "@/lib/supabase";
+import {safeCampaignHtml,campaignInlineImagePath} from "@/lib/marketing-rich";
 
-type Props={value:string;onChange:(next:string)=>void;channel:"email"|"whatsapp"|"campaign";placeholder?:string;maxLength?:number;disabled?:boolean};
-const EMOJIS=["❤️","🎉","✨","☕","🍕","🎁","🥳","😊","🔥","⭐","💌","🙌"];
+type Props={value:string;onChange:(next:string)=>void;channel:"email"|"whatsapp"|"campaign";placeholder?:string;maxLength?:number;disabled?:boolean;businessId?:string;onUploadingChange?:(uploading:boolean)=>void};
+const EMOJIS=["😊","😍","🥳","🙌","❤️","💛","✨","⭐","🔥","🎉","🎁","🎈","💌","📣","📍","📅","⏰","✅","🏷️","💳","🛍️","☕","🍵","🍰","🍩","🍕","🍔","🍽️","🥐","🌮","🍦","🌸","💇","💅","🏆","🎯","🎟️","👉","👀","💫"];
 function toMarkdown(root:HTMLElement){
  function walk(node:Node):string{
   if(node.nodeType===Node.TEXT_NODE)return (node.textContent||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
@@ -12,22 +13,27 @@ function toMarkdown(root:HTMLElement){
   const el=node as HTMLElement,tag=el.tagName.toLowerCase();
   const child=Array.from(el.childNodes).map(walk).join("");
   if(tag==="br")return "\n";
+  if(tag==="img"){
+   const src=el.getAttribute("src")||"";
+   return campaignInlineImagePath(src)?"![Imagen]("+src+")":"";
+  }
   if(tag==="strong"||tag==="b")return child.trim()?"**"+child+"**":"";
   if(tag==="i"||tag==="em")return child.trim()?"_"+child+"_":"";
   if(tag==="a"){
    const href=el.getAttribute("href")||"";
    return /^https?:\/\/[^\s"<>]+$/i.test(href)?"["+child+"]("+href+")":child;
   }
-  if(tag==="li")return "- "+child.trim()+"\n";
+  if(tag==="li")return (el.parentElement?.tagName==="OL"?String(Array.from(el.parentElement.children).indexOf(el)+1)+". ":"- ")+child.trim()+"\n";
   if(tag==="div"||tag==="p")return child+"\n";
   if(tag==="ul"||tag==="ol")return "\n"+child+"\n";
   return child;
  }
  return Array.from(root.childNodes).map(walk).join("").replace(/\n{3,}/g,"\n\n").trim().slice(0,12000);
 }
-export function RichMessageEditor({value,onChange,channel,placeholder="Escribe aquí tu mensaje...",maxLength=12000,disabled=false}:Props){
- const editor=useRef<HTMLDivElement>(null),lastEmitted=useRef("");
+export function RichMessageEditor({value,onChange,channel,placeholder="Escribe aquí tu mensaje...",maxLength=12000,disabled=false,businessId,onUploadingChange}:Props){
+ const editor=useRef<HTMLDivElement>(null),lastEmitted=useRef<string|null>(null),savedRange=useRef<Range|null>(null),fileInput=useRef<HTMLInputElement>(null);
  const [preview,setPreview]=useState(false),[emojis,setEmojis]=useState(false);
+ const [linkOpen,setLinkOpen]=useState(false),[linkText,setLinkText]=useState(""),[linkUrl,setLinkUrl]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false);
  useEffect(()=>{
   if(editor.current&&value!==lastEmitted.current){
    editor.current.innerHTML=safeCampaignHtml(value);
@@ -35,33 +41,84 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
   }
  },[value]);
  function emit(){if(!editor.current||disabled)return;const next=toMarkdown(editor.current).slice(0,maxLength);lastEmitted.current=next;onChange(next);}
- function command(type:string,value?:string){if(disabled)return;editor.current?.focus();document.execCommand(type,false,value);emit();}
+ function remember(){
+  const selection=window.getSelection();if(!editor.current||!selection?.rangeCount)return;
+  const range=selection.getRangeAt(0);
+  if(editor.current.contains(range.startContainer)&&editor.current.contains(range.endContainer))savedRange.current=range.cloneRange();
+ }
+ function restore(){
+  const root=editor.current;if(!root)return null;root.focus();
+  const range=savedRange.current;
+  const valid=range&&root.contains(range.startContainer)&&root.contains(range.endContainer)?range:document.createRange();
+  if(valid!==range){valid.selectNodeContents(root);valid.collapse(false);}
+  const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(valid);return valid;
+ }
+ function command(type:string,value?:string){if(disabled||preview)return;restore();document.execCommand(type,false,value);remember();emit();}
  function insertEmoji(emoji:string){command("insertText",emoji);setEmojis(false);}
  function link(){
-  const selection=window.getSelection()?.toString().trim()||"";
-  if(!selection)return;
-  const entered=window.prompt("Enlace a una página segura (https://):","https://");
-  if(!entered)return;
-  try{const url=new URL(entered);if(!["https:","http:"].includes(url.protocol))return;command("createLink",url.toString());}catch{}
+  if(disabled||preview)return;remember();setError("");setEmojis(false);
+  setLinkText(savedRange.current?.toString().trim().slice(0,120)||"");setLinkUrl("");setLinkOpen(true);
+ }
+ function insertNode(node:HTMLElement,replaceSelection=true){
+  const range=restore();if(!range)return;
+  if(replaceSelection)range.deleteContents();else range.collapse(false);
+  range.insertNode(node);range.setStartAfter(node);range.collapse(true);
+  const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(range);remember();emit();
+ }
+ function addLink(){
+  try{
+   const text=linkText.trim();const url=new URL(linkUrl.trim());
+   if(!text||/[\]\r\n]/.test(text)||!["https:","http:"].includes(url.protocol)||url.username||url.password||url.href.length>400||/[)]/.test(url.href))throw Error();
+   const anchor=document.createElement("a");anchor.textContent=text;anchor.setAttribute("href",url.href);anchor.rel="noopener noreferrer";
+   setLinkOpen(false);setError("");insertNode(anchor);
+  }catch{setError("Introduce un texto y un enlace web válido (https://).");}
+ }
+ async function upload(file:File){
+  if(!businessId||disabled||uploading)return;
+  setError("");
+  if(file.size>5*1024*1024||!["image/png","image/jpeg","image/webp"].includes(file.type)){setError("Selecciona una imagen JPG, PNG o WEBP de hasta 5 MB.");return;}
+  setUploading(true);onUploadingChange?.(true);
+  try{
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const key=businessId+"/oferta-"+crypto.randomUUID()+"."+ext;
+   const result=await db().storage.from("business-assets").upload(key,file,{contentType:file.type});
+   if(result.error)throw result.error;
+   const src=new URL(db().storage.from("business-assets").getPublicUrl(result.data?.path||key).data.publicUrl).pathname;
+   if(!campaignInlineImagePath(src))throw Error("No se pudo recuperar la imagen.");
+   if(toMarkdown(editor.current!).length+src.length+12>maxLength)throw Error("El mensaje no tiene espacio para otra imagen.");
+   const img=document.createElement("img");img.setAttribute("src",src);img.alt="Imagen de la campaña";img.style.cssText="display:block;max-width:100%;height:auto;border-radius:10px;margin:8px 0";
+   insertNode(img,false);
+  }catch(e){setError((e as Error).message||"No se pudo subir la imagen.");}
+  finally{setUploading(false);onUploadingChange?.(false);}
  }
  return <div className="rich-message-field">
-  <div className="rich-message-tools" onMouseDown={e=>e.preventDefault()} role="toolbar" aria-label="Formato del mensaje">
+  <div className="rich-message-tools" onMouseDown={e=>{remember();e.preventDefault()}} role="toolbar" aria-label="Formato del mensaje">
    <button title="Negrita" aria-label="Negrita" type="button" onClick={()=>command("bold")}><Bold size={17}/></button>
    <button title="Cursiva" aria-label="Cursiva" type="button" onClick={()=>command("italic")}><Italic size={17}/></button>
    <button title="Lista" aria-label="Lista" type="button" onClick={()=>command("insertUnorderedList")}><List size={17}/></button>
    <button title="Lista numerada" aria-label="Lista numerada" type="button" onClick={()=>command("insertOrderedList")}><ListOrdered size={17}/></button>
    <button title="Añadir enlace" aria-label="Añadir enlace" type="button" onClick={link}><Link2 size={17}/></button>
-   <button title="Emojis" aria-label="Emojis" type="button" aria-expanded={emojis} onClick={()=>setEmojis(x=>!x)}><Smile size={17}/></button>
+   <button title="Emojis" aria-label="Emojis" type="button" aria-expanded={emojis} disabled={disabled||preview} onClick={()=>{remember();setEmojis(x=>!x)}}><Smile size={17}/></button>
+   {businessId&&<button className="rich-image-action" title="Insertar imagen" aria-label="Insertar imagen" type="button" disabled={disabled||preview||uploading} onClick={()=>{remember();fileInput.current?.click()}}><ImagePlus size={18}/><span>Imagen</span></button>}
    <span className="rich-message-tool-space"/>
-   <button title={preview?"Volver a editar":"Vista previa"} aria-label={preview?"Volver a editar":"Vista previa"} type="button" onClick={()=>{emit();setPreview(x=>!x)}}>{preview?<Edit3 size={17}/>:<Eye size={17}/>}</button>
+   <button title={preview?"Volver a editar":"Vista previa"} aria-label={preview?"Volver a editar":"Vista previa"} type="button" disabled={uploading} onClick={()=>{emit();setLinkOpen(false);setEmojis(false);setPreview(x=>!x)}}>{preview?<Edit3 size={17}/>:<Eye size={17}/>}</button>
   </div>
+  {businessId&&<input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void upload(file)}}/>}
+  {linkOpen&&<div className="rich-link-dialog" role="dialog" aria-label="Insertar enlace" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addLink()}if(e.key==="Escape"){setLinkOpen(false);setError("")}}}>
+   <div className="rich-link-heading"><strong>Insertar enlace</strong><button type="button" aria-label="Cerrar" onClick={()=>{setLinkOpen(false);setError("")}}><X size={18}/></button></div>
+   <label>Texto visible<input autoFocus value={linkText} maxLength={120} onChange={e=>setLinkText(e.target.value)} placeholder="Por ejemplo, Ver menú"/></label>
+   <label>Enlace<input type="url" value={linkUrl} onChange={e=>setLinkUrl(e.target.value)} placeholder="https://..."/></label>
+   <div className="rich-link-actions"><button type="button" className="button button-outline button-sm" onClick={()=>{setLinkOpen(false);setError("")}}>Cancelar</button><button type="button" className="button button-dark button-sm" onClick={addLink}>Insertar enlace</button></div>
+  </div>}
+  {error&&<p className="rich-message-error" role="alert">{error}</p>}
+  {uploading&&<p className="rich-message-status" role="status">Subiendo imagen…</p>}
   {emojis&&<div className="rich-message-emojis" role="group" aria-label="Añadir emoji">
-   {EMOJIS.map(e=><button key={e} title={e} aria-label={"Añadir "+e} type="button" onClick={()=>insertEmoji(e)}>{e}</button>)}
+   {EMOJIS.map(e=><button key={e} title={e} aria-label={"Añadir "+e} type="button" onMouseDown={event=>event.preventDefault()} onClick={()=>insertEmoji(e)}>{e}</button>)}
   </div>}
   <div style={{display:preview?"none":"block"}} ref={editor} contentEditable={!disabled} role="textbox" aria-disabled={disabled} aria-multiline="true"
    aria-label={channel==="campaign"?"Contenido completo de la campaña":channel==="email"?"Contenido del correo":"Contenido de WhatsApp"}
    data-placeholder={placeholder} className="rich-message-editor" suppressContentEditableWarning
-   onInput={emit} onBlur={emit}
+   onInput={()=>{remember();emit()}} onBlur={emit} onMouseUp={remember} onKeyUp={remember} onTouchEnd={remember}
    onPaste={e=>{e.preventDefault();if(disabled)return;const plain=e.clipboardData.getData("text/plain").slice(0,10000);document.execCommand("insertText",false,plain);emit();}}/>
   {preview&&<div className="rich-message-preview"><div className="rich-message-preview-heading">Vista previa del mensaje</div>
    <div dangerouslySetInnerHTML={{__html:safeCampaignHtml(value)}}/>
