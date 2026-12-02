@@ -6,7 +6,7 @@ import {emptyAudience,audienceTotal,type AudienceConfig,type AudiencePrice} from
 import {CampaignIncentiveEditor,defaultIncentive,incentivePayload,type Incentive} from "@/components/CampaignIncentiveEditor";
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {offerImageUrl} from "@/lib/offer-images";
-import {ArrowUpRight,BellRing,Check,ChevronDown,ImagePlus,Mail,Plus,RefreshCcw,Users} from "lucide-react";
+import {ArrowUpRight,BellRing,Check,ChevronDown,ImagePlus,Mail,Plus,RefreshCcw,Trash2,Users} from "lucide-react";
 import {db} from "@/lib/supabase";
 type Channel="email"|"whatsapp"|"push";
 type Kind="offer"|"notice";
@@ -62,6 +62,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const pending=!!detail?.campaigns.some(isPending);
  const audienceKey=JSON.stringify(audience),quoteCurrent=pricingKey===audienceKey&&!priceLoading&&!priceError;
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [deletingId,setDeletingId]=useState<string|null>(null);
  const [savedImage,setSavedImage]=useState<string|null>(null),[detailLoading,setDetailLoading]=useState(false);
  const imageRef=useRef<HTMLInputElement>(null);
  const refresh=useCallback(async()=>{
@@ -158,10 +159,18 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
   catch(e){if(version===detailVersion.current){setError((e as Error).message);setPricing(null);}}finally{if(version===detailVersion.current){setDetailLoading(false);setPriceLoading(false);}}
  }
  async function removeDraft(offer:Offer){
-  if(!window.confirm(locked?"¿Eliminar esta campaña de la lista? Los mensajes enviados, premios emitidos y cargos se conservan.":"¿Eliminar este borrador? No se enviará ningún mensaje."))return;
-  setBusy(true);setError("");
-  try{await post("/api/local/offers",{action:"archive_campaign",business_id:businessId,offer_id:offer.id});await refresh();closeDetail();setNotice("Campaña eliminada.");onCreated();}
-  catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  if(busy||inlineUploading||offer.campaigns.some(isPending))return;
+  const hasHistory=Number(offer.charged_channels||0)>0||Number(offer.delivered||0)>0||!!offer.incentive?.has_history||offer.campaigns.some(c=>c.status!=="draft");
+  if(!window.confirm(hasHistory?"¿Eliminar «"+offer.title+"» de la lista? Los mensajes enviados, premios emitidos y cargos se conservan.":"¿Eliminar el borrador «"+offer.title+"»? No se enviará ningún mensaje."))return;
+  setBusy(true);setDeletingId(offer.id);setError("");setNotice("");
+  try{
+   await post("/api/local/offers",{action:"archive_campaign",business_id:businessId,offer_id:offer.id});
+   setOffers(current=>current.filter(o=>o.id!==offer.id));
+   if(detailId===offer.id)closeDetail();
+   setNotice("Campaña eliminada.");
+   try{await refresh();}catch{setError("La campaña se ha eliminado, pero no se ha podido actualizar el listado.");}
+   onCreated();
+  }catch(e){setError((e as Error).message)}finally{setBusy(false);setDeletingId(null)}
  }
  async function sendOffer(offer:Offer){
   setBusy(true);setError("");setNotice("");
@@ -340,7 +349,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
       <span key={c.id}>{channels.find(x=>x[0]===c.channel)?.[1]} ·
        {c.status==="draft"?" Borrador":isPending(c)?" Enviando":c.status==="sent"?" Enviada":c.status==="partial"?" Parcial":" Fallida"}
        {c.status!=="draft"?" ("+Number(c.sent_count)+" aceptados)":""}</span>)}</div>
-     {!detailId&&<div className="kreyv-offer-campaign-bottom"><span className="campaign-status">{done?"Finalizada":pending?"En proceso":confirmed?"Confirmada":"Borrador"}</span><button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>void openDetail(offer)}>Ver campaña <ArrowUpRight size={15}/></button></div>}
+     {!detailId&&<div className="kreyv-offer-campaign-bottom"><span className="campaign-status">{done?"Finalizada":pending?"En proceso":confirmed?"Confirmada":"Borrador"}</span><div className="kreyv-offer-list-actions"><button type="button" className="button button-outline button-sm campaign-delete-action" disabled={busy||pending} title={pending?"Disponible al finalizar el envío":"Eliminar "+offer.title} aria-label={"Eliminar campaña "+offer.title} onClick={()=>void removeDraft(offer)}><Trash2 size={15}/>{deletingId===offer.id?"Eliminando…":"Eliminar"}</button><button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>void openDetail(offer)}>Ver campaña <ArrowUpRight size={15}/></button></div></div>}
     </article>;
    })}
   </div>}
