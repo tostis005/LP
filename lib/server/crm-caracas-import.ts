@@ -9,7 +9,7 @@ const emailNorm=(v:unknown)=>String(v||"").trim().toLowerCase();
 const validEmail=(v:string)=>/^[^\s@,;<>]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(v)&&v.length<=254;
 const slug=(v:string)=>norm(v).replace(/ /g,"-");
 const cityMunicipalities:Record<string,string>={chacao:"Chacao",baruta:"Baruta",sucre:"Sucre","el hatillo":"El Hatillo",libertador:"Libertador"};
-const municipality=(v:unknown)=>norm(v).replace(/^municipio /,"");
+const municipality=(v:unknown)=>norm(v).replace(/^(municipio |bolivariano )+/,"");
 const nameKey=(v:unknown)=>norm(v).replace(/^(restaurant|restaurante)\s+/,"").trim();
 const url=(v:string)=>{try{const u=new URL(v);return ["http:","https:"].includes(u.protocol)&&!u.username&&!u.password?u.href:"";}catch{return "";}};
 const social=(v:unknown)=>String(v||"").toLowerCase().trim().replace(/^https?:\/\/(?:www\.)?instagram\.com\//,"").replace(/^@/,"").replace(/\/$/,"");
@@ -23,7 +23,7 @@ export function parseCaracasCsv(data:Uint8Array):Candidate[]{
   if(!header){header=cells.map(v=>v.trim().toLowerCase());if(new Set(header).size!==header.length||["negocio","sector","pais","municipio","localidad","direccion","correo_publicado","web","instagram","telefono","whatsapp","facebook","url_fuente"].some(k=>!header!.includes(k)))throw new ApiError("CSV Caracas: faltan columnas requeridas.");return;}
   if(cells.length!==header.length)throw new ApiError("CSV Caracas: número de columnas incorrecto.");
   const get=(k:string)=>(cells[header!.indexOf(k)]||"").trim();
-  const name=get("negocio"),category=get("sector"),email=emailNorm(get("correo_publicado")),source=url(get("url_fuente")),m=municipality(get("municipio")),city=cityMunicipalities[m]||"",state=city==="Libertador"?"Distrito Capital":city?"Miranda":"";
+  const name=get("negocio"),category=get("sector"),email=emailNorm(get("correo_publicado")),source=url(get("url_fuente")),m=municipality(get("municipio")),city=Object.prototype.hasOwnProperty.call(cityMunicipalities,m)?cityMunicipalities[m]:"",state=city==="Libertador"?"Distrito Capital":city?"Miranda":"";
   if(get("pais")!=="Venezuela"||norm(get("localidad"))!=="caracas"||!name||name.length>240||!category||category.length>120||!source||source.length>2048||email&&!validEmail(email)||m&&!city||get("estado")&&norm(get("estado"))!==norm(state))throw new ApiError("Datos inválidos en fila "+(out.length+2)+".");
   const address=get("direccion"),neighborhood=get("barrio"),website=get("web"),instagram=get("instagram"),facebook=get("facebook"),tel=get("telefono"),wa=get("whatsapp");
   if(address.length>500||neighborhood.length>150||[website,instagram,facebook].some(x=>x.length>2048||x&&!url(x))||[tel,wa].some(x=>x.length>40))throw new ApiError("Datos de contacto inválidos en fila "+(out.length+2)+".");
@@ -45,6 +45,7 @@ export function decideCaracas(candidates:Candidate[],existing:Existing[],owners:
   if(owned.length>1)return skip("Correo duplicado en el CRM: revisión manual");
   const sameName=existing.filter(p=>nameKey(p.name)===nk);
   const local=sameName.filter(p=>!mk||municipality(p.municipality)===mk);
+  const sameChannel=existing.filter(p=>(!!social(v.instagram)&&social(v.instagram)===social(p.instagram))||[v.phone,v.whatsapp].filter(x=>phone(x).length>=7).some(x=>[p.phone,p.whatsapp].some(y=>phone(x)===phone(y))));
   const strong=existing.filter(p=>{
    if(mk&&municipality(p.municipality)!==mk)return false;
    return nameKey(p.name)===nk&&(!!v.instagram&&social(v.instagram)===social(p.instagram)||!!v.phone&&[p.phone,p.whatsapp].some(x=>phone(x)===phone(v.phone))||!!v.address&&norm(v.address)===norm(p.address));
@@ -57,6 +58,7 @@ export function decideCaracas(candidates:Candidate[],existing:Existing[],owners:
   else if(strong.length>1||local.length>1)return skip("Coincidencia ambigua: revisar fichas");
   else if(local.length===1&&mk)p=local[0];
   else if(local.length||sameName.length)return skip("Nombre encontrado: falta confirmar municipio o sucursal");
+  else if(sameChannel.length)return skip("Teléfono o Instagram asociado a otra ficha: revisar identidad");
   if(p){
    if(used.has(p.id))return skip("Otra fila ya corresponde a esta ficha");
    if(p.closed_at||["do_not_contact","discarded","converted"].includes(p.status))return skip("Ficha protegida por su estado");
