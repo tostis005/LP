@@ -17,6 +17,8 @@ function toMarkdown(root:HTMLElement){
    const src=el.getAttribute("src")||"";
    return campaignInlineImagePath(src)?"![Imagen]("+src+")":"";
   }
+  if((tag==="strong"||tag==="b")&&child.includes("![Imagen]("))return child;
+  if((tag==="i"||tag==="em")&&child.includes("![Imagen]("))return child;
   if(tag==="strong"||tag==="b")return child.trim()?"**"+child+"**":"";
   if(tag==="i"||tag==="em")return child.trim()?"_"+child+"_":"";
   if(tag==="a"){
@@ -36,6 +38,7 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
  const [linkOpen,setLinkOpen]=useState(false),[linkText,setLinkText]=useState(""),[linkUrl,setLinkUrl]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false);
  useEffect(()=>{
   if(editor.current&&value!==lastEmitted.current){
+   savedRange.current=null;
    editor.current.innerHTML=safeCampaignHtml(value);
    lastEmitted.current=value;
   }
@@ -84,8 +87,8 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
    const result=await db().storage.from("business-assets").upload(key,file,{contentType:file.type});
    if(result.error)throw result.error;
    const src=new URL(db().storage.from("business-assets").getPublicUrl(result.data?.path||key).data.publicUrl).pathname;
-   if(!campaignInlineImagePath(src))throw Error("No se pudo recuperar la imagen.");
-   if(toMarkdown(editor.current!).length+src.length+12>maxLength)throw Error("El mensaje no tiene espacio para otra imagen.");
+   if(!editor.current||!campaignInlineImagePath(src))throw Error("No se pudo recuperar la imagen.");
+   if(toMarkdown(editor.current).length+src.length+12>maxLength)throw Error("El mensaje no tiene espacio para otra imagen.");
    const img=document.createElement("img");img.setAttribute("src",src);img.alt="Imagen de la campaña";img.style.cssText="display:block;max-width:100%;height:auto;border-radius:10px;margin:8px 0";
    insertNode(img,false);
   }catch(e){setError((e as Error).message||"No se pudo subir la imagen.");}
@@ -101,13 +104,13 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
    <button title="Emojis" aria-label="Emojis" type="button" aria-expanded={emojis} disabled={disabled||preview} onClick={()=>{remember();setEmojis(x=>!x)}}><Smile size={17}/></button>
    {businessId&&<button className="rich-image-action" title="Insertar imagen" aria-label="Insertar imagen" type="button" disabled={disabled||preview||uploading} onClick={()=>{remember();fileInput.current?.click()}}><ImagePlus size={18}/><span>Imagen</span></button>}
    <span className="rich-message-tool-space"/>
-   <button title={preview?"Volver a editar":"Vista previa"} aria-label={preview?"Volver a editar":"Vista previa"} type="button" disabled={uploading} onClick={()=>{emit();setLinkOpen(false);setEmojis(false);setPreview(x=>!x)}}>{preview?<Edit3 size={17}/>:<Eye size={17}/>}</button>
+   <button title={preview?"Volver a editar":"Vista previa"} aria-label={preview?"Volver a editar":"Vista previa"} type="button" disabled={uploading} onClick={()=>{if(!preview)emit();setLinkOpen(false);setEmojis(false);setPreview(x=>!x)}}>{preview?<Edit3 size={17}/>:<Eye size={17}/>}</button>
   </div>
   {businessId&&<input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void upload(file)}}/>}
   {linkOpen&&<div className="rich-link-dialog" role="dialog" aria-label="Insertar enlace" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addLink()}if(e.key==="Escape"){setLinkOpen(false);setError("")}}}>
    <div className="rich-link-heading"><strong>Insertar enlace</strong><button type="button" aria-label="Cerrar" onClick={()=>{setLinkOpen(false);setError("")}}><X size={18}/></button></div>
    <label>Texto visible<input autoFocus value={linkText} maxLength={120} onChange={e=>setLinkText(e.target.value)} placeholder="Por ejemplo, Ver menú"/></label>
-   <label>Enlace<input type="url" value={linkUrl} onChange={e=>setLinkUrl(e.target.value)} placeholder="https://..."/></label>
+   <label>Enlace<input type="text" inputMode="url" value={linkUrl} onChange={e=>setLinkUrl(e.target.value)} placeholder="https://..."/></label>
    <div className="rich-link-actions"><button type="button" className="button button-outline button-sm" onClick={()=>{setLinkOpen(false);setError("")}}>Cancelar</button><button type="button" className="button button-dark button-sm" onClick={addLink}>Insertar enlace</button></div>
   </div>}
   {error&&<p className="rich-message-error" role="alert">{error}</p>}
