@@ -36,3 +36,6 @@ assert.doesNotMatch(file("components/KreyviLoading.tsx"),/kreyvi-loading-label|>
 assert.match(file("app/role-app.css"),/kreyvi-logo-breathe/);
 
 await import("./customer-onboarding.mjs");
+
+assert.match(profile,/className="customer-profile-actions">[\s\S]*?Guardar cambios/);
+assert.match(file("app/customer-entry.css"),/\.workspace-customer \.customer-profile-actions\{display:flex/);
