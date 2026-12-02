@@ -83,7 +83,7 @@ assert.match(form,/<CampaignAudienceBuilder/);assert.match(form,/Guardar para m√
 invalidations.length=0;
 listeners.push({data:{json:()=>({title:"Promoci√≥n",url:page})},waitUntil(task){display=task}});
 await display;assert.equal(invalidations[0].type,"KREYVI_INBOX_CHANGED");assert.deepEqual(Object.keys(invalidations[0]),["type"]);
-assert.match(sender,/urgency:item.membership_id\|\|item.offer_id\?"high":"normal"/);
+assert.match(sender,/urgency:item.delivery_id.startsWith\("test-"\)\?"high":item.membership_id\|\|item.offer_id\?"high":"normal"/);
 
  // Confirmation must initiate real push after the authorised database transaction.
  const confirmRoute=read("app/api/local/offers/send/route.ts");
