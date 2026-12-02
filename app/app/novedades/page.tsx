@@ -37,7 +37,7 @@ export default function NewsPage(){
     return <Link key={o.id} href={"/app/novedades/"+o.id} className="kreyv-news-item">
      {o.image_url&&<img src={offerImageUrl(o.image_url,480)} alt="" loading="lazy" decoding="async"/>}
      <div className="kreyv-news-item-content">
-      <div className="kreyv-news-meta"><span>{o.business_name}</span>
+      <div className="kreyv-news-meta"><span className="kreyv-inbox-business-name">{o.business_name}</span>
        {!o.seen_at&&<span className="kreyv-new-dot">Nueva</span>}</div>
       <strong>{o.title}</strong><p>{o.preview}</p>
       <small>{expired?"Promoción caducada":o.kind==="news"?"Novedad":o.kind==="notice"?"Aviso":o.valid_until?"Promoción · Hasta "+o.valid_until:"Promoción"}</small>
