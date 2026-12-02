@@ -44,6 +44,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  const [delay,setDelay]=useState("0"),[threshold,setThreshold]=useState(""),[windowDays,setWindowDays]=useState("");
  const [visits,setVisits]=useState(""),[inactivityDays,setInactivityDays]=useState(""),[instruction,setInstruction]=useState("");
  const [savedImage,setSavedImage]=useState<string|null>(null),[photo,setPhoto]=useState<File|null>(null);
+ const [inlineUploading,setInlineUploading]=useState(false);
  const [title,setTitle]=useState(""),[preview,setPreview]=useState(""),[details,setDetails]=useState("");
  const refresh=useCallback(async()=>{
   setLoading(true);
@@ -68,6 +69,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
  async function save(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
   if(mode==="new"&&!trigger){setError("Selecciona primero qué debe activar la campaña.");return}
+  if(inlineUploading){setError("Espera a que termine de subir la imagen.");return;}
   if(details.trim().length<3){setError("Escribe el contenido completo del mensaje.");return}
   setBusy(true);
   try{
@@ -166,7 +168,7 @@ export function BusinessAutomationPanel({businessId,programType,currency="MXN"}:
       <label>Nombre interno de la campaña<input required minLength={3} maxLength={70} value={name} onChange={e=>setName(e.target.value)} placeholder="Nombre visible para tu equipo"/></label>
       <label>Título para el cliente<input required minLength={3} maxLength={50} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Título del aviso"/></label>
       <label>Resumen<input required minLength={3} maxLength={120} value={preview} onChange={e=>setPreview(e.target.value)} placeholder="Resumen breve"/></label>
-      <div className="form-stack"><strong>Mensaje completo</strong><RichMessageEditor channel="campaign" maxLength={6000} disabled={busy} value={details} onChange={setDetails} placeholder="Escribe el contenido de la campaña"/></div>
+      <div className="form-stack"><strong>Mensaje completo</strong><RichMessageEditor channel="campaign" businessId={businessId} onUploadingChange={setInlineUploading} maxLength={6000} disabled={busy} value={details} onChange={setDetails} placeholder="Escribe el contenido de la campaña"/></div>
       {savedImage&&<div className="kreyv-existing-image"><img src={savedImage} alt="Imagen de la campaña"/><button disabled={busy} type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);setPhoto(null)}}>Quitar imagen</button></div>}
       <label>Imagen de la campaña (opcional)<input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label>
       {mode==="new"&&<CampaignIncentiveEditor programType={programType} value={incentive} onChange={v=>{setIncentive(v);if(v)setInstruction("")}} disabled={busy}/>}
