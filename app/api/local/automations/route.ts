@@ -1,4 +1,4 @@
-import {imagePath} from "@/lib/server/campaign-image";
+import {imagePath,validateInlineCampaignImages} from "@/lib/server/campaign-image";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -51,6 +51,7 @@ export async function POST(request:Request){
    return Response.json({ok:true},{headers:{"Cache-Control":"no-store"}});
   }
   const image=imagePath(input.image_url,new URL(request.url).origin,business);
+  validateInlineCampaignImages(trim(input.details),new URL(request.url).origin,business);
   if(input.action==="edit"){
    if(!uuid.test(input.rule_id||""))throw new ApiError("Automatización inválida.");
    const name=trim(input.name),title=trim(input.title),preview=trim(input.preview),details=trim(input.details);
