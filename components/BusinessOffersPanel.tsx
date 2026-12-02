@@ -47,6 +47,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
 }){
  const [incentive,setIncentive]=useState<Incentive|null>(null);
  const [offers,setOffers]=useState<Offer[]>([]),[detailId,setDetailId]=useState<string|null>(null);
+ const [inlineUploading,setInlineUploading]=useState(false);
  const [title,setTitle]=useState(""),[preview,setPreview]=useState(""),[details,setDetails]=useState("");
  const [contentKind,setContentKind]=useState<ContentKind>("offer");
  const [kind,setKind]=useState<Kind>("offer"),[terms,setTerms]=useState(""),[validFrom,setValidFrom]=useState(""),[validUntil,setValidUntil]=useState("");
@@ -193,7 +194,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  }
  async function create(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
-  if(busy||locked||detailLoading)return;
+  if(busy||inlineUploading||locked||detailLoading)return;
   const saveOnly=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("value")==="save";
   if(!selected.length){setError("Selecciona al menos un canal.");return;}
   if(!saveOnly&&(!pricing||!quoteCurrent)){setError("Actualiza la audiencia antes de enviar.");return;}
@@ -251,7 +252,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    {legacyLink&&!locked&&<p className="muted">Invitación existente: conserva su historial. Puedes cambiar el enlace, mensaje y canales de envío.</p>}
    {locked&&<p className="muted">Esta campaña ya tiene actividad registrada. Puedes consultarla o eliminarla sin modificar el historial de envíos, premios ni facturación.</p>}
    {detailLoading&&<p role="status">Cargando campaña…</p>}
-   <fieldset className="kreyv-campaign-fields" disabled={busy||locked||detailLoading}>
+   <fieldset className="kreyv-campaign-fields" disabled={busy||inlineUploading||locked||detailLoading}>
    <CampaignSection step="01" title="¿Qué quieres comunicar?" description="Define el tipo de campaña, su mensaje y la imagen.">
    <label>Tipo de campaña
     <select className="kreyv-campaign-kind" disabled={legacyLink} value={contentKind} onChange={e=>{const k=e.target.value as ContentKind;setContentKind(k);setKind(k==="notice"||k==="review"||k==="follow"?"notice":"offer");const next=k==="notice"||k==="offer"?null:defaultIncentive(k);setIncentive(next);if(next?.action_message){setTitle(contentKinds.find(x=>x[0]===k)?.[1]||"");setPreview(next.action_message.slice(0,120));setDetails(next.action_message)}}}>{contentKinds.map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>
@@ -263,7 +264,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
     <textarea required minLength={3} maxLength={120} rows={2} value={preview} onChange={e=>setPreview(e.target.value)}
      placeholder="Ven con un amigo y disfruta de la promoción."/></label>
    <div className="form-stack"><strong>Contenido completo</strong>
-    <RichMessageEditor channel="campaign" maxLength={6000} disabled={busy||locked||detailLoading} value={details} onChange={setDetails} placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></div>
+    <RichMessageEditor channel="campaign" businessId={businessId} onUploadingChange={setInlineUploading} maxLength={6000} disabled={busy||locked||detailLoading} value={details} onChange={setDetails} placeholder="Explica la oferta para que los clientes puedan consultarla dentro de KREYVI."/></div>
    {incentive&&<CampaignIncentiveEditor fixedKind allowDaily programType={programType} value={incentive} onChange={setIncentive} disabled={busy}/>}
    {savedImage&&<div className="kreyv-existing-image"><img src={offerImageUrl(savedImage,480)} alt="Imagen de la campaña"/>{!locked&&<button type="button" className="button button-outline button-sm" onClick={()=>{setSavedImage(null);if(imageRef.current)imageRef.current.value=""}}>Quitar imagen</button>}</div>}
    <label className="file-input"><ImagePlus size={18}/> Imagen de la campaña (opcional)
