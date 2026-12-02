@@ -3,6 +3,7 @@ import {listCityCsvs,readCityCsv,maxLibraryBytes} from "@/lib/server/crm-csv-lib
 import {parseContactCsv,contactBatch} from "@/lib/server/crm-contact-batch";
 import {compatibleDenueImport,decodeDenue} from "@/lib/server/denue";
 import {osmFilename,parseOsmCsv,importOsm} from "@/lib/server/crm-osm";
+import {caracasFilename,parseCaracasCsv,importCaracas} from "@/lib/server/crm-caracas-import";
 import {createHash} from "node:crypto";
 import type {PoolClient} from "pg";
 export const runtime="nodejs";
@@ -37,11 +38,11 @@ export async function POST(request:Request){
   return await admin(request,async c=>{
    if(request.headers.get("content-type")?.startsWith("application/octet-stream")){
     const filename=new URL(request.url).searchParams.get("filename")||"";
-    if(!osmFilename(filename))throw new ApiError("Nombre inválido. Usa osm-venezuela-AAAAMMDD.csv.");
+    if(!osmFilename(filename)&&!caracasFilename(filename))throw new ApiError("Nombre inválido. Usa osm-venezuela-AAAAMMDD.csv o crm-caracas-AAAAMMDD.csv.");
     if(Number(request.headers.get("content-length"))>maxLibraryBytes)throw new ApiError("El CSV supera 20 MB.",413);
     const data=Buffer.from(await request.arrayBuffer());
     if(!data.length||data.length>maxLibraryBytes)throw new ApiError("Tamaño de CSV no permitido.",413);
-    const parsed=parseOsmCsv(data),sha256=createHash("sha256").update(data).digest("hex");
+    const parsed=caracasFilename(filename)?{prospects:parseCaracasCsv(data),skipped:0}:parseOsmCsv(data),sha256=createHash("sha256").update(data).digest("hex");
     await c.query("INSERT INTO public.crm_staged_csv(filename,sha256,data) VALUES($1,$2,$3) ON CONFLICT(filename) DO UPDATE SET sha256=EXCLUDED.sha256,data=EXCLUDED.data,created_at=now()",[filename,sha256,data]);
     return Response.json({filename,sha256,total:parsed.prospects.length,skipped:parsed.skipped},{headers});
    }
@@ -49,10 +50,10 @@ export async function POST(request:Request){
    const v=JSON.parse(raw);
    if(!v||typeof v.filename!=="string"||typeof v.sha256!=="string"||!/^[a-f0-9]{64}$/.test(v.sha256)||!["preview","apply"].includes(v.mode))throw new ApiError("Solicitud inválida.");
    if(v.mode==="apply"&&(v.confirm!==true||typeof v.plan!=="string"||!/^[a-f0-9]{64}$/.test(v.plan)))throw new ApiError("Confirma la vista previa de esta versión.");
-   if(osmFilename(v.filename)){
+   if(osmFilename(v.filename)||caracasFilename(v.filename)){
     const staged=(await c.query("SELECT filename,sha256,data FROM public.crm_staged_csv WHERE filename=$1",[v.filename])).rows[0];
     if(!staged||staged.sha256!==v.sha256)throw new ApiError("El archivo ha cambiado. Actualiza la biblioteca.",409);
-    return Response.json(await importOsm(c,staged,v.mode,v.plan),{headers});
+    return Response.json(caracasFilename(v.filename)?await importCaracas(c,staged,v.mode,v.plan):await importOsm(c,staged,v.mode,v.plan),{headers});
    }
    const file=await readCityCsv(v.filename);
    if(file.sha256!==v.sha256)throw new ApiError("El archivo ha cambiado. Actualiza la biblioteca.",409);
