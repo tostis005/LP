@@ -208,3 +208,17 @@ assert.match(mapUi,/\/api\/local\/admin\/crm\/send-message/);
 assert.match(mapUi,/j\.queued!==true/);
 assert.match(mapUi,/sending\.current\.has\(id\)\|\|queued\.current\.has\(id\)/);
 console.log("CRM map: admin-only individual template action, queue feedback and repeat-click guard.");
+
+const caracas=load(read("lib/server/crm-caracas-import.ts"),{"./denue":denue,"./db":{ApiError:class extends Error{}}},{TextDecoder});
+const caracasHeader="negocio,sector,pais,estado,municipio,localidad,barrio,direccion,correo_publicado,web,instagram,telefono,whatsapp,facebook,url_fuente\n";
+const ccRow=(name,email,mun="Chacao",ig="")=>[name,"Restaurantes y cafeterías","Venezuela",mun?"Miranda":"",mun,"Caracas","Altamira","Calle de prueba",email,"",ig,"","","","https://example.com/contacto"].join(",")+"\n";
+const cc=caracas.parseCaracasCsv(Buffer.from(caracasHeader+ccRow("Café existente","HELLO@example.com")+ccRow("Café nuevo","new@example.com")+ccRow("Duplicado","hello@example.com")+ccRow("Sin municipio","", "")+ccRow("Excluido","blocked@example.com")+ccRow("Otra identidad","other@example.com","Chacao","https://www.instagram.com/cafeexistente/")));
+const ccExisting=[{id:"old",name:"Café existente",municipality:"Chacao",status:"qualified",email:null,public_email:null,instagram:"@cafeexistente",website:"",phone:"",whatsapp:"",address:"",neighborhood:"",facebook:"",source_url:""}];
+const ccDecisions=caracas.decideCaracas(cc,ccExisting,new Map(),new Set(["blocked@example.com"]));
+assert.equal(cc[0].email,"hello@example.com");
+assert.deepEqual(Array.from(ccDecisions,d=>d.action),["update","create","skip","skip","skip","skip"]);
+assert.equal(ccDecisions[0].id,"old");
+assert.match(library,/caracasFilename\(filename\)/);
+assert.match(library,/importCaracas\(c,staged,v.mode,v.plan\)/);
+assert.match(libraryUi,/crm-caracas-/);
+console.log("CRM Caracas: normalization, existing identity, unique email, excluded addresses, ambiguous channel and missing geography.");
