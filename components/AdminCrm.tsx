@@ -42,6 +42,8 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  useEffect(()=>{if(tab!=="directory")return;const wrap=tableScroll.current,top=topScroll.current;if(!wrap||!top)return;const update=()=>{setScrollWidth(wrap.scrollWidth);top.scrollLeft=wrap.scrollLeft;};const observer=new ResizeObserver(update);observer.observe(wrap);const table=wrap.querySelector("table");if(table)observer.observe(table);update();return()=>observer.disconnect();},[tab,data,initialReady]);
  const requestVersion=useRef(0),lastRevision=useRef(-1),lastText=useRef("");
  const [optionsRevision,setOptionsRevision]=useState(0),[historyOpen,setHistoryOpen]=useState(false);
+ const [messageResult,setMessageResult]=useState<{id:string;text:string;error:boolean}|null>(null);
+ const sendingMessage=useRef(false);
  const [leonFile,setLeonFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[revision,setRevision]=useState(0),[focus,setFocus]=useState<Prospect|null>(null);
  // Directory updates only on explicit actions.
  const mailSync=useCrmMailSync(()=>{},!marketingOnly&&tab==="mail");
@@ -90,6 +92,21 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
    setColumnFilters({});setCountry("MX");setState(code.slice(0,2));setMunicipality(code.slice(2));setCity("");setCategory("");setCoverage("");setReview("");setStatus("");setSearch("");setPage(0);setRevision(x=>x+1);setOptionsRevision(x=>x+1);setTab("directory");setLeonFile(null);
    setNotice(j.alreadyImported?"El directorio de "+name+" ya está cargado.":name+": "+j.report.relevant+" negocios del sector y "+j.report.withEmail+" con correo DENUE. No se ha enviado ningún correo.");
   }catch(e){setNotice("");setError(e instanceof Error?e.message:"Error de importación oficial.");}finally{setBusy(false);}
+ }
+ async function sendLeadMessage(){
+  if(marketingOnly||!focus||busy||sendingMessage.current)return;
+  const email=contactEmail(focus);
+  if(!email||focus.closed_at||!["qualified","pending_review"].includes(focus.status))return;
+  const id=focus.id,name=focus.name;
+  if(!confirm("¿Enviar la plantilla comercial de Kreyvi a "+name+" ("+email+")? Confirma que tienes permiso para contactar con este negocio."))return;
+  sendingMessage.current=true;setBusy(true);setMessageResult(null);
+  try{
+   const r=await fetch("/api/local/admin/crm/send-message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name,email,permitted:true})});
+   const j=await r.json();if(!r.ok||j.queued!==true)throw new Error(j.error||"Sendcorex no confirmó el envío. Consulta el historial.");
+   setMessageResult({id,text:"Mensaje aceptado para envío por Sendcorex. La entrega se actualizará en el historial.",error:false});
+   setHistoryOpen(true);setRevision(x=>x+1);
+  }catch(e){setMessageResult({id,text:e instanceof Error?e.message:"No se pudo confirmar el envío.",error:true});}
+  finally{sendingMessage.current=false;setBusy(false);}
  }
  async function save(){
   if(!focus)return;setBusy(true);setError("");setNotice("");
@@ -308,7 +325,8 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
     {([{kind:"instagram",label:"Instagram",value:focus.instagram},{kind:"facebook",label:"Facebook",value:focus.facebook},{kind:"whatsapp",label:"WhatsApp",value:focus.whatsapp}] as const).map(f=>{const href=focus.closed_at||focus.status==="do_not_contact"?undefined:socialLink(f.kind,f.value);return <div className="crm-contact-line" key={f.kind}><Globe size={18}/><div><small>{f.label}</small>{href?<a href={href} target="_blank" rel="noopener noreferrer">{f.value} <ExternalLink size={13}/></a>:<span>{f.value||"No disponible"}</span>}</div></div>;})}
     {focus.source_url&&<div className="crm-contact-line"><Globe size={18}/><div><small>Fuente del directorio (sin verificar)</small><a href={safeWebsite(focus.source_url)||undefined} target="_blank" rel="noopener noreferrer">OpenStreetMap <ExternalLink size={13}/></a></div></div>}
     <div className="crm-contact-line"><MapPin size={18}/><div><small>Dirección</small><span>{[focus.address,focus.neighborhood,focus.city,focus.municipality!==focus.city?focus.municipality:"",focus.state].filter(Boolean).join(" · ")||"No disponible"}</span></div></div>
-    {!focus.closed_at&&focus.status!=="do_not_contact"&&<div className="crm-contact-actions">{phoneLink(focus.phone)&&<a className="button button-dark button-sm" href={phoneLink(focus.phone)}><Phone size={16}/> Llamar</a>}{contactEmail(focus)&&<a className="button button-outline button-sm" href={"mailto:"+contactEmail(focus)}><Mail size={16}/> Enviar correo</a>}</div>}
+    {!focus.closed_at&&focus.status!=="do_not_contact"&&<div className="crm-contact-actions">{phoneLink(focus.phone)&&<a className="button button-dark button-sm" href={phoneLink(focus.phone)}><Phone size={16}/> Llamar</a>}{contactEmail(focus)&&<a className="button button-outline button-sm" href={"mailto:"+contactEmail(focus)}><Mail size={16}/> Enviar correo</a>}{!marketingOnly&&contactEmail(focus)&&["qualified","pending_review"].includes(focus.status)&&<button type="button" className="button button-dark button-sm" disabled={busy||!!focus.last_attempt_at||!!focus.last_sent_at||!!(messageResult?.id===focus.id&&!messageResult.error)} onClick={()=>void sendLeadMessage()}><Send size={16}/>{sendingMessage.current?"Enviando…":"Enviar mensaje"}</button>}</div>}
+    {!marketingOnly&&messageResult?.id===focus.id&&<p role={messageResult.error?"alert":"status"} className={messageResult.error?"alert error":"muted"}>{messageResult.text}</p>}
     {focus.status==="do_not_contact"&&<p className="alert error">Este negocio está marcado como No contactar.</p>}
    </section>
    <CrmOsmDetails data={focus.source_data} blocked={!!focus.closed_at||focus.status==="do_not_contact"}/>
