@@ -1,11 +1,425 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
-import {Bold,Italic,Link2,List,ListOrdered,Smile,Eye,Edit3,ImagePlus,X} from "lucide-react";
+import {useEffect,useId,useRef,useState} from "react";
+import {Bold,Italic,Link2,List,ListOrdered,Smile,Eye,Edit3,ImagePlus,X,ChevronUp} from "lucide-react";
 import {db} from "@/lib/supabase";
 import {safeCampaignHtml,campaignInlineImagePath} from "@/lib/marketing-rich";
 
 type Props={value:string;onChange:(next:string)=>void;channel:"email"|"whatsapp"|"campaign";placeholder?:string;maxLength?:number;disabled?:boolean;businessId?:string;onUploadingChange?:(uploading:boolean)=>void};
-const EMOJIS=["😊","😍","🥳","🙌","❤️","💛","✨","⭐","🔥","🎉","🎁","🎈","💌","📣","📍","📅","⏰","✅","🏷️","💳","🛍️","☕","🍵","🍰","🍩","🍕","🍔","🍽️","🥐","🌮","🍦","🌸","💇","💅","🏆","🎯","🎟️","👉","👀","💫"];
+const EMOJI_GROUPS=[
+ {
+  "label": "Promociones y comunicación",
+  "emojis": [
+   "🎉",
+   "🥳",
+   "🎊",
+   "🎈",
+   "🎁",
+   "🎀",
+   "🏷️",
+   "💸",
+   "💰",
+   "🪙",
+   "💳",
+   "🛍️",
+   "🛒",
+   "🎟️",
+   "🎫",
+   "🏆",
+   "🥇",
+   "⭐",
+   "🌟",
+   "✨",
+   "💫",
+   "🔥",
+   "⚡",
+   "💥",
+   "🎯",
+   "📣",
+   "📢",
+   "🔔",
+   "💌",
+   "📩",
+   "📲",
+   "📅",
+   "⏰",
+   "⏳",
+   "📍",
+   "🆕",
+   "🆓",
+   "✅",
+   "✔️",
+   "💯",
+   "👍",
+   "🙌",
+   "👏",
+   "🤩",
+   "😍",
+   "😊",
+   "😉",
+   "❤️",
+   "💛",
+   "💜",
+   "🫶",
+   "👀",
+   "👉"
+  ]
+ },
+ {
+  "label": "Restaurantes y comida",
+  "emojis": [
+   "🍽️",
+   "🍴",
+   "🥄",
+   "🔪",
+   "🧑‍🍳",
+   "👩‍🍳",
+   "👨‍🍳",
+   "🍕",
+   "🍔",
+   "🍟",
+   "🌭",
+   "🥪",
+   "🌮",
+   "🌯",
+   "🫔",
+   "🥙",
+   "🧆",
+   "🍗",
+   "🍖",
+   "🥩",
+   "🥓",
+   "🍳",
+   "🥚",
+   "🥘",
+   "🍲",
+   "🍜",
+   "🍝",
+   "🍛",
+   "🍚",
+   "🍣",
+   "🍱",
+   "🍤",
+   "🍙",
+   "🍘",
+   "🥟",
+   "🍢",
+   "🍥",
+   "🥗",
+   "🥑",
+   "🥦",
+   "🥕",
+   "🌽",
+   "🍅",
+   "🥒",
+   "🫑",
+   "🌶️",
+   "🧄",
+   "🧅",
+   "🧀",
+   "🥔",
+   "🫘",
+   "🐟",
+   "🦐",
+   "🦞",
+   "🦀",
+   "🦪"
+  ]
+ },
+ {
+  "label": "Cafeterías y panaderías",
+  "emojis": [
+   "☕",
+   "🍵",
+   "🫖",
+   "🧋",
+   "🥛",
+   "🫗",
+   "🥤",
+   "🧃",
+   "🍹",
+   "🍋",
+   "🍊",
+   "🍓",
+   "🫐",
+   "🥐",
+   "🥖",
+   "🍞",
+   "🥨",
+   "🥯",
+   "🥞",
+   "🧇",
+   "🧈",
+   "🍯",
+   "🍪",
+   "🍩",
+   "🧁",
+   "🎂",
+   "🍰",
+   "🥧",
+   "🍫",
+   "🍬",
+   "🍮"
+  ]
+ },
+ {
+  "label": "Heladerías y dulces",
+  "emojis": [
+   "🍦",
+   "🍨",
+   "🍧",
+   "🧊",
+   "🍭",
+   "🍡",
+   "🍥",
+   "🍫",
+   "🍬",
+   "🍪",
+   "🍩",
+   "🍰",
+   "🧁",
+   "🍮",
+   "🍓",
+   "🍒",
+   "🍌",
+   "🥭",
+   "🍍",
+   "🥥",
+   "🍉",
+   "🍇",
+   "🍑",
+   "🥝",
+   "🍋",
+   "🫐",
+   "🍯",
+   "🥜",
+   "🌰"
+  ]
+ },
+ {
+  "label": "Barberías y peluquerías",
+  "emojis": [
+   "💈",
+   "✂️",
+   "💇",
+   "💇‍♀️",
+   "💇‍♂️",
+   "🪒",
+   "🧔",
+   "🧔‍♂️",
+   "🧔‍♀️",
+   "👨‍🦱",
+   "👩‍🦱",
+   "👨‍🦰",
+   "👩‍🦰",
+   "👱‍♀️",
+   "👱‍♂️",
+   "👨‍🦳",
+   "👩‍🦳",
+   "🪮",
+   "🪞",
+   "🧴",
+   "🧼",
+   "🚿",
+   "💦",
+   "🖤",
+   "🤍",
+   "😎"
+  ]
+ },
+ {
+  "label": "Estética, belleza y bienestar",
+  "emojis": [
+   "💅",
+   "💄",
+   "💋",
+   "🪞",
+   "🧴",
+   "🧼",
+   "🫧",
+   "🧖",
+   "🧖‍♀️",
+   "🧖‍♂️",
+   "💆",
+   "💆‍♀️",
+   "💆‍♂️",
+   "🛁",
+   "🌿",
+   "🍃",
+   "🌱",
+   "🌸",
+   "🌺",
+   "🌷",
+   "🌹",
+   "🪷",
+   "🪻",
+   "🕯️",
+   "🧘",
+   "🧘‍♀️",
+   "🧘‍♂️",
+   "💎",
+   "💍",
+   "🦷",
+   "🩺",
+   "🌞",
+   "🌙"
+  ]
+ },
+ {
+  "label": "Tiendas y moda",
+  "emojis": [
+   "🛍️",
+   "🛒",
+   "🏪",
+   "🏬",
+   "👕",
+   "👚",
+   "👗",
+   "👖",
+   "🧥",
+   "🧣",
+   "🧤",
+   "🧦",
+   "👟",
+   "👠",
+   "👡",
+   "🥾",
+   "👜",
+   "👛",
+   "🎒",
+   "🧢",
+   "👒",
+   "🎩",
+   "🕶️",
+   "👓",
+   "⌚",
+   "💍",
+   "💎",
+   "🧵",
+   "🪡",
+   "🧶",
+   "🛋️",
+   "🪑",
+   "🛏️",
+   "🏠",
+   "🪴",
+   "📦"
+  ]
+ },
+ {
+  "label": "Deporte y ocio",
+  "emojis": [
+   "🏋️",
+   "🏋️‍♀️",
+   "🏋️‍♂️",
+   "💪",
+   "🏃",
+   "🚴",
+   "🏊",
+   "⚽",
+   "🏀",
+   "🎾",
+   "🏐",
+   "🥊",
+   "🥋",
+   "🧗",
+   "🛹",
+   "🛼",
+   "🏓",
+   "🏸",
+   "⛳",
+   "🎳",
+   "🎮",
+   "🎲",
+   "🧩",
+   "🎨",
+   "🎭",
+   "🎬",
+   "🎵",
+   "🎶",
+   "🎸",
+   "🎤",
+   "🎧",
+   "🎪",
+   "🎡",
+   "🎢"
+  ]
+ },
+ {
+  "label": "Mascotas y servicios",
+  "emojis": [
+   "🐶",
+   "🐱",
+   "🐾",
+   "🐕",
+   "🐈",
+   "🐩",
+   "🐇",
+   "🐦",
+   "🐠",
+   "🦴",
+   "🦮",
+   "🐕‍🦺",
+   "🚗",
+   "🚙",
+   "🚲",
+   "🛵",
+   "🔧",
+   "🛠️",
+   "⚙️",
+   "🔑",
+   "🧰",
+   "🧹",
+   "🧽",
+   "🧺",
+   "📷",
+   "📚",
+   "✏️",
+   "🎓",
+   "💻",
+   "📱",
+   "🖨️",
+   "🚚",
+   "🏨",
+   "🏖️"
+  ]
+ },
+ {
+  "label": "Fechas y temporadas",
+  "emojis": [
+   "🎄",
+   "🎅",
+   "🤶",
+   "🎃",
+   "👻",
+   "🕸️",
+   "🐣",
+   "🐰",
+   "🥚",
+   "💘",
+   "💝",
+   "💖",
+   "💐",
+   "🌼",
+   "🌻",
+   "🌈",
+   "☀️",
+   "🏝️",
+   "⛱️",
+   "🌊",
+   "❄️",
+   "⛄",
+   "🍂",
+   "🍁",
+   "🎆",
+   "🎇",
+   "🎂",
+   "🥂",
+   "🍾",
+   "🕊️"
+  ]
+ }
+];
+const EMOJI_COUNT=new Set(EMOJI_GROUPS.flatMap(group=>group.emojis)).size;
 function toMarkdown(root:HTMLElement){
  function walk(node:Node):string{
   if(node.nodeType===Node.TEXT_NODE)return (node.textContent||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
@@ -35,6 +449,9 @@ function toMarkdown(root:HTMLElement){
 export function RichMessageEditor({value,onChange,channel,placeholder="Escribe aquí tu mensaje...",maxLength=12000,disabled=false,businessId,onUploadingChange}:Props){
  const editor=useRef<HTMLDivElement>(null),lastEmitted=useRef<string|null>(null),savedRange=useRef<Range|null>(null),fileInput=useRef<HTMLInputElement>(null);
  const [preview,setPreview]=useState(false),[emojis,setEmojis]=useState(false);
+ const [emojiGroup,setEmojiGroup]=useState("Todos");
+ const emojiPanelId=useId(),emojiToggle=useRef<HTMLButtonElement>(null),emojiScroll=useRef<HTMLDivElement>(null);
+ function closeEmojis(){setEmojis(false);emojiToggle.current?.focus({preventScroll:true});}
  const [linkOpen,setLinkOpen]=useState(false),[linkText,setLinkText]=useState(""),[linkUrl,setLinkUrl]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false);
  useEffect(()=>{
   if(editor.current&&value!==lastEmitted.current){
@@ -57,7 +474,7 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
   const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(valid);return valid;
  }
  function command(type:string,value?:string){if(disabled||preview)return;restore();document.execCommand(type,false,value);remember();emit();}
- function insertEmoji(emoji:string){command("insertText",emoji);setEmojis(false);}
+ function insertEmoji(emoji:string){command("insertText",emoji);}
  function link(){
   if(disabled||preview)return;remember();setError("");setEmojis(false);
   setLinkText(savedRange.current?.toString().trim().slice(0,120)||"");setLinkUrl("");setLinkOpen(true);
@@ -101,8 +518,8 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
    <button title="Lista" aria-label="Lista" type="button" onClick={()=>command("insertUnorderedList")}><List size={17}/></button>
    <button title="Lista numerada" aria-label="Lista numerada" type="button" onClick={()=>command("insertOrderedList")}><ListOrdered size={17}/></button>
    <button title="Añadir enlace" aria-label="Añadir enlace" type="button" onClick={link}><Link2 size={17}/></button>
-   <button title="Emojis" aria-label="Emojis" type="button" aria-expanded={emojis} disabled={disabled||preview} onClick={()=>{remember();setEmojis(x=>!x)}}><Smile size={17}/></button>
-   {businessId&&<button className="rich-image-action" title="Insertar imagen" aria-label="Insertar imagen" type="button" disabled={disabled||preview||uploading} onClick={()=>{remember();fileInput.current?.click()}}><ImagePlus size={18}/><span>Imagen</span></button>}
+   <button ref={emojiToggle} title={emojis?"Ocultar emojis":"Añadir emojis"} aria-label={emojis?"Ocultar emojis":"Añadir emojis"} type="button" aria-expanded={emojis} aria-controls={emojis?emojiPanelId:undefined} disabled={disabled||preview} onClick={()=>{remember();setLinkOpen(false);setEmojis(x=>!x)}}><Smile size={17}/></button>
+   {businessId&&<button title="Insertar imagen" aria-label="Insertar imagen" type="button" disabled={disabled||preview||uploading} onClick={()=>{remember();fileInput.current?.click()}}><ImagePlus size={17}/></button>}
    <span className="rich-message-tool-space"/>
    <button title={preview?"Volver a editar":"Vista previa"} aria-label={preview?"Volver a editar":"Vista previa"} type="button" disabled={uploading} onClick={()=>{if(!preview)emit();setLinkOpen(false);setEmojis(false);setPreview(x=>!x)}}>{preview?<Edit3 size={17}/>:<Eye size={17}/>}</button>
   </div>
@@ -115,8 +532,17 @@ export function RichMessageEditor({value,onChange,channel,placeholder="Escribe a
   </div>}
   {error&&<p className="rich-message-error" role="alert">{error}</p>}
   {uploading&&<p className="rich-message-status" role="status">Subiendo imagen…</p>}
-  {emojis&&<div className="rich-message-emojis" role="group" aria-label="Añadir emoji">
-   {EMOJIS.map(e=><button key={e} title={e} aria-label={"Añadir "+e} type="button" onMouseDown={event=>event.preventDefault()} onClick={()=>insertEmoji(e)}>{e}</button>)}
+  {emojis&&<div id={emojiPanelId} className="rich-message-emoji-panel" role="group" aria-label="Selector de emojis" onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();closeEmojis()}}}>
+   <div className="rich-emoji-header"><div><strong>Emojis</strong><small>{EMOJI_COUNT} opciones para tu campaña</small></div><button type="button" className="rich-emoji-close" aria-label="Plegar panel de emojis" onClick={closeEmojis}>Plegar <ChevronUp size={16}/></button></div>
+   <div className="rich-emoji-categories" role="group" aria-label="Categorías de emojis">
+    {["Todos",...EMOJI_GROUPS.map(group=>group.label)].map(label=><button key={label} type="button" aria-pressed={emojiGroup===label} onClick={()=>{setEmojiGroup(label);if(emojiScroll.current)emojiScroll.current.scrollTop=0}}>{label}</button>)}
+   </div>
+   <div ref={emojiScroll} className="rich-message-emojis">
+    {EMOJI_GROUPS.filter(group=>emojiGroup==="Todos"||group.label===emojiGroup).map(group=><section key={group.label} className="rich-emoji-group" aria-label={group.label}>
+     <strong>{group.label}</strong>
+     <div className="rich-emoji-grid">{group.emojis.map(e=><button key={e} title={e} aria-label={"Añadir "+e} type="button" disabled={disabled||preview} onMouseDown={event=>event.preventDefault()} onClick={()=>insertEmoji(e)}>{e}</button>)}</div>
+    </section>)}
+   </div>
   </div>}
   <div style={{display:preview?"none":"block"}} ref={editor} contentEditable={!disabled} role="textbox" aria-disabled={disabled} aria-multiline="true"
    aria-label={channel==="campaign"?"Contenido completo de la campaña":channel==="email"?"Contenido del correo":"Contenido de WhatsApp"}
