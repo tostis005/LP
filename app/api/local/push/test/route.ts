@@ -18,11 +18,12 @@ export async function POST(request:Request){
   if(!trustedPushEndpoint(endpoint))throw new ApiError("Este dispositivo no tiene una suscripción push válida.",400);
   const device=await asActor(actor,async client=>(await client.query<Device>(
    "SELECT * FROM public.customer_push_subscription($1::text)",[endpoint])).rows[0]);
-  if(!device)throw new ApiError("Este móvil no está vinculado a tu cuenta. Vuelve a probar las notificaciones.",409);
+  if(!device)throw new ApiError("Este dispositivo no está vinculado a tu cuenta. Vuelve a probar las notificaciones.",409);
   await rateLimit("push-self-test:"+hashToken(actor.id).slice(0,24),3,10);
+  const testId="test-"+randomUUID();
   try{
-   await sendWebPush({...device,delivery_id:randomUUID(),business_name:"KREYVI",
-    title:"Notificación de prueba",body_text:"Si ves este aviso, KREYVI puede enviar notificaciones a tu teléfono.",
+   await sendWebPush({...device,delivery_id:testId,business_name:"KREYVI",
+    title:"Notificación de prueba",body_text:"Si ves este aviso, KREYVI puede enviar notificaciones a este dispositivo.",
     offer_id:null});
   }catch(e){
    const status=(e as {statusCode?:number}).statusCode;
@@ -35,7 +36,7 @@ export async function POST(request:Request){
     throw new ApiError("La suscripción está desactualizada. Vuelve a probar las notificaciones.",409);
    throw new ApiError("No se ha podido entregar la prueba al proveedor push. Comprueba la conexión e inténtalo de nuevo.",502);
   }
-  return Response.json({accepted:true,message:"El proveedor ha aceptado la prueba. Comprueba si el teléfono muestra el aviso."},
+  return Response.json({accepted:true,testTag:"loyally-"+testId,message:"El proveedor ha aceptado la prueba. Comprueba si este dispositivo muestra el aviso."},
    {headers:{"Cache-Control":"no-store"}});
  }catch(e){return responseError(e)}
 }
