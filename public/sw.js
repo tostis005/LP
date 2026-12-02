@@ -1,5 +1,5 @@
 /* KREYVI PWA: shell público y recursos estáticos; no se guardan respuestas privadas de API. */
-const CACHE="kreyv-offline-v27";
+const CACHE="kreyv-offline-v28";
 const PUSH_ICON="/kreyv-notification-icon-v2-192.png";
 const PUSH_BADGE="/kreyv-notification-badge-v2-96.png";
 self.addEventListener("install",event=>{
@@ -65,7 +65,8 @@ self.addEventListener("push",event=>{
   return self.registration.showNotification(title,{body,tag,data:{url}});
  });
  const type=url.startsWith("/app?card=")?"KREYVI_CARD_CHANGED":url.startsWith("/app/novedades/")?"KREYVI_INBOX_CHANGED":null;
- event.waitUntil(Promise.all([display(),type?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(tabs=>{for(const tab of tabs)tab.postMessage({type});}).catch(()=>{}):Promise.resolve()]));
+ const shown=display().then(async()=>{if(tag.startsWith("loyally-test-")){const tabs=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(const tab of tabs)tab.postMessage({type:"KREYVI_PUSH_TEST_RECEIVED",tag});}});
+ event.waitUntil(Promise.all([shown,type?self.clients.matchAll({type:"window",includeUncontrolled:true}).then(tabs=>{for(const tab of tabs)tab.postMessage({type});}).catch(()=>{}):Promise.resolve()]));
 });
 // Al tocar una notificación abre directamente su detalle; si ya hay una ventana
 // abierta se prioriza la ruta solicitada, no una pantalla antigua en primer plano.
