@@ -83,3 +83,14 @@ assert.match(form,/setOffers\(current=>current.filter\(o=>o.id!==offer.id\)\)/);
 assert.match(form,/if\(detailId===offer.id\)closeDetail\(\)/);
 assert.match(read("app/offers.css"),/\.kreyv-offer-list-actions .campaign-delete-action/);
 console.log("OK: direct campaign list deletion, history-aware confirmation and pending-send protection.");
+
+assert.doesNotMatch(form,/Actualizar destinatarios/);
+assert.match(form,/!locked&&!!priceError&&<button[\s\S]*?Reintentar cálculo/);
+assert.match(form,/setTimeout\(\(\)=>void loadPricing\(JSON.parse\(audienceKey\)\)/);
+const createForm=form.slice(form.indexOf("async function create("),form.indexOf('return <section className="panel-card kreyv-offers-panel">'));
+assert.match(createForm,/const fresh=saveOnly\|\|detailId\?null:await loadPricing\(audience\)/);
+assert.ok(createForm.indexOf("await loadPricing(audience)")<createForm.indexOf("window.confirm("));
+assert.match(createForm,/const amount=fresh\?totalFor\(selected,fresh\):0/);
+assert.match(createForm,/expected_total_cents:fresh\?amount:undefined,audience_hash:fresh\?\.hash/);
+assert.match(getOffer,/public\.confirm_offer_campaign/);
+console.log("OK: automatic audience pricing, retry only on error, refreshed quote before confirmation.");
