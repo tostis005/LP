@@ -40,3 +40,8 @@ assert.match(css,/\.customer-map-stage \.loyally-map-pin\.is-unowned\{[\s\S]*?ba
 assert.match(css,/\.customer-map-locate\{/,"Location button remains available");
 assert.doesNotMatch(discover,/Apple Wallet|Google Wallet|directory-wallet-links/);
 console.log("OK: clean greyscale map, no duplicate popups, one dismissible card and clear owned/unowned markers.");
+
+assert.match(discover,/allCardsOwned/);
+assert.match(discover,/¡Ya tienes todas las tarjetas disponibles!/);
+assert.match(discover,/No encontramos negocios con estos filtros/);
+assert.match(discover,/!loading&&!directoryFailed&&newBusinesses.length>0/);
