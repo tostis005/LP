@@ -72,3 +72,14 @@ assert.match(read("app/offers.css"),/\.kreyv-campaign-section\[open\] .kreyv-sec
 console.log("OK: four consistently styled, independently collapsible campaign sections and separate price.");
 
 assert.match(form,/const creating=showEditor;/);assert.match(form,/action:detailId\?"edit"/);assert.match(form,/Eliminar campaña/);assert.match(getOffer,/public.archive_manual_offer/);assert.match(getOffer,/public.edit_manual_offer/);
+
+const campaignList=form.slice(form.indexOf("{!creating&&!!offers.length"));
+assert.match(campaignList,/className="kreyv-offer-list-actions"/);
+assert.match(campaignList,/aria-label=\{"Eliminar campaña "\+offer.title\}/);
+assert.match(campaignList,/disabled=\{busy\|\|pending\}[\s\S]*?onClick=\{\(\)=>void removeDraft\(offer\)\}/);
+assert.match(form,/const hasHistory=Number\(offer.charged_channels/);
+assert.match(form,/action:"archive_campaign",business_id:businessId,offer_id:offer.id/);
+assert.match(form,/setOffers\(current=>current.filter\(o=>o.id!==offer.id\)\)/);
+assert.match(form,/if\(detailId===offer.id\)closeDetail\(\)/);
+assert.match(read("app/offers.css"),/\.kreyv-offer-list-actions .campaign-delete-action/);
+console.log("OK: direct campaign list deletion, history-aware confirmation and pending-send protection.");
