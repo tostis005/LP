@@ -1,4 +1,4 @@
-import {imagePath} from "@/lib/server/campaign-image";
+import {imagePath,validateInlineCampaignImages} from "@/lib/server/campaign-image";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {smtpReady} from "@/lib/server/auth";
 import {pushConfigured} from "@/lib/server/web-push";
@@ -114,6 +114,7 @@ export async function POST(request:Request){
     throw new ApiError("La fecha de caducidad no es válida.");
   }
   const image=imagePath(input.image_url,new URL(request.url).origin,input.business_id!);
+  validateInlineCampaignImages(details,new URL(request.url).origin,input.business_id!);
   if(editing){
    if(!uuid.test(input.offer_id||""))throw new ApiError("Campaña inválida.");
    await asActor(actor,async client=>client.query("SELECT public.edit_manual_offer($1::uuid,$2::uuid,$3::jsonb)",[input.business_id,input.offer_id,JSON.stringify({...input,title,preview,details,terms,kind,image_url:image,channels,template_name:process.env.WHATSAPP_MARKETING_TEMPLATE||null,template_language:process.env.WHATSAPP_TEMPLATE_LANGUAGE||"es_MX"})]));
