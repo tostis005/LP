@@ -40,11 +40,13 @@ export async function mailboxCall(token:string,command:Command){
  if(!response.ok||r?.type!=="SUCCESS"){
   const reason=providerCodes.has(code)?code:response.status===429?"RATE_LIMITED":"PROVIDER_REJECTED";
   const fail=(message:string,status:number)=>new MailboxError(message,status,reason);
-  if(response.status===429)throw fail("Límite temporal de Sendcorex. Intenta más tarde.",429);
+  if(code==="DAILY_LIMIT")throw fail("Sendcorex ha alcanzado su límite diario de envíos. No es un límite del CRM.",429);
+  if(code==="MARKETING_LIMIT_REACHED")throw fail("Sendcorex ha alcanzado su cuota de correo comercial. Revisa el plan del proveedor.",429);
+  if(code==="NO_CREDITS")throw fail("No quedan créditos de envío en Sendcorex.",429);
+  if(response.status===429||code==="RATE_LIMITED")throw fail("Límite temporal de Sendcorex. Intenta más tarde.",429);
   if(code==="INVALID_TOKEN"||code==="MISSING_AUTH_HEADER")throw fail("Credencial de buzón inválida. Reconecta el buzón.",400);
   if(code==="READ_ONLY_ACCESS")throw fail("El token es de solo lectura.",403);
   if(code==="RECIPIENT_UNSUBSCRIBED")throw fail("El destinatario se dio de baja.",409);
-  if(code==="NO_CREDITS")throw fail("No quedan créditos de envío.",429);
   throw fail("Sendcorex rechazó la operación ("+reason+").",502);
  }
  return r.data;
