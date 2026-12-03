@@ -29,8 +29,20 @@ export function decodeCanvas(canvas:HTMLCanvasElement,prefer128=false):ExternalC
  const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error(incompatible);
  const {width,height}=canvas;
  const gray=grayscale(ctx.getImageData(0,0,width,height).data,width,height);
+ return decodeGray(gray,width,height,prefer128);
+}
+function decodeGray(gray:Uint8ClampedArray,width:number,height:number,prefer128=false):ExternalCode{
  if(prefer128){const value=readPlainCode128(gray,width,height);if(value)return validateCode("code128",value)}
  try{return extract(decodePixels(gray,width,height))}catch(e){if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e;const value=readPlainCode128(gray,width,height);if(value)return validateCode("code128",value);throw e}
+}
+// Both still photos and live video use the same independent Code128 fallback,
+ // multi-format decoder and exact regeneration verification.
+export function verifiedExternalPixels(gray:Uint8ClampedArray,width:number,height:number):ExternalCode{
+ return verifyCode(decodeGray(gray,width,height,true));
+}
+export function verifiedDetectedCode(format:string,value:string):ExternalCode{
+ const nativeFormats:Record<string,ExternalFormat>={qr_code:"qrcode",ean_13:"ean13",ean_8:"ean8",upc_a:"upca",upc_e:"upce",code_128:"code128",code_39:"code39",code_93:"code93",itf:"itf",codabar:"codabar",data_matrix:"datamatrix",aztec:"azteccode",pdf417:"pdf417"};
+ return verifyCode(validateCode(nativeFormats[format],value));
 }
 export function verifiedExternalCode(result:Result):ExternalCode{
  return verifyCode(extract(result));
