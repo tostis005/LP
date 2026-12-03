@@ -903,3 +903,27 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 @media (prefers-reduced-motion:no-preference){
  .loyalty-global-bottom-nav .mobile-bottom-link{transition:opacity .12s ease}
 }
+
+/* External cards: a single camera-first capture surface with friendly actions. */
+.external-scanner{display:grid;gap:14px}
+.external-scanner-view{position:relative;display:grid;place-items:center;min-height:230px;overflow:hidden;isolation:isolate;background:#211b20;border-radius:20px}
+.external-scanner-view .external-scan-video{width:100%;height:clamp(230px,39dvh,360px);max-height:none;border-radius:0;object-fit:contain;background:transparent}
+.external-scanner-target{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:78%;height:44%;max-height:150px;pointer-events:none}
+.external-scanner-target i{position:absolute;width:25px;height:25px;border:3px solid #fff;filter:drop-shadow(0 1px 3px #0009)}
+.external-scanner-target i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:11px 0 0 0}
+.external-scanner-target i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 11px 0 0}
+.external-scanner-target i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 11px}
+.external-scanner-target i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 11px 0}
+.external-scanner-loading{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;color:#fff;background:#211b20;font-size:13px;font-weight:650}
+.external-scanner-tools{position:absolute;inset:auto 10px 10px;display:flex;justify-content:flex-end;gap:8px}
+.external-scanner-tools button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 11px;color:white;background:#211b20c9;border:1px solid #ffffff45;border-radius:100px;backdrop-filter:blur(8px);font-size:11px;font-weight:750;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.external-scanner-tools button[aria-pressed=true]{background:#fff;color:var(--color-brand);border-color:#fff}
+.external-scanner-tools button:focus-visible{outline-color:#fff}
+.external-scanner-hint{text-align:center;margin:0;color:var(--color-text-2);font-size:13px;font-weight:650;line-height:1.45}
+.external-scanner-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.external-scanner-actions button,.external-scanner-retry{display:flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:10px 8px;border:1px solid var(--color-bg-2);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-brand);font-size:13px;font-weight:750;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.external-scanner-actions button svg,.external-scanner-retry svg{flex:none}
+.external-scanner-actions button:first-child,.external-scanner-retry{background:var(--color-brand-100);border-color:transparent}
+.external-scanner-actions button:active,.external-scanner-retry:active,.external-scanner-tools button:active{opacity:.8}
+.external-scanner-privacy{text-align:center;margin:0;font-size:11px;line-height:1.45;color:var(--color-text-2)}
+@media(max-width:360px){.external-scanner-actions button{font-size:12px;gap:6px}.external-scanner-actions button svg{width:20px;height:20px}.external-scanner-tools button{padding:6px 9px}}
