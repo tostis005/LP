@@ -2,6 +2,7 @@
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette,Maximize2,ArrowUpRight} from "lucide-react";
 import type {IScannerControls} from "@zxing/browser";
+import {decodePixels,grayscale} from "@/lib/external-barcode-pixels";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
 import {barcodeReader,verifiedExternalCode,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
 import {readableCardText} from "@/lib/customer-card-contrast";
@@ -37,27 +38,90 @@ function ColorFields({color,onChange}:{color:string;onChange:(v:string)=>void}){
  <button type="button" className="button button-outline button-sm" onClick={()=>setExpanded(false)}>Listo</button></div>}
  </div>;
 }
+// Live recovery complements ZXing's normal camera reader without changing accepted formats.
+function recoverExternalFrame(video:HTMLVideoElement,canvas:HTMLCanvasElement,pass:number){
+ const width=video.videoWidth,height=video.videoHeight;
+ if(video.readyState<2||!width||!height)return;
+ const variants=[
+  [1,1,0,0],[.94,.55,0,1],[.72,.72,0,1],[1,1,1,1],
+  [1,1,0,1],[.94,.65,0,2],[.8,.8,1,0],[1,1,0,2]
+ ];
+ const [wr,hr,rotate,enhancement]=variants[pass%variants.length];
+ const w=Math.max(1,Math.round(width*wr)),h=Math.max(1,Math.round(height*hr));
+ const scale=Math.min(1,1800/Math.max(w,h));
+ const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+ canvas.width=rotate?ch:cw;canvas.height=rotate?cw:ch;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return;
+ if(rotate){ctx.translate(ch,0);ctx.rotate(Math.PI/2)}
+ ctx.drawImage(video,Math.floor((width-w)/2),Math.floor((height-h)/2),w,h,0,0,cw,ch);
+ const gray=grayscale(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+ if(enhancement){
+  const histogram=new Uint32Array(256);for(const v of gray)histogram[v]++;
+  const tail=Math.max(1,Math.floor(gray.length*.01));let low=0,high=255,total=0;
+  while(low<255&&(total+=histogram[low])<tail)low++;
+  total=0;while(high>0&&(total+=histogram[high])<tail)high--;
+  const range=high-low;
+  for(let i=0;i<gray.length;i++){
+   const v=range>=16?Math.max(0,Math.min(255,Math.round((gray[i]-low)*255/range))):gray[i];
+   gray[i]=enhancement===2?255-v:v;
+  }
+ }
+ return verifiedExternalCode(decodePixels(gray,canvas.width,canvas.height));
+}
 export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>void;onSaved:(cards:ExternalCard[],id:string|null)=>void}){
  const [mode,setMode]=useState<"choose"|"camera"|"design">("choose"),[code,setCode]=useState<ExternalCode|null>(null),[name,setName]=useState(""),[color,setColor]=useState<string>(externalColors[0]),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const video=useRef<HTMLVideoElement>(null),fileInput=useRef<HTMLInputElement>(null),mounted=useRef(true);
+ const [scanHint,setScanHint]=useState(false),[torchAvailable,setTorchAvailable]=useState(false),[torchOn,setTorchOn]=useState(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  useEffect(()=>{
   if(mode!=="camera"||!video.current)return;
-  let cancelled=false,accepted=false,controls:IScannerControls|undefined;
-  const element=video.current;
-  barcodeReader().decodeFromConstraints({audio:false,video:{facingMode:{ideal:"environment"}}},element,(result,_error,control)=>{
-   if(!result||cancelled||accepted)return;accepted=true;control.stop();
-   try{setCode(verifiedExternalCode(result));setMode("design");setError("")}catch(e){setError(e instanceof Error&&(e.message.startsWith("Esta es una tarjeta")||e.message===regenerationFailed)?e.message:incompatible);setMode("choose")}
-  }).then(c=>{controls=c;if(cancelled||accepted)c.stop()}).catch(()=>{if(!cancelled){setError("No se ha podido abrir la cámara. Comprueba los permisos o importa una fotografía.");setMode("choose")}});
-  const timer=window.setTimeout(()=>{if(!cancelled&&!accepted){setError(incompatible);setMode("choose")}},30000);
-  return()=>{cancelled=true;window.clearTimeout(timer);controls?.stop();const stream=element.srcObject;if(typeof MediaStream!=="undefined"&&stream instanceof MediaStream)stream.getTracks().forEach(t=>t.stop())}
+  let cancelled=false,accepted=false,controls:IScannerControls|undefined,pass=0;
+  let recoveryTimer:number|undefined;
+  const element=video.current,canvas=document.createElement("canvas");
+  setScanHint(false);setTorchAvailable(false);setTorchOn(false);
+  function accept(next:ExternalCode){
+   if(cancelled||accepted)return;accepted=true;controls?.stop();
+   setCode(next);setMode("design");setError("");
+  }
+  function rejectNative(e:unknown){
+   if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta")){
+    accepted=true;controls?.stop();setError(e.message);setMode("choose");
+   }
+  }
+  function recover(){
+   if(cancelled||accepted)return;
+   try{const next=recoverExternalFrame(element,canvas,pass++);if(next)accept(next)}catch(e){rejectNative(e)}
+   if(!cancelled&&!accepted)recoveryTimer=window.setTimeout(recover,500);
+  }
+  barcodeReader().decodeFromConstraints({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24}}},element,(result,_error,control)=>{
+   if(!result||cancelled||accepted)return;
+   controls=control;
+   try{accept(verifiedExternalCode(result))}catch(e){rejectNative(e)}
+  }).then(c=>{
+   controls=c;if(cancelled||accepted){c.stop();return}
+   const stream=element.srcObject;
+   const track=stream instanceof MediaStream?stream.getVideoTracks()[0]:undefined;
+   try{
+    const caps=track?.getCapabilities?.() as (MediaTrackCapabilities&{focusMode?:string[];torch?:boolean})|undefined;
+    if(caps?.torch===true)setTorchAvailable(true);
+    if(caps?.focusMode?.includes("continuous"))void track?.applyConstraints({advanced:[{focusMode:"continuous"} as MediaTrackConstraintSet]}).catch(()=>{});
+   }catch{}
+   recoveryTimer=window.setTimeout(recover,300);
+  }).catch(()=>{if(!cancelled&&!accepted){setError("No se ha podido abrir la cámara. Comprueba los permisos o importa una fotografía.");setMode("choose")}});
+  const hintTimer=window.setTimeout(()=>{if(!cancelled&&!accepted)setScanHint(true)},10000);
+  return()=>{cancelled=true;window.clearTimeout(hintTimer);window.clearTimeout(recoveryTimer);controls?.stop();const stream=element.srcObject;if(typeof MediaStream!=="undefined"&&stream instanceof MediaStream)stream.getTracks().forEach(t=>t.stop());canvas.width=0;canvas.height=0}
  },[mode]);
+ async function toggleTorch(){
+  const stream=video.current?.srcObject,track=stream instanceof MediaStream?stream.getVideoTracks()[0]:undefined;
+  if(!track)return;
+  try{await track.applyConstraints({advanced:[{torch:!torchOn} as MediaTrackConstraintSet]});if(mounted.current&&video.current?.srcObject===stream)setTorchOn(!torchOn)}catch{if(mounted.current)setTorchAvailable(false)}
+ }
  async function photo(file:File){setBusy(true);setError("");try{const next=await scanExternalPhoto(file);if(mounted.current){setCode(next);setMode("design")}}catch(e){if(mounted.current)setError(e instanceof Error&&(e.message.startsWith("Elige")||e.message.startsWith("Esta es una tarjeta")||e.message===regenerationFailed)?e.message:incompatible)}finally{if(mounted.current)setBusy(false)}}
  async function save(){if(!code||busy)return;setBusy(true);setError("");try{const data=await externalCards(user,"create",{...code,name:name.trim(),color});if(mounted.current){onSaved(data.cards,data.id);onClose()}}catch(e){if(mounted.current)setError((e as Error).message)}finally{if(mounted.current)setBusy(false)}}
  return <Modal title="Añadir tarjeta de lealtad externa" onClose={()=>{if(!busy||mode!=="design")onClose()}}>
  {error&&<p role="alert" className="alert error">{error}</p>}
  {mode==="choose"&&<><button type="button" className="external-import-option" disabled={busy} onClick={()=>{setError("");setMode("camera")}}><Camera size={23}/><span><strong>Escanear código</strong><small>Utiliza la cámara</small></span></button><button type="button" className="external-import-option" disabled={busy} onClick={()=>fileInput.current?.click()}><ImagePlus size={23}/><span><strong>{busy?"Leyendo imagen…":"Importar fotografía"}</strong><small>Foto o captura de pantalla</small></span></button><input ref={fileInput} type="file" accept="image/*" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void photo(file)}}/><p className="muted">La imagen se lee en tu dispositivo y se descarta. Solo guardamos el código de fidelización estático. No añadas tarjetas bancarias ni de pago.</p></>}
- {mode==="camera"&&<><video ref={video} className="external-scan-video" autoPlay playsInline muted/><p>Centra el código dentro de la cámara.</p><button type="button" className="button button-outline" onClick={()=>setMode("choose")}>Volver</button></>}
+ {mode==="camera"&&<><video ref={video} className="external-scan-video" autoPlay playsInline muted/><p>{scanHint?"Acerca o aleja un poco la tarjeta, evita reflejos e incluye el código completo. Seguimos buscando…":"Centra el código completo y mantén la tarjeta quieta."}</p>{torchAvailable&&<button type="button" className="button button-outline" aria-pressed={torchOn} onClick={()=>void toggleTorch()}>{torchOn?"Apagar linterna":"Encender linterna"}</button>}<button type="button" className="button button-outline" onClick={()=>setMode("choose")}>Volver</button></>}
  {mode==="design"&&code&&<form className="form-stack" onSubmit={e=>{e.preventDefault();void save()}}><div className="external-design-preview" style={{background:color,color:readableCardText(color,"#fff")}}><strong>{name.trim()||"Mi tarjeta"}</strong><small>Tarjeta personal · {externalFormats[code.format]}</small><ExternalCodeView code={code}/></div><label>Nombre del comercio<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Mi supermercado"/></label><label>Color</label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>{busy?"Guardando…":"Guardar tarjeta"}</button><button type="button" className="button button-outline" disabled={busy} onClick={()=>{setCode(null);setMode("choose")}}>Escanear otro código</button></form>}
  </Modal>;
 }
