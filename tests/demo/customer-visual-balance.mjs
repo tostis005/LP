@@ -162,7 +162,7 @@ console.log("OK: foreground balance refresh, push invalidation, newly earned sta
 const extModal=read("components/ExternalCardModal.tsx"),extBarcode=read("lib/client/external-barcode.ts"),extClient=read("lib/client/external-cards.ts");
 assert.match(home,/className="external-add-link"/);assert.match(home,/external=\{personal\}/);
 assert.match(deck,/item\.personal/);assert.match(deck,/<ExternalCardDetail/);
-assert.match(extModal,/decodeFromConstraints/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
+assert.match(extModal,/navigator\.mediaDevices\.getUserMedia\(externalCameraConstraints\(id\)\)/);assert.match(extModal,/decodeFromStream\(stream,element/);assert.match(extModal,/rememberExternalCamera\(cameraSession\.current\)/);assert.match(extModal,/switchCamera/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
 assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeCanvas\(canvas,true\)/);
 assert.doesNotMatch(extBarcode,/fetch\(|localStorage|toDataURL/);assert.doesNotMatch(extClient,/File|Blob|FormData/);
 assert.match(read("components/CachedCustomerSpace.tsx"),/<ExternalCardDetail card=\{chosen\} user=\{account.id\} offline/);
