@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
-import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette,Maximize2,ArrowUpRight} from "lucide-react";
+import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette,Maximize2,ArrowUpRight,SwitchCamera,Flashlight,ScanLine} from "lucide-react";
 import type {IScannerControls} from "@zxing/browser";
 import {decodePixels,grayscale} from "@/lib/external-barcode-pixels";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
@@ -68,60 +68,132 @@ function recoverExternalFrame(video:HTMLVideoElement,canvas:HTMLCanvasElement,pa
  }
  return verifiedExternalCode(decodePixels(gray,canvas.width,canvas.height));
 }
+const preferredCameraKey="kreyvi.external.preferredCamera.v1";
+function rememberExternalCamera(id:string){if(id)try{localStorage.setItem(preferredCameraKey,id)}catch{}}
+function readPreferredCamera(){try{return localStorage.getItem(preferredCameraKey)||""}catch{return ""}}
+function rearCameraRank(label:string){
+ const name=label.toLowerCase();
+ if(/front|facetime|user facing|delantera|frontal|selfie/.test(name))return -100;
+ if(/ultra.?wide|ultra.?gran|ultra.?angular|telephoto|teleobjetivo|macro|depth|0[.,]5x/.test(name))return -30;
+ if(/main|primary|principal|standard|1x/.test(name))return 30;
+ if(/back camera|rear camera|cámara trasera|camara trasera|wide angle|gran angular/.test(name))return 20;
+ return 0;
+}
+function externalCameraScore(track:MediaStreamTrack,label:string){
+ const settings=track.getSettings();let capabilities:MediaTrackCapabilities&{focusMode?:string[]}={};
+ try{capabilities=track.getCapabilities?.()||{}}catch{}
+ const pixels=(capabilities.width?.max||settings.width||0)*(capabilities.height?.max||settings.height||0);
+ return rearCameraRank(label)*10+Math.log2(Math.max(1,pixels))*8+(capabilities.focusMode?.includes("continuous")?45:0);
+}
+function externalCameraConstraints(id:string):MediaStreamConstraints{
+ return {audio:false,video:{...(id?{deviceId:{exact:id}}:{facingMode:{ideal:"environment"}}),width:{ideal:2560},height:{ideal:1920},aspectRatio:{ideal:4/3},frameRate:{ideal:15,max:30}}};
+}
+function stopExternalStream(stream:MediaStream|undefined){stream?.getTracks().forEach(t=>t.stop())}
 export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>void;onSaved:(cards:ExternalCard[],id:string|null)=>void}){
- const [mode,setMode]=useState<"choose"|"camera"|"design">("choose"),[code,setCode]=useState<ExternalCode|null>(null),[name,setName]=useState(""),[color,setColor]=useState<string>(externalColors[0]),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const video=useRef<HTMLVideoElement>(null),fileInput=useRef<HTMLInputElement>(null),captureInput=useRef<HTMLInputElement>(null),mounted=useRef(true),captureOpening=useRef(false);
- const [cameraId,setCameraId]=useState(""),[activeCamera,setActiveCamera]=useState(""),[cameras,setCameras]=useState<MediaDeviceInfo[]>([]);
+ const [mode,setMode]=useState<"choose"|"camera"|"design">("camera"),[code,setCode]=useState<ExternalCode|null>(null),[name,setName]=useState(""),[color,setColor]=useState<string>(externalColors[0]),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const video=useRef<HTMLVideoElement>(null),fileInput=useRef<HTMLInputElement>(null),captureInput=useRef<HTMLInputElement>(null),mounted=useRef(true),captureOpening=useRef(false),cameraSession=useRef("");
+ const [cameraId,setCameraId]=useState(""),[activeCamera,setActiveCamera]=useState(""),[cameras,setCameras]=useState<MediaDeviceInfo[]>([]),[cameraReady,setCameraReady]=useState(false);
  const [scanHint,setScanHint]=useState(false),[torchAvailable,setTorchAvailable]=useState(false),[torchOn,setTorchOn]=useState(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  useEffect(()=>{
+  const inputs=[fileInput.current,captureInput.current];
+  const resume=()=>{if(mounted.current){captureOpening.current=false;setMode("camera")}};
+  inputs.forEach(input=>input?.addEventListener("cancel",resume));
+  return()=>inputs.forEach(input=>input?.removeEventListener("cancel",resume));
+ },[]);
+ useEffect(()=>{
   if(mode!=="camera"||!video.current)return;
   let cancelled=false,accepted=false,controls:IScannerControls|undefined,pass=0;
-  let recoveryTimer:number|undefined;
+  let recoveryTimer:number|undefined,stream:MediaStream|undefined;
   const element=video.current,canvas=document.createElement("canvas");
-  captureOpening.current=false;setScanHint(false);setTorchAvailable(false);setTorchOn(false);
+  captureOpening.current=false;setCameraReady(false);setScanHint(false);setTorchAvailable(false);setTorchOn(false);
+  const abandoned=()=>cancelled||accepted||captureOpening.current;
   function accept(next:ExternalCode){
-   if(cancelled||accepted||captureOpening.current)return;accepted=true;controls?.stop();
+   if(abandoned())return;accepted=true;rememberExternalCamera(cameraSession.current);controls?.stop();stopExternalStream(stream);
    setCode(next);setMode("design");setError("");
   }
   function rejectNative(e:unknown){
+   if(abandoned())return;
    if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta")){
-    accepted=true;controls?.stop();setError(e.message);setMode("choose");
+    accepted=true;controls?.stop();stopExternalStream(stream);setError(e.message);setMode("choose");
    }
   }
   function recover(){
-   if(cancelled||accepted||captureOpening.current)return;
+   if(abandoned())return;
    try{const next=recoverExternalFrame(element,canvas,pass++);if(next)accept(next)}catch(e){rejectNative(e)}
-   if(!cancelled&&!accepted)recoveryTimer=window.setTimeout(recover,500);
+   if(!abandoned())recoveryTimer=window.setTimeout(recover,500);
   }
-  barcodeReader().decodeFromConstraints({audio:false,video:{...(cameraId?{deviceId:{exact:cameraId}}:{facingMode:{ideal:"environment"}}),width:{ideal:2560},height:{ideal:1920},aspectRatio:{ideal:4/3},frameRate:{ideal:15,max:30}}},element,(result,_error,control)=>{
-   if(!result||cancelled||accepted||captureOpening.current)return;
-   controls=control;
-   try{accept(verifiedExternalCode(result))}catch(e){rejectNative(e)}
-  }).then(c=>{
-   controls=c;if(cancelled||accepted||captureOpening.current){c.stop();return}
-   const stream=element.srcObject;
-   const track=stream instanceof MediaStream?stream.getVideoTracks()[0]:undefined;
-   const currentId=track?.getSettings().deviceId||cameraId;setActiveCamera(currentId);
-   void navigator.mediaDevices.enumerateDevices().then(devices=>{if(cancelled||accepted||captureOpening.current)return;const videoDevices=devices.filter(d=>d.kind==="videoinput"&&d.deviceId);const rear=videoDevices.filter(d=>!/(front|facetime|user facing|delantera|frontal)/i.test(d.label)||d.deviceId===currentId);setCameras(rear.length>1?rear:videoDevices)}).catch(()=>{});
+  async function open(id:string){
+   const next=await navigator.mediaDevices.getUserMedia(externalCameraConstraints(id));
+   if(abandoned()){stopExternalStream(next);return undefined}
+   stream=next;return next;
+  }
+  async function start(){
+   // Use a manually selected or previously successful lens first. The first
+   // visit evaluates rear cameras without relying on the browser's default.
+   const preferred=cameraId||readPreferredCamera();
+   let selected=preferred;
+   try{await open(selected)}catch{if(abandoned())return;if(!selected)throw Error("camera");selected="";await open("")}
+   if(abandoned()||!stream)return;
+   let track=stream.getVideoTracks()[0],currentId=track.getSettings().deviceId||selected;
+   let devices:MediaDeviceInfo[]=[];
+   try{devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"&&d.deviceId)}catch{}
+   if(abandoned())return;
+   const rear=devices.filter(d=>rearCameraRank(d.label)>-100);
+   const options=rear.length>1?rear:devices;
+   if(!selected&&rear.length>1&&currentId){
+    const label=devices.find(d=>d.deviceId===currentId)?.label||track.label;
+    let bestId=currentId,bestScore=externalCameraScore(track,label);
+    // Limit probing to two alternative lenses, releasing each camera before
+    // opening the next one (important on iOS and single-camera devices).
+    const candidates=rear.filter(d=>d.deviceId!==currentId&&rearCameraRank(d.label)>=rearCameraRank(label)-10)
+     .sort((a,b)=>rearCameraRank(b.label)-rearCameraRank(a.label)).slice(0,2);
+    for(const candidate of candidates){
+     if(abandoned())return;
+     stopExternalStream(stream);stream=undefined;
+     try{
+      const probe=await open(candidate.deviceId);if(!probe||abandoned())return;
+      const score=externalCameraScore(probe.getVideoTracks()[0],candidate.label);
+      if(score>bestScore){bestScore=score;bestId=candidate.deviceId}
+      currentId=candidate.deviceId;
+     }catch{if(abandoned())return}
+    }
+    if(!stream||currentId!==bestId){
+     stopExternalStream(stream);stream=undefined;
+     try{await open(bestId)}catch{if(abandoned())return;await open("")}
+    }
+   }
+   if(abandoned()||!stream)return;
+   track=stream.getVideoTracks()[0];currentId=track.getSettings().deviceId||currentId;
+   cameraSession.current=currentId;setActiveCamera(currentId);setCameras(options);
    try{
-    const caps=track?.getCapabilities?.() as (MediaTrackCapabilities&{focusMode?:string[];exposureMode?:string[];whiteBalanceMode?:string[];torch?:boolean})|undefined;
+    const caps=track.getCapabilities?.() as (MediaTrackCapabilities&{focusMode?:string[];exposureMode?:string[];whiteBalanceMode?:string[];torch?:boolean})|undefined;
     if(caps?.torch===true)setTorchAvailable(true);
     const advanced:MediaTrackConstraintSet[]=[];
     if(caps?.focusMode?.includes("continuous"))advanced.push({focusMode:"continuous"} as MediaTrackConstraintSet);
     if(caps?.exposureMode?.includes("continuous"))advanced.push({exposureMode:"continuous"} as MediaTrackConstraintSet);
     if(caps?.whiteBalanceMode?.includes("continuous"))advanced.push({whiteBalanceMode:"continuous"} as MediaTrackConstraintSet);
-    if(advanced.length)void track?.applyConstraints({advanced}).catch(()=>{});
+    if(advanced.length)void track.applyConstraints({advanced}).catch(()=>{});
    }catch{}
-   recoveryTimer=window.setTimeout(recover,300);
-  }).catch(()=>{if(!cancelled&&!accepted&&!captureOpening.current){if(cameraId){setCameraId("");return}setError("No se ha podido abrir la cámara. Comprueba los permisos o toma una fotografía.");setMode("choose")}});
-  const hintTimer=window.setTimeout(()=>{if(!cancelled&&!accepted)setScanHint(true)},10000);
-  return()=>{cancelled=true;window.clearTimeout(hintTimer);window.clearTimeout(recoveryTimer);controls?.stop();const stream=element.srcObject;if(typeof MediaStream!=="undefined"&&stream instanceof MediaStream)stream.getTracks().forEach(t=>t.stop());canvas.width=0;canvas.height=0}
+   const c=await barcodeReader().decodeFromStream(stream,element,(result,_error,control)=>{
+    if(!result||abandoned())return;controls=control;
+    try{accept(verifiedExternalCode(result))}catch(e){rejectNative(e)}
+   });
+   controls=c;if(abandoned()){c.stop();stopExternalStream(stream);return}
+   setCameraReady(true);recoveryTimer=window.setTimeout(recover,300);
+  }
+  void start().catch(()=>{stopExternalStream(stream);if(!abandoned()){setError("No hemos podido abrir la cámara. Puedes tomar una foto o subir una imagen.");setMode("choose")}});
+  const hintTimer=window.setTimeout(()=>{if(!abandoned())setScanHint(true)},10000);
+  return()=>{cancelled=true;window.clearTimeout(hintTimer);window.clearTimeout(recoveryTimer);controls?.stop();stopExternalStream(stream);canvas.width=0;canvas.height=0}
  },[mode,cameraId]);
- function openNativeCamera(){
+ function switchCamera(){
+  const next=cameras[(cameras.findIndex(c=>c.deviceId===activeCamera)+1)%cameras.length];
+  if(!next)return;rememberExternalCamera(next.deviceId);setCameraId(next.deviceId);
+ }
+ function openImagePicker(native:boolean){
   captureOpening.current=true;
-  const stream=video.current?.srcObject;if(stream instanceof MediaStream)stream.getTracks().forEach(t=>t.stop());
-  setError("");setMode("choose");captureInput.current?.click();
+  const stream=video.current?.srcObject;if(stream instanceof MediaStream)stopExternalStream(stream);
+  setError("");setMode("choose");(native?captureInput:fileInput).current?.click();
  }
  async function toggleTorch(){
   const stream=video.current?.srcObject,track=stream instanceof MediaStream?stream.getVideoTracks()[0]:undefined;
@@ -132,10 +204,21 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
  async function save(){if(!code||busy)return;setBusy(true);setError("");try{const data=await externalCards(user,"create",{...code,name:name.trim(),color});if(mounted.current){onSaved(data.cards,data.id);onClose()}}catch(e){if(mounted.current)setError((e as Error).message)}finally{if(mounted.current)setBusy(false)}}
  return <Modal title="Añadir tarjeta de lealtad externa" onClose={()=>{if(!busy||mode!=="design")onClose()}}>
  {error&&<p role="alert" className="alert error">{error}</p>}
- <input ref={captureInput} type="file" accept="image/*" capture="environment" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void photo(file)}}/>
- {mode==="choose"&&<><button type="button" className="external-import-option" disabled={busy} onClick={()=>{setError("");setMode("camera")}}><Camera size={23}/><span><strong>Escanear código</strong><small>Utiliza la cámara en directo</small></span></button><button type="button" className="external-import-option" disabled={busy} onClick={openNativeCamera}><Camera size={23}/><span><strong>Tomar foto nítida</strong><small>Usa la cámara de fotos de tu teléfono</small></span></button><button type="button" className="external-import-option" disabled={busy} onClick={()=>fileInput.current?.click()}><ImagePlus size={23}/><span><strong>{busy?"Leyendo imagen…":"Importar fotografía"}</strong><small>Foto o captura de pantalla</small></span></button><input ref={fileInput} type="file" accept="image/*" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void photo(file)}}/><p className="muted">La imagen se lee en tu dispositivo y se descarta. Solo guardamos el código de fidelización estático. No añadas tarjetas bancarias ni de pago.</p></>}
- {mode==="camera"&&<><video ref={video} className="external-scan-video" autoPlay playsInline muted/><p>{scanHint?"Si no enfoca, aleja un poco la tarjeta o toma una foto nítida. Seguimos buscando…":"Centra el código completo, a una distancia de unos 15–25 cm, y mantén la tarjeta quieta."}</p>{cameras.length>1&&<label>Cámara <select value={activeCamera||cameraId} onChange={e=>{setActiveCamera(e.target.value);setCameraId(e.target.value)}}>{cameras.map((camera,i)=><option key={camera.deviceId} value={camera.deviceId}>{camera.label||"Cámara "+(i+1)}</option>)}</select></label>}<button type="button" className="button button-dark" onClick={openNativeCamera}><Camera size={18}/> Tomar foto nítida</button>{torchAvailable&&<button type="button" className="button button-outline" aria-pressed={torchOn} onClick={()=>void toggleTorch()}>{torchOn?"Apagar linterna":"Encender linterna"}</button>}<button type="button" className="button button-outline" onClick={()=>setMode("choose")}>Volver</button></>}
- {mode==="design"&&code&&<form className="form-stack" onSubmit={e=>{e.preventDefault();void save()}}><div className="external-design-preview" style={{background:color,color:readableCardText(color,"#fff")}}><strong>{name.trim()||"Mi tarjeta"}</strong><small>Tarjeta personal · {externalFormats[code.format]}</small><ExternalCodeView code={code}/></div><label>Nombre del comercio<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Mi supermercado"/></label><label>Color</label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>{busy?"Guardando…":"Guardar tarjeta"}</button><button type="button" className="button button-outline" disabled={busy} onClick={()=>{setCode(null);setMode("choose")}}>Escanear otro código</button></form>}
+ <input ref={captureInput} type="file" accept="image/*" capture="environment" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void photo(file);else setMode("camera")}}/>
+ <input ref={fileInput} type="file" accept="image/*" hidden onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)void photo(file);else setMode("camera")}}/>
+ {mode!=="design"&&<div className="external-scanner">
+  {mode==="camera"?<><div className="external-scanner-view">
+   <video ref={video} className="external-scan-video" autoPlay playsInline muted/>
+   {cameraReady?<div className="external-scanner-target" aria-hidden="true"><i/><i/><i/><i/></div>:<div className="external-scanner-loading" role="status"><ScanLine size={30}/><span>Preparando cámara…</span></div>}
+   {cameraReady&&<div className="external-scanner-tools">{cameras.length>1&&<button type="button" onClick={switchCamera} aria-label="Cambiar cámara"><SwitchCamera size={22}/><span>Cambiar</span></button>}{torchAvailable&&<button type="button" aria-label={torchOn?"Apagar linterna":"Encender linterna"} aria-pressed={torchOn} onClick={()=>void toggleTorch()}><Flashlight size={22}/><span>Linterna</span></button>}</div>}
+  </div><p className="external-scanner-hint">{scanHint?"Si no enfoca, aleja un poco la tarjeta o cambia de cámara.":"Coloca el código dentro del recuadro"}</p></>:<button type="button" className="external-scanner-retry" disabled={busy} onClick={()=>{setError("");setMode("camera")}}><ScanLine size={26}/><strong>{busy?"Leyendo imagen…":"Escanear código"}</strong></button>}
+  <div className="external-scanner-actions">
+   <button type="button" disabled={busy} onClick={()=>openImagePicker(true)}><Camera size={24}/><span>Tomar foto</span></button>
+   <button type="button" disabled={busy} onClick={()=>openImagePicker(false)}><ImagePlus size={24}/><span>Subir imagen</span></button>
+  </div>
+  <p className="external-scanner-privacy">Solo guardamos el código de fidelización. No añadas tarjetas bancarias.</p>
+ </div>}
+ {mode==="design"&&code&&<form className="form-stack" onSubmit={e=>{e.preventDefault();void save()}}><div className="external-design-preview" style={{background:color,color:readableCardText(color,"#fff")}}><strong>{name.trim()||"Mi tarjeta"}</strong><small>Tarjeta personal · {externalFormats[code.format]}</small><ExternalCodeView code={code}/></div><label>Nombre del comercio<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Mi supermercado"/></label><label>Color</label><ColorFields color={color} onChange={setColor}/><button className="button button-dark" disabled={busy||!name.trim()}>{busy?"Guardando…":"Guardar tarjeta"}</button><button type="button" className="button button-outline" disabled={busy} onClick={()=>{setCode(null);setMode("camera")}}>Escanear otro código</button></form>}
  </Modal>;
 }
 export function ExternalCardFace({card,compact=false}:{card:ExternalCard;compact?:boolean}){
