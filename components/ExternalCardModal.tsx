@@ -1,10 +1,8 @@
 "use client";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette,Maximize2,ArrowUpRight,SwitchCamera,Flashlight,ScanLine} from "lucide-react";
-import type {IScannerControls} from "@zxing/browser";
-import {grayscale} from "@/lib/external-barcode-pixels";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
-import {barcodeReader,verifiedExternalCode,verifiedExternalPixels,verifiedDetectedCode,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
+import {verifiedDetectedCode,scanExternalImage,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {externalCards} from "@/lib/client/external-cards";
 import {ScanCodeDialog} from "@/components/ScanCodeDialog";
@@ -37,38 +35,6 @@ function ColorFields({color,onChange}:{color:string;onChange:(v:string)=>void}){
  <div className="external-neutral-colors" aria-label="Colores neutros">{["#ffffff","#eeeeee","#cccccc","#999999","#666666","#333333","#000000"].map(c=><button key={c} type="button" aria-label={"Color "+c} aria-pressed={color.toLowerCase()===c} style={{background:c,color:readableCardText(c,"#fff")}} onClick={()=>{setPoint(null);onChange(c)}}>{color.toLowerCase()===c?"✓":""}</button>)}</div>
  <button type="button" className="button button-outline button-sm" onClick={()=>setExpanded(false)}>Listo</button></div>}
  </div>;
-}
-// Live recovery complements ZXing's normal camera reader without changing accepted formats.
-function recoverExternalFrame(video:HTMLVideoElement,canvas:HTMLCanvasElement,pass:number){
- const width=video.videoWidth,height=video.videoHeight;
- if(video.readyState<2||!width||!height)return;
- const variants=[
-  [1,1,0,0],[.98,.42,0,0],[.72,.60,0,1],[1,1,1,0],
-  [1,1,0,1],[.98,.55,0,2],[.8,.8,1,1],[1,1,0,2],
-  [1,.45,0,1,-.24],[1,.45,0,1,.24],[.9,.6,0,0]
- ];
- const [wr,hr,rotate,enhancement,offset=0]=variants[pass%variants.length];
- const w=Math.max(1,Math.round(width*wr)),h=Math.max(1,Math.round(height*hr));
- const scale=Math.min(1,2400/Math.max(w,h));
- const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
- canvas.width=rotate?ch:cw;canvas.height=rotate?cw:ch;
- const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return;
- if(rotate){ctx.translate(ch,0);ctx.rotate(Math.PI/2)}
- const y=Math.max(0,Math.min(height-h,Math.floor((height-h)/2+height*offset)));
- ctx.drawImage(video,Math.floor((width-w)/2),y,w,h,0,0,cw,ch);
- const gray=grayscale(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
- if(enhancement){
-  const histogram=new Uint32Array(256);for(const v of gray)histogram[v]++;
-  const tail=Math.max(1,Math.floor(gray.length*.01));let low=0,high=255,total=0;
-  while(low<255&&(total+=histogram[low])<tail)low++;
-  total=0;while(high>0&&(total+=histogram[high])<tail)high--;
-  const range=high-low;
-  for(let i=0;i<gray.length;i++){
-   const v=range>=16?Math.max(0,Math.min(255,Math.round((gray[i]-low)*255/range))):gray[i];
-   gray[i]=enhancement===2?255-v:v;
-  }
- }
- return verifiedExternalPixels(gray,canvas.width,canvas.height);
 }
 type DeviceBarcodeDetector={detect(source:HTMLVideoElement):Promise<{format:string;rawValue:string}[]>};
 function deviceBarcodeDetector():DeviceBarcodeDetector|undefined{
@@ -110,7 +76,7 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
  },[]);
  useEffect(()=>{
   if(mode!=="camera"||!video.current)return;
-  let cancelled=false,accepted=false,controls:IScannerControls|undefined,pass=0;
+  let cancelled=false,accepted=false;
   let recoveryTimer:number|undefined,stream:MediaStream|undefined;
   let frameLoopStarted=false,nativePending=false;
   const nativeDetector=deviceBarcodeDetector();
@@ -118,16 +84,16 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
   captureOpening.current=false;setCameraReady(false);setScanHint(false);setTorchAvailable(false);setTorchOn(false);
   const abandoned=()=>cancelled||accepted||captureOpening.current;
   function accept(next:ExternalCode){
-   if(abandoned())return;accepted=true;rememberExternalCamera(cameraSession.current);controls?.stop();stopExternalStream(stream);
+   if(abandoned())return;accepted=true;rememberExternalCamera(cameraSession.current);stopExternalStream(stream);
    setCode(next);setMode("design");setError("");
   }
   function rejectNative(e:unknown){
    if(abandoned())return;
    if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta")){
-    accepted=true;controls?.stop();stopExternalStream(stream);setError(e.message);setMode("choose");
+    accepted=true;stopExternalStream(stream);setError(e.message);setMode("choose");
    }
   }
-  function recover(){
+  async function recover(){
    if(abandoned())return;
    if(element.readyState>=2&&element.videoWidth&&element.videoHeight&&!element.paused){
     if(nativeDetector&&!nativePending){
@@ -140,9 +106,21 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
       }
      }).catch(()=>{}).finally(()=>{nativePending=false});
     }
-    try{const next=recoverExternalFrame(element,canvas,pass++);if(next)accept(next)}catch(e){rejectNative(e)}
+    // Freeze a complete frame at the camera's actual resolution. Every crop
+    // comes from the same image, not from moving or refocusing video frames.
+    try{
+     const w=element.videoWidth,h=element.videoHeight,scale=Math.min(1,3200/Math.max(w,h));
+     canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+     const ctx=canvas.getContext("2d",{willReadFrequently:true});
+     if(ctx){
+      ctx.drawImage(element,0,0,canvas.width,canvas.height);
+      const next=await scanExternalImage(canvas,canvas.width,canvas.height,()=>!abandoned());
+      if(!abandoned())accept(next);
+     }
+    }catch(e){rejectNative(e)}
    }
-   if(!abandoned())recoveryTimer=window.setTimeout(recover,300);
+   // Never overlap heavy image scans: schedule the next one after completion.
+   if(!abandoned())recoveryTimer=window.setTimeout(recover,180);
   }
   function startFrameLoop(){
    if(abandoned()||element.readyState<2||!element.videoWidth||element.paused)return;
@@ -203,26 +181,16 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
     if(caps?.whiteBalanceMode?.includes("continuous"))advanced.push({whiteBalanceMode:"continuous"} as MediaTrackConstraintSet);
     if(advanced.length)void track.applyConstraints({advanced}).catch(()=>{});
    }catch{}
-   // The independent frame scanner must not depend on ZXing startup finishing.
-   // Explicit playback also covers browsers that do not honor the autoplay attribute.
+   // One owner for the video element: the still-image pipeline reads
+   // snapshots without attaching a second stream reader to the same camera.
    element.srcObject=stream;
    element.muted=true;await element.play();
    if(abandoned()){stopExternalStream(stream);return}
    startFrameLoop();
-   void barcodeReader().decodeFromStream(stream,element,(result,_error,control)=>{
-    if(!result||abandoned())return;controls=control;
-    try{accept(verifiedExternalCode(result))}catch(e){rejectNative(e)}
-   }).then(c=>{
-    controls=c;if(abandoned()){c.stop();stopExternalStream(stream);return}
-    startFrameLoop();
-   }).catch(()=>{
-    // Keep scanning pixels even if the optional browser reader fails.
-    if(!abandoned()){element.srcObject=stream;void element.play().then(startFrameLoop).catch(()=>{})}
-   });
   }
   void start().catch(()=>{stopExternalStream(stream);if(!abandoned()){setError("No hemos podido abrir la cámara. Puedes tomar una foto o subir una imagen.");setMode("choose")}});
   const hintTimer=window.setTimeout(()=>{if(!abandoned())setScanHint(true)},10000);
-  return()=>{cancelled=true;element.removeEventListener("loadeddata",startFrameLoop);element.removeEventListener("playing",startFrameLoop);window.clearTimeout(hintTimer);window.clearTimeout(recoveryTimer);controls?.stop();stopExternalStream(stream);if(element.srcObject===stream)element.srcObject=null;canvas.width=0;canvas.height=0}
+  return()=>{cancelled=true;element.removeEventListener("loadeddata",startFrameLoop);element.removeEventListener("playing",startFrameLoop);window.clearTimeout(hintTimer);window.clearTimeout(recoveryTimer);stopExternalStream(stream);if(element.srcObject===stream)element.srcObject=null;canvas.width=0;canvas.height=0}
  },[mode,cameraId]);
  function switchCamera(){
   const next=cameras[(cameras.findIndex(c=>c.deviceId===activeCamera)+1)%cameras.length];
