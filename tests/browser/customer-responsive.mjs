@@ -164,6 +164,36 @@ try{
   if(expected===null){await shortcut.waitFor({state:"detached"});assert.equal(await shortcut.count(),0);}
   else{await shortcut.waitFor({state:"visible"});assert.equal(await shortcut.locator("small").innerText(),expected);}
  }
+ // Real camera-path regression with a synthetic video stream, no native
+ // BarcodeDetector: the shared photo decoder alone must advance automatically.
+ await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+ await page.locator(".external-add-link").first().waitFor({state:"visible",timeout:45000});
+ await page.evaluate(()=>{
+  Object.defineProperty(window,"BarcodeDetector",{configurable:true,value:undefined});
+  const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;
+  const ctx=canvas.getContext("2d");
+  const draw=()=>{
+   ctx.fillStyle="#ddd";ctx.fillRect(0,0,1280,720);
+   ctx.fillStyle="#fff";ctx.fillRect(270,270,740,180);
+   ctx.fillStyle="#111";let x=370,black=true;
+   for(const word of ["211232","212222","112232","131123","321122","2331112"]){
+    for(const n of word){const w=Number(n)*7;if(black)ctx.fillRect(x,300,w,120);x+=w;black=!black}
+   }
+  };
+  draw();
+  Object.defineProperty(navigator.mediaDevices,"getUserMedia",{configurable:true,value:async()=>{
+   const stream=canvas.captureStream(15),track=stream.getVideoTracks()[0];
+   const timer=setInterval(()=>{if(track.readyState==="ended")clearInterval(timer);else draw()},60);
+   return stream;
+  }});
+  Object.defineProperty(navigator.mediaDevices,"enumerateDevices",{configurable:true,value:async()=>[]});
+ });
+ await page.locator(".external-add-link").first().click();
+ const external=page.locator(".external-card-dialog");
+ await external.locator(".external-design-preview").waitFor({state:"visible",timeout:30000});
+ assert.equal(await external.locator(".external-code-view small").innerText(),"001234","Video scan must preserve leading zeros");
+ await external.getByRole("button",{name:"Cerrar",exact:true}).click();
+ console.log("OK: automatic external card scan from video, using shared photo decoder.");
  assert.deepEqual(errors,[],"Unhandled page errors");
  console.log("OK: all seven customer routes at five widths; no desktop bottom-nav flash during SPA navigation.");
 }finally{await browser.close()}
