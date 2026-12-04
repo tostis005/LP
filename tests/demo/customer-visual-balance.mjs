@@ -162,10 +162,10 @@ console.log("OK: foreground balance refresh, push invalidation, newly earned sta
 const extModal=read("components/ExternalCardModal.tsx"),extBarcode=read("lib/client/external-barcode.ts"),extClient=read("lib/client/external-cards.ts");
 assert.match(home,/className="external-add-link"/);assert.match(home,/external=\{personal\}/);
 assert.match(deck,/item\.personal/);assert.match(deck,/<ExternalCardDetail/);
-assert.match(extModal,/navigator\.mediaDevices\.getUserMedia\(externalCameraConstraints\(id\)\)/);assert.match(extModal,/decodeFromStream\(stream,element/);assert.match(extModal,/rememberExternalCamera\(cameraSession\.current\)/);assert.match(extModal,/switchCamera/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
+assert.match(extModal,/navigator\.mediaDevices\.getUserMedia\(externalCameraConstraints\(id\)\)/);assert.match(extModal,/element\.srcObject=stream/);assert.match(extModal,/rememberExternalCamera\(cameraSession\.current\)/);assert.match(extModal,/switchCamera/);assert.match(extModal,/scanExternalPhoto\(file\)/);assert.match(extModal,/e\.target\.value=""/);
 assert.match(extModal,/element\.addEventListener\("playing",startFrameLoop\)/);
 assert.match(extModal,/await element\.play\(\)/);
-assert.match(extModal,/verifiedExternalPixels\(gray,canvas\.width,canvas\.height\)/);
+assert.match(extModal,/ctx\.drawImage\(element,0,0,canvas\.width,canvas\.height\)/);assert.match(extModal,/await scanExternalImage\(canvas,canvas\.width,canvas\.height,\(\)=>!abandoned\(\)\)/);assert.match(extBarcode,/scanExternalImage\(image,image\.naturalWidth,image\.naturalHeight\)/);
 assert.match(extBarcode,/verifyCode\(decodeGray\(gray,width,height,true\)\)/);
 assert.match(extBarcode,/URL\.revokeObjectURL\(url\)/);assert.match(extBarcode,/decodeCanvas\(canvas,true\)/);
 assert.doesNotMatch(extBarcode,/fetch\(|localStorage|toDataURL/);assert.doesNotMatch(extClient,/File|Blob|FormData/);
