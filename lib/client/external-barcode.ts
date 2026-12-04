@@ -53,32 +53,65 @@ function verifyCode(code:ExternalCode):ExternalCode{
  catch{throw Error(regenerationFailed)}
  finally{canvas.width=0;canvas.height=0}
 }
+// A single still-image pipeline for imported photos and snapshots from live video.
+ // Yield between attempts so the preview stays responsive on mobile.
+export async function scanExternalImage(source:CanvasImageSource,width:number,height:number,active=()=>true):Promise<ExternalCode>{
+ if(!width||!height)throw Error(incompatible);
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)throw Error(incompatible);
+ let failedVerification=false;
+ type Region={x:number;y:number;w:number;h:number;rotate?:boolean;enhance?:boolean;limit?:number};
+ const full:Region={x:0,y:0,w:width,h:height};
+ const region=(wr:number,hr:number,offset=0):Region=>{
+  const w=Math.max(1,Math.round(width*wr)),h=Math.max(1,Math.round(height*hr));
+  return {x:Math.floor((width-w)/2),y:Math.max(0,Math.min(height-h,Math.round((height-h)/2+height*offset))),w,h};
+ };
+ const band=Math.max(1,Math.ceil(height*.42));
+ const regions:Region[]=[
+  region(.90,.55),full,
+  ...[0,.25,.5,.75,1].map(f=>({x:0,y:Math.round((height-band)*f),w:width,h:band})),
+  {...full,rotate:true},
+  {...region(.92,.58),enhance:true,limit:2600},
+  {...full,enhance:true,limit:2600},
+  {...region(.72,.72),enhance:true,limit:2600},
+  {...region(.95,.55),rotate:true,enhance:true,limit:2600}
+ ];
+ try{
+  for(const r of regions){
+   if(!active())throw Error(incompatible);
+   const scale=Math.min(1,(r.limit||1800)/Math.max(r.w,r.h));
+   const cw=Math.max(1,Math.round(r.w*scale)),ch=Math.max(1,Math.round(r.h*scale));
+   canvas.width=r.rotate?ch:cw;canvas.height=r.rotate?cw:ch;
+   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+   if(r.rotate){ctx.translate(ch,0);ctx.rotate(Math.PI/2)}
+   ctx.drawImage(source,r.x,r.y,r.w,r.h,0,0,cw,ch);
+   try{
+    let decoded:ExternalCode;
+    if(r.enhance){
+     const gray=grayscale(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+     const histogram=new Uint32Array(256);for(const v of gray)histogram[v]++;
+     const tail=Math.max(1,Math.floor(gray.length*.01));let lo=0,hi=255,total=0;
+     while(lo<255&&(total+=histogram[lo])<tail)lo++;
+     total=0;while(hi>0&&(total+=histogram[hi])<tail)hi--;
+     if(hi-lo>=16)for(let i=0;i<gray.length;i++)gray[i]=Math.max(0,Math.min(255,Math.round((gray[i]-lo)*255/(hi-lo))));
+     try{decoded=decodeGray(gray,canvas.width,canvas.height,true)}catch(e){
+      if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e;
+      for(let i=0;i<gray.length;i++)gray[i]=255-gray[i];
+      decoded=decodeGray(gray,canvas.width,canvas.height,true);
+     }
+    }else decoded=decodeCanvas(canvas,true);
+    try{return verifyCode(decoded)}catch{failedVerification=true}
+   }catch(e){if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e}
+   await new Promise<void>(resolve=>setTimeout(resolve,0));
+  }
+  throw Error(failedVerification?regenerationFailed:incompatible);
+ }finally{canvas.width=0;canvas.height=0}
+}
 export async function scanExternalPhoto(file:File){
  if((file.type&&!file.type.startsWith("image/"))||file.size>25*1024*1024)throw Error("Elige una imagen de hasta 25 MB.");
- const url=URL.createObjectURL(file),image=new Image(),canvas=document.createElement("canvas");
+ const url=URL.createObjectURL(file),image=new Image();
  try{
   await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(Error(incompatible));image.src=url});
-  const width=image.naturalWidth,height=image.naturalHeight;if(!width||!height)throw Error(incompatible);
-  const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error(incompatible);
-  let result:ExternalCode|undefined,failedVerification=false;
-  // Full screenshot first, then overlapping horizontal strips and rotated images.
-  // Keep resolution for thin bars, limit memory for very large camera photos.
-  const attempt=(x:number,y:number,w:number,h:number,rotate=false)=>{
-   const scale=Math.min(1,1800/Math.max(w,h));
-   const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
-   canvas.width=rotate?ch:cw;canvas.height=rotate?cw:ch;
-   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
-   if(rotate){ctx.translate(ch,0);ctx.rotate(Math.PI/2)}
-   ctx.drawImage(image,x,y,w,h,0,0,cw,ch);
-   try{const decoded=decodeCanvas(canvas,true);try{return verifyCode(decoded)}catch{failedVerification=true;return undefined}}catch(e){if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e;return undefined}
-  };
-  result=attempt(0,0,width,height);
-  const band=Math.min(height,Math.ceil(height*.42));
-  for(const y of [...new Set([0,Math.round((height-band)*.25),Math.round((height-band)*.5),Math.round((height-band)*.75),height-band])]){
-   if(result)break;result=attempt(0,y,width,band);
-  }
-  if(!result)result=attempt(0,0,width,height,true);
-  if(!result)throw Error(failedVerification?regenerationFailed:incompatible);
-  return result;
- }finally{image.onload=null;image.onerror=null;image.removeAttribute("src");canvas.width=0;canvas.height=0;URL.revokeObjectURL(url)}
+  return await scanExternalImage(image,image.naturalWidth,image.naturalHeight);
+ }finally{image.onload=null;image.onerror=null;image.removeAttribute("src");URL.revokeObjectURL(url)}
 }
