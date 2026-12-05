@@ -12,7 +12,7 @@ begin
    raise exception 'Indica un motivo de 8 a 300 caracteres';
  end if;
  select * into v_orig from public.loyalty_transactions
- where id=p_transaction and kind in ('earn','redeem') for update;
+ where id=p_transaction and kind in ('earn','redeem','bonus') for update;
  if not found then raise exception 'No se puede revertir esta operación'; end if;
  if not (public.is_business_manager(coalesce(v_orig.operation_business_id,v_orig.business_id)) or public.is_platform_admin()) then
    raise exception 'Solo un responsable puede revertir movimientos';
@@ -36,7 +36,7 @@ begin
         p_transaction,btrim(p_reason));
  update public.loyalty_memberships
  set balance=balance+v_delta,
- total_earned=case when v_orig.kind='earn' then total_earned-v_orig.amount_delta
+ total_earned=case when v_orig.kind in ('earn','bonus') then total_earned-v_orig.amount_delta
                     else total_earned end
  where id=v_orig.membership_id;
  return v_member.balance+v_delta;
