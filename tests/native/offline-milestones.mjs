@@ -118,5 +118,35 @@ try{
  assert.deepEqual((await q("SELECT customer_favorite,customer_hidden FROM public.loyalty_memberships WHERE id=$1",[m.id])).rows[0],{customer_favorite:true,customer_hidden:false});
  assert.equal((await q("SELECT count(*)::int n FROM public.loyalty_transactions WHERE membership_id=$1",[m.id])).rows[0].n,txBefore);
  await identity(id.customer);d=await details();assert.equal(d.rules.length,0);assert.equal(d.grants.filter(g=>g.available).length,1,"Already earned prize survives disable");
- await q("ROLLBACK");console.log("OK: offline replay, actor isolation, milestone cycles, costs, one-time redemption and earned rights.");
+ // Real transactions at two separate establishments, same customer and same staff.
+ // The group report must deduplicate the person without merging card balances.
+ await q("RESET ROLE");
+ const branch=randomUUID();
+ await q("INSERT INTO public.businesses(id,name,slug,active,public_listing,parent_business_id,currency) VALUES($1,'Premios QA sucursal',$2,true,true,$3,'USD')",[branch,"milestone-"+branch.slice(0,8),id.business]);
+ await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',6,10,0)",[branch]);
+ for(const key of ["owner","staff"])await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,$3)",[branch,id[key],key==="owner"?"owner":"employee"]);
+ const bm=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id,card_token",[branch,id.customer])).rows[0];
+ await identity(id.staff);
+ await q("SELECT public.staff_award_card($1,1000,2,NULL)",[bm.card_token]);
+ await q("RESET ROLE");
+ const tx=(await q("SELECT id,operation_business_id FROM public.loyalty_transactions WHERE membership_id=$1 AND kind='earn'",[bm.id])).rows[0];
+ assert.equal(tx.operation_business_id,branch);
+ await identity(id.owner);
+ const report=async()=> (await q("SELECT public.business_group_report($1,NULL,30) AS data",[id.business])).rows[0].data;
+ let grouped=await report();
+ assert.equal(grouped.customers,1,"One person with two local cards is counted once");
+ assert.equal(grouped.multi_branch_customers,1);
+ assert.equal(grouped.rows.find(r=>r.id===branch).awarded_units,2);
+ assert.equal(grouped.rows.find(r=>r.id===branch).sales_cents,1000);
+ assert.equal(grouped.financials.find(r=>r.currency==="USD").sales_cents,1000);
+ assert.equal(grouped.financials.length,2,"Different currencies are not aggregated");
+ const selected=(await q("SELECT public.business_group_report($1,ARRAY[$2::uuid],30) AS data",[id.business,branch])).rows[0].data;
+ assert.equal(selected.visits,1);assert.equal(selected.multi_branch_customers,0);
+ await q("SELECT public.manager_reverse_transaction($1,'Prueba de reversión multisucursal')",[tx.id]);
+ await q("RESET ROLE");
+ const reversal=(await q("SELECT operation_business_id FROM public.loyalty_transactions WHERE reversal_of=$1",[tx.id])).rows[0];
+ assert.equal(reversal.operation_business_id,branch,"Reversal retains the original physical location");
+ await identity(id.owner);grouped=await report();
+ assert.equal(grouped.rows.find(r=>r.id===branch).visits,0);assert.equal(grouped.multi_branch_customers,0);
+ await q("ROLLBACK");console.log("OK: offline replay, actor isolation, milestone cycles, costs, one-time redemption, earned rights and multi-location attribution.");
 }catch(e){await q("ROLLBACK").catch(()=>{});throw e}finally{client.release();await pool.end()}
