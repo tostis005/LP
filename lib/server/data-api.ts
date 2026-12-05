@@ -178,6 +178,7 @@ const rpcMap:Record<string,Spec>={
  customer_set_all_notifications:{args:[["p_opted_in","boolean"]],returns:"scalar"},
  public_shared_programs:{args:[],returns:"table"},
  staff_checkout_programs:{args:[],returns:"table"},
+ admin_extend_shared_program:{args:[["p_business","uuid"],["p_locations","uuid[]"]],returns:"scalar"},
  admin_activate_shared_program:{args:[["p_business","uuid"]],returns:"scalar"},
  staff_shared_special:{args:[["p_token","uuid"],["p_kind","text"],["p_location","uuid"],["p_redeem","boolean"]],returns:"scalar"},
  staff_shared_claim:{args:[["p_location","uuid"],["p_membership","uuid"],["p_grant","uuid"],["p_rule","uuid"]],returns:"scalar"},

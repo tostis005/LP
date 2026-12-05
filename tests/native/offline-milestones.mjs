@@ -217,5 +217,34 @@ try{
  assert.equal(sharedAfter,beforeShared,"Cross-location reversals restore the original common balance");
  const reversedLocations=(await q("SELECT operation_business_id FROM public.loyalty_transactions WHERE reversal_of=$1",[sharedPurchase.id])).rows;
  assert.deepEqual(reversedLocations,[{operation_business_id:sharedBranch}]);
- await q("ROLLBACK");console.log("OK: offline replay, actor isolation, milestone cycles, costs, one-time redemption, earned rights and multi-location attribution.");
+ // Expand an already active common program without touching any old card.
+ await q("RESET ROLE");
+ const added=randomUUID(),blocked=randomUUID();
+ for(const shop of [added,blocked]){
+  await q("INSERT INTO public.businesses(id,name,slug,active,public_listing,parent_business_id,currency) VALUES($1,'Ampliación QA',$2,true,true,$3,$4)",[shop,"extend-"+shop.slice(0,8),id.business,rootCurrency]);
+  await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',6,10,0)",[shop]);
+ }
+ await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'employee')",[added,id.outsider]);
+ await q("INSERT INTO public.loyalty_memberships(business_id,customer_id,balance,total_earned) VALUES($1,$2,2,2)",[blocked,id.customer]);
+ const expand="SELECT public.admin_extend_shared_program($1,$2::uuid[]) AS data";
+ await identity(id.owner);
+ await rejected(expand,[id.business,[id.business,sharedBranch,added]],/No autorizado/);
+ await identity(admin);
+ await rejected(expand,[id.business,[id.business,added]],/retirar locales/);
+ await rejected(expand,[id.business,[id.business,sharedBranch,added,blocked]],/tarjetas locales/);
+ const failedPlan=(await q("SELECT public.admin_shared_program_plan($1,NULL) AS data",[id.business])).rows[0].data;
+ assert.deepEqual(failedPlan.active_ids.sort(),[id.business,sharedBranch].sort(),"Failed expansion does not partially add a shop");
+ const expanded=(await q(expand,[id.business,[id.business,sharedBranch,added]])).rows[0].data;
+ assert.deepEqual(expanded.active_ids.sort(),[id.business,sharedBranch,added].sort());
+ const retry=(await q(expand,[id.business,[id.business,sharedBranch,added]])).rows[0].data;
+ assert.deepEqual(retry.active_ids.sort(),expanded.active_ids.sort(),"Repeated expansion is idempotent");
+ await identity(id.customer);
+ assert.equal((await q("SELECT public.join_program($1) AS id",[added])).rows[0].id,m.id);
+ await identity(id.outsider);
+ const extendedCard=(await q("SELECT public.staff_shared_card($1,false) AS data",[m.card_token])).rows[0].data;
+ assert.deepEqual(extendedCard.locations.map(l=>l.id).sort(),[sharedBranch,added].sort());
+ await q("RESET ROLE");
+ assert.equal((await q("SELECT balance FROM public.loyalty_memberships WHERE id=$1",[m.id])).rows[0].balance,beforeShared);
+ assert.equal((await q("SELECT balance FROM public.loyalty_memberships WHERE business_id=$1",[blocked])).rows[0].balance,2);
+ await q("ROLLBACK");console.log("OK: offline replay, actor isolation, milestone cycles, costs, one-time redemption, earned rights, multi-location attribution and active chain expansion.");
 }catch(e){await q("ROLLBACK").catch(()=>{});throw e}finally{client.release();await pool.end()}
