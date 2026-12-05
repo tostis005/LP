@@ -12,6 +12,6 @@
 
 ## Límites
 - La migración de tarjetas locales preexistentes no está automatizada. Se debe conciliar cada saldo y derecho adquirido.
-- Las campañas manuales del programa común se gestionan desde la matriz y pueden segmentarse por locales de alta o compras verificadas. Se mantiene el consentimiento del programa, la deduplicación, la tarifa y la confirmación de audiencia existentes. No se comparten permisos comerciales entre programas independientes. La facturación conjunta requiere trabajo adicional.
+- Las campañas manuales del programa común se gestionan desde la matriz y pueden segmentarse por locales de alta o compras verificadas. Se mantiene el consentimiento del programa, la deduplicación, la tarifa y la confirmación de audiencia existentes. No se comparten permisos comerciales entre programas independientes. La vista de facturación agrupa contratos y consumo autorizado por moneda. No modifica los contratos ni crea cobros o facturas conjuntas; la modalidad de pago de la cadena requiere acordar el pagador y validar Stripe.
 - En la vista de clientes consolidada no se suman los saldos de tarjetas independientes ni los importes por cliente en distintas monedas. Los totales financieros por moneda permanecen en Resumen.
 - Antes de desplegar: validar CI y realizar una prueba de caja y alta pública en un grupo de prueba, incluido un dispositivo offline.

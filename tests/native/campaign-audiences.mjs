@@ -86,5 +86,15 @@ try{
  await deny("SELECT public.campaign_audience_preview($1,$2,NULL)",[business,JSON.stringify({...cfg(),location_ids:[other]})]);
  await deny("SELECT public.campaign_audience_preview($1,$2,NULL)",[business,JSON.stringify({...cfg(),location_ids:[]})]);
  await actor(outsider);await deny("SELECT * FROM public.campaign_shared_locations($1)",[business]);
+ await q("RESET ROLE");
+ await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'owner')",[branch,owner]);
+ await q("UPDATE public.business_billing SET agreed_monthly_cents=CASE WHEN business_id=$1 THEN 1000 ELSE 500 END WHERE business_id=ANY($2::uuid[])",[business,[business,branch]]);
+ await actor(owner);
+ const bill=(await q("SELECT public.business_group_billing($1) AS v",[business])).rows[0].v;
+ assert.deepEqual(bill.locations.map(x=>x.id).sort(),[business,branch].sort(),"Only locations with ownership, not every shared shop");
+ assert.equal(Number(bill.monthly[0].monthly_cents),1500);
+ assert.equal(Number(bill.pending[0].amount_cents),10);
+ await actor(staff);await deny("SELECT public.business_group_billing($1)",[business]);
+ await actor(outsider);await deny("SELECT public.business_group_billing($1)",[business]);
  await q("ROLLBACK");console.log("OK: compound audience, rank, price, draft, consent, isolation, immutable recipient snapshot, monthly cap and shared location filters");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

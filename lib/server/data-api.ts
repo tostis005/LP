@@ -193,6 +193,7 @@ const rpcMap:Record<string,Spec>={
  business_customer_directory:{args:[["p_business","uuid"]],returns:"table"},
  business_mail_quote:{args:[["p_business","uuid"]],returns:"table"},
  business_whatsapp_quote:{args:[["p_business","uuid"]],returns:"table"},
+ business_group_billing:{args:[["p_business","uuid"]],returns:"scalar"},
  business_marketing_usage:{args:[["p_business","uuid"]],returns:"table"},
  business_push_pricing:{args:[["p_business","uuid"]],returns:"table"},
  business_push_campaigns_unified:{args:[["p_business","uuid"]],returns:"table"},
