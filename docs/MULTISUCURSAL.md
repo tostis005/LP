@@ -1,0 +1,16 @@
+# Fidelización multisucursal: un solo motor
+## Modelo
+- Cada establecimiento conserva su business_id, dirección, personal, horarios y contrato.
+- El grupo usa parent_business_id; la vinculación no otorga permisos.
+- El propietario de la tarjeta/programa permanece en loyalty_memberships.business_id y loyalty_transactions.business_id.
+- operation_business_id registra el local físico. Las operaciones históricas usan COALESCE(operation_business_id,business_id); no se reescriben.
+- Una futura tarjeta global usará una sola membresía por cliente y programa común. No se duplicarán saldos ni se crearán tablas de transacciones paralelas.
+## Entregado en esta fase
+Atribución física inmutable de nuevas operaciones, incluidas las realizadas offline y los canjes, más informes por local, moneda y unidad de fidelización. El disparador aún rechaza operaciones entre negocios distintos.
+## Activación de tarjeta global: requisitos pendientes
+1. Definir el alcance explícito y opt-in de cada programa común, validando moneda y tipo. No fusionar saldos históricos automáticamente.
+2. Resolver altas públicas a una membresía canónica, mostrar una sola tarjeta y preservar el consentimiento.
+3. Seleccionar el establecimiento real de caja cuando un empleado tenga varios; comprobar su autorización local y el alcance del programa, tanto en línea como offline (incluidas revisiones e idempotencia).
+4. Reutilizar los bloqueos y controles de saldo, canjes, cupones, premios intermedios y reversiones. Ajustar el índice de tickets y límites por establecimiento cuando corresponda.
+5. Ajustar RLS, lectura de tarjeta, estadísticas individuales, notificaciones y automatizaciones para que nunca se conceda acceso a otra sucursal implícitamente.
+6. Pruebas de concurrencia, canje cruzado, reversión, revocación, sincronización y migración de datos. Solo entonces exponer la configuración de tarjeta compartida.

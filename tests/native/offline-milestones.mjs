@@ -43,6 +43,9 @@ try{
  assert.equal((await q(award,args)).rows[0].balance,3);
  assert.equal((await q(award,args)).rows[0].balance,3,"Replay is idempotent");
  await q("RESET ROLE");
+ const physical=(await q("SELECT business_id,operation_business_id FROM public.loyalty_transactions WHERE membership_id=$1 AND kind='earn'",[m.id])).rows;
+ assert.deepEqual(physical,[{business_id:id.business,operation_business_id:id.business}],"Offline purchases attribute the actual establishment without duplicating the operation");
+ await rejected("UPDATE public.loyalty_transactions SET operation_business_id=NULL WHERE membership_id=$1",[m.id],/No se puede cambiar el establecimiento/);
  const receipt=(await q("SELECT * FROM public.transaction_push_receipts WHERE membership_id=$1",[m.id])).rows;
  assert.equal(receipt.length,1,"An idempotent purchase queues one notice");
  assert.equal(receipt[0].amount_delta,3);assert.equal(receipt[0].balance,3);
@@ -79,6 +82,8 @@ try{
  await rejected("SELECT public.staff_claim_stamp_milestone($1)",[grant],/ya canjeado/);
  await q("RESET ROLE");
  const check=(await q("SELECT balance,total_earned FROM public.loyalty_memberships WHERE id=$1",[m.id])).rows[0];assert.deepEqual(check,{balance:3,total_earned:3});
+ const attribution=(await q("SELECT operation_business_id FROM public.loyalty_transactions WHERE membership_id=$1 AND kind='redeem'",[m.id])).rows;
+ assert.deepEqual(attribution,[{operation_business_id:id.business}],"Milestone redemption retains physical establishment");
  const history=(await q("SELECT r.reward_label,r.cost_cents,t.amount_delta FROM public.reward_redemptions r JOIN public.loyalty_transactions t ON t.id=r.transaction_id WHERE t.membership_id=$1",[m.id])).rows;
  assert.deepEqual(history,[{reward_label:"Galleta intermedia",cost_cents:75,amount_delta:0}]);
  await identity(id.staff);await q("SELECT public.staff_award_card($1,0,3,NULL)",[m.card_token]);

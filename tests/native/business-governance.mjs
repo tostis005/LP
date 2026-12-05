@@ -52,6 +52,12 @@ try{
  assert.ok(groupReport.branches.some(b=>b.id===newId),"Group contains newly provisioned branch");
  const selectedReport=(await client.query("SELECT public.business_group_report($1,ARRAY[$2::uuid],30) AS data",[business.id,newId])).rows[0].data;
  assert.equal(selectedReport.rows.length,1);assert.equal(selectedReport.rows[0].id,newId);assert.equal(selectedReport.visits,0);
+ assert.equal(selectedReport.multi_branch_customers,0);assert.equal(selectedReport.rows[0].awarded_units,0);
+ assert.equal(selectedReport.financials.length,1);assert.equal(selectedReport.financials[0].sales_cents,0);
+ const parentReport=(await client.query("SELECT public.business_group_report($1,ARRAY[$1::uuid],30) AS data",[business.id])).rows[0].data;
+ const parentMetrics=(await client.query("SELECT metric,current_value FROM public.business_dashboard_metrics($1,30)",[business.id])).rows;
+ assert.equal(parentReport.visits,Number(parentMetrics.find(x=>x.metric==="visits").current_value));
+ assert.equal(parentReport.rows[0].awarded_units,Number(parentMetrics.find(x=>x.metric==="awarded_units").current_value));
  await denied("SELECT public.admin_set_business_group($1,$1)",[newId],"Self-parent rejected");
  const inviteOptions=(await client.query("SELECT * FROM public.business_group_invite_options($1,'manager')",[business.id])).rows;
  assert.ok(inviteOptions.some(b=>b.id===newId),"Platform admin can invite a manager across the group");
