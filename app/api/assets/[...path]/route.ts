@@ -14,7 +14,14 @@ export async function GET(request:Request,{params}:{params:Promise<{path:string[
   if(!mime[ext])throw new ApiError("Archivo no encontrado.",404);
   const full=path.join(process.cwd(),"uploads",...parts);
   let data:Buffer;
-  try{data=await readFile(full)}catch{throw new ApiError("Archivo no encontrado.",404)}
+  try{data=await readFile(full)}catch{
+   // Public, bundled demo photographs. Real merchant uploads always take priority.
+   // Only the 22 reserved filenames can resolve here; all other missing files remain 404.
+   const demo=parts[2].match(/^menu-f97ca001-5de0-4b8a-8ca1-0000000000(0[1-9]|1[0-9]|2[0-2])\.webp$/);
+   if(!demo)throw new ApiError("Archivo no encontrado.",404);
+   try{data=await readFile(path.join(process.cwd(),"public","brand","noma-menu",demo[1]+".webp"))}
+   catch{throw new ApiError("Archivo no encontrado.",404)}
+  }
   const width=Number(new URL(request.url).searchParams.get("w")||0);
   // Variantes de ancho predefinidas para tarjeta, ofertas, logotipo y sellos.
   // Los iconos nunca se recortan y las fotos mantienen su tratamiento actual.
