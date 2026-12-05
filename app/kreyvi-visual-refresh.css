@@ -229,3 +229,62 @@
 @media(max-width:360px){
  .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link span:not(.kreyv-nav-unread){font-size:9px}
 }
+
+/* Small, isolated polish. Keep the existing workspace and mobile navigation
+   geometry: no fixed background layers, wrappers or new stacking contexts. */
+.workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions{
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;
+}
+.workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions>button{
+ position:relative;inset:auto;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;
+ flex:0 0 44px;align-self:center;margin:0;padding:0;box-sizing:border-box;
+ transform:none;line-height:1;
+}
+.workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions>button>svg{
+ display:block;width:22px;height:22px;margin:0;flex:none;
+}
+@media(max-width:360px){
+ .workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions{gap:5px}
+}
+/* During authentication and route suspense the brand stays at its normal
+   coordinates. Only a compact indicator is shown in the content region. */
+.workspace.workspace-customer.customer-loading-shell .workspace-main{
+ background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
+}
+.workspace-customer.customer-loading-shell .workspace-title{display:none}
+.workspace-customer .workspace-content .kreyvi-loading.compact,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading{
+ min-height:clamp(160px,40dvh,360px);background:transparent;padding:20px;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-brand,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-brand{
+ display:none;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact::after,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading::after{
+ content:"";width:26px;height:26px;box-sizing:border-box;border-radius:50%;
+ border:2px solid var(--color-brand-100);border-top-color:var(--color-brand);
+ animation:kreyvi-inline-progress .85s linear infinite;
+}
+@keyframes kreyvi-inline-progress{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+ .workspace-customer .workspace-content .kreyvi-loading.compact::after,
+ .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading::after{animation:none}
+}
+@media(max-width:900px){
+ .workspace-customer.customer-loading-shell .workspace-content{padding:10px clamp(16px,4vw,32px) 90px;max-width:800px}
+}
+/* A warm, understated paper tint on OSM raster tiles only. Keep markers,
+   attribution, QR codes and merchant artwork untouched. */
+.customer-map-stage .leaflet-tile-pane{
+ filter:grayscale(1) sepia(.22) saturate(1.12) contrast(1.04) brightness(1.035)!important;
+}
+.customer-map-stage .directory-map .leaflet-container{background:var(--color-bg-2)!important}
+.customer-map-stage .leaflet-control-attribution{
+ background:var(--color-surface)!important;color:var(--color-text-2)!important;
+}
+.customer-map-stage .leaflet-control-attribution a{color:var(--color-brand)!important}
+.customer-map-stage .customer-map-locate,.customer-map-stage .leaflet-control-zoom a{
+ background:var(--color-surface);color:var(--color-brand);border-color:var(--color-bg-2);
+}

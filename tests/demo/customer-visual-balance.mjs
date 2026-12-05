@@ -311,3 +311,14 @@ assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/<path d="[^"]*C/)
 assert.match(read("public/brand/kreyvi-header-wave-tinta.svg"),/<path d="[^"]*C/);
 assert.match(read("public/brand/kreyvi-action-wave.svg"),/<path fill="black" d="[^"]*C/);
 console.log("OK: unified header geometry, continuous brand wave, shared detail actions.");
+
+// Keep the original workspace DOM and reuse the same native header during loading.
+const loadingRoute=read("app/app/loading.tsx"),frameSource=read("components/AppFrame.tsx");
+assert.match(loadingRoute,/className="workspace workspace-customer customer-loading-shell"/);
+assert.match(loadingRoute,/<CustomerNativeHeader\/>/);
+assert.match(frameSource,/customer-loading-shell">\{sidebar\}<div className="workspace-main"><CustomerNativeHeader\/>/);
+assert.match(frameSource,/area==="customer"&&<CustomerNativeHeader\/>/);
+assert.match(read("components/CustomerNativeHeader.tsx"),/<Brand href="\/app"\/><CustomerInboxBell\/>/);
+assert.match(refresh,/customer-card-header-actions>button\{\s*position:relative;inset:auto/);
+assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:grayscale\(1\) sepia/);
+console.log("OK: shared loading header, aligned actions and warm map without a new navigation layout.");

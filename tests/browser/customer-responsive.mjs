@@ -113,6 +113,15 @@ try{
   await page.waitForFunction(()=>!!document.querySelector(".workspace-customer:not(.customer-loading-shell) .workspace-content"));
   await check(1440,path);
  }
+ // Compare the loading logo to the loaded logo on the same mobile viewport.
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+ const loadingLogo=page.locator(".customer-loading-shell .customer-native-header .brand");
+ await loadingLogo.waitFor({state:"visible",timeout:15000});
+ const before=await loadingLogo.boundingBox();
+ await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
+ const after=await page.locator(".workspace-customer .customer-native-header .brand").boundingBox();
+ assert.ok(before&&after&&["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<2),"Logo moves while loading: "+JSON.stringify({before,after}));
  // Open the actual card modal on a phone and desktop, not just the wallet grid.
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});
@@ -121,6 +130,9 @@ try{
   const detail=page.locator(".customer-card-detail-panel");
   await detail.waitFor({state:"visible"});
   await detail.locator(".stamp-visual-card").waitFor({state:"visible"});
+  const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+  assert.equal(buttons.length,3,"Share, favorite and close");
+  assert.ok(buttons.every(r=>Math.abs(r.y-buttons[0].y)<1&&Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1),"Card actions aligned: "+JSON.stringify(buttons));
   const bounds=await detail.locator(".stamp-visual-card").boundingBox();
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
