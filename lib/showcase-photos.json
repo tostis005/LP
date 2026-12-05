@@ -1,0 +1,47 @@
+{
+  "brunch-club": {
+    "source": "https://images.unsplash.com/photo-1755364254450-00a7efd8ac45?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/2h9_d8JPIO0",
+    "author": "Lala Azizli"
+  },
+  "barba-norte": {
+    "source": "https://images.unsplash.com/photo-1678356163587-6bb3afb89679?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/5WttPbwX73c",
+    "author": "Federico Tonini"
+  },
+  "studio-verde": {
+    "source": "https://images.unsplash.com/photo-1713871739384-7b495ab1b25f?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/ompwRsGuTiA",
+    "author": "Mikayla van Staden"
+  },
+  "taco-lumbre": {
+    "source": "https://images.unsplash.com/photo-1633641469422-e925ea2fe1d3?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/MujcCMdGW3s",
+    "author": "Hybrid Storytellers"
+  },
+  "pan-mar": {
+    "source": "https://images.unsplash.com/photo-1777627828818-e9f2b71ec96e?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/zaiD7Js5hIA",
+    "author": "Bayu Syaits"
+  },
+  "dulce-frontera": {
+    "source": "https://images.unsplash.com/photo-1702745573288-abf440e6f89b?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/kXF3p9OmT9w",
+    "author": "Serghey Savchuk"
+  },
+  "punto-fit": {
+    "source": "https://images.unsplash.com/photo-1734630341082-0fec0e10126c?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/m4Jqyv5VwqY",
+    "author": "Jason Grant"
+  },
+  "lavanda-spa": {
+    "source": "https://images.unsplash.com/photo-1770452567985-2f56cb0c1381?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/vSnF4WhHEL4",
+    "author": "Zita Timár"
+  },
+  "marea-pets": {
+    "source": "https://images.unsplash.com/photo-1769117086394-15a1e67b53e9?auto=format&fit=crop&w=1200&h=720&q=85",
+    "page": "https://unsplash.com/photos/wANqTQHVN7o",
+    "author": "Helena Lopes"
+  }
+}

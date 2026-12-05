@@ -285,7 +285,10 @@ assert.match(rewardShortcutSource,/\.filter\(Boolean\)\.join\(" · "\)/);
 // Shared refresh keeps the real wheel and personal cards.
 const refresh=read("app/kreyvi-visual-refresh.css");
 assert.match(read("app/layout.tsx"),/import "\.\/customer-entry\.css";\s*import "\.\/kreyvi-visual-refresh\.css";/);
-assert.ok(refresh.includes("--kreyvi-card-glass:rgba(255,253,248,.94)"));
+assert.ok(refresh.includes("--kreyvi-stamp-glass:rgba(255,253,248,.84)"));
+assert.match(refresh,/customer-wallet-card-body\{\s*background:transparent/);
+assert.match(refresh,/kreyv-header-bell::before/);
+assert.match(deck,/showcaseCardPhoto\(b\.slug,b\.card_background\)/);
 assert.ok(refresh.includes("width:100%;max-width:none;box-sizing:border-box;border:0"));
 assert.ok(refresh.includes("bottom:var(--kreyvi-viewport-bottom,0px)"));
 assert.ok(refresh.includes("env(safe-area-inset-bottom,0px)"));
@@ -296,3 +299,28 @@ assert.match(deck,/ExternalCardFace card=\{c\} compact/);
 assert.match(deck,/customer-wallet-progress/);
 assert.match(deck,/p\.reward_cost-card\.balance/);
 console.log("OK: global refresh, full-width safe-area navigation, neutral card panels and real progress.");
+
+// One shared header, real curved waves and consistent detail actions.
+assert.doesNotMatch(deckCss,/customer-native-header\{height:54px/);
+assert.ok(refresh.includes("height:var(--kreyvi-header-height);min-height:var(--kreyvi-header-height)"));
+assert.ok(refresh.includes("width:var(--kreyvi-header-logo-width)"));
+assert.ok(refresh.includes(".workspace-customer .qr-modal.customer-card-detail-panel"));
+assert.ok(refresh.includes(".customer-card-header-actions :is(.customer-card-favorite,.modal-close)::before"));
+assert.ok(refresh.includes("kreyvi-action-wave.svg"));
+assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/<path d="[^"]*C/);
+assert.match(read("public/brand/kreyvi-header-wave-tinta.svg"),/<path d="[^"]*C/);
+assert.match(read("public/brand/kreyvi-action-wave.svg"),/<path fill="black" d="[^"]*C/);
+console.log("OK: unified header geometry, continuous brand wave, shared detail actions.");
+
+// Persistent customer chrome, alignment and warm tile treatment.
+const customerLayout=read("app/app/layout.tsx");
+assert.match(customerLayout,/className="kreyvi-persistent-header"/);
+assert.match(customerLayout,/className="kreyvi-customer-canvas"/);
+assert.match(customerLayout,/<Brand href="\/app"\/>/);
+assert.match(customerLayout,/<CustomerInboxBell\/>/);
+assert.match(customerLayout,/className="kreyvi-customer-content">\{children\}/);
+assert.match(refresh,/\.kreyvi-customer-canvas\{\s*position:fixed/);
+assert.match(refresh,/\.kreyvi-persistent-header\{\s*position:sticky/);
+assert.match(refresh,/customer-card-header-actions>button\{\s*position:relative;inset:auto/);
+assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:grayscale\(1\) sepia/);
+console.log("OK: persistent customer layout, aligned card controls and corporate map tint.");
