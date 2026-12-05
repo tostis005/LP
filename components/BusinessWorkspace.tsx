@@ -113,6 +113,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  useEffect(()=>{if(adminMode)return;try{const stored=window.sessionStorage.getItem("loyally_selected_business");if(stored&&manageable.some(b=>b.business_id===stored))setSelected(stored);}catch{}},[account.user.id,adminMode]);
  const [biz,setBiz]=useState<Business|null>(null),[prog,setProg]=useState<Program|null>(null),[customers,setCustomers]=useState<Customer[]>([]),[staff,setStaff]=useState<Employee[]>([]),[invites,setInvites]=useState<{id:string;email:string;role:string;created_at:string}[]>([]),[locations,setLocations]=useState<Location[]>([]),[drafts,setDrafts]=useState<Draft[]>([]);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [sharedConfig,setSharedConfig]=useState<{id:string;name:string;program:Program}|null>(null);
   const [defaultRewardCost,setDefaultRewardCost]=useState("");
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
@@ -149,7 +150,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const empty=Promise.resolve({data:[],error:null});
   const forReport=tab==="reports"&&dataArea==="summary",forTeam=tab==="team",forCard=tab==="card";
   const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab;
-  const [b,p,c,s,i,l,t,d,a,m,r,o,g,gs,rc,mr]=await Promise.all([
+  const [b,p,c,s,i,l,t,d,a,m,r,o,g,gs,rc,mr,shared]=await Promise.all([
    db().from("businesses").select("*").eq("id",selected).maybeSingle(),
    db().from("loyalty_programs").select("*").eq("business_id",selected).maybeSingle(),
    forReport||forCustomers||forCard?db().rpc("business_customer_directory",{p_business:selected}):empty,
@@ -165,11 +166,12 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      forReport?db().rpc("business_growth_series",{p_business:selected,p_days:periodDays}):empty,
      forReport?db().rpc("business_growth_summary",{p_business:selected,p_days:periodDays}):empty,
      forCard?db().rpc("business_default_reward_cost",{p_business:selected}):empty,
-     forCard?db().rpc("manager_stamp_milestones",{p_business:selected}):empty
+     forCard?db().rpc("manager_stamp_milestones",{p_business:selected}):empty,
+     db().rpc("business_shared_config",{p_business:selected})
   ]);
   setPreviewMilestones(((mr.data||[]) as (MilestoneRule&{active:boolean;communication?:boolean})[]).filter(rule=>rule.active&&!rule.communication));
   setDefaultRewardCost(rc.data?.[0]?.cost_cents==null?"":String(Number(rc.data[0].cost_cents)/100));
-   setBiz(b.data as Business|null);setProg(p.data as Program|null);setCustomers((c.data||[]) as Customer[]);
+   setBiz(b.data as Business|null);setSharedConfig(shared.data||null);setProg((shared.data?.program||p.data) as Program|null);setCustomers((c.data||[]) as Customer[]);
   setStaff((s.data||[]) as Employee[]);setInvites(i.data||[]);setLocations((l.data||[]) as Location[]);
   const firstLocation=(l.data||[])[0] as Location|undefined;
   if(firstLocation){setLocationName(firstLocation.name);setAddress(firstLocation.address);setCity(firstLocation.city);setCountry(firstLocation.country);setLat(String(firstLocation.lat));setLng(String(firstLocation.lng))}
@@ -177,7 +179,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setActivity((a.data||[]) as EmployeeActivity[]);
    setMetrics((m.data||[]) as MetricRow[]);setGrowth((g.data||[]) as GrowthRow[]);setGrowthSummary((gs.data||[]) as MetricRow[]);setRanking((r.data||[]) as RankingRow[]);setRewardOptions((o.data||[]) as RewardOption[]);
   if(adminMode&&!b.data&&!b.error)setError("No se encontró este establecimiento.");
-  const failure=b.error||p.error||c.error||s.error||i.error||l.error||t.error||d.error||a.error||m.error||r.error||o.error||g.error||gs.error||rc.error||mr.error;
+  const failure=b.error||p.error||c.error||s.error||i.error||l.error||t.error||d.error||a.error||m.error||r.error||o.error||g.error||gs.error||rc.error||mr.error||shared.error;
   if(failure)setError(failure.message);
   if(forCampaign){
   const [pricing,used,pushItems]=await Promise.all([
@@ -369,14 +371,15 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    <div className="workspace-section-layout">
     <header className="business-section-heading">
      <div><span className="page-eyebrow">GESTIÓN</span><h2>{informationTab?"Información del negocio":inBusinessHome?"Mi negocio":tabs.find(t=>t.id===tab)?.label||"Resumen"}</h2></div>
-     {tab==="card"&&<Link className="button button-outline button-sm" href={workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Vista previa <ArrowUpRight size={16}/></Link>}
+     {tab==="card"&&!sharedConfig&&<Link className="button button-outline button-sm" href={workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Vista previa <ArrowUpRight size={16}/></Link>}
     </header>
     
     <div className="workspace-section-body">
    {error&&<div className="alert error">{error}</div>}{notice&&<div className="alert success"><Check size={17}/>{notice}</div>}
    {loading&&(!biz||biz.id!==selected)?<KreyviLoading compact label="Cargando negocio"/>:biz&&biz.id===selected&&prog&&<>
-   {tab==="card"&&<div className="owner-card-intro"><div><h3>Configuración de la tarjeta</h3><p>Diseño, funcionamiento y recompensas.</p></div><span className="owner-card-mode">{prog.type==="stamps"?"Tarjeta de sellos":prog.type==="points"?"Tarjeta de puntos":"Tarjeta de cashback"}</span></div>}
-    {tab==="card"&&<nav className="business-card-tabs" aria-label="Configurar mi tarjeta">
+   {sharedConfig&&(tab==="card"||tab==="marketing")&&<section className="panel-card"><h3>Programa compartido · {sharedConfig.name}</h3><p>El diseño, las reglas, los premios y las campañas del programa común se gestionan desde la empresa matriz. Este local conserva su dirección, horario, equipo y reportes.</p>{adminMode?<Link className="button button-outline" href={adminBusinessHref(sharedConfig.id,tab==="card"?"tarjeta":"marketing")}>Gestionar programa común</Link>:manageable.some(b=>b.business_id===sharedConfig.id)?<button type="button" className="button button-outline" onClick={()=>{setSelected(sharedConfig.id);window.sessionStorage.setItem("loyally_selected_business",sharedConfig.id)}}>Gestionar programa común</button>:<p className="muted">Contacta con el responsable de la cadena para cambiar la configuración.</p>}</section>}
+   {tab==="card"&&!sharedConfig&&<div className="owner-card-intro"><div><h3>Configuración de la tarjeta</h3><p>Diseño, funcionamiento y recompensas.</p></div><span className="owner-card-mode">{prog.type==="stamps"?"Tarjeta de sellos":prog.type==="points"?"Tarjeta de puntos":"Tarjeta de cashback"}</span></div>}
+    {tab==="card"&&!sharedConfig&&<nav className="business-card-tabs" aria-label="Configurar mi tarjeta">
     <button type="button" className={cardArea==="design"?"active":""} aria-pressed={cardArea==="design"} onClick={()=>setCardArea("design")}><Brush size={16}/> 1. Diseño</button>
     <button type="button" className={cardArea==="rules"?"active":""} aria-pressed={cardArea==="rules"} onClick={()=>setCardArea("rules")}><Ticket size={16}/> 2. Funcionamiento y límites</button>
     <button type="button" className={cardArea==="rewards"?"active":""} aria-pressed={cardArea==="rewards"} onClick={()=>setCardArea("rewards")}><Gift size={16}/> 3. Recompensas</button>
@@ -427,7 +430,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     <div className="info-tab-panel" role="tabpanel" id="info-panel-horarios" aria-labelledby="info-tab-horarios" hidden={infoArea!=="horarios"}>{visitedInfo.includes("horarios")&&<BusinessHoursEditor key={selected} business={selected}/>}</div>
     {adminMode&&<div className="info-tab-panel" role="tabpanel" id="info-panel-promocion-instalacion" aria-labelledby="info-tab-promocion-instalacion" hidden={infoArea!=="promocion-instalacion"}>{visitedInfo.includes("promocion-instalacion")&&<InstallPromotionSetting key={selected} business={selected}/>}</div>}
    </div>}
-   {tab==="card"&&cardArea==="design"&&<div className="designer-grid lp-new-designer">
+   {tab==="card"&&!sharedConfig&&cardArea==="design"&&<div className="designer-grid lp-new-designer">
     <section className="panel-card"><div className="panel-icon"><Brush size={22}/></div><h2>Diseño de la tarjeta</h2>
      <div className="form-stack">
       <div className="card-editor-block"><h3>1. Logotipo y mensaje</h3><div className="owner-card-brand-upload"><div className="owner-card-brand-preview">{biz.logo_url?<img src={logoImageUrl(biz.logo_url,256)} alt="Logotipo actual del negocio" decoding="async"/>:<span style={{background:biz.accent_color}}>{initials(biz.name)}</span>}</div>
@@ -487,7 +490,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      <a className="button button-outline button-full" href={workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Previsualizar mi tarjeta <ArrowUpRight size={17}/></a>
     </section>
    </div>}
-   {tab==="card"&&cardArea==="rules"&&<form className="panel-card program-form" onSubmit={saveProgram}><div className="panel-icon"><Gift size={22}/></div><h2>Funcionamiento y límites</h2><p className="muted">La modalidad no se puede cambiar si ya hay tarjetas inscritas.</p><div className="program-type-grid">{([{id:"stamps",label:"Sellos",desc:"Cada compra suma sellos",icon:<Ticket/>},{id:"points",label:"Puntos",desc:"Puntos por importe gastado",icon:<StarIcon/>},{id:"cashback",label:"Saldo a favor",desc:"Recupera parte de tus compras",icon:<Wallet/>}] as const).map(x=><button type="button" key={x.id} className={"program-type"+(prog.type===x.id?" selected":"")} disabled={customers.length>0&&prog.type!==x.id} onClick={()=>setProg({...prog,type:x.id})}><span>{x.icon}</span><strong>{x.label}</strong><small>{x.desc}</small></button>)}</div><div className="form-stack">
+   {tab==="card"&&!sharedConfig&&cardArea==="rules"&&<form className="panel-card program-form" onSubmit={saveProgram}><div className="panel-icon"><Gift size={22}/></div><h2>Funcionamiento y límites</h2><p className="muted">La modalidad no se puede cambiar si ya hay tarjetas inscritas.</p><div className="program-type-grid">{([{id:"stamps",label:"Sellos",desc:"Cada compra suma sellos",icon:<Ticket/>},{id:"points",label:"Puntos",desc:"Puntos por importe gastado",icon:<StarIcon/>},{id:"cashback",label:"Saldo a favor",desc:"Recupera parte de tus compras",icon:<Wallet/>}] as const).map(x=><button type="button" key={x.id} className={"program-type"+(prog.type===x.id?" selected":"")} disabled={customers.length>0&&prog.type!==x.id} onClick={()=>setProg({...prog,type:x.id})}><span>{x.icon}</span><strong>{x.label}</strong><small>{x.desc}</small></button>)}</div><div className="form-stack">
    <label>Nombre de la recompensa<input value={prog.reward_label} required onChange={e=>setProg({...prog,reward_label:e.target.value})} placeholder="Café gratis"/></label>
    {prog.type==="stamps"&&<div className="form-two"><label>Sellos necesarios para canjear<input type="number" min={1} value={prog.reward_cost} onChange={e=>setProg({...prog,reward_cost:Number(e.target.value)})}/></label><label>Máx. sellos por operación<input type="number" min={1} max={100} value={prog.max_stamps_per_action} onChange={e=>setProg({...prog,max_stamps_per_action:Number(e.target.value)})}/></label></div>}
    {prog.type==="points"&&<div className="form-two"><label>Puntos por cada unidad monetaria ({currency})<input type="number" min={0.01} max={100} step=".01" value={prog.points_per_euro} onChange={e=>setProg({...prog,points_per_euro:Number(e.target.value)})}/></label><label>Puntos para canjear<input type="number" min={1} value={prog.reward_cost} onChange={e=>setProg({...prog,reward_cost:Number(e.target.value)})}/></label></div>}
@@ -499,7 +502,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    </div>
    <div className="info-callout"><ShieldCheck size={18}/> Cada visita queda registrada con la fecha y el empleado que la atendió, para que puedas consultar el historial y corregir errores.</div>
    <button disabled={busy} className="button button-dark">Guardar programa <Check size={17}/></button></div></form>}
-    {tab==="card"&&cardArea==="rewards"&&<><RewardCatalog businessId={selected} currency={currency} options={rewardOptions} onSaved={reload}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
+    {tab==="card"&&!sharedConfig&&cardArea==="rewards"&&<><RewardCatalog businessId={selected} currency={currency} options={rewardOptions} onSaved={reload}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
    {tab==="team"&&<div className="team-section">
     {teamView==="list"?<>
      <div className="campaign-page-header team-page-header"><div><span className="page-eyebrow">PERSONAL DEL NEGOCIO</span><h2>Empleados y accesos</h2>
@@ -550,10 +553,10 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>
      </BusinessGroupReport>}
      {dataArea==="customers"&&<BusinessGroupReport key={selected+"customers"} enabled={adminMode||manageable.length>1} business={selected} days={periodDays} onDays={setPeriodDays} detail={ids=><CustomerPanel key={ids.join(",")} scope={ids} showMoney={false} currency={currency} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail} demoStatus={()=>null}/>}>
-      <CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}
+      <CustomerPanel scope={sharedConfig?[selected]:undefined} showMoney={!sharedConfig&&(prog.type!=="stamps"||!!prog.require_purchase_amount)} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}
       demoStatus={x=>isDemoCustomer(x,biz.slug)?demoMarketingAccepted(x.user_id):null}/></BusinessGroupReport>}
     </div>}
-   {tab==="marketing"&&<div className="campaign-page campaign-page-final">
+   {tab==="marketing"&&!sharedConfig&&<div className="campaign-page campaign-page-final">
     {!offerEditor&&<div className="owner-campaign-switch" role="group" aria-label="Tipo de campaña">
      <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
      <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>

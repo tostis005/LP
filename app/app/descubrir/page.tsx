@@ -51,7 +51,7 @@ function Discover({account}:{account:Account}){
  useEffect(()=>{const listener=(event:Event)=>{const {id,...patch}=(event as CustomEvent<{id:string;customer_favorite?:boolean;customer_hidden?:boolean}>).detail;setMembersById(prev=>{const m=prev[id];return m?{...prev,[id]:{...m,...patch}}:prev;});};window.addEventListener("kreyvi:card-display-changed",listener);return()=>window.removeEventListener("kreyvi:card-display-changed",listener);},[]);
  useEffect(()=>{const cards=Object.fromEntries(Object.values(membersById).filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id]));for(const [local,owner] of Object.entries(sharedOwners)){if(cards[owner])cards[local]=cards[owner];}setMyCards(cards);},[membersById,sharedOwners]);
  useLiveCardBalances(account.user.id,!!openCardId,rows=>{if(!cardStateChanged(Object.values(membersById),rows))return;const byId=new Map(rows.map(r=>[r.id,r]));setMembersById(prev=>Object.fromEntries(Object.entries(prev).map(([id,m])=>[id,{...m,...byId.get(id)}])));});
- const hiddenBusinesses=new Set(Object.values(membersById).filter(x=>x.customer_hidden).map(x=>x.business_id));
+ const hiddenBusinesses=new Set(Object.values(membersById).filter(x=>x.customer_hidden).map(x=>x.business_id));for(const [local,owner] of Object.entries(sharedOwners)){if(hiddenBusinesses.has(owner))hiddenBusinesses.add(local);}
  function locate(){
   if(!navigator.geolocation){setError("Tu navegador no puede consultar la ubicación.");return}
   navigator.geolocation.getCurrentPosition(p=>{setCenter([p.coords.latitude,p.coords.longitude]);setHasLocation(true);setError("")},

@@ -148,6 +148,7 @@ const rpcMap:Record<string,Spec>={
  admin_shared_program_plan:{args:[["p_business","uuid"],["p_locations","uuid[]"]],returns:"scalar"},
  admin_save_shared_program_plan:{args:[["p_business","uuid"],["p_locations","uuid[]"]],returns:"scalar"},
  admin_set_business_group:{args:[["p_business","uuid"],["p_parent","uuid"]],returns:"scalar"},
+ business_shared_config:{args:[["p_business","uuid"]],returns:"scalar"},
  business_group_staff:{args:[["p_business","uuid"],["p_selected","uuid[]"]],returns:"table"},
  business_group_customers:{args:[["p_business","uuid"],["p_selected","uuid[]"]],returns:"table"},
  business_group_transactions:{args:[["p_business","uuid"],["p_selected","uuid[]"],["p_from","text"],["p_to","text"],["p_employee","uuid"],["p_kind","text"],["p_search","text"],["p_limit","integer"],["p_offset","integer"]],returns:"table"},

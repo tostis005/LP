@@ -1,23 +1,17 @@
 # Fidelización multisucursal: un solo motor
-## Modelo
-- Cada establecimiento conserva su business_id, dirección, personal, horarios y contrato.
-- El grupo usa parent_business_id; la vinculación no otorga permisos.
-- El propietario de la tarjeta/programa permanece en loyalty_memberships.business_id y loyalty_transactions.business_id.
-- operation_business_id registra el local físico. Las operaciones históricas usan COALESCE(operation_business_id,business_id); no se reescriben.
-- Una futura tarjeta global usará una sola membresía por cliente y programa común. No se duplicarán saldos ni se crearán tablas de transacciones paralelas.
-## Entregado en esta fase
-Atribución física inmutable de nuevas operaciones, incluidas las realizadas offline y los canjes, más informes por local, moneda y unidad de fidelización. El disparador aún rechaza operaciones entre negocios distintos.
-## Activación de tarjeta global: requisitos pendientes
-1. Alcance explícito y opt-in: implementado como borrador administrativo con validación dinámica de tipo, moneda, pertenencia y tarjetas existentes. El borrador no concede acceso, no redirige altas ni fusiona saldos. Falta conectar el alcance al motor tras completar los siguientes requisitos.
-2. Resolver altas públicas a una membresía canónica, mostrar una sola tarjeta y preservar el consentimiento.
-3. Seleccionar el establecimiento real de caja cuando un empleado tenga varios; comprobar su autorización local y el alcance del programa, tanto en línea como offline (incluidas revisiones e idempotencia).
-4. Reutilizar los bloqueos y controles de saldo, canjes, cupones, premios intermedios y reversiones. Ajustar el índice de tickets y límites por establecimiento cuando corresponda.
-5. Ajustar RLS, lectura de tarjeta, estadísticas individuales, notificaciones y automatizaciones para que nunca se conceda acceso a otra sucursal implícitamente.
-6. Pruebas de concurrencia, canje cruzado, reversión, revocación, sincronización y migración de datos. Solo entonces exponer la configuración de tarjeta compartida.
 
-## Núcleo de ejecución (siguiente fase)
-Se incorpora un alcance activo separado del borrador, alta canónica, compras sincronizadas y canjes ordinarios por local. La función de activación sigue siendo interna y revocada a los roles de la API. Antes de habilitarla deben completarse la selección de caja, la caché de reglas comunes, la presentación pública de la tarjeta, los premios especiales, las reversiones locales y las pruebas integradas. No se despliega ni se activa automáticamente.
+## Modelo y uso
+- Cada establecimiento mantiene dirección, personal, horario, menú y contrato propios.
+- La estructura de grupo usa parent_business_id. Vincular locales no concede acceso; el personal conserva sus permisos por local y se puede invitar a varios con el formulario existente.
+- El administrador de plataforma configura la tarjeta común desde la empresa matriz. Se seleccionan locales compatibles en moneda y tipo; el borrador requiere confirmación explícita de activación.
+- Activar solo es posible si los locales que se incorporan no tienen tarjetas previas. No se fusionan ni modifican saldos históricos automáticamente. Cambiar un grupo activo requiere migración.
+- El programa común tiene una sola membresía y saldo por cliente. Se utiliza el QR normal y el mismo motor de compras, premios, cupones, idempotencia y reversión. Las reglas se editan en la matriz.
+- La caja registra el local real en operation_business_id, incluso offline. El alta registra signup_business_id; los movimientos históricos conservan el fallback a business_id.
+- Los reportes permiten elegir una o varias sucursales autorizadas; separan monedas y unidades, deduplican personas, incluyen detalles de transacciones y clientes, y permiten exportar movimientos con el local.
+- La ficha pública mantiene la dirección y menú del local y muestra el diseño y reglas de la tarjeta común.
 
-La caja y el alta pública ya integran la resolución del programa común, selección del local, reglas offline y canjes ordinarios. La activación sigue bloqueada para producción: pendientes los premios intermedios y campañas cruzados, los reportes detallados y el flujo de migración de tarjetas existentes.
-
-Se integra la activación explícita para grupos sin tarjetas locales previas y los premios normales, intermedios, cupones y regalos de automatización en la caja común. La conversión de saldos existentes sigue protegida y requiere una migración separada.
+## Límites
+- La migración de tarjetas locales preexistentes no está automatizada. Se debe conciliar cada saldo y derecho adquirido.
+- Las campañas del programa común se gestionan desde la matriz; la segmentación de envíos por sucursal y la facturación conjunta requieren trabajo adicional.
+- En la vista de clientes consolidada no se suman los saldos de tarjetas independientes ni los importes por cliente en distintas monedas. Los totales financieros por moneda permanecen en Resumen.
+- Antes de desplegar: validar CI y realizar una prueba de caja y alta pública en un grupo de prueba, incluido un dispositivo offline.

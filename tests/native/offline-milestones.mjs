@@ -192,6 +192,9 @@ try{
  await q("RESET ROLE");
  await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'manager')",[sharedBranch,id.owner]);
  await identity(id.owner);
+ const config=(await q("SELECT public.business_shared_config($1) AS data",[sharedBranch])).rows[0].data;
+ assert.equal(config.id,id.business);assert.equal(config.program.reward_cost,6);
+ await rejected("UPDATE public.loyalty_programs SET reward_cost=7 WHERE business_id=$1",[sharedBranch],/empresa matriz/);
  const localDetails=(await q("SELECT * FROM public.business_owner_transactions($1,NULL,NULL,NULL,NULL,NULL,250,0)",[sharedBranch])).rows;
  assert.equal(localDetails.length,2);
  const groupDetails=(await q("SELECT * FROM public.business_group_transactions($1,ARRAY[$1::uuid,$2::uuid],NULL,NULL,NULL,NULL,NULL,250,0)",[id.business,sharedBranch])).rows;
