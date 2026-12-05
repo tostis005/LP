@@ -491,3 +491,37 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
  .workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-price{font-size:12px}
  .workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-hint{padding:10px 8px;font-size:12px}
 }
+
+
+/* Opaque reading surface: the brand wave stays behind the loyalty card,
+   never behind text in expanded or collapsed sections while scrolling. */
+.workspace-customer .customer-card-detail-panel .customer-card-detail-body .customer-card-accordion{
+ background:var(--color-surface,#fff);color:var(--color-text);border-bottom-color:var(--color-bg-2);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary{
+ background:var(--color-surface,#fff);color:var(--color-text);border-radius:0;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary{
+ background:var(--color-brand-100);color:var(--color-brand);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content{
+ background:var(--color-surface,#fff);color:var(--color-text);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-primary-column>.customer-card-accordion:first-of-type,
+.workspace-customer .customer-card-detail-panel .customer-card-secondary-column>.customer-card-accordion:first-of-type{
+ border-start-start-radius:14px;border-start-end-radius:14px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion{
+ overflow:hidden;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content :is(.business-menu-content,.menu-public-category,.menu-public-item){
+ background:transparent;
+}
+@media(max-width:900px){
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column>.customer-card-accordion:first-of-type{
+  border-start-start-radius:0;border-start-end-radius:0;
+ }
+ .workspace-customer .customer-card-detail-panel .customer-card-history{
+  border-end-start-radius:14px;border-end-end-radius:14px;
+ }
+}
