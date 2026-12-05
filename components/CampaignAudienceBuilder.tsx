@@ -4,10 +4,11 @@ import {KreyviSwitch} from "@/components/KreyviSwitch";
 import {Plus,Trash2,Users,SlidersHorizontal} from "lucide-react";
 import {audienceMetricLabels,contactable,audienceTotal,type AudienceConfig,type AudiencePrice,type AudienceChannel,type Metric,type Rule} from "@/lib/campaign-audience";
 import "./campaign-audience.css";
-type Props={value:AudienceConfig;onChange:(v:AudienceConfig)=>void;price:AudiencePrice|null;loading:boolean;selected:AudienceChannel[];programType?:string;disabled?:boolean;error?:string};
+type CampaignLocation={id:string;name:string};
+type Props={locations?:CampaignLocation[];value:AudienceConfig;onChange:(v:AudienceConfig)=>void;price:AudiencePrice|null;loading:boolean;selected:AudienceChannel[];programType?:string;disabled?:boolean;error?:string};
 const money=(n:number,c:string)=>new Intl.NumberFormat("es-MX",{style:"currency",currency:c}).format(n/100);
 const number=(v:string,min=0,max=1000000000,integer=true)=>{const n=Number(v);return Math.min(max,Math.max(min,Number.isFinite(n)?integer?Math.floor(n):n:min))};
-export function CampaignAudienceBuilder({value,onChange,price,loading,selected,programType,disabled=false,error}:Props){
+export function CampaignAudienceBuilder({locations=[],value,onChange,price,loading,selected,programType,disabled=false,error}:Props){
  const [segmenting,setSegmenting]=useState(false);
  const segmented=segmenting||value.rules.length>0||!!value.rank;
  const labels=audienceMetricLabels(programType),metrics=Object.keys(labels).filter(x=>x!=="remaining"||programType!=="cashback") as Metric[];
@@ -15,6 +16,12 @@ export function CampaignAudienceBuilder({value,onChange,price,loading,selected,p
  const currency=price?.currency||"MXN",cost=audienceTotal(price,selected),over=value.budget_cents!==null&&cost>value.budget_cents;
  return <section className="audience-builder" aria-label="Segmentación de clientes">
  <header><SlidersHorizontal size={20}/><div><strong>¿A quién quieres llegar?</strong><p>Combina condiciones y ordena el resultado. Sin reglas, se seleccionan los clientes de este negocio con permiso y un canal válido.</p></div></header>
+ {locations.length>1&&<fieldset className="form-stack"><legend>Establecimientos del programa común</legend>
+  <label className="audience-checkbox"><input type="checkbox" checked={!value.location_ids} disabled={disabled} onChange={e=>{if(e.target.checked){const {location_ids,...rest}=value;onChange(rest)}else onChange({...value,location_ids:[locations[0].id]})}}/> Toda la cadena</label>
+  {locations.map(l=><label key={l.id} className="audience-checkbox"><input type="checkbox" disabled={disabled} checked={!value.location_ids||value.location_ids.includes(l.id)} onChange={e=>{const ids=value.location_ids||locations.map(x=>x.id);const next=e.target.checked?[...new Set([...ids,l.id])]:ids.filter(x=>x!==l.id);if(next.length)onChange({...value,location_ids:next});}}/> {l.name}</label>)}
+  {value.location_ids?.some(id=>!locations.some(l=>l.id===id))&&<p className="alert error">Hay locales que ya no están disponibles. Selecciona toda la cadena o actualiza los locales antes de enviar.</p>}
+  <small>Incluye clientes dados de alta o con compras verificadas en los locales seleccionados. El saldo sigue siendo común; las visitas y el gasto de las reglas se calculan en estos locales. Cada persona se cuenta una vez.</small>
+ </fieldset>}
  <label className="kreyvi-setting-row audience-segment-toggle"><span><strong>Segmentar audiencia</strong><small>{segmented?"Configura las condiciones y el ranking.":"Todos los clientes elegibles de este negocio."}</small></span><KreyviSwitch checked={segmented} disabled={disabled} onChange={e=>{setSegmenting(e.target.checked);if(!e.target.checked)onChange({...value,rules:[],rank:null})}}/></label>
  {segmented&&<>
  <div className="audience-rules">

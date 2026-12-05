@@ -53,6 +53,8 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
  const [kind,setKind]=useState<Kind>("offer"),[terms,setTerms]=useState(""),[validFrom,setValidFrom]=useState(""),[validUntil,setValidUntil]=useState("");
  const [selected,setSelected]=useState<Channel[]>([]);
  const [pricing,setPricing]=useState<Price|null>(null),[priceLoading,setPriceLoading]=useState(true);
+ const [campaignLocations,setCampaignLocations]=useState<{id:string;name:string}[]>([]);
+ useEffect(()=>{let live=true;setCampaignLocations([]);db().rpc("campaign_shared_locations",{p_business:businessId}).then(r=>{if(live&&!r.error)setCampaignLocations(r.data||[])});return()=>{live=false}},[businessId]);
  const [audience,setAudience]=useState<AudienceConfig>(emptyAudience),[pricingKey,setPricingKey]=useState(""),[priceError,setPriceError]=useState("");
  const quoteVersion=useRef(0),detailVersion=useRef(0);
  const detail=offers.find(o=>o.id===detailId);
@@ -293,7 +295,7 @@ export function BusinessOffersPanel({businessId,programType,onCreated,onCampaign
    </>:<p className="muted">Este tipo de campaña no necesita fechas de vigencia. El mensaje se envía al confirmar.</p>}
    </CampaignSection>
    <CampaignSection step="03" title="Audiencia" description="Elige los clientes de este negocio que quieres alcanzar.">
-   {locked?<p className="muted">Destinatarios registrados: {detail?.campaigns.map(c=>channels.find(x=>x[0]===c.channel)?.[1]+": "+c.recipient_count).join(" · ")||"Sin envíos registrados"}.</p>:<CampaignAudienceBuilder key={detailId||"new"} value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy||detailLoading}/>}
+   {locked?<p className="muted">Destinatarios registrados: {detail?.campaigns.map(c=>channels.find(x=>x[0]===c.channel)?.[1]+": "+c.recipient_count).join(" · ")||"Sin envíos registrados"}.</p>:<CampaignAudienceBuilder locations={campaignLocations} key={detailId||"new"} value={audience} onChange={setAudience} price={quoteCurrent?pricing:null} loading={!quoteCurrent&&!priceError} error={priceError} selected={selected} programType={programType} disabled={busy||detailLoading}/>}
    </CampaignSection>
    <CampaignSection step="04" title="Canales de envío" description="Elige cómo recibirán el mensaje. La audiencia y el precio se actualizan automáticamente.">
    <fieldset className="kreyv-offer-channels" aria-label="Canales de envío">
