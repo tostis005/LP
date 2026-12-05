@@ -15,10 +15,12 @@
 /* Same brand canvas for every authenticated workspace and card detail.
    SVG Bezier curves, not circles; no texture on top of merchant cards or QR. */
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main,
-.workspace-customer .qr-modal.customer-card-detail-panel,
-.external-card-dialog{
+.workspace-customer .qr-modal.customer-card-detail-panel{
  background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
 }
+/* Compact external-card dialogs need a quiet, opaque canvas for long headings. */
+.external-card-dialog{background:var(--color-bg);}
+.external-card-dialog .external-dialog-head h2{min-width:0;line-height:1.25;text-wrap:balance;}
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-header{
  background:transparent;border-bottom-color:var(--color-bg-2);
 }
