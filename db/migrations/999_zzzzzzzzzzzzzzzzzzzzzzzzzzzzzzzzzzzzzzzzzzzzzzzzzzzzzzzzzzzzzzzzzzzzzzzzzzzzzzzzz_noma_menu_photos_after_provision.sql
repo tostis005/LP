@@ -2,7 +2,7 @@
 -- Keep every existing merchant photo, menu item, translation, price and publication setting.
 -- Use the ordinary business-owned asset namespace and validation; never loosen upload permissions.
 CREATE FUNCTION public.attach_noma_demo_menu_photos() RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE b record; cat record; dish record; photo_id text; asset_name text; doc jsonb; changed boolean;
 BEGIN
  FOR b IN
