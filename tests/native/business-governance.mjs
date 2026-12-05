@@ -26,6 +26,8 @@ try{
  const blockedDelete=await client.query("DELETE FROM public.business_locations WHERE business_id=$1 RETURNING id",[business.id]);
  assert.equal(blockedDelete.rowCount,0,"Manager cannot delete location; RLS hides rows instead of throwing");
  await denied("UPDATE public.businesses SET parent_business_id=$1 WHERE id=$1",[business.id],"Manager cannot change franchise");
+ await denied("SELECT public.admin_set_business_group($1,NULL)",[business.id],"Manager cannot change group via RPC");
+ await denied("SELECT public.business_group_report($1,ARRAY[gen_random_uuid()],30)",[business.id],"Unauthorized report scope rejected");
  const address=(await client.query("SELECT id,address FROM public.business_locations WHERE business_id=$1 LIMIT 1",[business.id])).rows[0];
  assert.ok(address?.id,"Business should have its one location");
  const updated=await client.query("UPDATE public.business_locations SET address='Calle del Comercio 33' WHERE id=$1 RETURNING address",[address.id]);
@@ -46,6 +48,11 @@ try{
  const publicDesign=await client.query("SELECT card_logo_scale,card_logo_x,card_logo_y FROM public.public_business_card_assets('sucursal-centro-test')");
  assert.deepEqual(publicDesign.rows[0],{card_logo_scale:160,card_logo_x:15,card_logo_y:-10});
  const metrics=await client.query("SELECT metric,current_value FROM public.business_dashboard_metrics($1,30)",[newId]);assert.ok(metrics.rows.some(x=>x.metric==="awarded_units"&&Number(x.current_value)===0));
+ const groupReport=(await client.query("SELECT public.business_group_report($1,NULL,30) AS data",[business.id])).rows[0].data;
+ assert.ok(groupReport.branches.some(b=>b.id===newId),"Group contains newly provisioned branch");
+ const selectedReport=(await client.query("SELECT public.business_group_report($1,ARRAY[$2::uuid],30) AS data",[business.id,newId])).rows[0].data;
+ assert.equal(selectedReport.rows.length,1);assert.equal(selectedReport.rows[0].id,newId);assert.equal(selectedReport.visits,0);
+ await denied("SELECT public.admin_set_business_group($1,$1)",[newId],"Self-parent rejected");
  const logged=await client.query("SELECT actor_id FROM public.admin_business_actions WHERE business_id=$1 AND entity='businesses' AND operation='UPDATE'",[newId]);
  assert.ok(logged.rows.some(row=>row.actor_id===users.admin),"Administrative edits record the real actor");
  const campaign=await client.query("INSERT INTO public.business_offers(business_id,created_by,title,preview,details) VALUES($1,$2,'Prueba de soporte','Resumen de soporte','Detalle de soporte') RETURNING created_by",[newId,users.admin]);

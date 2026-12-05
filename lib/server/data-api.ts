@@ -145,6 +145,8 @@ const rpcMap:Record<string,Spec>={
  business_save_default_reward_cost:{args:[["p_business","uuid"],["p_cost","integer"]],returns:"scalar"},
  customer_card_history:{args:[["p_membership","uuid"],["p_limit","integer"],["p_offset","integer"]],returns:"table"},
  business_customer_financials:{args:[["p_business","uuid"]],returns:"table"},
+ admin_set_business_group:{args:[["p_business","uuid"],["p_parent","uuid"]],returns:"scalar"},
+ business_group_report:{args:[["p_business","uuid"],["p_selected","uuid[]"],["p_days","integer"]],returns:"scalar"},
  business_dashboard_metrics:{args:[["p_business","uuid"],["p_days","integer"]],returns:"table"},
  business_growth_series:{args:[["p_business","uuid"],["p_days","integer"]],returns:"table"},
  business_growth_summary:{args:[["p_business","uuid"],["p_days","integer"]],returns:"table"},
