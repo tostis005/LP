@@ -299,3 +299,15 @@ assert.match(deck,/ExternalCardFace card=\{c\} compact/);
 assert.match(deck,/customer-wallet-progress/);
 assert.match(deck,/p\.reward_cost-card\.balance/);
 console.log("OK: global refresh, full-width safe-area navigation, neutral card panels and real progress.");
+
+// One shared header, real curved waves and consistent detail actions.
+assert.doesNotMatch(deckCss,/customer-native-header\{height:54px/);
+assert.ok(refresh.includes("height:var(--kreyvi-header-height);min-height:var(--kreyvi-header-height)"));
+assert.ok(refresh.includes("width:var(--kreyvi-header-logo-width)"));
+assert.ok(refresh.includes(".workspace-customer .qr-modal.customer-card-detail-panel"));
+assert.ok(refresh.includes(".customer-card-header-actions :is(.customer-card-favorite,.modal-close)::before"));
+assert.ok(refresh.includes("kreyvi-action-wave.svg"));
+assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/<path d="[^"]*C/);
+assert.match(read("public/brand/kreyvi-header-wave-tinta.svg"),/<path d="[^"]*C/);
+assert.match(read("public/brand/kreyvi-action-wave.svg"),/<path fill="black" d="[^"]*C/);
+console.log("OK: unified header geometry, continuous brand wave, shared detail actions.");

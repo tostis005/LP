@@ -2,34 +2,94 @@
    Revert the release commit to restore the previous visual system. */
 :root{
  --kreyvi-stamp-glass:rgba(255,253,248,.84);
- --kreyvi-header-wave:
- radial-gradient(ellipse 78% 190px at 102% -55px,var(--color-brand-300) 0%,var(--color-brand-100) 74%,transparent 75%),
- radial-gradient(ellipse 93% 230px at 110% -54px,var(--color-accent-300) 0%,var(--color-accent-100) 76%,transparent 77%);
+ --kreyvi-header-wave:url("/brand/kreyvi-header-wave-vino.svg");
+ --kreyvi-header-height:64px;
+ --kreyvi-header-logo-width:145px;
+ --kreyvi-header-logo-height:42px;
 }
-.workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main{
- background:var(--kreyvi-header-wave),var(--color-bg);
- background-repeat:no-repeat;
+[data-theme="tinta-maiz"]{--kreyvi-header-wave:url("/brand/kreyvi-header-wave-tinta.svg")}
+@media(min-width:701px){
+ :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px}
+}
+/* Same brand canvas for every authenticated workspace and card detail.
+   SVG Bezier curves, not circles; no texture on top of merchant cards or QR. */
+.workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main,
+.workspace-customer .qr-modal.customer-card-detail-panel,
+.external-card-dialog{
+ background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
 }
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-header{
- background:color-mix(in srgb,var(--color-surface) 84%,transparent);
- border-bottom-color:var(--color-bg-2);
+ background:transparent;border-bottom-color:var(--color-bg-2);
 }
-.workspace-customer .customer-native-header .kreyv-header-bell{
- isolation:isolate;position:relative;overflow:visible;
- background:transparent;color:var(--color-on-brand);
- border:0;border-radius:0;box-shadow:none;
+.workspace-customer .customer-native-header,
+.workspace .workspace-header{
+ height:var(--kreyvi-header-height);min-height:var(--kreyvi-header-height);box-sizing:border-box;
 }
-.workspace-customer .customer-native-header .kreyv-header-bell::before{
- content:"";position:absolute;inset:-2px -5px;z-index:-1;
- border-radius:62% 38% 51% 49% / 58% 43% 57% 42%;
+.workspace-customer .customer-native-header{
+ padding-inline:clamp(16px,4vw,32px);
+}
+.workspace :is(.customer-native-header,.workspace-header,.sidebar-brand) .brand .brand-logo-image{
+ width:var(--kreyvi-header-logo-width);max-height:var(--kreyvi-header-logo-height);height:auto;
+}
+.workspace :is(.customer-native-header,.workspace-header) .brand{
+ flex:none;align-self:center;margin-block:0;line-height:1;
+}
+.workspace-customer .customer-card-detail-header,.external-card-dialog .external-dialog-head{
+ background:transparent;min-height:44px;gap:8px;
+}
+.workspace-customer .customer-card-detail-header h2,.external-card-dialog .external-dialog-head h2{
+ color:var(--color-brand-900);
+}
+.customer-card-header-actions{gap:8px;flex:none}
+ /* Shared asymmetrical wave shape for notification and card action buttons. */
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell,
+.workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close),
+.external-card-dialog .external-dialog-head .external-icon-button{
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;flex:none;padding:0;margin:0;
+ color:var(--color-on-brand);background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
+}
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell::before,
+.workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close)::before,
+.external-card-dialog .external-dialog-head .external-icon-button::before{
+ content:"";position:absolute;inset:0;z-index:-1;
  background:linear-gradient(145deg,var(--color-brand-500),var(--color-brand));
- transform:rotate(-12deg);pointer-events:none;
+ /* Mask contains a gently flowing asymmetric silhouette, without a circular outline. */
+ -webkit-mask:url("/brand/kreyvi-action-wave.svg") center/100% 100% no-repeat;
+ mask:url("/brand/kreyvi-action-wave.svg") center/100% 100% no-repeat;
+ pointer-events:none;
 }
-.workspace-customer .customer-native-header .kreyv-header-bell:hover{background:transparent}
-.workspace-customer .customer-native-header .kreyv-header-bell:hover::before{background:var(--color-brand-900)}
-.workspace-customer .customer-native-header .kreyv-header-bell .kreyv-unread-badge{
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover,
+.workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close):hover,
+.external-card-dialog .external-dialog-head .external-icon-button:hover{
+ color:var(--color-on-brand);background:transparent;
+}
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover::before,
+.workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close):hover::before,
+.external-card-dialog .external-dialog-head .external-icon-button:hover::before{
+ background:var(--color-brand-900);
+}
+.workspace-customer .customer-card-header-actions .customer-card-favorite.is-favorite{
+ color:var(--color-on-accent);
+}
+.workspace-customer .customer-card-header-actions .customer-card-favorite.is-favorite::before{
+ background:linear-gradient(145deg,var(--color-accent-300),var(--color-accent));
+}
+.workspace-customer .customer-card-header-actions button:disabled{opacity:.5;cursor:default}
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:focus-visible,
+.workspace-customer .customer-card-header-actions button:focus-visible,
+.external-card-dialog .external-dialog-head .external-icon-button:focus-visible{
+ outline:2px solid var(--color-accent-600);outline-offset:2px;border-radius:10px;
+}
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell .kreyv-unread-badge{
  background:var(--color-accent);color:var(--color-brand-900);
 }
+@media(max-width:360px){
+ .customer-card-header-actions{gap:5px}
+}
+/* Keep the existing close animation, without a sheet of background over the
+   moving card; preserve the completely white full-screen barcode/QR reader. */
+.workspace-customer .customer-card-detail-backdrop.is-closing .customer-card-detail-panel{background:transparent}
 .workspace-customer .customer-greeting-dot{color:var(--color-accent-600)}
 .workspace-customer .customer-first-layout .customer-home-top .customer-home-compact h2{
  color:var(--color-brand-900);letter-spacing:-.045em;
