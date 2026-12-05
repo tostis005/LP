@@ -119,7 +119,24 @@ try{
   await page.waitForFunction(()=>!!document.querySelector(".workspace-customer:not(.customer-loading-shell) .workspace-content"));
   await check(1440,path);
  }
- // Compare the loading logo to the loaded logo on the same mobile viewport.
+ // Compare all loading phases on the same mobile viewport, including delayed artwork.
+ await page.addInitScript(()=>{
+  window.__loadingPositions=[];
+  const sample=()=>{
+   const node=document.querySelector(".workspace-customer .workspace-content>.kreyvi-loading.compact, .workspace-customer .customer-wallet-artwork-loader>.kreyvi-loading.compact");
+   if(node){
+    const text=node.querySelector(".kreyvi-loading-caption");
+    if(text&&getComputedStyle(text).display!=="none"){
+     const r=text.getBoundingClientRect(),phase=node.closest(".customer-loading-shell")?"session":node.closest(".customer-wallet-artwork-loader")?"artwork":"data";
+     window.__loadingPositions.push({phase,x:r.x+r.width/2,y:r.y});
+    }
+   }
+   requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+ });
+ businesses[0].card_background="/brand/card-designs/showcase-brunch-club.svg";
+ await context.route("**/brand/card-designs/showcase-brunch-club.svg",async route=>{await new Promise(r=>setTimeout(r,900));await route.continue();});
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
  const loadingLogo=page.locator(".customer-loading-shell .customer-native-header .brand");
@@ -132,6 +149,13 @@ try{
  assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)");
  await page.screenshot({path:"artifacts/customer-responsive/loading-390.png"});
  await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
+ await page.waitForFunction(()=>!document.querySelector(".customer-wallet-deck.is-preparing-artwork"),{},{timeout:45000});
+ const positions=await page.evaluate(()=>window.__loadingPositions);
+ assert.ok(positions.some(p=>p.phase==="session")&&positions.some(p=>p.phase==="artwork"),"Exercise session and delayed artwork loaders");
+ assert.ok(Math.max(...positions.map(p=>p.x))-Math.min(...positions.map(p=>p.x))<=2,"Loading caption must not move horizontally: "+JSON.stringify(positions.slice(-8)));
+ assert.ok(Math.max(...positions.map(p=>p.y))-Math.min(...positions.map(p=>p.y))<=2,"Loading caption must not jump between phases: "+JSON.stringify(positions.slice(-8)));
+ businesses[0].card_background=null;
+ await context.unroute("**/brand/card-designs/showcase-brunch-club.svg");
  const after=await page.locator(".workspace-customer .customer-native-header .brand").boundingBox();
  assert.ok(before&&after&&["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<2),"Logo moves while loading: "+JSON.stringify({before,after}));
  // Open the actual card modal on a phone and desktop, not just the wallet grid.

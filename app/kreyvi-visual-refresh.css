@@ -654,3 +654,44 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
  position:absolute;inset:30px 0 0;display:grid;place-items:center;pointer-events:none;
 }
 .customer-wallet-artwork-loader .kreyvi-loading.compact{width:100%;min-height:0!important;background:transparent}
+
+
+/* One viewport anchor across route suspense, session/data loading and artwork.
+   The content can measure its final layout without moving the loading indicator.
+   Small viewport units also avoid jumps when mobile browser chrome changes. */
+.workspace-customer{
+ --kreyvi-loading-inline-start:0px;
+}
+@media(min-width:901px){
+ .workspace-customer{--kreyvi-loading-inline-start:clamp(216px,19vw,253px)}
+}
+.workspace-customer .workspace-content:has(>.kreyvi-loading.compact){
+ min-height:calc(100vh - var(--kreyvi-header-height));
+ min-height:calc(100svh - var(--kreyvi-header-height));
+}
+.workspace-customer .workspace-content>.kreyvi-loading.compact,
+.workspace-customer .customer-wallet-artwork-loader>.kreyvi-loading.compact{
+ position:fixed;inset:0 0 auto var(--kreyvi-loading-inline-start);
+ width:auto;height:100vh;height:100svh;
+ min-height:0!important;max-height:none;
+ margin:0;padding:0;gap:4px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:transparent;z-index:20;pointer-events:none;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-caption,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-caption{
+ font-size:17px;line-height:1.2;letter-spacing:.005em;margin:0;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-motion,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-motion{
+ height:29px;flex:none;
+}
+.workspace-customer .customer-wallet-artwork-loader{
+ position:static;inset:auto;
+}
+.workspace-customer.customer-wallet-home .customer-first-layout:has(>.customer-wallet-deck.is-preparing-artwork)>:not(.customer-wallet-deck){
+ visibility:hidden;pointer-events:none;
+}
+.workspace-customer .customer-wallet-deck.is-preparing-artwork .customer-wallet-stack{
+ visibility:hidden;
+}
