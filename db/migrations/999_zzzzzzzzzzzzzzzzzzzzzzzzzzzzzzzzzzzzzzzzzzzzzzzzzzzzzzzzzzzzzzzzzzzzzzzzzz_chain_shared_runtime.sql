@@ -191,7 +191,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE OR REPLACE FUNCTION public.apply_staff_award_at(p_location uuid,p_token uuid,p_purchase_cents integer,p_stamps integer,p_ticket_ref text,p_captured_at timestamptz,p_revision uuid)
-RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE v_m public.loyalty_memberships%rowtype; v_p public.loyalty_programs%rowtype;
  v_delta integer; v_ref text; v_growth uuid; v_factor integer;
 BEGIN
@@ -235,7 +235,7 @@ BEGIN
   SET balance=balance+v_delta,total_earned=total_earned+v_delta WHERE id=v_m.id;
  PERFORM set_config('kreyvi.stamp_capture_at','',true);
  RETURN v_m.balance+v_delta;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION public.apply_staff_award_at(uuid,uuid,integer,integer,text,timestamptz,uuid) FROM PUBLIC,anon,authenticated,lp_api;
 CREATE OR REPLACE FUNCTION public.apply_staff_award(p_token uuid,p_purchase_cents integer,p_stamps integer,p_ticket_ref text,p_captured_at timestamptz,p_revision uuid)
 RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$

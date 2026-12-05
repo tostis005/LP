@@ -223,3 +223,43 @@ BEGIN
  ) v(metric,value)
  GROUP BY v.metric ORDER BY v.metric;
 END $$;
+
+CREATE OR REPLACE FUNCTION public.business_growth_series(p_business uuid,p_days integer)
+RETURNS TABLE(bucket_start date,new_customers bigint,habitual_customers bigint,awarded_units bigint,
+ average_units numeric,verified_visits bigint)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
+DECLARE v_step integer;
+BEGIN
+ IF p_days NOT IN (7,30,90) OR
+  NOT (public.is_business_manager(p_business) OR public.is_platform_admin()) THEN
+  RAISE EXCEPTION 'No autorizado o periodo inválido';
+ END IF;
+ v_step:=CASE p_days WHEN 7 THEN 1 WHEN 30 THEN 5 ELSE 15 END;
+ RETURN QUERY
+ WITH periods AS (
+  SELECT (CURRENT_DATE-(p_days-1)+g*v_step)::date AS start_at,
+    LEAST((CURRENT_DATE-(p_days-1)+(g+1)*v_step)::timestamptz,now()) AS end_at
+  FROM generate_series(0,p_days/v_step-1) g
+ ), per_customer AS (
+  SELECT d.start_at,d.end_at,t.membership_id,
+   count(*) FILTER (WHERE t.created_at>=d.start_at)::bigint AS recent_visits,
+   COALESCE(sum(t.amount_delta) FILTER (WHERE t.created_at>=d.start_at),0)::bigint AS recent_units,
+   count(t.id)::bigint AS visits_90
+  FROM periods d
+  JOIN public.loyalty_transactions t ON coalesce(t.operation_business_id,t.business_id)=p_business AND t.kind='earn'
+   AND t.created_at>=d.end_at-interval '90 days' AND t.created_at<d.end_at
+   AND NOT EXISTS (SELECT 1 FROM public.loyalty_transactions reversal WHERE reversal.reversal_of=t.id)
+  GROUP BY d.start_at,d.end_at,t.membership_id
+ )
+ SELECT d.start_at,
+  (SELECT count(*)::bigint FROM public.loyalty_memberships m
+   WHERE m.business_id=p_business AND m.created_at>=d.start_at AND m.created_at<d.end_at),
+  count(pc.membership_id) FILTER(WHERE pc.visits_90>=2 AND pc.recent_visits>0)::bigint,
+  COALESCE(sum(pc.recent_units) FILTER(WHERE pc.visits_90>=2 AND pc.recent_visits>0),0)::bigint,
+  COALESCE(round(
+    COALESCE(sum(pc.recent_units) FILTER(WHERE pc.visits_90>=2 AND pc.recent_visits>0),0)::numeric
+    /NULLIF(count(pc.membership_id) FILTER(WHERE pc.visits_90>=2 AND pc.recent_visits>0),0),2),0),
+  COALESCE(sum(pc.recent_visits),0)::bigint
+ FROM periods d LEFT JOIN per_customer pc ON pc.start_at=d.start_at
+ GROUP BY d.start_at,d.end_at ORDER BY d.start_at;
+END $$;
