@@ -191,9 +191,9 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE OR REPLACE FUNCTION public.apply_staff_award_at(p_location uuid,p_token uuid,p_purchase_cents integer,p_stamps integer,p_ticket_ref text,p_captured_at timestamptz,p_revision uuid)
-RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
 DECLARE v_m public.loyalty_memberships%rowtype; v_p public.loyalty_programs%rowtype;
- v_delta integer; v_ref text;
+ v_delta integer; v_ref text; v_growth uuid; v_factor integer;
 BEGIN
  SELECT * INTO v_m FROM public.loyalty_memberships WHERE card_token=p_token FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Tarjeta no encontrada'; END IF;
@@ -218,14 +218,24 @@ BEGIN
    ELSE floor(p_purchase_cents::numeric*v_p.points_per_euro/100)::int END;
   IF v_delta<1 THEN RAISE EXCEPTION 'Importe demasiado pequeño para generar saldo'; END IF;
  END IF;
+ SELECT c.id,c.multiplier INTO v_growth,v_factor FROM public.growth_campaigns c
+ WHERE c.business_id=v_m.business_id AND c.kind='multiplier'
+ AND coalesce(p_captured_at,now())>=greatest(c.starts_at,c.created_at) AND coalesce(p_captured_at,now())<least(c.ends_at,coalesce(c.disabled_at,c.ends_at))
+ AND extract(isodow FROM coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::int=ANY(c.weekdays)
+ AND (coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::time>=c.start_time
+ AND (coalesce(p_captured_at,now()) AT TIME ZONE c.zone)::time<c.end_time
+ ORDER BY c.multiplier DESC,c.created_at,c.id LIMIT 1;
+ v_delta:=v_delta*coalesce(v_factor,1);
  v_ref:=nullif(left(btrim(coalesce(p_ticket_ref,'')),100),'');
- INSERT INTO public.loyalty_transactions(business_id,operation_business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,captured_at,offline_access_revision)
+ INSERT INTO public.loyalty_transactions(business_id,operation_business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,captured_at,offline_access_revision,growth_campaign_id)
  VALUES(v_m.business_id,p_location,v_m.id,auth.uid(),'earn',v_delta,
-   nullif(p_purchase_cents,0),v_ref,p_captured_at,p_revision);
+   nullif(p_purchase_cents,0),v_ref,p_captured_at,p_revision,v_growth);
+ PERFORM set_config('kreyvi.stamp_capture_at',coalesce(p_captured_at,now())::text,true);
  UPDATE public.loyalty_memberships
   SET balance=balance+v_delta,total_earned=total_earned+v_delta WHERE id=v_m.id;
+ PERFORM set_config('kreyvi.stamp_capture_at','',true);
  RETURN v_m.balance+v_delta;
-END $$;
+END $;
 REVOKE ALL ON FUNCTION public.apply_staff_award_at(uuid,uuid,integer,integer,text,timestamptz,uuid) FROM PUBLIC,anon,authenticated,lp_api;
 CREATE OR REPLACE FUNCTION public.apply_staff_award(p_token uuid,p_purchase_cents integer,p_stamps integer,p_ticket_ref text,p_captured_at timestamptz,p_revision uuid)
 RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$
@@ -271,6 +281,7 @@ begin
  p_location:=coalesce(p_location,v_m.business_id);
  if not public.loyalty_location_matches(v_m.business_id,p_location) or not public.is_business_staff(p_location) or not exists(select 1 from public.businesses where id=v_m.business_id and active)
  then raise exception 'Acceso denegado'; end if;
+ PERFORM public.assert_staff_capture_access(p_location,auth.uid(),NULL,NULL);
  select * into v_p from public.loyalty_programs where business_id=v_m.business_id;
  if p_reward_option is not null then
   select * into o from public.reward_options where id=p_reward_option and business_id=v_m.business_id and active;

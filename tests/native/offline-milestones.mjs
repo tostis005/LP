@@ -154,7 +154,9 @@ try{
  await q("INSERT INTO public.businesses(id,name,slug,active,public_listing,parent_business_id,currency) VALUES($1,'Programa común QA',$2,true,true,$3,$4)",[sharedBranch,"shared-"+sharedBranch.slice(0,8),id.business,rootCurrency]);
  await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',6,10,0)",[sharedBranch]);
  await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'employee')",[sharedBranch,id.outsider]);
- const admin=(await q("SELECT id FROM auth.users WHERE email='admin@demo.loyally.test'")).rows[0].id;
+ const admin=randomUUID();
+ await q("INSERT INTO auth.users(id,email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES($1,$2,'test','{}'::jsonb,now())",[admin,"shared-admin-"+admin+"@example.test"]);
+ await q("INSERT INTO public.platform_admins(user_id) VALUES($1)",[admin]);
  await identity(admin);
  await q("SELECT public.admin_save_shared_program_plan($1,ARRAY[$1::uuid,$2::uuid])",[id.business,sharedBranch]);
  await rejected("SELECT public.activate_shared_loyalty_program($1)",[id.business],/permission denied/i);
@@ -181,5 +183,21 @@ try{
  assert.deepEqual(cross,[{business_id:id.business,operation_business_id:sharedBranch,kind:"earn"},{business_id:id.business,operation_business_id:sharedBranch,kind:"redeem"}]);
  await identity(id.owner);
  await rejected("SELECT public.admin_set_business_group($1,NULL)",[sharedBranch],/No autorizado/);
+ const rootDetails=(await q("SELECT * FROM public.business_owner_transactions($1,NULL,NULL,NULL,NULL,NULL,250,0)",[id.business])).rows;
+ assert.ok(!rootDetails.some(r=>r.ticket_ref==="ticket-shared"),"Root location report does not misattribute branch purchases");
+ await q("RESET ROLE");
+ await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'manager')",[sharedBranch,id.owner]);
+ await identity(id.owner);
+ const localDetails=(await q("SELECT * FROM public.business_owner_transactions($1,NULL,NULL,NULL,NULL,NULL,250,0)",[sharedBranch])).rows;
+ assert.equal(localDetails.length,2);
+ assert.equal(localDetails.find(r=>r.kind==="earn").ticket_ref,"ticket-shared");
+ const sharedPurchase=localDetails.find(r=>r.kind==="earn");
+ await q("SELECT public.manager_reverse_transaction($1,'Reversión de la sucursal compartida')",[localDetails.find(r=>r.kind==="redeem").id]);
+ await q("SELECT public.manager_reverse_transaction($1,'Reversión de la compra compartida')",[sharedPurchase.id]);
+ await q("RESET ROLE");
+ const sharedAfter=(await q("SELECT balance FROM public.loyalty_memberships WHERE id=$1",[m.id])).rows[0].balance;
+ assert.equal(sharedAfter,beforeShared,"Cross-location reversals restore the original common balance");
+ const reversedLocations=(await q("SELECT operation_business_id FROM public.loyalty_transactions WHERE reversal_of=$1",[sharedPurchase.id])).rows;
+ assert.deepEqual(reversedLocations,[{operation_business_id:sharedBranch}]);
  await q("ROLLBACK");console.log("OK: offline replay, actor isolation, milestone cycles, costs, one-time redemption, earned rights and multi-location attribution.");
 }catch(e){await q("ROLLBACK").catch(()=>{});throw e}finally{client.release();await pool.end()}
