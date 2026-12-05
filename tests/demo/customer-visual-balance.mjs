@@ -311,16 +311,3 @@ assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/<path d="[^"]*C/)
 assert.match(read("public/brand/kreyvi-header-wave-tinta.svg"),/<path d="[^"]*C/);
 assert.match(read("public/brand/kreyvi-action-wave.svg"),/<path fill="black" d="[^"]*C/);
 console.log("OK: unified header geometry, continuous brand wave, shared detail actions.");
-
-// Persistent customer chrome, alignment and warm tile treatment.
-const customerLayout=read("app/app/layout.tsx");
-assert.match(customerLayout,/className="kreyvi-persistent-header"/);
-assert.match(customerLayout,/className="kreyvi-customer-canvas"/);
-assert.match(customerLayout,/<Brand href="\/app"\/>/);
-assert.match(customerLayout,/<CustomerInboxBell\/>/);
-assert.match(customerLayout,/className="kreyvi-customer-content">\{children\}/);
-assert.match(refresh,/\.kreyvi-customer-canvas\{\s*position:fixed/);
-assert.match(refresh,/\.kreyvi-persistent-header\{\s*position:sticky/);
-assert.match(refresh,/customer-card-header-actions>button\{\s*position:relative;inset:auto/);
-assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:grayscale\(1\) sepia/);
-console.log("OK: persistent customer layout, aligned card controls and corporate map tint.");

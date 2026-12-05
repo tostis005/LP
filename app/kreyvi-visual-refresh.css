@@ -40,16 +40,16 @@
 .workspace-customer .customer-card-detail-header h2,.external-card-dialog .external-dialog-head h2{
  color:var(--color-brand-900);
 }
-.customer-card-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;line-height:1}
+.customer-card-header-actions{gap:8px;flex:none}
  /* Shared asymmetrical wave shape for notification and card action buttons. */
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close),
 .external-card-dialog .external-dialog-head .external-icon-button{
- position:relative;inset:auto;isolation:isolate;display:grid;place-items:center;
- width:44px;height:44px;min-width:44px;flex:none;padding:0;margin:0;box-sizing:border-box;align-self:center;line-height:1;
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;flex:none;padding:0;margin:0;
  color:var(--color-on-brand);background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell::before,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell::before,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close)::before,
 .external-card-dialog .external-dialog-head .external-icon-button::before{
  content:"";position:absolute;inset:0;z-index:-1;
@@ -59,12 +59,12 @@
  mask:url("/brand/kreyvi-action-wave.svg") center/100% 100% no-repeat;
  pointer-events:none;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close):hover,
 .external-card-dialog .external-dialog-head .external-icon-button:hover{
  color:var(--color-on-brand);background:transparent;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover::before,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover::before,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close):hover::before,
 .external-card-dialog .external-dialog-head .external-icon-button:hover::before{
  background:var(--color-brand-900);
@@ -76,12 +76,12 @@
  background:linear-gradient(145deg,var(--color-accent-300),var(--color-accent));
 }
 .workspace-customer .customer-card-header-actions button:disabled{opacity:.5;cursor:default}
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell:focus-visible,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:focus-visible,
 .workspace-customer .customer-card-header-actions button:focus-visible,
 .external-card-dialog .external-dialog-head .external-icon-button:focus-visible{
  outline:2px solid var(--color-accent-600);outline-offset:2px;border-radius:10px;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell .kreyv-unread-badge{
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell .kreyv-unread-badge{
  background:var(--color-accent);color:var(--color-brand-900);
 }
 @media(max-width:360px){
@@ -228,92 +228,4 @@
 }
 @media(max-width:360px){
  .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link span:not(.kreyv-nav-unread){font-size:9px}
-}
-
-/* /app has a persistent Next layout. The background and brand belong to the
-   layout, not the page being fetched. Keep the normal role/permission checks. */
-.kreyvi-customer-shell{position:relative;min-height:100dvh}
-.kreyvi-customer-canvas{
- position:fixed;inset:0;pointer-events:none;
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
-}
-.kreyvi-customer-content{position:relative}
-.kreyvi-customer-shell .workspace.workspace-customer,
-.kreyvi-customer-shell .workspace.workspace-customer .workspace-main{background:transparent}
-.kreyvi-customer-shell .workspace-customer .workspace-header{background:transparent}
-.kreyvi-customer-shell .workspace-customer .workspace-main>.customer-native-header{display:none}
-.kreyvi-persistent-header{
- position:sticky;top:0;z-index:90;width:100%;
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
-}
-.kreyvi-persistent-header .customer-native-header{
- height:var(--kreyvi-header-height);min-height:var(--kreyvi-header-height);
- padding-inline:clamp(16px,4vw,32px);box-sizing:border-box;
-}
-.kreyvi-persistent-header .brand{flex:none;margin:0;align-self:center;line-height:1}
-.kreyvi-persistent-header .brand .brand-logo-image{
- width:var(--kreyvi-header-logo-width);max-height:var(--kreyvi-header-logo-height);height:auto;
-}
-.kreyvi-persistent-header .kreyv-header-bell svg{display:block;width:20px;height:20px}
-@media(max-width:900px){
- .kreyvi-customer-shell .workspace.workspace-customer,
- .kreyvi-customer-shell .workspace.workspace-customer .workspace-main{
-  min-height:calc(100dvh - var(--kreyvi-header-height));
- }
-}
-@media(min-width:901px){
- /* The desktop logo occupies the same sidebar position, even as page content
-    is replaced. The existing sidebar keeps its space and role-specific links. */
- .kreyvi-persistent-header{
-  position:fixed;left:0;right:auto;top:0;width:clamp(216px,19vw,253px);
-  background:transparent;pointer-events:none;
- }
- .kreyvi-persistent-header .customer-native-header{
-  height:auto;min-height:0;padding:29px 29px 0;justify-content:flex-start;
- }
- .kreyvi-persistent-header .brand{pointer-events:auto}
- .kreyvi-persistent-header .kreyv-header-bell{display:none}
- .kreyvi-customer-shell .workspace-customer>.sidebar .sidebar-brand{visibility:hidden}
-}
- /* Only the content shows a progress indicator. The shared logo never pulses. */
-.kreyvi-customer-shell .kreyvi-loading,
-.kreyvi-customer-shell .customer-loading-shell .workspace-content>.kreyvi-loading{
- min-height:clamp(170px,45dvh,420px);background:transparent;
-}
-.kreyvi-customer-shell .kreyvi-loading-brand{display:none}
-.kreyvi-customer-shell .kreyvi-loading::after{
- content:"";width:26px;height:26px;box-sizing:border-box;border:2px solid var(--color-brand-100);
- border-top-color:var(--color-brand);border-radius:50%;animation:kreyvi-content-spin .8s linear infinite;
-}
-@keyframes kreyvi-content-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.kreyvi-customer-shell .kreyvi-loading::after{animation:none;border-color:var(--color-brand-300);border-top-color:var(--color-brand)}}
-@media(max-width:900px){
- .kreyvi-customer-shell .customer-loading-shell .workspace-content{padding-top:12px}
-}
-/* Reset inherited absolute/fixed close offsets, including old mobile QR rules.
-   All three icons share the same 44px hit area and center. */
-.workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions>button{
- position:relative;inset:auto;display:grid;place-items:center;
- width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;
- flex:0 0 44px;align-self:center;margin:0;padding:0;box-sizing:border-box;
- transform:none;line-height:1;
-}
-.workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions>button>svg{
- display:block;width:22px;height:22px;margin:0;flex:none;
-}
- /* Warm ivory cartography: raster tiles only, never the markers or attribution.
-    Preserve the existing OSM layer, zoom, controls, and map data. */
-.customer-map-stage .leaflet-tile-pane{
- filter:grayscale(1) sepia(.24) saturate(1.12) contrast(1.06) brightness(1.035)!important;
-}
-.customer-map-stage .directory-map .leaflet-container{
- background:var(--color-bg-2)!important;
-}
-.customer-map-stage .leaflet-control-attribution{
- background:var(--color-surface)!important;color:var(--color-text-2)!important;
-}
-.customer-map-stage .leaflet-control-attribution a{color:var(--color-brand)!important}
-.customer-map-stage .customer-map-locate,
-.customer-map-stage .leaflet-control-zoom a{
- background:var(--color-surface);color:var(--color-brand);border-color:var(--color-bg-2);
 }
