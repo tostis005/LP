@@ -6,11 +6,12 @@ type Branch={id:string;name:string};
 type Row=Branch&{visits:number;redemptions:number;active_customers:number};
 type Report={branches:Branch[];rows:Row[];customers:number;active_customers:number;repeat_customers:number;visits:number;redemptions:number};
 const fmt=(n:number)=>Number(n).toLocaleString("es-MX");
-export function BusinessGroupReport({business,days,onDays,children}:{business:string;days:number;onDays:(n:number)=>void;children:ReactNode}){
+export function BusinessGroupReport({enabled,business,days,onDays,children}:{enabled:boolean;business:string;days:number;onDays:(n:number)=>void;children:ReactNode}){
  const [selection,setSelection]=useState<string[]|null>(null);
  const [report,setReport]=useState<Report|null>(null);
  const [busy,setBusy]=useState(true),[error,setError]=useState("");
  useEffect(()=>{
+  if(!enabled)return;
   let live=true;setBusy(true);setError("");
   db().rpc("business_group_report",{p_business:business,p_selected:selection,p_days:days}).then(({data,error})=>{
    if(!live)return;
@@ -18,7 +19,8 @@ export function BusinessGroupReport({business,days,onDays,children}:{business:st
    setBusy(false);
   }).catch(()=>{if(live){setError("No se pudieron cargar los reportes del grupo.");setReport(null);setBusy(false)}});
   return ()=>{live=false};
- },[business,selection,days]);
+ },[enabled,business,selection,days]);
+ if(!enabled)return <>{children}</>;
  if(!report||report.branches.length<2)return <>{error&&<p role="alert" className="alert error">{error}</p>}{children}</>;
  const chosen=selection??report.branches.map(b=>b.id);
  const toggle=(id:string)=>setSelection(old=>{const ids=old??report.branches.map(b=>b.id);return ids.includes(id)?ids.length===1?ids:ids.filter(v=>v!==id):[...ids,id]});

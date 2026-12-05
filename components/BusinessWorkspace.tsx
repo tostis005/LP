@@ -525,7 +525,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <Link href={workspaceHref("/negocio/transactions")} className={dataArea==="transactions"?"active":""} aria-current={dataArea==="transactions"?"page":undefined}><FileText size={16}/> Transacciones</Link>
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
      </nav>
-     {dataArea==="summary"&&<BusinessGroupReport key={selected} business={selected} days={periodDays} onDays={setPeriodDays}>
+     {dataArea==="summary"&&<BusinessGroupReport key={selected} enabled={adminMode||manageable.length>1} business={selected} days={periodDays} onDays={setPeriodDays}>
       <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
        <BusinessActivityHeatmap key={selected} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount}/>
        <GrowthReports business={selected} days={periodDays}/>

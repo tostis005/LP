@@ -11,7 +11,7 @@ const mutatingRpcs=new Set([
  "invite_staff","set_staff_active","join_program","join_program_with_notifications","customer_set_all_notifications","staff_redeem_voucher_choice","staff_redeem_card_choice",
  "staff_redeem_voucher","staff_award_card","staff_redeem_card","business_upsert_consent",
  "business_upsert_whatsapp_consent","platform_upsert_consent","admin_create_business",
- "admin_provision_business","admin_set_business_location","admin_set_business_contract","admin_set_business_currency",
+ "admin_provision_business","admin_set_business_location","admin_set_business_contract","admin_set_business_currency","admin_set_business_group",
  "manager_reverse_transaction","business_save_default_reward_cost","business_save_push_campaign","business_queue_push_campaign","admin_convert_lead"
 ]);
 type Result<T=any>={data:T;error:Error|null;count?:number};

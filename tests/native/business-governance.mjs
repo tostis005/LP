@@ -75,9 +75,16 @@ try{
  await client.query("SELECT public.admin_set_business_contract($1::uuid,$2::integer)",[newId,990]);
  const changed=await client.query("SELECT agreed_monthly_cents FROM public.business_billing WHERE business_id=$1",[newId]);
  assert.equal(Number(changed.rows[0]?.agreed_monthly_cents),990,"Admin can grant a volume discount");
+ await client.query("SELECT public.admin_set_business_group($1,NULL)",[newId]);
+ const unlinkedReport=(await client.query("SELECT public.business_group_report($1,NULL,30) AS data",[business.id])).rows[0].data;
+ assert.ok(!unlinkedReport.branches.some(b=>b.id===newId),"Unlinked branch is not included in group totals");
+ await client.query("SELECT public.admin_set_business_group($1,$2)",[newId,business.id]);
  await as(users.gestor);
  const deniedScope=await client.query("SELECT public.is_business_manager($1::uuid) AS allowed",[newId]);
  assert.equal(deniedScope.rows[0].allowed,false,"Pending invitation does not authorize an unrelated merchant");
+ const limitedReport=(await client.query("SELECT public.business_group_report($1,NULL,30) AS data",[business.id])).rows[0].data;
+ assert.ok(!limitedReport.branches.some(b=>b.id===newId),"Group linkage alone does not grant access to a separate business");
+ await denied("SELECT public.business_group_report($1,ARRAY[$2::uuid],30)",[business.id,newId],"Explicit unauthorized branch selection rejected");
  const hiddenAudit=await client.query("SELECT count(*)::int AS count FROM public.admin_business_actions WHERE business_id=$1",[newId]);
  assert.equal(hiddenAudit.rows[0].count,0,"Audit is private to platform admins");
  await client.query("ROLLBACK");
