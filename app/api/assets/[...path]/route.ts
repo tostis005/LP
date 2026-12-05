@@ -34,7 +34,7 @@ export async function GET(request:Request,{params}:{params:Promise<{path:string[
       card?Math.round(width/1.586):[96,192,256,512].includes(width)?width:width===480||width===960?Math.round(width*.75):Math.round(width/1.586),
       {fit:card?"cover":[96,192,256,512,480,960].includes(width)?"inside":"cover",
        position:"attention",withoutEnlargement:true})
-     .webp({quality:card&&width<=540?72:76,effort:3}).toBuffer();
+     .webp({quality:76,effort:3}).toBuffer();
     contentType="image/webp";
    }catch{throw new ApiError("Imagen no disponible.",404)}
   }
