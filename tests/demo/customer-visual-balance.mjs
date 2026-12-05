@@ -327,5 +327,10 @@ console.log("OK: shared loading header, aligned actions and warm map without a n
 assert.match(refresh,/kreyvi-loading::after\{\s*content:"";order:0;width:58px;height:58px/);
 assert.match(refresh,/kreyvi-loading\{\s*display:flex;flex-direction:column;align-items:center;justify-content:center/);
 assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-caption"/);
-assert.match(refresh,/hue-rotate\(305deg\) contrast\(1\.13\)/);
+assert.ok(refresh.includes('filter:url("/brand/kreyvi-map-palette.svg#vino-mostaza")'));
+assert.match(read("public/brand/kreyvi-map-palette.svg"),/feComponentTransfer/);
+assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/#5E1A2B/);
+assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/#D9A23A/);
+assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma"].source.includes("images.unsplash.com/"));
+assert.match(read("lib/card-images.ts"),/slug==="interno-cafe-noma"/);
 console.log("OK: centered brand loading status and rose-stone cartography.");

@@ -293,12 +293,13 @@
   min-height:max(180px,calc(100dvh - var(--kreyvi-header-height) - 68px));
  }
 }
-/* Rose-stone cartography with a deeper wine-toned contrast. Raster tiles only:
-   preserve marker semantics, attribution, QR codes and merchant artwork. */
+/* Corporate cartography: map raster luminance into wine, mustard and cream.
+   A simple warm filter is the fallback. Marker and label UI remain independent. */
 .customer-map-stage .leaflet-tile-pane{
- filter:grayscale(1) sepia(.32) saturate(1.75) hue-rotate(305deg) contrast(1.13) brightness(.99)!important;
+ filter:grayscale(1) sepia(.22) contrast(1.12)!important;
+ filter:url("/brand/kreyvi-map-palette.svg#vino-mostaza")!important;
 }
-.customer-map-stage .directory-map .leaflet-container{background:color-mix(in srgb,var(--color-brand-100) 65%,var(--color-bg-2))!important}
+.customer-map-stage .directory-map .leaflet-container{background:color-mix(in srgb,var(--color-accent-100) 65%,var(--color-bg-2))!important}
 [data-theme="tinta-maiz"] .customer-map-stage .leaflet-tile-pane{
  filter:grayscale(1) sepia(.2) saturate(1.4) hue-rotate(175deg) contrast(1.1) brightness(1.02)!important;
 }
