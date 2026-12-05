@@ -41,7 +41,10 @@ try{
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
   else if(path.endsWith("/business-hours"))response={hours:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
   else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
-  else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?walletResponse:[]};
+  else if(path.endsWith("/growth")){
+   if(input.scope==="wallet")await new Promise(r=>setTimeout(r,450));
+   response={value:input.scope==="wallet"?walletResponse:[]};
+  }
   else if(path.endsWith("/push/config"))response={enabled:false,publicKey:""};
   else if(path.endsWith("/push/preferences"))response={businesses:[]};
   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(response)});
@@ -87,6 +90,9 @@ try{
   }else{
    assert.equal(metrics.side,"none",name+" mobile sidebar");
    await page.locator(".loyalty-nav-customer").waitFor({state:"visible",timeout:15000});
+   const insets=await page.evaluate(()=>({body:parseFloat(getComputedStyle(document.body).paddingBottom),content:parseFloat(getComputedStyle(document.querySelector(".workspace-content")).paddingBottom)}));
+   assert.equal(insets.body,0,name+" must not reserve the navigation twice");
+   if(!await page.locator(".customer-wallet-home").count())assert.ok(insets.content>=64&&insets.content<=105,name+" excess bottom padding: "+JSON.stringify(insets));
   }
  }
  for(const [path,selector,name] of routes){
@@ -122,7 +128,8 @@ try{
  const loadingStatus=page.locator(".customer-loading-shell .workspace-content>.kreyvi-loading");
  const loadingBox=await loadingStatus.boundingBox();
  assert.ok(loadingBox&&Math.abs(loadingBox.x+loadingBox.width/2-195)<2&&Math.abs(loadingBox.y+loadingBox.height/2-422)<50,"Loading centered within mobile content: "+JSON.stringify(loadingBox));
- assert.equal(await loadingStatus.evaluate(el=>getComputedStyle(el,"::after").width),"58px");
+ assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").count(),3);
+ assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)");
  await page.screenshot({path:"artifacts/customer-responsive/loading-390.png"});
  await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
  const after=await page.locator(".workspace-customer .customer-native-header .brand").boundingBox();
@@ -178,8 +185,8 @@ try{
   await loaded;
   await page.locator(".customer-wallet-stack").waitFor({state:"visible"});
   const shortcut=page.locator(".rewards-shortcut");
-  if(expected===null){await shortcut.waitFor({state:"detached"});assert.equal(await shortcut.count(),0);}
-  else{await shortcut.waitFor({state:"visible"});assert.equal(await shortcut.locator("small").innerText(),expected);}
+  if(expected===null){assert.equal(await shortcut.count(),0);}
+  else{assert.equal(await shortcut.isVisible(),true,"Rewards must already be visible when the wallet first appears");assert.equal(await shortcut.locator("small").innerText(),expected);}
  }
  // Real camera-path regression with a synthetic video stream, no native
  // BarcodeDetector: the shared photo decoder alone must advance automatically.

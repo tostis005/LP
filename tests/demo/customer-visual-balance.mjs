@@ -324,7 +324,9 @@ assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:graysc
 console.log("OK: shared loading header, aligned actions and warm map without a new navigation layout.");
 
 // Loading remains in the content region; the larger indicator and map tint are isolated.
-assert.match(refresh,/kreyvi-loading::after\{\s*content:"";order:0;width:58px;height:58px/);
+assert.match(refresh,/kreyvi-loading-motion\{\s*display:flex;order:0;align-items:center/);
+assert.match(refresh,/\.kreyvi-loading-motion i\{\s*display:block;width:13px;height:13px;border-radius:50%;background:currentColor/);
+assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-motion" aria-hidden="true"><i\/><i\/><i\/>/);
 assert.match(refresh,/kreyvi-loading\{\s*display:flex;flex-direction:column;align-items:center;justify-content:center/);
 assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-caption"/);
 assert.ok(refresh.includes('filter:url("#kreyvi-map-cream-wine")'));
@@ -341,3 +343,11 @@ assert.ok(home.indexOf('className="external-add-link"')>home.indexOf('className=
 assert.match(read("lib/card-images.ts"),/cafe-noma-latte\.webp/);
 assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma-latte"].source.includes("photo-1721277000438-488066df7ac8"));
 console.log("OK: approved wave treatment, clear external card action, inline map palette and coffee photo.");
+
+// Initial content appears together; do not insert a rewards row after the wheel.
+assert.match(home,/const rewardState=useRewards\(account.user.id,30000\)/);
+assert.match(home,/if\(loading\|\|rewardState.loading\|\|!personalReady\)return <KreyviLoading/);
+assert.match(home,/<RewardsShortcut \{\.\.\.rewardState\}\/>/);
+assert.match(refresh,/body:has\(\.loyalty-nav-customer\)\{padding-bottom:0\}/);
+assert.match(refresh,/padding-bottom:calc\(80px \+ env\(safe-area-inset-bottom,0px\)\)/);
+console.log("OK: stable initial wallet, wine-only loading dots and one bottom inset.");
