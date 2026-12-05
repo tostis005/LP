@@ -121,7 +121,7 @@ export async function queryData(client:PoolClient,input:QueryInput) {
  throw new ApiError("Operación no permitida.");
 }
 
-type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
+type Arg=[string,"uuid"|"uuid[]"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
  customer_external_cards:{args:[["p_action","text"],["p_id","uuid"],["p_name","text"],["p_format","text"],["p_value","text"],["p_color","text"],["p_favorite","boolean"]],returns:"scalar"},
@@ -145,6 +145,15 @@ const rpcMap:Record<string,Spec>={
  business_save_default_reward_cost:{args:[["p_business","uuid"],["p_cost","integer"]],returns:"scalar"},
  customer_card_history:{args:[["p_membership","uuid"],["p_limit","integer"],["p_offset","integer"]],returns:"table"},
  business_customer_financials:{args:[["p_business","uuid"]],returns:"table"},
+ admin_shared_program_plan:{args:[["p_business","uuid"],["p_locations","uuid[]"]],returns:"scalar"},
+ admin_save_shared_program_plan:{args:[["p_business","uuid"],["p_locations","uuid[]"]],returns:"scalar"},
+ admin_set_business_group:{args:[["p_business","uuid"],["p_parent","uuid"]],returns:"scalar"},
+ campaign_shared_locations:{args:[["p_business","uuid"]],returns:"table"},
+ business_shared_config:{args:[["p_business","uuid"]],returns:"scalar"},
+ business_group_staff:{args:[["p_business","uuid"],["p_selected","uuid[]"]],returns:"table"},
+ business_group_customers:{args:[["p_business","uuid"],["p_selected","uuid[]"]],returns:"table"},
+ business_group_transactions:{args:[["p_business","uuid"],["p_selected","uuid[]"],["p_from","text"],["p_to","text"],["p_employee","uuid"],["p_kind","text"],["p_search","text"],["p_limit","integer"],["p_offset","integer"]],returns:"table"},
+ business_group_report:{args:[["p_business","uuid"],["p_selected","uuid[]"],["p_days","integer"]],returns:"scalar"},
  business_dashboard_metrics:{args:[["p_business","uuid"],["p_days","integer"]],returns:"table"},
  business_growth_series:{args:[["p_business","uuid"],["p_days","integer"]],returns:"table"},
  business_growth_summary:{args:[["p_business","uuid"],["p_days","integer"]],returns:"table"},
@@ -159,12 +168,22 @@ const rpcMap:Record<string,Spec>={
  admin_set_business_location:{args:[["p_business","uuid"],["p_name","text"],["p_address","text"],["p_city","text"],["p_country","text"],["p_lat","double precision"],["p_lng","double precision"]],returns:"scalar"},
  admin_set_business_contract:{args:[["p_business","uuid"],["p_monthly_price_cents","integer"]],returns:"scalar"},
  admin_set_business_currency:{args:[["p_business","uuid"],["p_currency","text"]],returns:"scalar"},
+ business_group_invite_options:{args:[["p_business","uuid"],["p_role","text"]],returns:"table"},
+ invite_group_staff:{args:[["p_business","uuid"],["p_selected","uuid[]"],["p_email","text"],["p_role","text"]],returns:"scalar"},
  invite_staff:{args:[["p_business","uuid"],["p_email","text"],["p_role","text"]],returns:"scalar"},
  claim_invitations:{args:[],returns:"scalar"},
  set_staff_active:{args:[["p_business","uuid"],["p_user","uuid"],["p_active","boolean"]],returns:"scalar"},
  join_program:{args:[["p_business","uuid"]],returns:"scalar"},
  join_program_with_notifications:{args:[["p_business","uuid"],["p_opted_in","boolean"]],returns:"scalar"},
  customer_set_all_notifications:{args:[["p_opted_in","boolean"]],returns:"scalar"},
+ public_shared_programs:{args:[],returns:"table"},
+ staff_checkout_programs:{args:[],returns:"table"},
+ admin_extend_shared_program:{args:[["p_business","uuid"],["p_locations","uuid[]"]],returns:"scalar"},
+ admin_activate_shared_program:{args:[["p_business","uuid"]],returns:"scalar"},
+ staff_shared_special:{args:[["p_token","uuid"],["p_kind","text"],["p_location","uuid"],["p_redeem","boolean"]],returns:"scalar"},
+ staff_shared_claim:{args:[["p_location","uuid"],["p_membership","uuid"],["p_grant","uuid"],["p_rule","uuid"]],returns:"scalar"},
+ staff_shared_card:{args:[["p_token","uuid"],["p_voucher","boolean"]],returns:"scalar"},
+ staff_shared_redeem:{args:[["p_location","uuid"],["p_token","uuid"],["p_cashback_cents","integer"],["p_reward_option","uuid"],["p_voucher","boolean"]],returns:"scalar"},
  staff_lookup_card:{args:[["p_token","uuid"]],returns:"table"},
  staff_lookup_voucher:{args:[["p_token","uuid"]],returns:"table"},
  staff_redeem_voucher:{args:[["p_token","uuid"]],returns:"scalar"},

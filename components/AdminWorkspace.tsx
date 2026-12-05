@@ -15,6 +15,7 @@ import {AdminMarketingUsers} from "./AdminMarketingUsers";
 import {DirectoryHead,DirectoryPager,useDirectoryTable} from "./DirectoryTable";
 import type {TableColumn} from "@/lib/table-directory";
 import {AdminCrm} from "@/components/AdminCrm";
+import {SharedProgramPlan} from "@/components/SharedProgramPlan";
 type Biz={id:string;name:string;slug:string;currency:string;category:string|null;parent_business_id:string|null;active:boolean;public_listing:boolean;created_at:string};
 type Person={user_id:string;full_name:string;email:string;businesses:number;joined_at:string};
 type Lead={id:string;business_name:string;contact_name:string;contact_email:string;category:string|null;city:string;message:string|null;status:"new"|"contacted"|"converted"|"archived";created_at:string};
@@ -28,7 +29,7 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
  const [focusBiz,setFocusBiz]=useState<Biz|null>(null),[focusCustomers,setFocusCustomers]=useState(0),[focusStaff,setFocusStaff]=useState(0),[focusTx,setFocusTx]=useState(0),[focusLocations,setFocusLocations]=useState(0),[focusProgram,setFocusProgram]=useState("");
  const [parentBusiness,setParentBusiness]=useState(""),[existingProgram,setExistingProgram]=useState(""),[contractPrice,setContractPrice]=useState("");
  const [locName,setLocName]=useState(""),[locAddress,setLocAddress]=useState(""),[locCity,setLocCity]=useState(""),[locCountry,setLocCountry]=useState("México"),[locLat,setLocLat]=useState(""),[locLng,setLocLng]=useState("");
- const [focusContractPrice,setFocusContractPrice]=useState(""),[focusOwner,setFocusOwner]=useState("");
+ const [focusContractPrice,setFocusContractPrice]=useState(""),[focusOwner,setFocusOwner]=useState(""),[focusParent,setFocusParent]=useState("");
  const [newLocName,setNewLocName]=useState(""),[newLocAddress,setNewLocAddress]=useState(""),[newLocCity,setNewLocCity]=useState(""),[newLocCountry,setNewLocCountry]=useState("México"),[newLocLat,setNewLocLat]=useState(""),[newLocLng,setNewLocLng]=useState("");
  const [name,setName]=useState(""),[slug,setSlug]=useState(""),[manager,setManager]=useState(""),[subject,setSubject]=useState(""),[body,setBody]=useState(""),[drafts,setDrafts]=useState<{id:string;subject:string;created_at:string}[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  async function load(){const [b,u,t,m,c,l,op]=await Promise.all([
@@ -75,7 +76,7 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
  setBusy(false);if(error){setError(error.message);return}
  setSubject("");setBody("");setSuccess("Borrador guardado. No se ha enviado ningún correo.");await load()
  }
- async function inspectBusiness(b:Biz){setFocusBiz(b);setError("");
+ async function inspectBusiness(b:Biz){setFocusBiz(b);setFocusParent(b.parent_business_id||"");setError("");
   const [c,s,t,l,p,r,loc,contract,owners,pending]=await Promise.all([
    db().rpc("business_customer_directory",{p_business:b.id}),
    db().rpc("business_staff_directory",{p_business:b.id}),
@@ -95,6 +96,12 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
   setFocusOwner((pending.data||[]).map((x:{email:string})=>x.email).join(", ")||(owners.data?.length?"Propietario registrado":"Invitación pendiente"));
  }
 
+ async function saveBusinessGroup(){
+  if(!focusBiz)return;setBusy(true);setError("");setSuccess("");
+  const {error}=await db().rpc("admin_set_business_group",{p_business:focusBiz.id,p_parent:focusParent||null});
+  setBusy(false);if(error){setError(error.message);return}
+  setFocusBiz({...focusBiz,parent_business_id:focusParent||null});setSuccess("Grupo actualizado. Los accesos y tarjetas no han cambiado.");await load();
+ }
  async function saveBusinessLocation(e:React.FormEvent){
   e.preventDefault();
   if(!focusBiz)return;
@@ -181,7 +188,9 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
  {tab==="crm"&&<AdminCrm/>}
  {tab==="business"&&<div className="admin-grid admin-business-full">{businessView==="list"?<div className="panel-card admin-business-list"><div className="content-heading"><div><h2>Red de negocios</h2><p>Todos los establecimientos registrados.</p></div><button type="button" className="button button-dark button-sm" onClick={()=>{setBusinessView("create");setFocusBiz(null);setError("");setSuccess("")}}><Plus size={17}/> Crear negocio</button></div><div className="table-wrap"><table className="data-table directory-table"><DirectoryHead columns={businessColumns} table={businessTable}/><tbody>{list.map(b=><tr key={b.id}><td><strong>{b.name}</strong><small>/{b.slug}</small></td><td><span className={"table-pill "+(b.active?"":"inactive")}>{b.active?"Activo":"Inactivo"}</span></td><td>{b.public_listing?"Visible":"Oculto"}</td><td>{dateShort(b.created_at)}</td><td><div className="admin-business-actions"><Link className="button button-dark button-sm" href={adminBusinessHref(b.id)}>Gestionar</Link><button className="inline-table-button" onClick={()=>inspectBusiness(b)}>Contrato y precios</button></div></td></tr>)}</tbody></table></div><DirectoryPager table={businessTable}/>{!list.length&&<p className="muted">No hay negocios con ese filtro.</p>}
  {focusBiz&&<div className="admin-inspector"><div className="inspector-head"><div><strong>{focusBiz.name}</strong><small>/{focusBiz.slug}</small></div><button onClick={()=>setFocusBiz(null)} className="inline-table-button">Cerrar</button></div><Link className="button button-dark button-full" href={adminBusinessHref(focusBiz.id)}>Gestionar tarjeta, campañas y negocio <ArrowUpRight size={16}/></Link><div className="inspector-stats"><div><strong>{focusCustomers}</strong><span>Clientes</span></div><div><strong>{focusStaff}</strong><span>Equipo</span></div><div><strong>{focusTx}</strong><span>Operaciones</span></div><div><strong>{focusLocations}</strong><span>Locales</span></div></div><p className="muted">Programa: <strong>{focusProgram}</strong> · Directorio: {focusBiz.public_listing?"Visible":"Oculto"}</p>
- <div className="admin-ownership-contract"><p><strong>Propietario:</strong> {focusOwner}</p><p><strong>Grupo:</strong> {focusBiz.parent_business_id?businesses.find(x=>x.id===focusBiz.parent_business_id)?.name||"Franquicia":"Independiente"}</p>
+ <div className="admin-ownership-contract"><p><strong>Propietario:</strong> {focusOwner}</p><p><strong>Grupo:</strong> {focusBiz.parent_business_id?businesses.find(x=>x.id===focusBiz.parent_business_id)?.name||"Franquicia":businesses.some(b=>b.parent_business_id===focusBiz.id)?"Empresa matriz":"Independiente"}</p>
+  <div className="form-stack"><label>Grupo empresarial<select value={focusParent} onChange={e=>setFocusParent(e.target.value)}><option value="">Sin empresa matriz</option>{businesses.filter(b=>b.id!==focusBiz.id&&b.active&&!b.parent_business_id).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label><button type="button" className="button button-outline button-sm" disabled={busy||focusParent===(focusBiz.parent_business_id||"")} onClick={saveBusinessGroup}>Guardar grupo</button><small>Vincular locales no modifica los permisos existentes ni comparte saldos.</small></div>
+  <SharedProgramPlan key={focusBiz.id+":"+String(focusBiz.parent_business_id)+":"+focusBiz.currency} business={focusBiz.id}/>
   <div className="form-stack"><label>Precio mensual acordado (en {focusCurrency})<input type="number" step="0.01" min="0" value={focusContractPrice} onChange={e=>setFocusContractPrice(e.target.value)} placeholder="Sin precio acordado"/></label><button type="button" className="button button-outline button-sm" disabled={busy} onClick={saveBusinessContract}>Guardar precio del establecimiento</button><small>Este importe es un acuerdo comercial, no genera por sí mismo ningún cargo ni modifica Stripe.</small></div>
  </div>
  <form className="admin-location-form" onSubmit={saveBusinessLocation}>
