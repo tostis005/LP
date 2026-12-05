@@ -20,7 +20,7 @@ function err(message:string):Error{return new Error(message)}
 async function post<T=any>(endpoint:string,payload:object):Promise<Result<T>>{
  try{
   const request=payload as {operation?:string;name?:string;action?:string};
-  const readOnly=(endpoint==="/api/local/query"&&request.operation==="select")||(endpoint==="/api/local/auth"&&request.action==="getUser")||(endpoint==="/api/local/rpc"&&["staff_lookup_card","staff_lookup_voucher","available_rewards","staff_card_context","stamp_milestone_details","staff_offline_access","business_group_invite_options","business_group_report","admin_shared_program_plan","staff_shared_card","staff_checkout_programs","public_shared_programs","staff_shared_special"].includes(request.name||""));
+  const readOnly=(endpoint==="/api/local/query"&&request.operation==="select")||(endpoint==="/api/local/auth"&&request.action==="getUser")||(endpoint==="/api/local/rpc"&&["staff_lookup_card","staff_lookup_voucher","available_rewards","staff_card_context","stamp_milestone_details","staff_offline_access","business_group_invite_options","business_group_report","business_group_staff","business_group_customers","business_group_transactions","admin_shared_program_plan","staff_shared_card","staff_checkout_programs","public_shared_programs","staff_shared_special"].includes(request.name||""));
   const response=await fetch(endpoint,{...(readOnly?{signal:AbortSignal.timeout(8000)}:{}),method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
   if(response.status>=500&&readOnly)return {data:(null as T),error:err("No se pudo conectar con el servidor.")};
   const body=await response.json() as {data?:T;error?:string;count?:number};

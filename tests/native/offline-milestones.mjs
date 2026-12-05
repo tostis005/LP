@@ -194,6 +194,12 @@ try{
  await identity(id.owner);
  const localDetails=(await q("SELECT * FROM public.business_owner_transactions($1,NULL,NULL,NULL,NULL,NULL,250,0)",[sharedBranch])).rows;
  assert.equal(localDetails.length,2);
+ const groupDetails=(await q("SELECT * FROM public.business_group_transactions($1,ARRAY[$1::uuid,$2::uuid],NULL,NULL,NULL,NULL,NULL,250,0)",[id.business,sharedBranch])).rows;
+ assert.ok(groupDetails.some(r=>r.ticket_ref==="ticket-shared"&&r.location_name==="Programa común QA"));
+ const clients=(await q("SELECT * FROM public.business_group_customers($1,ARRAY[$1::uuid,$2::uuid])",[id.business,sharedBranch])).rows;
+ assert.equal(clients.length,1);assert.equal(clients[0].balance_details.length,1);
+ const localClients=(await q("SELECT * FROM public.business_group_customers($1,ARRAY[$2::uuid])",[id.business,sharedBranch])).rows;
+ assert.equal(localClients.length,1);assert.equal(localClients[0].visits,"1");
  assert.equal(localDetails.find(r=>r.kind==="earn").ticket_ref,"ticket-shared");
  const sharedPurchase=localDetails.find(r=>r.kind==="earn");
  await q("SELECT public.manager_reverse_transaction($1,'Reversión de la sucursal compartida')",[localDetails.find(r=>r.kind==="redeem").id]);

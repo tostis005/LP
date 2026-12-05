@@ -546,9 +546,12 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
        <AutomaticExternalReport business={selected} days={periodDays}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
      </BusinessGroupReport>}
-     {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
-     {dataArea==="customers"&&<CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}
-      demoStatus={x=>isDemoCustomer(x,biz.slug)?demoMarketingAccepted(x.user_id):null}/>}
+     {dataArea==="transactions"&&<BusinessGroupReport key={selected+"tx"} enabled={adminMode||manageable.length>1} business={selected} days={periodDays} onDays={setPeriodDays} detail={ids=><TransactionsPanel key={ids.join(",")} scope={ids} showMoney={true} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}>
+      <TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>
+     </BusinessGroupReport>}
+     {dataArea==="customers"&&<BusinessGroupReport key={selected+"customers"} enabled={adminMode||manageable.length>1} business={selected} days={periodDays} onDays={setPeriodDays} detail={ids=><CustomerPanel key={ids.join(",")} scope={ids} showMoney={false} currency={currency} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail} demoStatus={()=>null}/>}>
+      <CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}
+      demoStatus={x=>isDemoCustomer(x,biz.slug)?demoMarketingAccepted(x.user_id):null}/></BusinessGroupReport>}
     </div>}
    {tab==="marketing"&&<div className="campaign-page campaign-page-final">
     {!offerEditor&&<div className="owner-campaign-switch" role="group" aria-label="Tipo de campaña">
