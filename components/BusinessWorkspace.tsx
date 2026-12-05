@@ -113,7 +113,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  useEffect(()=>{if(adminMode)return;try{const stored=window.sessionStorage.getItem("loyally_selected_business");if(stored&&manageable.some(b=>b.business_id===stored))setSelected(stored);}catch{}},[account.user.id,adminMode]);
  const [biz,setBiz]=useState<Business|null>(null),[prog,setProg]=useState<Program|null>(null),[customers,setCustomers]=useState<Customer[]>([]),[staff,setStaff]=useState<Employee[]>([]),[invites,setInvites]=useState<{id:string;email:string;role:string;created_at:string}[]>([]),[locations,setLocations]=useState<Location[]>([]),[drafts,setDrafts]=useState<Draft[]>([]);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [sharedConfig,setSharedConfig]=useState<{id:string;name:string;program:Program}|null>(null);
+ const [sharedConfig,setSharedConfig]=useState<{id:string;name:string;program:Program;card_business:Business}|null>(null);
   const [defaultRewardCost,setDefaultRewardCost]=useState("");
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
@@ -402,7 +402,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
        <button type="button" className="button button-outline button-sm" onClick={()=>openSection("card")}>Editar tarjeta <ArrowUpRight size={16}/></button>
       </div>
       <div className="owner-start-card-preview">
-       <MerchantCard business={biz} program={prog} milestones={previewMilestones} balance={prog.type==="stamps"?Math.min(previewEarned,prog.reward_cost):prog.type==="points"?120:15000} qrValue={publicJoinUrl(biz.slug)}/>
+       <MerchantCard business={sharedConfig?.card_business||biz} program={prog} milestones={sharedConfig?[]:previewMilestones} balance={prog.type==="stamps"?Math.min(previewEarned,prog.reward_cost):prog.type==="points"?120:15000} qrValue={publicJoinUrl(biz.slug)}/>
       </div>
      </section>
      {canEditMenu&&<Link href={workspaceHref("/negocio/settings")+"#menu"} className="button button-outline button-sm"><Menu size={17}/> Gestionar carta y menú <ArrowUpRight size={16}/></Link>}
