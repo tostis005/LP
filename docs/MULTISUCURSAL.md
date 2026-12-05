@@ -14,3 +14,6 @@ Atribución física inmutable de nuevas operaciones, incluidas las realizadas of
 4. Reutilizar los bloqueos y controles de saldo, canjes, cupones, premios intermedios y reversiones. Ajustar el índice de tickets y límites por establecimiento cuando corresponda.
 5. Ajustar RLS, lectura de tarjeta, estadísticas individuales, notificaciones y automatizaciones para que nunca se conceda acceso a otra sucursal implícitamente.
 6. Pruebas de concurrencia, canje cruzado, reversión, revocación, sincronización y migración de datos. Solo entonces exponer la configuración de tarjeta compartida.
+
+## Núcleo de ejecución (siguiente fase)
+Se incorpora un alcance activo separado del borrador, alta canónica, compras sincronizadas y canjes ordinarios por local. La función de activación sigue siendo interna y revocada a los roles de la API. Antes de habilitarla deben completarse la selección de caja, la caché de reglas comunes, la presentación pública de la tarjeta, los premios especiales, las reversiones locales y las pruebas integradas. No se despliega ni se activa automáticamente.
