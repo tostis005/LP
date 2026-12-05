@@ -119,7 +119,7 @@ function CustomerHome({account}:{account:Account}){
   <div className="customer-home-top">
   <div className="customer-home-greeting customer-list-heading customer-home-compact">
    <div><h2>Hola{firstName?", "+firstName:""}<span className="customer-greeting-dot">.</span></h2></div>
-   <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link><button type="button" className="external-add-link" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><Plus size={13}/> Tarjeta de lealtad externa</button></div>
+   <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link><button type="button" className="external-add-link" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><Plus size={13}/> Añadir tarjeta externa</button></div>
   </div>
   <div className="customer-home-shortcuts"><RewardsShortcut user={account.user.id}/>{hiddenCards.length>0&&<button className="customer-hidden-compact" type="button" aria-label={"Tarjetas retiradas ("+hiddenCards.length+")"} onClick={()=>setHiddenOpen("list")}><EyeOff size={16}/><span>{hiddenCards.length}</span></button>}<CustomerProfileReminder account={account}/></div>
   </div>

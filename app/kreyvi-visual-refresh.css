@@ -1,0 +1,144 @@
+/* Kreyvi visual refresh — shared across authenticated profiles.
+   Revert the release commit to restore the previous visual system. */
+:root{
+ --kreyvi-card-paper:#fffdf8;
+ --kreyvi-card-glass:rgba(255,253,248,.94);
+ --kreyvi-card-ink:var(--color-brand-900);
+ --kreyvi-header-wave:
+ radial-gradient(ellipse 78% 190px at 102% -55px,var(--color-brand-300) 0%,var(--color-brand-100) 74%,transparent 75%),
+ radial-gradient(ellipse 93% 230px at 110% -54px,var(--color-accent-300) 0%,var(--color-accent-100) 76%,transparent 77%);
+}
+.workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main{
+ background:var(--kreyvi-header-wave),var(--color-bg);
+ background-repeat:no-repeat;
+}
+.workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-header{
+ background:color-mix(in srgb,var(--color-surface) 84%,transparent);
+ border-bottom-color:var(--color-bg-2);
+}
+.workspace-customer .customer-native-header .kreyv-header-bell{
+ background:var(--color-surface);color:var(--color-brand);
+ border:1px solid var(--color-bg-2);box-shadow:none;
+}
+.workspace-customer .customer-greeting-dot{color:var(--color-accent-600)}
+.workspace-customer .customer-first-layout .customer-home-top .customer-home-compact h2{
+ color:var(--color-brand-900);letter-spacing:-.045em;
+ font-size:clamp(21px,5.2vw,30px);line-height:1.12;
+}
+.workspace-customer .customer-home-top .customer-home-actions{gap:3px}
+.workspace-customer .customer-home-top .customer-home-actions>a{
+ padding:4px 10px;background:var(--color-brand-100);color:var(--color-brand);
+ border:1px solid var(--color-brand-100);border-radius:10px;
+ font-weight:750;text-decoration:none;
+}
+.workspace-customer .customer-home-top .customer-home-actions .external-add-link{
+ color:var(--color-brand);font-weight:700;font-size:11px;line-height:1.25;padding:5px 1px;min-height:28px;
+}
+.workspace-customer .customer-home-top .customer-home-actions .external-add-link:disabled{opacity:.5}
+.workspace-customer .rewards-shortcut{border-radius:14px;border-color:var(--color-bg-2);box-shadow:0 2px 8px #3d0f1b08}
+.customer-wallet-controls button{border-color:var(--color-bg-2);background:var(--color-surface);box-shadow:none}
+.customer-wallet-controls button:focus-visible,.customer-wallet-tab:focus-visible{outline-color:var(--color-accent-600)}
+
+/* Preserve merchant artwork; neutral panels guarantee readable text even on
+   unpredictable merchant images. Keep stamp icons and saved stamp colors. */
+.customer-wallet-tab{
+ border-radius:23px;border:1px solid #ffffffa6;
+ box-shadow:0 2px 5px #3d0f1b24,0 8px 18px -7px #3d0f1b55;
+}
+.customer-wallet-tab.is-front{
+ border-color:#ffffffd9;
+ box-shadow:0 3px 8px #3d0f1b2b,0 14px 26px -9px #3d0f1b62;
+}
+.customer-wallet-tab:before{background:linear-gradient(145deg,#ffffff18,transparent 44%,#0000000e)}
+:is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-head,
+.customer-wallet-tab.is-below .customer-wallet-lower-label{
+ background:var(--kreyvi-card-glass);background-image:none;
+ color:var(--kreyvi-card-ink);border:1px solid #ffffffb3;
+ border-radius:12px;box-shadow:none;
+}
+:is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-head strong,
+.customer-wallet-tab.is-below .customer-wallet-lower-label strong{font-weight:750}
+:is(.customer-wallet-tab,.external-card-face) .customer-wallet-logo{
+ background:var(--color-brand-100);color:var(--color-brand);border-radius:9px;
+}
+:is(.customer-wallet-tab,.external-card-face) .customer-wallet-logo:has(img){background:#fff}
+:is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-body{
+ background:var(--kreyvi-card-glass);color:var(--kreyvi-card-ink);
+ border:1px solid #ffffffb3;border-radius:12px;padding:2px 6px;box-sizing:border-box;
+}
+.customer-wallet-progress{
+ display:flex;justify-content:space-between;align-items:center;gap:5px;
+ flex-shrink:0;min-width:0;padding:4px 8px;
+ background:var(--kreyvi-card-paper);color:var(--kreyvi-card-ink);
+ border-radius:9px;font-size:11px;line-height:1.25;font-weight:750;
+}
+.customer-wallet-progress strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.customer-wallet-progress small{
+ color:var(--color-on-accent);background:var(--color-accent-100);
+ border-radius:6px;padding:2px 5px;white-space:nowrap;font-size:10px;font-weight:750;
+}
+.customer-wallet-tab .stamp-slot:not(.is-filled){
+ color:var(--color-brand);background:var(--color-surface);border-color:var(--color-text-2);
+}
+.customer-wallet-tab .stamp-slot.is-filled{
+ background:var(--wallet-stamp-paper,#fff);border-color:var(--color-brand-300);
+ color:var(--color-brand);box-shadow:none;
+}
+:is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-foot{
+ background:var(--kreyvi-card-glass);color:var(--kreyvi-card-ink);
+ border:1px solid #ffffffb3;border-radius:9px;padding:5px 8px;min-height:24px;
+}
+.customer-wallet-tab .customer-wallet-card-foot img{background:#fff;padding:2px}
+.customer-wallet-tab .customer-wallet-balance{font-weight:800}
+@media(max-width:360px){
+ .customer-wallet-progress{padding:3px 5px;font-size:10px}
+ .customer-wallet-progress small{font-size:9px;padding:2px 4px}
+ .workspace-customer .customer-home-top .customer-home-actions .external-add-link{font-size:10px}
+}
+@media(min-width:901px){
+ .workspace-customer .customer-home-top .customer-home-actions .external-add-link{font-size:13px;min-height:38px}
+}
+
+/* Full-bleed navigation for existing role-specific menus, no new routes. */
+.loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff){
+ left:0;right:0;bottom:var(--kreyvi-viewport-bottom,0px);transform:none;
+ width:100%;max-width:none;box-sizing:border-box;border:0;
+ border-top:1px solid var(--color-brand-900);border-radius:0;
+ background:var(--color-brand);box-shadow:none;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ padding:5px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
+ gap:2px;
+}
+.loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link{
+ position:relative;color:var(--color-on-brand);background:transparent;
+ min-height:54px;border-radius:9px;padding:7px 2px;gap:5px;
+}
+.loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link.active{
+ color:var(--color-on-brand);background:var(--color-brand-900);
+}
+.loyalty-global-bottom-nav .mobile-bottom-link.active:before{
+ content:"";position:absolute;top:3px;left:calc(50% - 12px);
+ width:24px;height:2px;border-radius:1px;background:var(--color-accent-300);
+}
+.loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link span:not(.kreyv-nav-unread){
+ font-size:10px;font-weight:700;line-height:1.2;
+}
+.loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link:focus-visible{
+ outline:2px solid var(--color-accent-300);outline-offset:-2px;
+}
+@media(hover:hover){
+ .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link:not(.active):hover{
+  color:var(--color-on-brand);background:var(--color-brand-500);
+ }
+}
+@media(hover:none) and (pointer:coarse){
+ .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link:not(.active):hover{
+  color:var(--color-on-brand);background:transparent;
+ }
+ .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link.active:hover{
+  color:var(--color-on-brand);background:var(--color-brand-900);
+ }
+}
+@media(max-width:360px){
+ .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link span:not(.kreyv-nav-unread){font-size:9px}
+}
