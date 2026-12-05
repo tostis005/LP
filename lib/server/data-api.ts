@@ -121,7 +121,7 @@ export async function queryData(client:PoolClient,input:QueryInput) {
  throw new ApiError("Operación no permitida.");
 }
 
-type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
+type Arg=[string,"uuid"|"uuid[]"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
  customer_external_cards:{args:[["p_action","text"],["p_id","uuid"],["p_name","text"],["p_format","text"],["p_value","text"],["p_color","text"],["p_favorite","boolean"]],returns:"scalar"},
@@ -161,6 +161,8 @@ const rpcMap:Record<string,Spec>={
  admin_set_business_location:{args:[["p_business","uuid"],["p_name","text"],["p_address","text"],["p_city","text"],["p_country","text"],["p_lat","double precision"],["p_lng","double precision"]],returns:"scalar"},
  admin_set_business_contract:{args:[["p_business","uuid"],["p_monthly_price_cents","integer"]],returns:"scalar"},
  admin_set_business_currency:{args:[["p_business","uuid"],["p_currency","text"]],returns:"scalar"},
+ business_group_invite_options:{args:[["p_business","uuid"],["p_role","text"]],returns:"table"},
+ invite_group_staff:{args:[["p_business","uuid"],["p_selected","uuid[]"],["p_email","text"],["p_role","text"]],returns:"scalar"},
  invite_staff:{args:[["p_business","uuid"],["p_email","text"],["p_role","text"]],returns:"scalar"},
  claim_invitations:{args:[],returns:"scalar"},
  set_staff_active:{args:[["p_business","uuid"],["p_user","uuid"],["p_active","boolean"]],returns:"scalar"},

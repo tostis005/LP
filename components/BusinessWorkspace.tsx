@@ -117,6 +117,17 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
+ const [inviteBranches,setInviteBranches]=useState<{id:string;name:string}[]>([]),[inviteScope,setInviteScope]=useState<string[]>([]),[inviteScopeLoading,setInviteScopeLoading]=useState(false);
+ useEffect(()=>{
+  if(tab!=="team"||teamView!=="invite"||!selected||(!adminMode&&manageable.length<2)){setInviteBranches([]);setInviteScope([]);setInviteScopeLoading(false);return;}
+  let live=true;setInviteBranches([]);setInviteScope([selected]);setInviteScopeLoading(true);
+  db().rpc("business_group_invite_options",{p_business:selected,p_role:inviteRole}).then(({data,error})=>{
+   if(!live)return;setInviteScopeLoading(false);
+   if(error){setError(error.message);return}
+   setInviteBranches(data||[]);
+  });
+  return ()=>{live=false};
+ },[selected,tab,teamView,inviteRole,adminMode,manageable.length]);
  const [locationName,setLocationName]=useState(""),[address,setAddress]=useState(""),[city,setCity]=useState("Tijuana"),[country,setCountry]=useState("México"),[lat,setLat]=useState(""),[lng,setLng]=useState("");
  const [mailSubject,setMailSubject]=useState(""),[mailBody,setMailBody]=useState(""),[quote,setQuote]=useState<MailQuote|null>(null);
  const [marketingChannel,setMarketingChannel]=useState<"email"|"whatsapp"|"push">("email"),[editingDraft,setEditingDraft]=useState<string|null>(null),[campaignView,setCampaignView]=useState<"list"|"editor">("list"),[campaignMode,setCampaignMode]=useState<"once"|"automatic">("once");
@@ -246,9 +257,11 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   }finally{setBusy(false)}
  }
  async function invite(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");
-  const {error}=await db().rpc("invite_staff",{p_business:selected,p_email:inviteEmail,p_role:inviteRole});
+  const multi=inviteBranches.length>1;
+  if(multi&&!inviteScope.length){setBusy(false);setError("Selecciona al menos un establecimiento.");return}
+  const {data,error}=multi?await db().rpc("invite_group_staff",{p_business:selected,p_selected:inviteScope,p_email:inviteEmail,p_role:inviteRole}):await db().rpc("invite_staff",{p_business:selected,p_email:inviteEmail,p_role:inviteRole});
   setBusy(false);if(error){setError(error.message);return}
-  setInviteEmail("");setTeamView("list");success("Invitación creada. El empleado debe registrarse con ese correo verificado e iniciar sesión para aceptarla.");await reload()
+  setInviteEmail("");setTeamView("list");success(multi?(Number(data)===0?"Las invitaciones ya estaban pendientes.":Number(data)+" invitaciones creadas. El colaborador debe acceder con su correo verificado."):"Invitación creada. El empleado debe registrarse con ese correo verificado e iniciar sesión para aceptarla.");await reload()
  }
  async function toggleStaff(user_id:string,active:boolean){setBusy(true);setError("");
   const {error}=await db().rpc("set_staff_active",{p_business:selected,p_user:user_id,p_active:active});
@@ -513,7 +526,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
        <label>Tipo de acceso<select value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="employee">Empleado: escanear y canjear</option>
         {(adminMode||account.businesses.find(x=>x.business_id===selected)?.role==="owner")&&<option value="manager">Responsable: gestionar negocio</option>}
        </select></label>
-       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Crear invitación"} <Plus size={17}/></button>
+       {inviteBranches.length>1&&<fieldset style={{border:0,padding:0,margin:0}}><legend>Establecimientos</legend><div style={{display:"flex",flexWrap:"wrap",gap:"12px"}}>{inviteBranches.map(b=><label key={b.id} style={{display:"flex",alignItems:"center",gap:"6px"}}><input type="checkbox" checked={inviteScope.includes(b.id)} onChange={e=>setInviteScope(old=>e.target.checked?[...old,b.id]:old.filter(id=>id!==b.id))}/>{b.name}</label>)}</div><button type="button" className="button button-outline button-sm" onClick={()=>setInviteScope(inviteBranches.map(b=>b.id))}>Todos los establecimientos</button><small>Se asignará el mismo acceso en los locales seleccionados.</small></fieldset>}
+       <button type="submit" className="button button-dark" disabled={busy||inviteScopeLoading||inviteBranches.length>1&&!inviteScope.length}>{busy?"Guardando...":"Crear invitación"} <Plus size={17}/></button>
       </div>
       <p className="tiny-note">El empleado podrá aceptar su invitación al acceder con este correo.</p>
      </form>

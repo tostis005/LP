@@ -53,6 +53,15 @@ try{
  const selectedReport=(await client.query("SELECT public.business_group_report($1,ARRAY[$2::uuid],30) AS data",[business.id,newId])).rows[0].data;
  assert.equal(selectedReport.rows.length,1);assert.equal(selectedReport.rows[0].id,newId);assert.equal(selectedReport.visits,0);
  await denied("SELECT public.admin_set_business_group($1,$1)",[newId],"Self-parent rejected");
+ const inviteOptions=(await client.query("SELECT * FROM public.business_group_invite_options($1,'manager')",[business.id])).rows;
+ assert.ok(inviteOptions.some(b=>b.id===newId),"Platform admin can invite a manager across the group");
+ const inviteEmail="cadena-responsable-test@example.invalid";
+ const invitations=(await client.query("SELECT public.invite_group_staff($1,ARRAY[$1::uuid,$2::uuid],$3,'manager') AS total",[business.id,newId,inviteEmail])).rows[0];
+ assert.equal(invitations.total,2);
+ const repeatInvites=(await client.query("SELECT public.invite_group_staff($1,ARRAY[$1::uuid,$2::uuid],$3,'manager') AS total",[business.id,newId,inviteEmail])).rows[0];
+ assert.equal(repeatInvites.total,0,"Repeated identical invitations do not duplicate");
+ const localInvites=await client.query("SELECT business_id,role FROM public.business_invitations WHERE email=$1",[inviteEmail]);
+ assert.equal(localInvites.rowCount,2);assert.ok(localInvites.rows.every(i=>i.role==="manager"));
  const logged=await client.query("SELECT actor_id FROM public.admin_business_actions WHERE business_id=$1 AND entity='businesses' AND operation='UPDATE'",[newId]);
  assert.ok(logged.rows.some(row=>row.actor_id===users.admin),"Administrative edits record the real actor");
  const campaign=await client.query("INSERT INTO public.business_offers(business_id,created_by,title,preview,details) VALUES($1,$2,'Prueba de soporte','Resumen de soporte','Detalle de soporte') RETURNING created_by",[newId,users.admin]);
@@ -85,6 +94,7 @@ try{
  const limitedReport=(await client.query("SELECT public.business_group_report($1,NULL,30) AS data",[business.id])).rows[0].data;
  assert.ok(!limitedReport.branches.some(b=>b.id===newId),"Group linkage alone does not grant access to a separate business");
  await denied("SELECT public.business_group_report($1,ARRAY[$2::uuid],30)",[business.id,newId],"Explicit unauthorized branch selection rejected");
+ await denied("SELECT public.invite_group_staff($1,ARRAY[$2::uuid],'no-access@example.invalid','employee')",[business.id,newId],"A manager cannot grant access to a different branch");
  const hiddenAudit=await client.query("SELECT count(*)::int AS count FROM public.admin_business_actions WHERE business_id=$1",[newId]);
  assert.equal(hiddenAudit.rows[0].count,0,"Audit is private to platform admins");
  await client.query("ROLLBACK");
