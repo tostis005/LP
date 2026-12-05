@@ -327,10 +327,17 @@ console.log("OK: shared loading header, aligned actions and warm map without a n
 assert.match(refresh,/kreyvi-loading::after\{\s*content:"";order:0;width:58px;height:58px/);
 assert.match(refresh,/kreyvi-loading\{\s*display:flex;flex-direction:column;align-items:center;justify-content:center/);
 assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-caption"/);
-assert.ok(refresh.includes('filter:url("/brand/kreyvi-map-palette.svg#vino-mostaza")'));
-assert.match(read("public/brand/kreyvi-map-palette.svg"),/feComponentTransfer/);
+assert.ok(refresh.includes('filter:url("#kreyvi-map-cream-wine")'));
+assert.match(read("components/DirectoryMap.tsx"),/id="kreyvi-map-cream-wine"/);
+assert.doesNotMatch(refresh,/filter:url\("\/brand\/kreyvi-map-palette/);
 assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/#5E1A2B/);
 assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/#D9A23A/);
 assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma"].source.includes("images.unsplash.com/"));
 assert.match(read("lib/card-images.ts"),/slug==="interno-cafe-noma"/);
 console.log("OK: centered brand loading status and rose-stone cartography.");
+
+assert.match(refresh,/customer-home-top>\.external-add-link\{[\s\S]*?background:var\(--color-brand\);color:var\(--color-on-brand\)/);
+assert.ok(home.indexOf('className="external-add-link"')>home.indexOf('className="customer-home-shortcuts"'));
+assert.match(read("lib/card-images.ts"),/cafe-noma-latte\.webp/);
+assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma-latte"].source.includes("photo-1721277000438-488066df7ac8"));
+console.log("OK: approved wave treatment, clear external card action, inline map palette and coffee photo.");

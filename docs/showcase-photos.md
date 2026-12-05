@@ -11,3 +11,5 @@ Ten internal examples only, including Café Noma. The existing Noma artwork rema
 - marea-pets: [Helena Lopes](https://unsplash.com/photos/wANqTQHVN7o)
 - cafe-noma: [Olena Bohovyk](https://unsplash.com/photos/G5rFrfZx8YY)
 Rollback: revert this single commit; prior main is 15de731d4746908596136b63ab2d233b396ac72f.
+
+Café Noma refresh: [Fajar Imani Firdaus — coffee and croissant](https://unsplash.com/photos/a-cup-of-coffee-and-a-croissant-on-a-wooden-table-fCUHx-iVGBE), Unsplash License. New filename avoids stale cached artwork. The original business design remains a fallback.

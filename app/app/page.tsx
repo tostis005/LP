@@ -5,7 +5,7 @@ import {RewardsShortcut} from "@/components/RewardsWallet";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {ArrowUpRight,Compass,Plus,Eye,EyeOff,X} from "lucide-react";
+import {ArrowUpRight,Compass,Plus,Eye,EyeOff,X,CreditCard} from "lucide-react";
 import {AppFrame, type Account} from "@/components/AppFrame";
 import {ExternalCardAdd} from "@/components/ExternalCardModal";
 import {externalCards,cachedExternalCards} from "@/lib/client/external-cards";
@@ -119,9 +119,10 @@ function CustomerHome({account}:{account:Account}){
   <div className="customer-home-top">
   <div className="customer-home-greeting customer-list-heading customer-home-compact">
    <div><h2>Hola{firstName?", "+firstName:""}<span className="customer-greeting-dot">.</span></h2></div>
-   <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link><button type="button" className="external-add-link" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><Plus size={13}/> Añadir tarjeta externa</button></div>
+   <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link></div>
   </div>
   <div className="customer-home-shortcuts"><RewardsShortcut user={account.user.id}/>{hiddenCards.length>0&&<button className="customer-hidden-compact" type="button" aria-label={"Tarjetas retiradas ("+hiddenCards.length+")"} onClick={()=>setHiddenOpen("list")}><EyeOff size={16}/><span>{hiddenCards.length}</span></button>}<CustomerProfileReminder account={account}/></div>
+  <button type="button" className="external-add-link" aria-label="Añadir tarjeta de fidelidad externa" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><CreditCard size={17}/> Añadir tarjeta externa</button>
   </div>
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}

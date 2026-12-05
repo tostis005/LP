@@ -4,19 +4,20 @@
  --kreyvi-stamp-glass:rgba(255,253,248,.84);
  --kreyvi-header-wave:url("/brand/kreyvi-header-wave-vino.svg");
  --kreyvi-header-height:64px;
+ --kreyvi-wave-height:164px;
  --kreyvi-header-logo-width:145px;
  --kreyvi-header-logo-height:42px;
 }
 [data-theme="tinta-maiz"]{--kreyvi-header-wave:url("/brand/kreyvi-header-wave-tinta.svg")}
 @media(min-width:701px){
- :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px}
+ :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px;--kreyvi-wave-height:210px}
 }
 /* Same brand canvas for every authenticated workspace and card detail.
    SVG Bezier curves, not circles; no texture on top of merchant cards or QR. */
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main,
 .workspace-customer .qr-modal.customer-card-detail-panel,
 .external-card-dialog{
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
+ background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
 }
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-header{
  background:transparent;border-bottom-color:var(--color-bg-2);
@@ -250,7 +251,7 @@
 /* Keep the native header in place. Center the loading status within the
    usable content area, reserving the existing bottom navigation on mobile. */
 .workspace.workspace-customer.customer-loading-shell .workspace-main{
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
+ background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
 }
 .workspace-customer.customer-loading-shell .workspace-title{display:none}
 .kreyvi-loading .kreyvi-loading-caption{display:none}
@@ -293,13 +294,13 @@
   min-height:max(180px,calc(100dvh - var(--kreyvi-header-height) - 68px));
  }
 }
-/* Corporate cartography: map raster luminance into wine, mustard and cream.
-   A simple warm filter is the fallback. Marker and label UI remain independent. */
+/* The palette is defined inline with the map, so it does not require a
+   second network request. Preserve green parks, pale streets and dark labels. */
 .customer-map-stage .leaflet-tile-pane{
- filter:grayscale(1) sepia(.22) contrast(1.12)!important;
- filter:url("/brand/kreyvi-map-palette.svg#vino-mostaza")!important;
+ filter:grayscale(1) sepia(.08) contrast(1.06)!important;
+ filter:url("#kreyvi-map-cream-wine")!important;
 }
-.customer-map-stage .directory-map .leaflet-container{background:color-mix(in srgb,var(--color-accent-100) 65%,var(--color-bg-2))!important}
+.customer-map-stage .directory-map .leaflet-container{background:#f1e5dc!important}
 [data-theme="tinta-maiz"] .customer-map-stage .leaflet-tile-pane{
  filter:grayscale(1) sepia(.2) saturate(1.4) hue-rotate(175deg) contrast(1.1) brightness(1.02)!important;
 }
@@ -310,3 +311,60 @@
 .customer-map-stage .customer-map-locate,.customer-map-stage .leaflet-control-zoom a{
  background:var(--color-surface);color:var(--color-brand);border-color:var(--color-bg-2);
 }
+
+/* Approved mockups: sharp, compact waves, high-contrast wallet action, and
+   clean photographic surfaces. Do not change wheel geometry or navigation. */
+.workspace-customer .customer-home-top>.external-add-link{
+ justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:36px;max-width:100%;box-sizing:border-box;padding:7px 13px;
+ border:1px solid var(--color-brand);border-radius:12px;
+ background:var(--color-brand);color:var(--color-on-brand);
+ font:700 12px/1.25 var(--font-body);white-space:normal;text-align:center;
+ box-shadow:0 3px 8px #3d0f1b14;
+}
+.workspace-customer .customer-home-top>.external-add-link:hover{background:var(--color-brand-900)}
+.workspace-customer .customer-home-top>.external-add-link:disabled{opacity:.55}
+.workspace-customer .customer-home-top>.external-add-link svg{flex:none}
+.workspace-customer .customer-home-top .customer-home-actions>a{
+ background:var(--color-surface);border-color:var(--color-brand-100);color:var(--color-brand);
+ min-height:34px;border-radius:13px;padding:5px 12px;
+}
+.workspace-customer .customer-home-top .customer-home-shortcuts{margin:2px 0}
+.customer-wallet-tab.has-photo .customer-wallet-card-head strong,
+.customer-wallet-tab.has-photo .customer-wallet-lower-label strong,
+.customer-wallet-tab.has-photo .customer-wallet-progress strong,
+.customer-wallet-tab.has-photo .customer-wallet-card-foot>span{
+ background:rgba(61,15,27,.78);
+}
+@media(max-width:900px){
+ .customer-wallet-tab.is-below .customer-wallet-card-head,
+ .customer-wallet-tab.is-below .customer-wallet-card-body,
+ .customer-wallet-tab.is-below .customer-wallet-progress,
+ .customer-wallet-tab.is-below .customer-wallet-card-foot{visibility:hidden}
+ .customer-wallet-tab.is-below .customer-wallet-lower-label{
+  background:rgba(61,15,27,.55);color:#fff;border:0;
+ }
+ .customer-wallet-tab.is-below .customer-wallet-lower-label strong{
+  background:transparent;color:#fff;text-shadow:0 1px 3px #0006;
+ }
+ .customer-wallet-tab.is-below.customer-wallet-external .customer-wallet-lower-label{
+  background:rgba(255,255,255,.86);color:var(--color-brand);
+ }
+ .customer-wallet-tab.is-below.customer-wallet-external .customer-wallet-lower-label strong{
+  color:var(--color-brand);text-shadow:none;
+ }
+}
+.workspace-customer .customer-map-stage{border:1px solid var(--color-bg-2);box-shadow:0 6px 20px #3d0f1b14}
+.workspace-customer .customer-map-search{background:var(--color-surface);border-color:var(--color-bg-2);color:var(--color-brand)}
+.workspace-customer .customer-map-categories .filter-chip.selected{
+ background:var(--color-brand);color:var(--color-on-brand);border-color:var(--color-brand);
+}
+.workspace-customer .customer-map-business-card{
+ background:#fffdf8;border-color:var(--color-bg-2);box-shadow:0 8px 28px #3d0f1b26;
+}
+.workspace-customer .customer-map-business-icon.has-photo{
+ width:72px;height:68px;flex:0 0 72px;border-radius:12px;
+ background-position:center;background-size:cover;
+}
+.workspace-customer .customer-map-business-icon.has-photo>img{display:none}
+.workspace-customer .customer-map-business-name h2{color:var(--color-brand-900)}

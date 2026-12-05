@@ -12,9 +12,9 @@ export function showcaseCardPhoto(slug:string|undefined,background:string|null|u
  // Noma's existing demo design was explicitly requested to be refreshed.
  // Leave any subsequently uploaded background or newly selected gallery design intact.
  if(slug==="interno-cafe-noma"){
-  if(!background||background==="/brand/cafe-noma-beans.svg"||background==="/brand/card-designs/coffee.svg")return "/brand/card-photos/cafe-noma.webp";
+  if(!background||background==="/brand/cafe-noma-beans.svg"||background==="/brand/card-designs/coffee.svg")return "/brand/card-photos/cafe-noma-latte.webp";
   const upload=background.match(/\/api\/assets\/business-assets\/[^/]+\/cardbg-(\d+)-[^/?]+/);
-  if(upload){const stamp=Number(upload[1]);if((stamp<1e12?stamp*1000:stamp)<=Date.UTC(2026,11,5,12,24))return "/brand/card-photos/cafe-noma.webp";}
+  if(upload){const stamp=Number(upload[1]);if((stamp<1e12?stamp*1000:stamp)<=Date.UTC(2026,11,5,12,24))return "/brand/card-photos/cafe-noma-latte.webp";}
   return undefined;
  }
  if(!slug?.startsWith("interno-")||!background)return undefined;

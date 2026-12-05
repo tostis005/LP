@@ -13,6 +13,7 @@ import {MerchantCard} from "@/components/StampCard";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {publicJoinUrl} from "@/lib/public-url";
 import {logoImageUrl} from "@/lib/asset-images";
+import {cardBackgroundUrl,showcaseCardPhoto} from "@/lib/card-images";
 import {BUSINESS_CATEGORIES,PROGRAM_TYPES,categoryStampKind} from "@/lib/business-categories";
 import {programPromise} from "@/lib/program-presentation";
 import type {DirectoryPin} from "@/components/DirectoryMap";
@@ -76,6 +77,7 @@ function Discover({account}:{account:Account}){
  // Una pulsación en un marcador no debe recentrar el mapa y perder la posición del usuario.
  const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:filtered.length?[filtered[0].lat,filtered[0].lng]:TIJUANA,[hasLocation,center,filtered[0]?.lat,filtered[0]?.lng]);
  const selected=selectedId?filtered.find(entry=>entry.id===selectedId)||null:null;
+ const selectedPhoto=selected?(showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background)):undefined;
  const selectedCard=selected?myCards[selected.business_id]:null;
  const selectedProgram=selected?programByBusiness.get(selected.business_id):undefined;
  const viewingMembership=openCardId?membersById[openCardId]:undefined;
@@ -112,8 +114,8 @@ function Discover({account}:{account:Account}){
    {selected&&<article className="customer-map-business-card" aria-label={"Negocio seleccionado: "+selected.businesses.name}>
     <button type="button" className="customer-map-card-close" onClick={()=>setSelectedId(null)} aria-label="Cerrar ficha del negocio"><X size={18}/></button>
     <div className="customer-map-business-heading">
-     <div className="customer-map-business-icon" style={{backgroundColor:selected.businesses.accent_color||"#7c2944"}}>
-      {selected.businesses.logo_url?<img src={logoImageUrl(selected.businesses.logo_url,96)} alt="" loading="lazy" decoding="async"/>:<StampMark kind={selected.businesses.stamp_icon||categoryStampKind(selected.businesses.category)} size={29} color={selected.businesses.stamp_color||"#fff"}/>}
+     <div className={"customer-map-business-icon"+(selectedPhoto?" has-photo":"")} style={{backgroundColor:selected.businesses.accent_color||"#7c2944",backgroundImage:selectedPhoto?"url("+JSON.stringify(selectedPhoto)+")":undefined}}>
+      {!selectedPhoto&&(selected.businesses.logo_url?<img src={logoImageUrl(selected.businesses.logo_url,96)} alt="" loading="lazy" decoding="async"/>:<StampMark kind={selected.businesses.stamp_icon||categoryStampKind(selected.businesses.category)} size={29} color={selected.businesses.stamp_color||"#fff"}/>)}
      </div>
      <div className="customer-map-business-name"><h2>{selected.businesses.name}</h2><span>{selected.businesses.category||"Negocio local"} · {hasLocation?distance(selected)+" km aprox.":selected.city}</span></div>
      <span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>

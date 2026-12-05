@@ -41,11 +41,17 @@ function DismissOnMapClick({onDismiss}:{onDismiss?:()=>void}){
  return null;
 }
 export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void}){
- return <MapContainer center={center} zoom={11} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
+ // The local filter is mounted before the tiles: no external SVG fetch or
+ // unfiltered frame while waiting for a separate palette asset.
+ return <><svg width="0" height="0" aria-hidden="true" style={{position:"absolute",pointerEvents:"none"}}><defs>
+  <filter id="kreyvi-map-cream-wine" colorInterpolationFilters="sRGB">
+   <feColorMatrix type="matrix" values=".55 .25 .10 0 .10  .12 .71 .08 0 .035  .14 .40 .34 0 .045  0 0 0 1 0"/>
+  </filter>
+ </defs></svg><MapContainer center={center} zoom={11} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
   <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
   <ResizeMap/>
   <Recenter center={center}/>
   <DismissOnMapClick onDismiss={onDismiss}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>
- </MapContainer>;
+ </MapContainer></>;
 }
