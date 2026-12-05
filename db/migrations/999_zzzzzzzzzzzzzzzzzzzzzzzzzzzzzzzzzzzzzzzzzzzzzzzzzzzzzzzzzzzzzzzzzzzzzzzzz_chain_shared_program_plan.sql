@@ -29,7 +29,7 @@ BEGIN
  SELECT ARRAY(SELECT DISTINCT unnest(v_selected) ORDER BY 1) INTO v_selected;
  IF p_locations IS NOT NULL AND EXISTS(
   SELECT 1 FROM unnest(v_selected) x(id) LEFT JOIN public.businesses b ON b.id=x.id
-  WHERE b.id IS NULL OR NOT (b.id=v_root OR b.parent_business_id=v_root)
+  WHERE b.id IS NULL OR (b.id<>v_root AND b.parent_business_id IS DISTINCT FROM v_root)
  ) THEN RAISE EXCEPTION 'Selecciona establecimientos del mismo grupo'; END IF;
  WITH root AS (
   SELECT b.id,b.active,b.public_listing,b.currency,p.type FROM public.businesses b

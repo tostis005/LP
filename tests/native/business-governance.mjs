@@ -79,6 +79,16 @@ try{
  const plan=(await client.query(savePlanSql,[newId,[business.id,newId]])).rows[0].data;
  assert.equal(plan.saved,true);assert.equal(plan.root,business.id);assert.equal(plan.incompatible,0);
  assert.equal(plan.existing_branch_cards,0);assert.equal(plan.duplicate_customers,0);
+ // A saved configuration must not merge memberships, even for an existing customer.
+ await client.query("RESET ROLE");
+ const existing=(await client.query("SELECT id,customer_id,balance FROM public.loyalty_memberships WHERE business_id=$1 LIMIT 1",[business.id])).rows[0];
+ assert.ok(existing,"The seed includes a customer at the parent store");
+ const localCard=(await client.query("INSERT INTO public.loyalty_memberships(business_id,customer_id,balance,total_earned) VALUES($1,$2,2,2) RETURNING id",[newId,existing.customer_id])).rows[0];
+ await as(users.admin);
+ const withCards=(await client.query(planSql,[business.id,null])).rows[0].data;
+ assert.equal(withCards.existing_branch_cards,1);assert.equal(withCards.existing_branch_balances,1);assert.equal(withCards.duplicate_customers,1);
+ const cards=(await client.query("SELECT id,balance FROM public.loyalty_memberships WHERE id=ANY($1::uuid[])",[[existing.id,localCard.id]])).rows;
+ assert.equal(cards.length,2);assert.equal(cards.find(c=>c.id===existing.id).balance,existing.balance);assert.equal(cards.find(c=>c.id===localCard.id).balance,2);
  await denied(savePlanSql,[business.id,[business.id,"00000000-0000-0000-0000-000000000001"]],"Only locations in the same group may share a program");
  const otherCurrency=rootCurrency==="USD"?"EUR":"USD";
  await client.query("SELECT public.admin_set_business_currency($1,$2)",[newId,otherCurrency]);
