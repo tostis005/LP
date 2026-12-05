@@ -1,9 +1,7 @@
 /* Kreyvi visual refresh — shared across authenticated profiles.
    Revert the release commit to restore the previous visual system. */
 :root{
- --kreyvi-card-paper:#fffdf8;
- --kreyvi-card-glass:rgba(255,253,248,.94);
- --kreyvi-card-ink:var(--color-brand-900);
+ --kreyvi-stamp-glass:rgba(255,253,248,.84);
  --kreyvi-header-wave:
  radial-gradient(ellipse 78% 190px at 102% -55px,var(--color-brand-300) 0%,var(--color-brand-100) 74%,transparent 75%),
  radial-gradient(ellipse 93% 230px at 110% -54px,var(--color-accent-300) 0%,var(--color-accent-100) 76%,transparent 77%);
@@ -17,8 +15,20 @@
  border-bottom-color:var(--color-bg-2);
 }
 .workspace-customer .customer-native-header .kreyv-header-bell{
- background:var(--color-surface);color:var(--color-brand);
- border:1px solid var(--color-bg-2);box-shadow:none;
+ isolation:isolate;position:relative;overflow:visible;
+ background:transparent;color:var(--color-on-brand);
+ border:0;border-radius:0;box-shadow:none;
+}
+.workspace-customer .customer-native-header .kreyv-header-bell::before{
+ content:"";position:absolute;inset:-2px -5px;z-index:-1;
+ border-radius:62% 38% 51% 49% / 58% 43% 57% 42%;
+ background:linear-gradient(145deg,var(--color-brand-500),var(--color-brand));
+ transform:rotate(-12deg);pointer-events:none;
+}
+.workspace-customer .customer-native-header .kreyv-header-bell:hover{background:transparent}
+.workspace-customer .customer-native-header .kreyv-header-bell:hover::before{background:var(--color-brand-900)}
+.workspace-customer .customer-native-header .kreyv-header-bell .kreyv-unread-badge{
+ background:var(--color-accent);color:var(--color-brand-900);
 }
 .workspace-customer .customer-greeting-dot{color:var(--color-accent-600)}
 .workspace-customer .customer-first-layout .customer-home-top .customer-home-compact h2{
@@ -39,8 +49,7 @@
 .customer-wallet-controls button{border-color:var(--color-bg-2);background:var(--color-surface);box-shadow:none}
 .customer-wallet-controls button:focus-visible,.customer-wallet-tab:focus-visible{outline-color:var(--color-accent-600)}
 
-/* Preserve merchant artwork; neutral panels guarantee readable text even on
-   unpredictable merchant images. Keep stamp icons and saved stamp colors. */
+/* Preserve the merchant artwork; no full-width opaque information panels. */
 .customer-wallet-tab{
  border-radius:23px;border:1px solid #ffffffa6;
  box-shadow:0 2px 5px #3d0f1b24,0 8px 18px -7px #3d0f1b55;
@@ -49,47 +58,65 @@
  border-color:#ffffffd9;
  box-shadow:0 3px 8px #3d0f1b2b,0 14px 26px -9px #3d0f1b62;
 }
-.customer-wallet-tab:before{background:linear-gradient(145deg,#ffffff18,transparent 44%,#0000000e)}
+.customer-wallet-tab:before{background:linear-gradient(145deg,#ffffff12,transparent 44%,#00000008)}
 :is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-head,
 .customer-wallet-tab.is-below .customer-wallet-lower-label{
- background:var(--kreyvi-card-glass);background-image:none;
- color:var(--kreyvi-card-ink);border:1px solid #ffffffb3;
- border-radius:12px;box-shadow:none;
+ background:transparent;background-image:none;color:inherit;border:0;border-radius:12px;box-shadow:none;
 }
-:is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-head strong,
-.customer-wallet-tab.is-below .customer-wallet-lower-label strong{font-weight:750}
+.customer-wallet-card-head strong,.customer-wallet-tab.is-below .customer-wallet-lower-label strong{font-weight:750}
 :is(.customer-wallet-tab,.external-card-face) .customer-wallet-logo{
- background:var(--color-brand-100);color:var(--color-brand);border-radius:9px;
+ background:var(--kreyvi-stamp-glass);color:var(--color-brand);border-radius:9px;
 }
 :is(.customer-wallet-tab,.external-card-face) .customer-wallet-logo:has(img){background:#fff}
 :is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-body{
- background:var(--kreyvi-card-glass);color:var(--kreyvi-card-ink);
- border:1px solid #ffffffb3;border-radius:12px;padding:2px 6px;box-sizing:border-box;
+ background:transparent;color:inherit;border:0;border-radius:0;padding:2px 6px;box-sizing:border-box;
 }
 .customer-wallet-progress{
  display:flex;justify-content:space-between;align-items:center;gap:5px;
- flex-shrink:0;min-width:0;padding:4px 8px;
- background:var(--kreyvi-card-paper);color:var(--kreyvi-card-ink);
- border-radius:9px;font-size:11px;line-height:1.25;font-weight:750;
+ flex-shrink:0;min-width:0;padding:1px 8px;color:inherit;
+ background:transparent;border-radius:9px;font-size:11px;line-height:1.25;font-weight:750;
 }
 .customer-wallet-progress strong{white-space:nowrap;font-variant-numeric:tabular-nums}
 .customer-wallet-progress small{
  color:var(--color-on-accent);background:var(--color-accent-100);
  border-radius:6px;padding:2px 5px;white-space:nowrap;font-size:10px;font-weight:750;
 }
-.customer-wallet-tab .stamp-slot:not(.is-filled){
- color:var(--color-brand);background:var(--color-surface);border-color:var(--color-text-2);
+/* Short labels receive their own contrast, not a full-card overlay. */
+.customer-wallet-tab.has-photo .customer-wallet-card-head strong,
+.customer-wallet-tab.has-photo .customer-wallet-lower-label strong,
+.customer-wallet-tab.has-photo .customer-wallet-progress strong,
+.customer-wallet-tab.has-photo .customer-wallet-balance,
+.customer-wallet-tab.has-photo .customer-wallet-card-foot>span{
+ color:#fff;background:rgba(0,0,0,.64);
+ border-radius:7px;padding:3px 6px;width:fit-content;max-width:100%;
+ text-shadow:0 1px 2px #0005;
 }
-.customer-wallet-tab .stamp-slot.is-filled{
- background:var(--wallet-stamp-paper,#fff);border-color:var(--color-brand-300);
- color:var(--color-brand);box-shadow:none;
+.customer-wallet-tab.has-photo .customer-wallet-card-head strong,
+.customer-wallet-tab.has-photo .customer-wallet-lower-label strong{flex:0 1 auto}
+.customer-wallet-tab.has-photo .customer-wallet-card-head>svg:last-child,
+.customer-wallet-tab.has-photo .customer-wallet-lower-label>svg:last-child{
+ margin-left:auto;color:var(--color-brand);background:var(--kreyvi-stamp-glass);
+ border-radius:50%;width:28px;height:28px;padding:5px;box-sizing:border-box;
 }
+.customer-wallet-tab .stamp-slot:not(.is-filled),.stamp-visual-card.has-showcase-photo .stamp-slot:not(.is-filled){
+ color:inherit;background:rgba(255,255,255,.18);border-color:currentColor;box-shadow:0 0 0 1px #0002;
+}
+.customer-wallet-tab .stamp-slot.is-filled,.stamp-visual-card.has-showcase-photo .stamp-slot.is-filled{
+ background:var(--wallet-stamp-paper,#fffdf8);
+ border-color:rgba(255,255,255,.65);color:var(--color-brand);box-shadow:0 1px 3px #0002;
+}
+.customer-wallet-tab .stamp-slot.is-filled:has(img),.stamp-visual-card.has-showcase-photo .stamp-slot.is-filled:has(img){background:var(--kreyvi-stamp-glass)}
+.customer-wallet-tab .stamp-slot.has-milestone:not(.is-filled){background:var(--kreyvi-stamp-glass)}
 :is(.customer-wallet-tab,.external-card-face) .customer-wallet-card-foot{
- background:var(--kreyvi-card-glass);color:var(--kreyvi-card-ink);
- border:1px solid #ffffffb3;border-radius:9px;padding:5px 8px;min-height:24px;
+ background:transparent;color:inherit;border:0;border-radius:0;padding:3px 8px;min-height:24px;
 }
 .customer-wallet-tab .customer-wallet-card-foot img{background:#fff;padding:2px}
 .customer-wallet-tab .customer-wallet-balance{font-weight:800}
+.stamp-visual-card.has-showcase-photo .stamp-visual-name,
+.stamp-visual-card.has-showcase-photo .stamp-visual-message,
+.stamp-visual-card.has-showcase-photo .stamp-visual-footer{
+ color:#fff;text-shadow:0 1px 3px #0009;
+}
 @media(max-width:360px){
  .customer-wallet-progress{padding:3px 5px;font-size:10px}
  .customer-wallet-progress small{font-size:9px;padding:2px 4px}

@@ -285,7 +285,10 @@ assert.match(rewardShortcutSource,/\.filter\(Boolean\)\.join\(" · "\)/);
 // Shared refresh keeps the real wheel and personal cards.
 const refresh=read("app/kreyvi-visual-refresh.css");
 assert.match(read("app/layout.tsx"),/import "\.\/customer-entry\.css";\s*import "\.\/kreyvi-visual-refresh\.css";/);
-assert.ok(refresh.includes("--kreyvi-card-glass:rgba(255,253,248,.94)"));
+assert.ok(refresh.includes("--kreyvi-stamp-glass:rgba(255,253,248,.84)"));
+assert.match(refresh,/customer-wallet-card-body\{\s*background:transparent/);
+assert.match(refresh,/kreyv-header-bell::before/);
+assert.match(deck,/showcaseCardPhoto\(b\.slug,b\.card_background\)/);
 assert.ok(refresh.includes("width:100%;max-width:none;box-sizing:border-box;border:0"));
 assert.ok(refresh.includes("bottom:var(--kreyvi-viewport-bottom,0px)"));
 assert.ok(refresh.includes("env(safe-area-inset-bottom,0px)"));
