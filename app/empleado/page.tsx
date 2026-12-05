@@ -22,7 +22,7 @@ function StaffMain({account}:{account:Account}){
  const [milestones,setMilestones]=useState<MilestoneDetails>(emptyMilestones);
  const [queue,setQueue]=useState(()=>awards(account.user.id));
  const [pendingToken,setPendingToken]=useState("");
- const [coupon,setCoupon]=useState<{token:string;title:string;prize:string;milestone?:boolean}|null>(null),[couponSubtotal,setCouponSubtotal]=useState("");
+ const [coupon,setCoupon]=useState<{token:string;title:string;prize:string;milestone?:boolean;locations?:CheckoutLocation[]}|null>(null),[couponSubtotal,setCouponSubtotal]=useState("");
  const percent=Number(coupon?.prize.match(/^(\d+(?:[.,]\d+)?)\s*%\s*(?:de\s+)?descuento/i)?.[1]?.replace(",","."));
  const fixedDiscount=Number(coupon?.prize.match(/^(\d+(?:[.,]\d+)?)\s+de descuento \(moneda local\)$/i)?.[1]?.replace(",","."));
  const subtotalCents=Math.max(0,Math.round(Number(couponSubtotal)*100));
@@ -62,7 +62,9 @@ function StaffMain({account}:{account:Account}){
   setCoupon(null);
   const milestoneToken=raw.match(/^kreyvi:milestone:([a-f0-9-]{36})$/i)?.[1];
   const couponToken=milestoneToken||raw.match(/^kreyvi:coupon:([a-f0-9-]{36})$/i)?.[1];
-  if(couponToken){setCouponSubtotal("");setCard(null);activeToken.current="";setScanner(false);setLooking(true);setError("");setSuccess("");if(!navigator.onLine||serverTemporarilyUnavailable()){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");return;}try{const r=await growth<{title:string;prize:string}>({scope:milestoneToken?"staff_milestone":"staff",action:"lookup",token:couponToken});if(version===lookupVersion.current)setCoupon({...r,token:couponToken,milestone:!!milestoneToken})}catch(e){if(version===lookupVersion.current)setError((e as Error).message)}finally{if(version===lookupVersion.current)setLooking(false)}return;}
+  if(couponToken){setCouponSubtotal("");setCard(null);activeToken.current="";setScanner(false);setLooking(true);setError("");setSuccess("");if(!navigator.onLine||serverTemporarilyUnavailable()){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");return;}try{const shared=await db().rpc("staff_shared_special",{p_token:couponToken,p_kind:milestoneToken?"milestone":"coupon",p_location:null,p_redeem:false});if(shared.error)throw shared.error;const r=shared.data as {title:string;prize:string;locations:CheckoutLocation[]}|null;
+   if(version===lookupVersion.current&&r){setCheckoutLocation(r.locations.length===1?r.locations[0].id:"");setCoupon({...r,token:couponToken,milestone:!!milestoneToken});}
+   else if(!r){const local=await growth<{title:string;prize:string}>({scope:milestoneToken?"staff_milestone":"staff",action:"lookup",token:couponToken});if(version===lookupVersion.current)setCoupon({...local,token:couponToken,milestone:!!milestoneToken});}}catch(e){if(version===lookupVersion.current)setError((e as Error).message)}finally{if(version===lookupVersion.current)setLooking(false)}return;}
   const token=voucherUrl?.[1]||normalizeToken(raw);setError("");setSuccess("");setMilestones(emptyMilestones);setCard(null);activeToken.current="";setScanner(false);
   if(!token){setError("El código QR o identificador no es válido.");return}
   setInput(token);setLooking(true);
@@ -73,8 +75,8 @@ function StaffMain({account}:{account:Account}){
   if(version!==lookupVersion.current)return;
   if(shared.error){setLooking(false);if(!voucherUrl&&shared.error.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token);}else setError(shared.error.message);return;}
   if(shared.data){
-   const found=shared.data as Found&{currency:string;rewards:RewardChoice[];locations:CheckoutLocation[]};
-   setLooking(false);activeToken.current=token;setCurrency(displayCurrency(found.currency));setRewards(found.rewards||[]);setChosen("");setMilestones(emptyMilestones);
+   const found=shared.data as Found&{currency:string;rewards:RewardChoice[];locations:CheckoutLocation[];milestones:MilestoneDetails};
+   setLooking(false);activeToken.current=token;setCurrency(displayCurrency(found.currency));setRewards(found.rewards||[]);setChosen("");setMilestones(found.milestones||emptyMilestones);
    setCheckoutLocation(found.locations.length===1?found.locations[0].id:"");
    setAmount("");setReceipt("");setCash("");setStamps(1);
    setCard({...found,shared:true,require_purchase_amount:found.program_type!=="stamps"||!!found.require_purchase_amount});
@@ -144,21 +146,21 @@ function StaffMain({account}:{account:Account}){
 
  async function claimMilestone(id:string){
   if(!card||!navigator.onLine||operationBusy.current||!confirm("¿Confirmas que has entregado este premio intermedio? No descuenta sellos."))return;
-  operationBusy.current=true;setBusy(true);setError("");setSuccess("");try{const r=await db().rpc("staff_claim_stamp_milestone",{p_grant:id});if(r.error){setError(r.error.message);return}setSuccess("Premio intermedio canjeado. Saldo de sellos sin cambios.");const ms=await db().rpc("stamp_milestone_details",{p_membership:card.membership_id});if(!ms.error)setMilestones(ms.data||emptyMilestones)}finally{operationBusy.current=false;setBusy(false)}
+  operationBusy.current=true;setBusy(true);setError("");setSuccess("");try{const r=card.shared?await db().rpc("staff_shared_claim",{p_location:checkoutLocation,p_membership:card.membership_id,p_grant:id,p_rule:null}):await db().rpc("staff_claim_stamp_milestone",{p_grant:id});if(r.error){setError(r.error.message);return}setSuccess("Premio intermedio canjeado. Saldo de sellos sin cambios.");if(card.shared)setMilestones(r.data||emptyMilestones);else{const ms=await db().rpc("stamp_milestone_details",{p_membership:card.membership_id});if(!ms.error)setMilestones(ms.data||emptyMilestones)}}finally{operationBusy.current=false;setBusy(false)}
  }
  async function claimBonus(note:StaffNote){
   if(!card||operationBusy.current||note.redeemed||(card.earned_total||0)<note.target)return;
   if(!window.confirm("¿Confirmas que has entregado este regalo especial al cliente? Esta acción solo puede hacerse una vez."))return;
   operationBusy.current=true;setBusy(true);setError("");setSuccess("");
   try{
-   const result=await db().rpc("staff_claim_automation_bonus",{p_rule:note.rule_id,p_membership:card.membership_id});
+   const result=card.shared?await db().rpc("staff_shared_claim",{p_location:checkoutLocation,p_membership:card.membership_id,p_grant:null,p_rule:note.rule_id}):await db().rpc("staff_claim_automation_bonus",{p_rule:note.rule_id,p_membership:card.membership_id});
    if(result.error){setError(result.error.message);return}
    setCard(current=>current?{...current,staff_notes:(current.staff_notes||[]).map(n=>n.rule_id===note.rule_id?{...n,redeemed:true}:n)}:current);
    setSuccess("Regalo especial registrado. No se podrá entregar dos veces.");
   }finally{operationBusy.current=false;setBusy(false)}
  }
  return <div className="staff-app staff-fast-flow">
-  {confirmed?<section className="staff-confirmation" role="status" aria-live="polite"><div className="staff-confirmation-icon"><Check size={48}/></div><h2>¡Todo listo!</h2><p>{success}</p><small>Volviendo al escáner…</small><button type="button" className="button button-outline" onClick={()=>{if(confirmationTimer.current)clearTimeout(confirmationTimer.current);setConfirmed(false);setSuccess("");}}>Escanear otra tarjeta</button></section>:coupon?<section className="panel-card staff-action-panel staff-client-screen"><div className="staff-client-top"><h2>{coupon.milestone?"Premio por sello":"Cupón promocional"}</h2><button type="button" className="staff-close" aria-label="Cerrar cupón" onClick={closeClient} disabled={busy}><X size={24}/></button></div><h3>{coupon.title}</h3><p><strong>{coupon.prize}</strong></p><p>{/descuento/i.test(coupon.prize)?"Aplica el descuento indicado en tu TPV y confirma el canje.":"Entrega el premio indicado y regístralo en el TPV si corresponde."}</p>{(percent>0&&percent<=100||fixedDiscount>0)&&<details><summary>Calcular descuento (opcional)</summary><label>Importe al que se aplica<input type="number" min="0" step=".01" value={couponSubtotal} onChange={e=>setCouponSubtotal(e.target.value)}/></label>{couponSubtotal!==""&&Number.isFinite(subtotalCents)&&<div><p>Descuento: <strong>{(discountCents/100).toFixed(2)}</strong></p><p>Total después del descuento: <strong>{((subtotalCents-discountCents)/100).toFixed(2)}</strong></p></div>}<small>Verifica el importe y aplícalo en tu TPV. KREYVI no modifica el ticket.</small></details>}{error&&<p role="alert">{error}</p>}<button type="button" className="button button-dark button-full" disabled={busy} onClick={async()=>{if(operationBusy.current||!confirm("¿Confirmas la entrega del premio?"))return;operationBusy.current=true;setBusy(true);try{await growth({scope:coupon.milestone?"staff_milestone":"staff",action:"redeem",token:coupon.token});complete("¡Cupón canjeado correctamente!")}catch(e){setError((e as Error).message)}finally{operationBusy.current=false;setBusy(false)}}}>Canjear cupón</button></section>:card?
+  {confirmed?<section className="staff-confirmation" role="status" aria-live="polite"><div className="staff-confirmation-icon"><Check size={48}/></div><h2>¡Todo listo!</h2><p>{success}</p><small>Volviendo al escáner…</small><button type="button" className="button button-outline" onClick={()=>{if(confirmationTimer.current)clearTimeout(confirmationTimer.current);setConfirmed(false);setSuccess("");}}>Escanear otra tarjeta</button></section>:coupon?<section className="panel-card staff-action-panel staff-client-screen"><div className="staff-client-top"><h2>{coupon.milestone?"Premio por sello":"Cupón promocional"}</h2><button type="button" className="staff-close" aria-label="Cerrar cupón" onClick={closeClient} disabled={busy}><X size={24}/></button></div><h3>{coupon.title}</h3><p><strong>{coupon.prize}</strong></p><p>{/descuento/i.test(coupon.prize)?"Aplica el descuento indicado en tu TPV y confirma el canje.":"Entrega el premio indicado y regístralo en el TPV si corresponde."}</p>{(percent>0&&percent<=100||fixedDiscount>0)&&<details><summary>Calcular descuento (opcional)</summary><label>Importe al que se aplica<input type="number" min="0" step=".01" value={couponSubtotal} onChange={e=>setCouponSubtotal(e.target.value)}/></label>{couponSubtotal!==""&&Number.isFinite(subtotalCents)&&<div><p>Descuento: <strong>{(discountCents/100).toFixed(2)}</strong></p><p>Total después del descuento: <strong>{((subtotalCents-discountCents)/100).toFixed(2)}</strong></p></div>}<small>Verifica el importe y aplícalo en tu TPV. KREYVI no modifica el ticket.</small></details>}{error&&<p role="alert">{error}</p>}{coupon.locations&&coupon.locations.length>1&&<label>Establecimiento de la operación<select value={checkoutLocation} onChange={e=>setCheckoutLocation(e.target.value)} disabled={busy}><option value="">Selecciona el local</option>{coupon.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}<button type="button" className="button button-dark button-full" disabled={busy||!!coupon.locations&&!checkoutLocation} onClick={async()=>{if(operationBusy.current||!confirm("¿Confirmas la entrega del premio?"))return;operationBusy.current=true;setBusy(true);try{if(coupon.locations){const r=await db().rpc("staff_shared_special",{p_token:coupon.token,p_kind:coupon.milestone?"milestone":"coupon",p_location:checkoutLocation,p_redeem:true});if(r.error||!r.data)throw r.error||Error("Premio no disponible");}else await growth({scope:coupon.milestone?"staff_milestone":"staff",action:"redeem",token:coupon.token});complete("¡Cupón canjeado correctamente!")}catch(e){setError((e as Error).message)}finally{operationBusy.current=false;setBusy(false)}}}>Canjear cupón</button></section>:card?
   <section className="panel-card staff-action-panel staff-client-screen" aria-label="Gestionar tarjeta del cliente">
    <div className="staff-client-top"><h2 ref={clientHeading} tabIndex={-1}>Tarjeta del cliente</h2><button type="button" className="staff-close" aria-label="Cerrar tarjeta" disabled={busy} onClick={closeClient}><X size={24}/></button></div>
    {error&&<div className="alert error" role="alert">{error}</div>}
@@ -171,7 +173,7 @@ function StaffMain({account}:{account:Account}){
      <div><small>Visitas registradas</small><strong>{card.visits??"—"}</strong></div>
     </div>
    </div>
-   {milestones.grants.some(g=>g.available)&&<div className="staff-campaign-notes"><strong><Gift size={18}/> Premios intermedios disponibles</strong>{milestones.grants.filter(g=>g.available).map(g=><div className="staff-campaign-note" key={g.id}><b>{g.label}</b><p>No descuenta sellos.</p><button className="staff-bonus-claim" disabled={busy} onClick={()=>void claimMilestone(g.id)}>Confirmar entrega</button></div>)}</div>}
+   {milestones.grants.some(g=>g.available)&&<div className="staff-campaign-notes"><strong><Gift size={18}/> Premios intermedios disponibles</strong>{milestones.grants.filter(g=>g.available).map(g=><div className="staff-campaign-note" key={g.id}><b>{g.label}</b><p>No descuenta sellos.</p><button className="staff-bonus-claim" disabled={busy||!!card.shared&&!checkoutLocation} onClick={()=>void claimMilestone(g.id)}>Confirmar entrega</button></div>)}</div>}
    {(card.staff_notes||[]).length>0&&<div className="staff-campaign-notes" aria-label="Reglas de campañas automáticas">
     <strong><Gift size={18}/> Promociones activas para esta tarjeta</strong>
     {card.staff_notes!.map(note=>{
@@ -180,7 +182,7 @@ function StaffMain({account}:{account:Account}){
      return <div key={note.name+"-"+note.target} className={"staff-campaign-note"+(willReach?" due":"")}>
       <b>{note.name}</b><p>{note.instruction}</p>
       <small>{note.redeemed?"Regalo ya entregado":reached?"Objetivo alcanzado; pendiente de validar entrega":willReach?"Se alcanza con esta compra":"Objetivo: "+units(note.target,card.program_type,currency)} · Límite {dateShort(note.expires_at)}</small>
-      {(reached||note.redeemed)&&<button type="button" className="staff-bonus-claim" disabled={busy||note.redeemed}
+      {(reached||note.redeemed)&&<button type="button" className="staff-bonus-claim" disabled={busy||note.redeemed||!!card.shared&&!checkoutLocation}
        onClick={()=>void claimBonus(note)}><Check size={16}/>{note.redeemed?"Regalo entregado":"Confirmar entrega del regalo"}</button>}
      </div>;
     })}

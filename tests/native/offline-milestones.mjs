@@ -160,8 +160,9 @@ try{
  await identity(admin);
  await q("SELECT public.admin_save_shared_program_plan($1,ARRAY[$1::uuid,$2::uuid])",[id.business,sharedBranch]);
  await rejected("SELECT public.activate_shared_loyalty_program($1)",[id.business],/permission denied/i);
- await q("RESET ROLE");
- await q("SELECT public.activate_shared_loyalty_program($1)",[id.business]);
+ const activated=(await q("SELECT public.admin_activate_shared_program($1) AS data",[id.business])).rows[0].data;
+ assert.equal(activated.active,true);
+ await rejected("SELECT public.admin_save_shared_program_plan($1,ARRAY[$1::uuid])",[id.business],/ya está activo/);
  await identity(id.customer);
  assert.equal((await q("SELECT public.join_program($1) AS id",[sharedBranch])).rows[0].id,m.id,"Enrollment at the branch reuses the root card");
  await q("RESET ROLE");
@@ -170,6 +171,9 @@ try{
  await identity(id.outsider);
  const sharedCard=(await q("SELECT public.staff_shared_card($1,false) AS data",[m.card_token])).rows[0].data;
  assert.equal(sharedCard.membership_id,m.id);assert.deepEqual(sharedCard.locations,[{id:sharedBranch,name:"Programa común QA"}]);
+ assert.ok(Array.isArray(sharedCard.milestones.grants));
+ const availableGrant=sharedCard.milestones.grants.find(g=>g.available);
+ assert.ok(availableGrant,"Existing milestone rewards can be redeemed at an authorized shared branch");
  const rules=(await q("SELECT business_id,reward_cost FROM public.staff_checkout_programs()")).rows;
  assert.deepEqual(rules,[{business_id:sharedBranch,reward_cost:6}]);
  const sharedAccess=(await q("SELECT * FROM public.staff_offline_access() WHERE business_id=$1",[sharedBranch])).rows[0];
@@ -194,7 +198,12 @@ try{
  const sharedPurchase=localDetails.find(r=>r.kind==="earn");
  await q("SELECT public.manager_reverse_transaction($1,'Reversión de la sucursal compartida')",[localDetails.find(r=>r.kind==="redeem").id]);
  await q("SELECT public.manager_reverse_transaction($1,'Reversión de la compra compartida')",[sharedPurchase.id]);
+ await identity(id.outsider);
+ const claimed=(await q("SELECT public.staff_shared_claim($1,$2,$3,NULL) AS data",[sharedBranch,m.id,availableGrant.id])).rows[0].data;
+ assert.equal(claimed.grants.find(g=>g.id===availableGrant.id).redeemed,true);
  await q("RESET ROLE");
+ const milestoneAt=(await q("SELECT t.operation_business_id FROM public.stamp_milestone_grants g JOIN public.loyalty_transactions t ON t.id=g.transaction_id WHERE g.id=$1",[availableGrant.id])).rows[0];
+ assert.equal(milestoneAt.operation_business_id,sharedBranch);
  const sharedAfter=(await q("SELECT balance FROM public.loyalty_memberships WHERE id=$1",[m.id])).rows[0].balance;
  assert.equal(sharedAfter,beforeShared,"Cross-location reversals restore the original common balance");
  const reversedLocations=(await q("SELECT operation_business_id FROM public.loyalty_transactions WHERE reversal_of=$1",[sharedPurchase.id])).rows;

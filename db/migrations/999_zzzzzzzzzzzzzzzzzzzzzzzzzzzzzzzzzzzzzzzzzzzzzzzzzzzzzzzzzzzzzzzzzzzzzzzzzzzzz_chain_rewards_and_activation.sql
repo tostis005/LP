@@ -79,8 +79,6 @@ BEGIN
      WHERE q.rule_id=p_rule AND q.membership_id=p_membership)
   OR now()>v_member.created_at+make_interval(days=>v_rule.window_days)
   OR NOT public.loyalty_location_matches(v_member.business_id,coalesce(p_location,v_member.business_id)) OR NOT public.is_business_staff(coalesce(p_location,v_member.business_id))
-  OR NOT EXISTS(SELECT 1 FROM public.loyalty_programs p
-                WHERE p.business_id=v_member.business_id AND p.type='stamps')
  THEN RAISE EXCEPTION 'Este regalo no está disponible para esta tarjeta'; END IF;
  INSERT INTO public.automation_bonus_claims(rule_id,membership_id,claimed_by,operation_business_id)
  VALUES(p_rule,p_membership,auth.uid(),coalesce(p_location,v_member.business_id))
@@ -117,8 +115,6 @@ BEGIN
     AND r.staff_instruction<>'' AND now()<=m.created_at+make_interval(days=>r.window_days)
     AND (m.total_earned<r.target_stamps OR EXISTS(
       SELECT 1 FROM public.automation_queue q WHERE q.rule_id=r.id AND q.membership_id=m.id))
-    AND EXISTS(SELECT 1 FROM public.loyalty_programs pr
-       WHERE pr.business_id=m.business_id AND pr.type='stamps')
   ),'[]'::jsonb)
  FROM public.loyalty_memberships m JOIN public.profiles p ON p.id=m.customer_id
  WHERE m.id=p_membership AND public.loyalty_location_matches(m.business_id,coalesce(p_location,m.business_id)) AND public.is_business_staff(coalesce(p_location,m.business_id))

@@ -19,3 +19,5 @@ Atribución física inmutable de nuevas operaciones, incluidas las realizadas of
 Se incorpora un alcance activo separado del borrador, alta canónica, compras sincronizadas y canjes ordinarios por local. La función de activación sigue siendo interna y revocada a los roles de la API. Antes de habilitarla deben completarse la selección de caja, la caché de reglas comunes, la presentación pública de la tarjeta, los premios especiales, las reversiones locales y las pruebas integradas. No se despliega ni se activa automáticamente.
 
 La caja y el alta pública ya integran la resolución del programa común, selección del local, reglas offline y canjes ordinarios. La activación sigue bloqueada para producción: pendientes los premios intermedios y campañas cruzados, los reportes detallados y el flujo de migración de tarjetas existentes.
+
+Se integra la activación explícita para grupos sin tarjetas locales previas y los premios normales, intermedios, cupones y regalos de automatización en la caja común. La conversión de saldos existentes sigue protegida y requiere una migración separada.
