@@ -52,8 +52,9 @@ function CustomerHome({account}:{account:Account}){
   if(loadingRef.current)return;
   loadingRef.current=true;
   const saved=offlineCards();
-  if(!quiet&&saved?.id===account.user.id){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setLoading(false);if(!navigator.onLine){setCached(true);loadingRef.current=false;return;}}
-  else if(!quiet)setLoading(true);if(!quiet)setError("");
+  if(!quiet&&saved?.id===account.user.id&&!navigator.onLine){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setCached(true);setLoading(false);loadingRef.current=false;return;}
+  // Online: do not paint a stale snapshot before the current business artwork arrives.
+  if(!quiet){setLoading(true);setError("");}
   try{
    const res=await db().from("loyalty_memberships").select("*,businesses(*)")
     .eq("customer_id",account.user.id).order("created_at",{ascending:false}).limit(500);

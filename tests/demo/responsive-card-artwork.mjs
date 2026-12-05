@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
+const deck=read("components/CustomerCardDeck.tsx"),card=read("components/StampCard.tsx"),art=read("components/CardArtwork.tsx");
+assert.doesNotMatch(deck,/backgroundImage:photo/);
+assert.doesNotMatch(card,/backgroundImage:showcasePhoto/);
+assert.match(deck,/initialArtworkReady/);
+assert.match(art,/node\.clientWidth/);
+assert.match(art,/srcSet=\{srcSet\}/);
+assert.match(art,/image\.decode\(\)/);
+assert.match(read("app/app/page.tsx"),/saved\?\.id===account\.user\.id&&!navigator\.onLine/);
+assert.doesNotMatch(read("lib/client/offline.ts"),/cardBackgroundUrl\([^)]*,1200\)/);
+assert.match(read("scripts/prepare-showcase-photos.mjs"),/\[360,540,720,960\]/);
+console.log("OK: current online designs, decoded responsive card artwork, compact offline assets");

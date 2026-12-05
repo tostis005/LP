@@ -7,7 +7,9 @@ import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {cardTitleFont} from "@/lib/card-fonts";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {logoImageUrl} from "@/lib/asset-images";
-import {cardBackgroundUrl,showcaseCardPhoto} from "@/lib/card-images";
+import {showcaseCardPhoto} from "@/lib/card-images";
+import {CardArtwork} from "@/components/CardArtwork";
+import {KreyviLoading} from "@/components/KreyviLoading";
 import {emptyMilestones,type MilestoneDetails} from "@/lib/milestones";
 import {StampGrid,LiveBalanceValue} from "@/components/StampMarks";
 import {units} from "@/lib/format";
@@ -22,6 +24,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  const [transitionFrom,setTransitionFrom]=useState<DOMRect|undefined>();
  const [radius,setRadius]=useState(95);
  const [desktop,setDesktop]=useState(false);
+ const [initialArtworkReady,setInitialArtworkReady]=useState(false);
  useLayoutEffect(()=>{const mq=window.matchMedia("(min-width: 901px)");const sync=()=>setDesktop(mq.matches);sync();mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync)},[]);
  const pos=useRef(0),frame=useRef(0),wheelTimer=useRef<ReturnType<typeof setTimeout>|null>(null),drag=useRef<Drag|null>(null),suppress=useRef(0),stage=useRef<HTMLDivElement>(null),count=items.length;
  useLayoutEffect(()=>{
@@ -118,24 +121,35 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  const orderKey=items.map(c=>c.id).join(",");
  useLayoutEffect(()=>{cancel();if(count>0){const index=items.findIndex(c=>c.id===openId);update(index>=0?index:0);}else update(0);},[orderKey]);
  useEffect(()=>{if(externalSelected){const i=items.findIndex(c=>c.id===externalSelected);if(i>=0){cancel();setTransitionFrom(undefined);update(i);setOpenId(externalSelected);onExternalOpened?.()}}},[externalSelected,orderKey]);
+ // The first visible set is revealed as a single composition, not one background at a time.
+ useLayoutEffect(()=>{
+  if(initialArtworkReady)return;
+  const node=stage.current;if(!node)return;
+  const check=()=>{if(!node.querySelector('[data-artwork-critical="true"][data-artwork-pending="true"]'))setInitialArtworkReady(true);};
+  const observer=new MutationObserver(check);
+  observer.observe(node,{subtree:true,childList:true,attributes:true,attributeFilter:["data-artwork-pending"]});
+  check();return()=>observer.disconnect();
+ },[desktop,orderKey,initialArtworkReady]);
  const selected=cards.find(c=>c.id===openId),selectedExternal=external.find(c=>c.id===openId);
- return <section className="customer-wallet-deck" aria-label={desktop?"Mis tarjetas":"Mis tarjetas: rueda vertical"}>
+ return <section className={"customer-wallet-deck"+(!initialArtworkReady?" is-preparing-artwork":"")} aria-busy={!initialArtworkReady} aria-label={desktop?"Mis tarjetas":"Mis tarjetas: rueda vertical"}>
   <div className="customer-wallet-controls"><span aria-live={dragging?"off":"polite"}>{current+1} de {count}</span><div><button type="button" aria-label="Tarjeta anterior" onClick={()=>move(-1)} disabled={count<2}><ChevronUp size={21}/></button><button type="button" aria-label="Siguiente tarjeta" onClick={()=>move(1)} disabled={count<2}><ChevronDown size={21}/></button></div></div>
   <div ref={stage} className={"customer-wallet-stack"+(desktop?" is-desktop-grid":"")+(dragging?" is-dragging":"")+(count===1?" is-single":"")} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>pointerEnd(e)} onPointerCancel={e=>pointerEnd(e,true)} onLostPointerCapture={e=>{if(drag.current?.capture===e.target)pointerEnd(e,true);}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(e.detail!==0&&Date.now()<suppress.current){e.preventDefault();e.stopPropagation();}}} onKeyDown={e=>{if(!desktop&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();move(e.key==="ArrowDown"?1:-1);}}}>
    {(desktop?items.map((_,index)=>({index,offset:0})):wheelSlots(position,count)).map(({index,offset})=>{
     const item=items[index],g=wheelTransform(offset,radius);
     if(item.personal){const c=item.personal;return <button type="button" key={c.id} className={"customer-wallet-tab customer-wallet-external"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:c.color,color:readableCardText(c.color,"#fff"),transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={c.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta personal de "+c.name}><ExternalCardFace card={c} compact/></button>}
-    const card=item.native!,b=card.businesses,p=program(card),color=b.accent_color||"#5e1a2b",original=cardBackgroundUrl(b.card_background),showcase=showcaseCardPhoto(b.slug,b.card_background),photo=showcase||original;
+    const card=item.native!,b=card.businesses,p=program(card),color=b.accent_color||"#5e1a2b",original=b.card_background||undefined,showcase=showcaseCardPhoto(b.slug,b.card_background),photo=showcase||original;
     const hasPhoto=!!photo&&!/^\/brand\/card-designs\//.test(photo),text=readableCardText(color,b.card_text_color||"#fff",hasPhoto),stamps=p?.type==="stamps";
-    return <button type="button" key={card.id} className={"customer-wallet-tab"+(hasPhoto?" has-photo":"")+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:color,color:text,backgroundImage:photo?(hasPhoto?"linear-gradient(90deg,#0005,transparent 80%)":/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)?"linear-gradient(0deg,transparent,transparent)":"linear-gradient(135deg,#0002,#0001)")+",url("+photo+")"+(showcase&&original?",url("+original+")":""):undefined,transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={card.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta de "+b.name}>
-     <span className="customer-wallet-card-head"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,192)} alt="" draggable={false}/>:<Gift size={22}/>}</span><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong>{card.customer_favorite&&<Star size={17} fill="#f2ca7e" color="#f2ca7e" aria-label="Destacada"/>}<ArrowUpRight size={19}/></span>
+    return <button type="button" key={card.id} className={"customer-wallet-tab"+(hasPhoto?" has-photo":"")+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:color,color:text,transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={card.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta de "+b.name}>
+     {photo&&<CardArtwork key={photo} source={photo} fallback={showcase?original:undefined} shade={hasPhoto?"linear-gradient(90deg,#0005,transparent 80%)":/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(photo)?"linear-gradient(0deg,transparent,transparent)":"linear-gradient(135deg,#0002,#0001)"} priority={!desktop||index<6} critical={!initialArtworkReady&&(!desktop||index<6)}/>}
+     <span className="customer-wallet-card-head"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,96)} alt="" draggable={false}/>:<Gift size={22}/>}</span><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong>{card.customer_favorite&&<Star size={17} fill="#f2ca7e" color="#f2ca7e" aria-label="Destacada"/>}<ArrowUpRight size={19}/></span>
      {stamps&&p.reward_cost>0&&<span className="customer-wallet-progress"><strong><LiveBalanceValue balance={card.balance} animate>{Math.min(Math.max(0,card.balance),p.reward_cost)+" de "+p.reward_cost+" sellos"}</LiveBalanceValue></strong><small>{card.balance>=p.reward_cost?"¡Premio disponible!":"Faltan "+Math.max(0,p.reward_cost-card.balance)}</small></span>}
      <div className="customer-wallet-card-body" style={{"--wallet-stamp-paper":readableCardText(b.stamp_color||"#5e1a2b","#FFFFFF")} as CSSProperties}>{stamps&&(p.reward_cost<=12||(p.reward_cost<=30&&details(card).rules.length>0))?<StampGrid className="wallet-fitted-stamps" total={p.reward_cost} earned={card.balance} kind={b.stamp_icon} imageUrl={b.stamp_image_url} color={b.stamp_color} milestones={details(card).rules} animateEarned/>:<strong className="customer-wallet-balance"><LiveBalanceValue balance={card.balance} animate>{stamps?Math.min(card.balance,p.reward_cost)+" / "+p.reward_cost+" sellos":units(card.balance,p?.type,b.currency)}</LiveBalanceValue></strong>}</div>
      <span className="customer-wallet-card-foot"><span>{p?.reward_label||"Tu próxima recompensa"}</span><img src="/brand/kreyv-pegada-vino-mostaza-claro.svg" alt="Kreyvi" draggable={false}/></span>
-     <span className="customer-wallet-lower-label"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,192)} alt="" draggable={false}/>:<Gift size={18}/>}</span><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong><ArrowUpRight size={16}/></span>
+     <span className="customer-wallet-lower-label"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,96)} alt="" draggable={false}/>:<Gift size={18}/>}</span><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong><ArrowUpRight size={16}/></span>
     </button>;
    })}
   </div>
+  {!initialArtworkReady&&<div className="customer-wallet-artwork-loader"><KreyviLoading compact label="Preparando el diseño de tus tarjetas"/></div>}
   {selectedExternal&&<ExternalCardDetail key={selectedExternal.id} card={selectedExternal} user={user} onClose={()=>setOpenId(null)} onChanged={onExternalChanged} transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selectedExternal.id)}/>}
   {selected&&<LoyaltyCard key={selected.id} membership={selected} business={selected.businesses} program={program(selected)} offersCount={offerCounts[selected.business_id]||0} milestones={details(selected)} modalOnly autoOpen transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selected.id)} onClose={()=>setOpenId(null)}/>}
  </section>;

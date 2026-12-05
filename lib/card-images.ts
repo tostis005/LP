@@ -23,3 +23,23 @@ export function showcaseCardPhoto(slug:string|undefined,background:string|null|u
  if(background!=="/brand/card-designs/showcase-"+key+".svg"&&background!=="/brand/card-designs/gallery-vivid-"+key+".svg")return undefined;
  return "/brand/card-photos/"+key+".webp";
 }
+
+
+/** Card-specific variants preserve the same framing at every resolution.
+ * Static photographs are prepared during the build; uploaded merchant photos
+ * are transformed on demand. SVGs and external merchant URLs stay unchanged. */
+export const CARD_ARTWORK_WIDTHS=[360,540,720,960] as const;
+export type CardArtworkWidth=typeof CARD_ARTWORK_WIDTHS[number];
+export function cardArtworkUrl(url:string|null|undefined,width:CardArtworkWidth):string|undefined{
+ if(!url)return undefined;
+ if(/^\/brand\/card-photos\/[a-z0-9-]+\.webp$/.test(url))return url.replace(/\.webp$/,"-w"+width+".webp");
+ const normalized=cardBackgroundUrl(url,720);
+ if(!normalized?.includes("/api/assets/business-assets/"))return url;
+ const target=new URL(normalized,"https://kreyviapp.com");
+ target.searchParams.set("w",String(width));target.searchParams.set("fit","card");
+ return url.startsWith("/")?target.pathname+target.search:target.href;
+}
+export function cardArtworkSrcSet(url:string){
+ const variants=CARD_ARTWORK_WIDTHS.map(w=>({w,url:cardArtworkUrl(url,w)!}));
+ return new Set(variants.map(v=>v.url)).size>1?variants.map(v=>v.url+" "+v.w+"w").join(", "):undefined;
+}

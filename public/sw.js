@@ -21,15 +21,28 @@ self.addEventListener("activate",event=>{
 self.addEventListener("message",event=>{
  if(event.data?.type!=="WARM_CARD_ASSETS"||!Array.isArray(event.data.urls))return;
  event.waitUntil((async()=>{const cache=await caches.open(CACHE);
-  await Promise.allSettled(event.data.urls.slice(0,150).map(async raw=>{
+  const warm=async raw=>{
    if(typeof raw!=="string")return;const url=new URL(raw,self.location.origin);
    if(url.origin!==self.location.origin||!(url.pathname.startsWith("/api/assets/business-assets/")||url.pathname.startsWith("/brand/")))return;
    if(await cache.match(url.href))return;
    const response=await fetch(url.href,{credentials:"omit"});
    if(response.ok&&(url.pathname.startsWith("/brand/")||/public/i.test(response.headers.get("Cache-Control")||""))&&/^image\//.test(response.headers.get("Content-Type")||""))await cache.put(url.href,response);
-  }));
+  };
+  const urls=[...new Set(event.data.urls)].slice(0,150);
+  for(let i=0;i<urls.length;i+=4)await Promise.allSettled(urls.slice(i,i+4).map(warm));
  })());
 });
+async function smallerCardAsset(cache,request){
+ const url=new URL(request.url);
+ if(/\/brand\/card-photos\/.+-w(?:540|720|960)\.webp$/.test(url.pathname)){
+  url.pathname=url.pathname.replace(/-w\d+\.webp$/,"-w360.webp");
+ }else if(url.pathname.startsWith("/api/assets/business-assets/")&&url.searchParams.get("fit")==="card"&&url.searchParams.get("w")!=="360"){
+  url.searchParams.set("w","360");
+ }else if(url.pathname.startsWith("/api/assets/business-assets/")&&url.searchParams.get("w")==="192"){
+  url.searchParams.set("w","96");
+ }else return undefined;
+ return cache.match(url.href);
+}
 self.addEventListener("fetch",event=>{
  if(event.request.method!=="GET")return;
  const path=new URL(event.request.url);
@@ -38,7 +51,7 @@ self.addEventListener("fetch",event=>{
   return;
  }
  if(path.origin===self.location.origin&&(path.pathname.startsWith("/_next/static/")||path.pathname.startsWith("/brand/")||path.pathname.startsWith("/api/assets/business-assets/"))){
-  event.respondWith((async()=>{const cache=await caches.open(CACHE);const saved=await cache.match(event.request);if(saved&&path.pathname.startsWith("/_next/static/"))return saved;try{const response=await fetch(event.request);if(!response.ok&&response.status>=500&&saved)return saved;if(response.ok&&(path.pathname.startsWith("/_next/static/")||/public/i.test(response.headers.get("Cache-Control")||"")||path.pathname.startsWith("/brand/")))await cache.put(event.request,response.clone());return response}catch{const cached=await cache.match(event.request);if(cached)return cached;return Response.error()}})());return;
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);const saved=await cache.match(event.request);if(saved&&(path.pathname.startsWith("/_next/static/")||(path.pathname.startsWith("/api/assets/business-assets/")&&path.searchParams.get("fit")==="card")))return saved;try{const response=await fetch(event.request);if(!response.ok&&response.status>=500&&saved)return saved;if(response.ok&&(path.pathname.startsWith("/_next/static/")||/public/i.test(response.headers.get("Cache-Control")||"")||path.pathname.startsWith("/brand/")))await cache.put(event.request,response.clone());return response}catch{const cached=await cache.match(event.request)||await smallerCardAsset(cache,event.request);if(cached)return cached;return Response.error()}})());return;
  }
  if(event.request.mode!=="navigate"||path.origin!==self.location.origin)return;
  // Never change the customer URL to /offline; the cached shell is only a fallback.
