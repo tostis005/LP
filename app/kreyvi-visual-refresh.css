@@ -4,20 +4,23 @@
  --kreyvi-stamp-glass:rgba(255,253,248,.84);
  --kreyvi-header-wave:url("/brand/kreyvi-header-wave-vino.svg");
  --kreyvi-header-height:64px;
+ --kreyvi-wave-height:164px;
  --kreyvi-header-logo-width:145px;
  --kreyvi-header-logo-height:42px;
 }
 [data-theme="tinta-maiz"]{--kreyvi-header-wave:url("/brand/kreyvi-header-wave-tinta.svg")}
 @media(min-width:701px){
- :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px}
+ :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px;--kreyvi-wave-height:210px}
 }
 /* Same brand canvas for every authenticated workspace and card detail.
    SVG Bezier curves, not circles; no texture on top of merchant cards or QR. */
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main,
-.workspace-customer .qr-modal.customer-card-detail-panel,
-.external-card-dialog{
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
+.workspace-customer .qr-modal.customer-card-detail-panel{
+ background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
 }
+/* Compact external-card dialogs need a quiet, opaque canvas for long headings. */
+.external-card-dialog{background:var(--color-bg);}
+.external-card-dialog .external-dialog-head h2{min-width:0;line-height:1.25;text-wrap:balance;}
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-header{
  background:transparent;border-bottom-color:var(--color-bg-2);
 }
@@ -40,16 +43,16 @@
 .workspace-customer .customer-card-detail-header h2,.external-card-dialog .external-dialog-head h2{
  color:var(--color-brand-900);
 }
-.customer-card-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;line-height:1}
+.customer-card-header-actions{gap:8px;flex:none}
  /* Shared asymmetrical wave shape for notification and card action buttons. */
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close),
 .external-card-dialog .external-dialog-head .external-icon-button{
- position:relative;inset:auto;isolation:isolate;display:grid;place-items:center;
- width:44px;height:44px;min-width:44px;flex:none;padding:0;margin:0;box-sizing:border-box;align-self:center;line-height:1;
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;flex:none;padding:0;margin:0;
  color:var(--color-on-brand);background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell::before,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell::before,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close)::before,
 .external-card-dialog .external-dialog-head .external-icon-button::before{
  content:"";position:absolute;inset:0;z-index:-1;
@@ -59,12 +62,12 @@
  mask:url("/brand/kreyvi-action-wave.svg") center/100% 100% no-repeat;
  pointer-events:none;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close):hover,
 .external-card-dialog .external-dialog-head .external-icon-button:hover{
  color:var(--color-on-brand);background:transparent;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover::before,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:hover::before,
 .workspace-customer .customer-card-header-actions :is(.customer-card-favorite,.modal-close):hover::before,
 .external-card-dialog .external-dialog-head .external-icon-button:hover::before{
  background:var(--color-brand-900);
@@ -76,12 +79,12 @@
  background:linear-gradient(145deg,var(--color-accent-300),var(--color-accent));
 }
 .workspace-customer .customer-card-header-actions button:disabled{opacity:.5;cursor:default}
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell:focus-visible,
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell:focus-visible,
 .workspace-customer .customer-card-header-actions button:focus-visible,
 .external-card-dialog .external-dialog-head .external-icon-button:focus-visible{
  outline:2px solid var(--color-accent-600);outline-offset:2px;border-radius:10px;
 }
-:is(.workspace-customer,.kreyvi-customer-shell) :is(.customer-native-header,.workspace-header) .kreyv-header-bell .kreyv-unread-badge{
+.workspace-customer :is(.customer-native-header,.workspace-header) .kreyv-header-bell .kreyv-unread-badge{
  background:var(--color-accent);color:var(--color-brand-900);
 }
 @media(max-width:360px){
@@ -230,68 +233,11 @@
  .loyalty-global-bottom-nav:is(.loyalty-nav-customer,.loyalty-nav-business,.loyalty-nav-admin,.loyalty-nav-staff) .mobile-bottom-link span:not(.kreyv-nav-unread){font-size:9px}
 }
 
-/* /app has a persistent Next layout. The background and brand belong to the
-   layout, not the page being fetched. Keep the normal role/permission checks. */
-.kreyvi-customer-shell{position:relative;min-height:100dvh}
-.kreyvi-customer-canvas{
- position:fixed;inset:0;pointer-events:none;
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
+/* Small, isolated polish. Keep the existing workspace and mobile navigation
+   geometry: no fixed background layers, wrappers or new stacking contexts. */
+.workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions{
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;
 }
-.kreyvi-customer-content{position:relative}
-.kreyvi-customer-shell .workspace.workspace-customer,
-.kreyvi-customer-shell .workspace.workspace-customer .workspace-main{background:transparent}
-.kreyvi-customer-shell .workspace-customer .workspace-header{background:transparent}
-.kreyvi-customer-shell .workspace-customer .workspace-main>.customer-native-header{display:none}
-.kreyvi-persistent-header{
- position:sticky;top:0;z-index:90;width:100%;
- background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
-}
-.kreyvi-persistent-header .customer-native-header{
- height:var(--kreyvi-header-height);min-height:var(--kreyvi-header-height);
- padding-inline:clamp(16px,4vw,32px);box-sizing:border-box;
-}
-.kreyvi-persistent-header .brand{flex:none;margin:0;align-self:center;line-height:1}
-.kreyvi-persistent-header .brand .brand-logo-image{
- width:var(--kreyvi-header-logo-width);max-height:var(--kreyvi-header-logo-height);height:auto;
-}
-.kreyvi-persistent-header .kreyv-header-bell svg{display:block;width:20px;height:20px}
-@media(max-width:900px){
- .kreyvi-customer-shell .workspace.workspace-customer,
- .kreyvi-customer-shell .workspace.workspace-customer .workspace-main{
-  min-height:calc(100dvh - var(--kreyvi-header-height));
- }
-}
-@media(min-width:901px){
- /* The desktop logo occupies the same sidebar position, even as page content
-    is replaced. The existing sidebar keeps its space and role-specific links. */
- .kreyvi-persistent-header{
-  position:fixed;left:0;right:auto;top:0;width:clamp(216px,19vw,253px);
-  background:transparent;pointer-events:none;
- }
- .kreyvi-persistent-header .customer-native-header{
-  height:auto;min-height:0;padding:29px 29px 0;justify-content:flex-start;
- }
- .kreyvi-persistent-header .brand{pointer-events:auto}
- .kreyvi-persistent-header .kreyv-header-bell{display:none}
- .kreyvi-customer-shell .workspace-customer>.sidebar .sidebar-brand{visibility:hidden}
-}
- /* Only the content shows a progress indicator. The shared logo never pulses. */
-.kreyvi-customer-shell .kreyvi-loading,
-.kreyvi-customer-shell .customer-loading-shell .workspace-content>.kreyvi-loading{
- min-height:clamp(170px,45dvh,420px);background:transparent;
-}
-.kreyvi-customer-shell .kreyvi-loading-brand{display:none}
-.kreyvi-customer-shell .kreyvi-loading::after{
- content:"";width:26px;height:26px;box-sizing:border-box;border:2px solid var(--color-brand-100);
- border-top-color:var(--color-brand);border-radius:50%;animation:kreyvi-content-spin .8s linear infinite;
-}
-@keyframes kreyvi-content-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.kreyvi-customer-shell .kreyvi-loading::after{animation:none;border-color:var(--color-brand-300);border-top-color:var(--color-brand)}}
-@media(max-width:900px){
- .kreyvi-customer-shell .customer-loading-shell .workspace-content{padding-top:12px}
-}
-/* Reset inherited absolute/fixed close offsets, including old mobile QR rules.
-   All three icons share the same 44px hit area and center. */
 .workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions>button{
  position:relative;inset:auto;display:grid;place-items:center;
  width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;
@@ -301,19 +247,451 @@
 .workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions>button>svg{
  display:block;width:22px;height:22px;margin:0;flex:none;
 }
- /* Warm ivory cartography: raster tiles only, never the markers or attribution.
-    Preserve the existing OSM layer, zoom, controls, and map data. */
-.customer-map-stage .leaflet-tile-pane{
- filter:grayscale(1) sepia(.24) saturate(1.12) contrast(1.06) brightness(1.035)!important;
+@media(max-width:360px){
+ .workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions{gap:5px}
 }
-.customer-map-stage .directory-map .leaflet-container{
- background:var(--color-bg-2)!important;
+/* The same brand header remains visible while the wallet loads.
+   Only the content area displays a minimal, monochrome motion indicator. */
+.workspace.workspace-customer.customer-loading-shell .workspace-main{
+ background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
+}
+.workspace-customer.customer-loading-shell .workspace-title{display:none}
+.kreyvi-loading .kreyvi-loading-caption,.kreyvi-loading .kreyvi-loading-motion{display:none}
+.workspace-customer .workspace-content .kreyvi-loading.compact,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;
+ box-sizing:border-box;min-height:clamp(180px,calc(100dvh - var(--kreyvi-header-height) - 240px),680px);
+ background:transparent;padding:24px;
+}
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading,
+.workspace-customer.customer-wallet-home .workspace-content>.kreyvi-loading{
+ min-height:max(180px,calc(100dvh - var(--kreyvi-header-height) - 118px - env(safe-area-inset-bottom,0px)));
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-brand,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-brand{
+ display:none;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-caption,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-caption{
+ display:block;order:1;color:var(--color-brand);font-family:var(--font-body);
+ font-size:14px;font-weight:700;line-height:1.3;letter-spacing:.01em;text-align:center;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-motion,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-motion{
+ display:flex;order:0;align-items:center;justify-content:center;gap:9px;width:72px;height:40px;
+ color:var(--color-brand);
+}
+.kreyvi-loading-motion i{
+ display:block;width:13px;height:13px;border-radius:50%;background:currentColor;
+ animation:kreyvi-loading-dot 1.15s ease-in-out infinite;
+}
+.kreyvi-loading-motion i:nth-child(2){animation-delay:.13s}
+.kreyvi-loading-motion i:nth-child(3){animation-delay:.26s}
+@keyframes kreyvi-loading-dot{
+ 0%,65%,100%{transform:translateY(0) scale(.84);opacity:.4}
+ 30%{transform:translateY(-8px) scale(1.04);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .kreyvi-loading-motion i{animation:none;opacity:1}
+}
+@media(max-width:900px){
+ .workspace-customer.customer-loading-shell .workspace-content{padding:10px clamp(16px,4vw,32px) 78px;max-width:800px}
+}
+@media(min-width:901px){
+ .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading,
+ .workspace-customer.customer-wallet-home .workspace-content>.kreyvi-loading{
+  min-height:max(180px,calc(100dvh - var(--kreyvi-header-height) - 68px));
+ }
+}
+/* The palette is defined inline with the map, so it does not require a
+   second network request. Preserve green parks, pale streets and dark labels. */
+.customer-map-stage .leaflet-tile-pane{
+ filter:grayscale(1) sepia(.08) contrast(1.06)!important;
+ filter:url("#kreyvi-map-cream-wine")!important;
+}
+.customer-map-stage .directory-map .leaflet-container{background:#f1e5dc!important}
+[data-theme="tinta-maiz"] .customer-map-stage .leaflet-tile-pane{
+ filter:grayscale(1) sepia(.2) saturate(1.4) hue-rotate(175deg) contrast(1.1) brightness(1.02)!important;
 }
 .customer-map-stage .leaflet-control-attribution{
  background:var(--color-surface)!important;color:var(--color-text-2)!important;
 }
 .customer-map-stage .leaflet-control-attribution a{color:var(--color-brand)!important}
-.customer-map-stage .customer-map-locate,
-.customer-map-stage .leaflet-control-zoom a{
+.customer-map-stage .customer-map-locate,.customer-map-stage .leaflet-control-zoom a{
  background:var(--color-surface);color:var(--color-brand);border-color:var(--color-bg-2);
+}
+
+/* Approved mockups: sharp, compact waves, high-contrast wallet action, and
+   clean photographic surfaces. Do not change wheel geometry or navigation. */
+.workspace-customer .customer-home-top>.external-add-link{
+ justify-self:end;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:36px;max-width:100%;box-sizing:border-box;padding:7px 13px;
+ border:1px solid var(--color-brand);border-radius:12px;
+ background:var(--color-brand);color:var(--color-on-brand);
+ font:700 12px/1.25 var(--font-body);white-space:normal;text-align:center;
+ box-shadow:0 3px 8px #3d0f1b14;
+}
+.workspace-customer .customer-home-top>.external-add-link:hover{background:var(--color-brand-900)}
+.workspace-customer .customer-home-top>.external-add-link:disabled{opacity:.55}
+.workspace-customer .customer-home-top>.external-add-link svg{flex:none}
+.workspace-customer .customer-home-top .customer-home-actions>a{
+ background:var(--color-surface);border-color:var(--color-brand-100);color:var(--color-brand);
+ min-height:34px;border-radius:13px;padding:5px 12px;
+}
+.workspace-customer .customer-home-top .customer-home-shortcuts{margin:2px 0}
+.customer-wallet-tab.has-photo .customer-wallet-card-head strong,
+.customer-wallet-tab.has-photo .customer-wallet-lower-label strong,
+.customer-wallet-tab.has-photo .customer-wallet-progress strong,
+.customer-wallet-tab.has-photo .customer-wallet-card-foot>span{
+ background:rgba(61,15,27,.78);
+}
+@media(max-width:900px){
+ .customer-wallet-tab.is-below .customer-wallet-card-head,
+ .customer-wallet-tab.is-below .customer-wallet-card-body,
+ .customer-wallet-tab.is-below .customer-wallet-progress,
+ .customer-wallet-tab.is-below .customer-wallet-card-foot{visibility:hidden}
+ .customer-wallet-tab.is-below .customer-wallet-lower-label{
+  background:rgba(61,15,27,.55);color:#fff;border:0;
+ }
+ .customer-wallet-tab.is-below .customer-wallet-lower-label strong{
+  background:transparent;color:#fff;text-shadow:0 1px 3px #0006;
+ }
+ .customer-wallet-tab.is-below.customer-wallet-external .customer-wallet-lower-label{
+  background:rgba(255,255,255,.86);color:var(--color-brand);
+ }
+ .customer-wallet-tab.is-below.customer-wallet-external .customer-wallet-lower-label strong{
+  color:var(--color-brand);text-shadow:none;
+ }
+}
+.workspace-customer .customer-map-stage{border:1px solid var(--color-bg-2);box-shadow:0 6px 20px #3d0f1b14}
+.workspace-customer .customer-map-search{background:var(--color-surface);border-color:var(--color-bg-2);color:var(--color-brand)}
+.workspace-customer .customer-map-categories .filter-chip.selected{
+ background:var(--color-brand);color:var(--color-on-brand);border-color:var(--color-brand);
+}
+.workspace-customer .customer-map-business-card{
+ background:#fffdf8;border-color:var(--color-bg-2);box-shadow:0 8px 28px #3d0f1b26;
+}
+.workspace-customer .customer-map-business-icon.has-photo{
+ width:72px;height:68px;flex:0 0 72px;border-radius:12px;
+ background-position:center;background-size:cover;
+}
+.workspace-customer .customer-map-business-icon.has-photo>img{display:none}
+.workspace-customer .customer-map-business-name h2{color:var(--color-brand-900)}
+
+/* Reserve the fixed customer bottom navigation exactly once. Short pages
+   still fill the viewport; long pages stop just below their last content.
+   The wallet's measured wheel and its safe-area spacing remain unchanged. */
+body:has(.loyalty-nav-customer){padding-bottom:0}
+@media(max-width:900px){
+ .workspace-customer:not(.customer-wallet-home):not(.customer-loading-shell) .workspace-content{
+  padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));
+ }
+}
+@media(min-width:901px){
+ .workspace-customer:not(.customer-wallet-home):not(.customer-loading-shell) .workspace-content{padding-bottom:24px}
+}
+
+
+/* Loyalty detail: retain the real merchant card and QR, with lightweight
+   accordion rows and an adaptive menu. Scoped to the customer detail only. */
+.workspace-customer .customer-card-detail-panel .customer-card-detail-body .customer-card-accordion{
+ padding:0;border:0;border-bottom:1px solid var(--color-bg-2);border-radius:0;
+ background:transparent;box-shadow:none;min-width:0;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary{
+ margin:0;min-height:52px;padding:8px 10px;gap:11px;border-radius:12px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary .panel-icon{
+ width:32px;height:32px;min-width:32px;border-radius:50%;
+ background:var(--color-brand-100);color:var(--color-brand);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-title{
+ font-size:14px;font-weight:700;letter-spacing:-.015em;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary{
+ background:var(--color-brand-100);color:var(--color-brand);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary .panel-icon{
+ background:transparent;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content{
+ padding:12px 10px 16px;border-top:0;gap:12px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section{
+ border-radius:18px;padding:12px;gap:9px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-button{
+ display:flex;flex-direction:row;justify-content:center;align-items:center;
+ padding:0;gap:12px;text-align:start;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-box{
+ flex:0 0 auto;width:min(136px,48%);padding:4px;border-radius:10px;box-sizing:border-box;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-box svg{
+ display:block;width:100%;height:auto;aspect-ratio:1;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-hint{
+ display:flex;flex:1;min-width:0;max-width:200px;justify-content:center;
+ padding:10px 12px;gap:7px;border-radius:999px;
+ background:var(--color-brand);color:var(--color-on-brand);font-size:13px;line-height:1.3;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-hint svg{flex:none}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .download-card-action{
+ border:0;border-radius:999px;background:var(--color-bg);color:var(--color-brand);
+ min-height:42px;width:100%;max-width:340px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-menu .menu-public-languages{
+ padding:4px;border:0;border-radius:999px;background:var(--color-bg-2);gap:4px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-menu .menu-public-languages>button{
+ min-height:40px;border:0;border-radius:999px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-menu .menu-public-languages>button[aria-pressed=true]{
+ background:var(--color-brand);color:var(--color-on-brand);box-shadow:none;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content{gap:22px}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-category{gap:0}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-category h3{
+ display:flex;align-items:center;gap:12px;border:0;padding:0;margin:0 0 8px;font-size:17px;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-category h3::after{
+ content:"";height:1px;background:currentColor;opacity:.24;flex:1;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-item{
+ display:flex;align-items:flex-start;gap:10px;padding:12px 0;min-width:0;border:0;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-item+.menu-public-item{
+ border-top:1px solid var(--color-bg-2);
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-item>img{
+ width:72px;height:72px;object-fit:cover;border-radius:11px;flex:none;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-copy{
+ flex:1;min-width:0;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-copy strong{
+ font-size:14px;font-weight:700;line-height:1.35;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-copy p{
+ font-size:12px;line-height:1.45;margin-top:4px;
+}
+.workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-price{
+ flex:0 0 auto;max-width:32%;font-weight:750;font-size:13px;
+}
+@media(max-width:900px){
+ .workspace-customer .customer-card-detail-panel .customer-card-detail-body,
+ .workspace-customer .customer-card-detail-panel .customer-card-primary-column,
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column{gap:0}
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section{margin-bottom:10px}
+ .workspace-customer .customer-card-detail-panel .customer-card-visibility{margin-top:14px}
+}
+@media(max-width:360px){
+ .workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-item{gap:8px}
+ .workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-item>img{width:56px;height:56px}
+ .workspace-customer .customer-card-detail-panel .business-menu-content .menu-public-price{font-size:12px}
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-hint{padding:10px 8px;font-size:12px}
+}
+
+
+/* Opaque reading surface: the brand wave stays behind the loyalty card,
+   never behind text in expanded or collapsed sections while scrolling. */
+.workspace-customer .customer-card-detail-panel .customer-card-detail-body .customer-card-accordion{
+ background:var(--color-surface,#fff);color:var(--color-text);border-bottom-color:var(--color-bg-2);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary{
+ background:var(--color-surface,#fff);color:var(--color-text);border-radius:0;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary{
+ background:var(--color-brand-100);color:var(--color-brand);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content{
+ background:var(--color-surface,#fff);color:var(--color-text);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-primary-column>.customer-card-accordion:first-of-type,
+.workspace-customer .customer-card-detail-panel .customer-card-secondary-column>.customer-card-accordion:first-of-type{
+ border-start-start-radius:14px;border-start-end-radius:14px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion{
+ overflow:hidden;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content :is(.business-menu-content,.menu-public-category,.menu-public-item){
+ background:transparent;
+}
+@media(max-width:900px){
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column>.customer-card-accordion:first-of-type{
+  border-start-start-radius:0;border-start-end-radius:0;
+ }
+ .workspace-customer .customer-card-detail-panel .customer-card-history{
+  border-end-start-radius:14px;border-end-end-radius:14px;
+ }
+}
+
+
+/* Mobile loyalty detail: independent, opaque sections and one-line QR action. */
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-button{
+ width:100%;min-width:0;gap:clamp(8px,3vw,16px);justify-content:center;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-box{
+ width:min(136px,44%);flex-shrink:0;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-hint{
+ flex:0 1 auto;min-height:44px;max-width:none;min-width:max-content;
+ padding:10px 14px;white-space:nowrap;align-items:center;font-weight:700;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .download-card-action{
+ min-height:42px;font-size:12px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-detail-body .customer-card-accordion{
+ border:1px solid var(--color-bg-2);border-radius:14px;overflow:hidden;
+ background:var(--color-surface,#fff);box-shadow:0 2px 7px rgba(40,20,24,.035);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary{
+ min-height:52px;padding:9px 12px;gap:10px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary .panel-icon{
+ width:32px;height:32px;min-width:32px;border-radius:10px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary{
+ background:var(--color-surface,#fff);color:var(--color-brand);
+ border-bottom:1px solid var(--color-bg-2);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary .panel-icon{
+ background:var(--color-brand-100);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content{
+ padding:10px 12px 12px;gap:10px;
+}
+.customer-card-milestones .customer-stamp-reward-list{gap:0}
+.customer-card-milestones .customer-stamp-reward-row{
+ gap:10px;padding:10px 2px;min-height:48px;box-sizing:border-box;
+}
+.customer-card-milestones .customer-stamp-reward-row+.customer-stamp-reward-row{
+ border-top:1px solid var(--color-bg-2);
+}
+.customer-card-milestones .customer-stamp-reward-icon{
+ background:var(--color-bg);border-radius:10px;width:34px;height:34px;
+}
+.customer-card-milestones .customer-stamp-reward-copy{flex:1;min-width:0}
+.customer-card-milestones .customer-stamp-reward-copy strong{font-size:13px;line-height:1.35}
+.customer-card-milestones .customer-stamp-reward-row .customer-stamp-reward-position{
+ flex:none;white-space:nowrap;padding:5px 8px;border-radius:999px;
+ background:var(--color-bg);color:var(--color-brand);font-size:11px;font-weight:700;
+}
+.customer-card-milestones .customer-stamp-reward-row.is-final{
+ margin-top:7px;padding:10px 8px;border:1px solid var(--color-bg-2);
+ background:var(--color-bg);border-radius:11px;
+}
+.customer-card-milestones .customer-stamp-reward-row.is-final .customer-stamp-reward-icon,
+.customer-card-milestones .customer-stamp-reward-row.is-final .customer-stamp-reward-position{
+ background:var(--color-brand-100);color:var(--color-brand);
+}
+.customer-card-hours .public-hours-week,.customer-card-hours .public-hours-exceptions{gap:2px}
+.customer-card-hours .public-hours-row{
+ padding:9px 8px;min-height:35px;box-sizing:border-box;align-items:center;
+ font-size:13px;border-radius:9px;
+}
+.customer-card-hours .public-hours-row:not(.is-today){border-bottom:1px solid var(--color-bg-2);border-radius:0}
+.customer-card-hours .public-hours-row.is-today{background:var(--color-brand-100)}
+.customer-card-hours .public-hours-row small{
+ padding:2px 6px;border-radius:999px;background:var(--color-surface,#fff);
+ font-size:10px;font-weight:700;
+}
+@media(max-width:900px){
+ .workspace-customer .customer-card-detail-panel .customer-card-detail-body,
+ .workspace-customer .customer-card-detail-panel .customer-card-primary-column,
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column{gap:8px}
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column>.customer-card-accordion:first-of-type{
+  border-start-start-radius:14px;border-start-end-radius:14px;
+ }
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section{margin-bottom:0}
+}
+@media(max-width:340px){
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-button{flex-direction:column}
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-box{width:136px;max-width:100%}
+}
+.kreyvi-map-shell{position:relative;isolation:isolate;width:100%;height:100%;border-radius:inherit;overflow:hidden}
+.kreyvi-map-placeholder{
+ width:100%;height:100%;min-height:120px;display:grid;place-items:center;
+ border-radius:inherit;background:var(--color-bg);color:var(--color-brand);
+}
+.kreyvi-map-overlay{position:absolute;inset:0;z-index:1100}
+.kreyvi-map-placeholder .kreyvi-loading.compact{
+ display:grid;place-items:center;align-content:center;min-height:0!important;
+ width:100%;height:100%;padding:12px;background:transparent;
+}
+.kreyvi-map-placeholder .kreyvi-loading .kreyvi-loading-brand{width:min(128px,55%);max-width:128px}
+.kreyvi-map-placeholder .kreyvi-loading .kreyvi-loading-ink{display:none}
+.kreyvi-map-placeholder .kreyvi-loading .kreyvi-loading-wine{display:block;width:100%;height:auto}
+.kreyvi-map-error{display:grid;justify-items:center;gap:8px;padding:16px;text-align:center;font-size:13px}
+.kreyvi-map-error p{margin:0}
+.kreyvi-location-pending{height:200px;border-radius:12px}
+
+
+/* Responsive merchant artwork. The old design is never a second CSS background.
+   Keep the card dimensions stable and conceal its unfinished face until decoded. */
+.card-artwork{
+ position:absolute!important;inset:0;display:block;overflow:hidden;
+ pointer-events:none;border-radius:inherit;z-index:0!important;
+}
+.card-artwork .card-artwork-image{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ object-position:center;visibility:hidden;
+}
+.card-artwork[data-artwork-state="ready"] .card-artwork-image{visibility:visible}
+.card-artwork[data-artwork-state="ready"]::after{
+ content:"";position:absolute;inset:0;background:var(--card-artwork-shade);pointer-events:none;
+}
+.stamp-visual-card:has(>.card-artwork)>:not(.card-artwork){position:relative;z-index:1}
+:is(.customer-wallet-tab,.stamp-visual-card):has(>.card-artwork[data-artwork-pending="true"])>:not(.card-artwork){visibility:hidden!important}
+.card-artwork-loading{
+ position:absolute;inset:0;display:grid;place-items:center;background:var(--color-bg,#f5eee3);
+}
+.card-artwork-loading img{width:min(112px,45%);height:auto;max-height:35%;object-fit:contain}
+.customer-wallet-deck{position:relative}
+.customer-wallet-deck.is-preparing-artwork .customer-wallet-stack{opacity:0;pointer-events:none}
+.customer-wallet-deck.is-preparing-artwork .customer-wallet-controls{visibility:hidden}
+.customer-wallet-artwork-loader{
+ position:absolute;inset:30px 0 0;display:grid;place-items:center;pointer-events:none;
+}
+.customer-wallet-artwork-loader .kreyvi-loading.compact{width:100%;min-height:0!important;background:transparent}
+
+
+/* One viewport anchor across route suspense, session/data loading and artwork.
+   The content can measure its final layout without moving the loading indicator.
+   Small viewport units also avoid jumps when mobile browser chrome changes. */
+.workspace-customer{
+ --kreyvi-loading-inline-start:0px;
+}
+@media(min-width:901px){
+ .workspace-customer{--kreyvi-loading-inline-start:clamp(216px,19vw,253px)}
+}
+.workspace-customer .workspace-content:has(>.kreyvi-loading.compact){
+ min-height:calc(100vh - var(--kreyvi-header-height));
+ min-height:calc(100svh - var(--kreyvi-header-height));
+}
+.workspace-customer .workspace-content>.kreyvi-loading.compact,
+.workspace-customer .customer-wallet-artwork-loader>.kreyvi-loading.compact{
+ position:fixed;inset:0 0 auto var(--kreyvi-loading-inline-start);
+ width:auto;height:100vh;height:100svh;
+ min-height:0!important;max-height:none;
+ margin:0;padding:0;gap:4px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:transparent;z-index:20;pointer-events:none;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-caption,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-caption{
+ font-size:17px;line-height:1.2;letter-spacing:.005em;margin:0;
+}
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-motion,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-motion{
+ height:29px;flex:none;
+}
+.workspace-customer .customer-wallet-artwork-loader{
+ position:static;inset:auto;
+}
+.workspace-customer.customer-wallet-home .customer-first-layout:has(>.customer-wallet-deck.is-preparing-artwork)>:not(.customer-wallet-deck){
+ visibility:hidden;pointer-events:none;
+}
+.workspace-customer .customer-wallet-deck.is-preparing-artwork .customer-wallet-stack{
+ visibility:hidden;
 }

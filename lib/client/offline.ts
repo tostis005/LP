@@ -1,5 +1,5 @@
 "use client";
-import {cardBackgroundUrl} from "@/lib/card-images";
+import {cardArtworkUrl,showcaseCardPhoto} from "@/lib/card-images";
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import type {MilestoneDetails} from "@/lib/milestones";
 import type {Business,Membership,Program} from "@/lib/types";
@@ -12,7 +12,8 @@ export function read<T>(key:string):T|null{try{return JSON.parse(localStorage.ge
 export function offlineAccount(){const a=read<OfflineAccount>(accountKey);return a||null}
 export function clearOfflineAccount(){try{localStorage.removeItem(accountKey);localStorage.removeItem(snapshotKey);localStorage.removeItem(prefix+"external-cards")}catch{}}
 export function saveAccount(a:OfflineAccount){try{const old=read<OfflineAccount>(accountKey);if(old?.id!==a.id||old?.area!==a.area){localStorage.removeItem(snapshotKey);localStorage.removeItem(prefix+"external-cards");}localStorage.setItem(accountKey,JSON.stringify(a))}catch{}}
-export function saveCards(s:Snapshot){try{if(offlineAccount()?.id===s.id){localStorage.setItem(snapshotKey,JSON.stringify(s));if("serviceWorker" in navigator){const urls=s.cards.flatMap(c=>[cardBackgroundUrl(c.businesses.card_background,1200),logoImageUrl(c.businesses.logo_url,512),stampImageUrl(c.businesses.stamp_image_url,96)]).filter(Boolean);void navigator.serviceWorker.ready.then(r=>r.active?.postMessage({type:"WARM_CARD_ASSETS",urls})).catch(()=>{})}}}catch{}}
+let warmKey="",warmTimer:ReturnType<typeof setTimeout>|undefined;
+export function saveCards(s:Snapshot){try{if(offlineAccount()?.id===s.id){localStorage.setItem(snapshotKey,JSON.stringify(s));if("serviceWorker" in navigator){const urls=[...new Set(s.cards.filter(c=>!c.customer_hidden).flatMap(c=>[cardArtworkUrl(showcaseCardPhoto(c.businesses.slug,c.businesses.card_background)||c.businesses.card_background,360),logoImageUrl(c.businesses.logo_url,96),stampImageUrl(c.businesses.stamp_image_url,96)]).filter(Boolean))];const key=s.id+":"+urls.join("|");if(key!==warmKey){warmKey=key;clearTimeout(warmTimer);warmTimer=setTimeout(()=>{if(offlineAccount()?.id===s.id)void navigator.serviceWorker.ready.then(r=>r.active?.postMessage({type:"WARM_CARD_ASSETS",urls})).catch(()=>{})},4000)}}}}catch{}}
 export function offlineCards(){const a=offlineAccount(),s=read<Snapshot>(snapshotKey);return a?.area==="customer"&&s?.id===a.id?s:null}
 export function awards(actor:string):Award[]{try{return Object.keys(localStorage).filter(k=>k.startsWith(queuePrefix)).map(k=>read<Award>(k)).filter((a):a is Award=>!!a&&a.actor===actor).sort((a,b)=>a.at-b.at)}catch{return []}}
 export function queueAward(input:Omit<Award,"id"|"at"|"error"|"revision">){const a=offlineAccount();if(!a||a.area!=="staff"||a.id!==input.actor||!a.businesses.some(b=>b.id===input.business))throw Error("Conecta y verifica tu sesión antes de registrar compras.");

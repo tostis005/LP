@@ -9,6 +9,7 @@ import { Brand } from "@/components/Brand";
 import {adminNavigation,adminActiveHref} from "@/lib/admin-sections";
 import {KreyvIcon} from "@/components/KreyvIcon";
 import {CustomerInboxBell} from "@/components/CustomerInboxBell";
+import {CustomerNativeHeader} from "@/components/CustomerNativeHeader";
 import { configured, db } from "@/lib/supabase";
 import {CachedCustomerSpace} from "@/components/CachedCustomerSpace";
 import {saveAccount,offlineAccount,clearOfflineAccount,awards,syncAwards} from "@/lib/client/offline";
@@ -107,7 +108,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   </nav><div className="sidebar-spacer"/><button type="button" className="side-logout" disabled={loading||!user} onClick={logout}><LogOut size={17}/> Cerrar sesión</button>
   </aside>;
  if(area==="customer"&&cached)return <CachedCustomerSpace/>;
- if(loading&&area==="customer")return <div className="workspace workspace-customer customer-loading-shell">{sidebar}<div className="workspace-main"><header className="workspace-header"><div className="workspace-header-label">Mi cuenta</div><div className="customer-loading-account" aria-hidden="true"/></header><div className="workspace-content"><div className="workspace-title"><div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div></div><KreyviLoading compact/></div></div></div>;
+ if(loading&&area==="customer")return <div className="workspace workspace-customer customer-loading-shell">{sidebar}<div className="workspace-main"><CustomerNativeHeader/><header className="workspace-header"><div className="workspace-header-label">Mi cuenta</div><div className="customer-loading-account" aria-hidden="true"/></header><div className="workspace-content"><div className="workspace-title"><div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div></div><KreyviLoading compact/></div></div></div>;
  if(loading)return <KreyviLoading/>;
  if(error)return <div className="empty-page"><h2>No hemos podido abrir tu espacio</h2><p>{error}</p><Link className="button button-dark" href="/acceder">Volver al acceso</Link></div>;
  if(!user)return <KreyviLoading label="Abriendo el acceso"/>;
@@ -115,7 +116,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  const account:Account={user,businesses:roles,admin,refresh:()=>setVersion(v=>v+1)};
  return <div className={"workspace workspace-"+area+(walletHome?" customer-wallet-home":"")}>
   {sidebar}
-  <div className="workspace-main">{area==="customer"&&!(/^\/app(?:\/|$)/.test(pathname))&&<div className="customer-native-header"><Brand href="/app"/><CustomerInboxBell/></div>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div><div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":area==="staff"?"Escáner":"Mi cuenta"}</div><div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary><UserRound size={18}/> Mi cuenta <ChevronRight size={15}/></summary><div className="business-account-dropdown">
+  <div className="workspace-main">{area==="customer"&&<CustomerNativeHeader/>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div><div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":area==="staff"?"Escáner":"Mi cuenta"}</div><div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary><UserRound size={18}/> Mi cuenta <ChevronRight size={15}/></summary><div className="business-account-dropdown">
   <Link href="/negocio/settings"><Store size={17}/> Datos del negocio</Link>
   
   {roles.some(r=>r.role==="owner")&&<Link href="/negocio/facturacion"><CreditCard size={17}/> Facturación y pagos</Link>}

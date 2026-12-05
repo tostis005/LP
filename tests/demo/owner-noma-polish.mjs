@@ -45,7 +45,11 @@ assert.match(serve,/\[96,192,256,512,480,720,960,1200\]\.includes\(width\)/,"Ima
 assert.match(serve,/\.webp\(\{quality:76/);
 assert.match(card,/<MerchantCard business=\{business\}/);
 assert.match(preview,/backgroundUrl=\{business.card_background\}/);
-assert.match(preview,/cardBackgroundUrl\(backgroundUrl,1200\)/);
+assert.match(preview,/<CardArtwork key=\{photo\} source=\{photo\}/,"Card previews use responsive artwork instead of the former fixed 1200px background");
+const artwork=read("components/CardArtwork.tsx");
+assert.match(artwork,/srcSet=\{srcSet\}/);
+assert.match(artwork,/node\.clientWidth/);
+assert.match(serve,/query\.get\("fit"\)==="card"&&\[360,540,720,960\]\.includes\(width\)/);
 assert.match(css,/aspect-ratio:1\.586/);
 assert.match(css,/\.loyalty-card\.stamp-card-real/);
 assert.match(fixture,/SELECT public\.seed_cafe_noma_demo_activity\(\)/);

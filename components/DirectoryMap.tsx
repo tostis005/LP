@@ -1,7 +1,8 @@
 "use client";
 import {MapContainer,TileLayer,Marker,useMap,useMapEvents} from "react-leaflet";
 import {divIcon} from "leaflet";
-import {useEffect,useMemo} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {KreyviLoading} from "@/components/KreyviLoading";
 import type {Location} from "@/lib/types";
 
 export type DirectoryPin=Omit<Location,"businesses">&{
@@ -17,7 +18,8 @@ function ResizeMap(){
 }
 function Recenter({center}:{center:[number,number]}){
  const map=useMap();
- useEffect(()=>{map.setView(center,Math.max(map.getZoom(),11))},[center,map]);
+ const [lat,lng]=center;
+ useEffect(()=>{const current=map.getCenter();if(current.lat!==lat||current.lng!==lng)map.setView([lat,lng],Math.max(map.getZoom(),11),{animate:false})},[lat,lng,map]);
  return null;
 }
 /** Marcador independiente de la categoría: estrella rellena = tarjeta guardada. */
@@ -41,11 +43,26 @@ function DismissOnMapClick({onDismiss}:{onDismiss?:()=>void}){
  return null;
 }
 export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void}){
- return <MapContainer center={center} zoom={11} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
-  <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
+ const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
+ const [attempt,setAttempt]=useState(0);
+ const loadedTiles=useRef(0);
+ const tileEvents=useMemo(()=>({
+  tileload:()=>{loadedTiles.current+=1;},
+  load:()=>{setStatus(loadedTiles.current>0?"ready":"error");}
+ }),[]);
+ useEffect(()=>{if(status!=="loading")return;const timer=window.setTimeout(()=>setStatus("error"),12000);return()=>window.clearTimeout(timer)},[status,attempt]);
+ function retry(){loadedTiles.current=0;setStatus("loading");setAttempt(n=>n+1);}
+ // The local filter is mounted before the tiles: no external SVG fetch or
+ // unfiltered frame while waiting for a separate palette asset.
+ return <div className="kreyvi-map-shell"><svg width="0" height="0" aria-hidden="true" style={{position:"absolute",pointerEvents:"none"}}><defs>
+  <filter id="kreyvi-map-cream-wine" colorInterpolationFilters="sRGB">
+   <feColorMatrix type="matrix" values=".55 .25 .10 0 .10  .12 .71 .08 0 .035  .14 .40 .34 0 .045  0 0 0 1 0"/>
+  </filter>
+ </defs></svg><MapContainer key={attempt} center={center} zoom={11} fadeAnimation={false} zoomAnimation={false} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
+  <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents}/>
   <ResizeMap/>
   <Recenter center={center}/>
   <DismissOnMapClick onDismiss={onDismiss}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>
- </MapContainer>;
+ </MapContainer>{status!=="ready"&&<div className="kreyvi-map-placeholder kreyvi-map-overlay">{status==="loading"?<KreyviLoading compact label="Cargando mapa y ubicaciones"/>:<div className="kreyvi-map-error" role="status"><p>No se ha podido cargar el mapa.</p><button type="button" className="button button-outline" onClick={retry}>Reintentar</button></div>}</div>}</div>;
 }

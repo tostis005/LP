@@ -9,6 +9,7 @@ try{
  const menu=(await q("SELECT public.public_business_menu('interno-cafe-noma') AS v")).rows[0].v;
  assert.deepEqual(menu.languages,["es","en","fr"]);assert.equal(menu.currency,"MXN");assert.equal(menu.categories.length,5);
  assert.equal(menu.categories.flatMap(c=>c.items).length,20);
+ for(const dish of menu.categories.flatMap(c=>c.items))assert.match(dish.image_url,/^\/api\/assets\/business-assets\/[a-f0-9-]{36}\/menu-f97ca001-5de0-4b8a-8ca1-0000000000(?:0[1-9]|1[0-9]|2[0-2])\.webp$/);
  for(const cat of menu.categories)for(const dish of cat.items){assert.ok(dish.price_cents>0);for(const lang of menu.languages){assert.ok(dish.translations[lang].name);assert.ok(dish.translations[lang].description)}}
  assert.equal((await q("SELECT public.seed_noma_demo_menu() AS v")).rows[0].v,0);
  await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[owner]);await q("SET LOCAL ROLE authenticated");

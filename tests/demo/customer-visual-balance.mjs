@@ -312,15 +312,42 @@ assert.match(read("public/brand/kreyvi-header-wave-tinta.svg"),/<path d="[^"]*C/
 assert.match(read("public/brand/kreyvi-action-wave.svg"),/<path fill="black" d="[^"]*C/);
 console.log("OK: unified header geometry, continuous brand wave, shared detail actions.");
 
-// Persistent customer chrome, alignment and warm tile treatment.
-const customerLayout=read("app/app/layout.tsx");
-assert.match(customerLayout,/className="kreyvi-persistent-header"/);
-assert.match(customerLayout,/className="kreyvi-customer-canvas"/);
-assert.match(customerLayout,/<Brand href="\/app"\/>/);
-assert.match(customerLayout,/<CustomerInboxBell\/>/);
-assert.match(customerLayout,/className="kreyvi-customer-content">\{children\}/);
-assert.match(refresh,/\.kreyvi-customer-canvas\{\s*position:fixed/);
-assert.match(refresh,/\.kreyvi-persistent-header\{\s*position:sticky/);
+// Keep the original workspace DOM and reuse the same native header during loading.
+const loadingRoute=read("app/app/loading.tsx"),frameSource=read("components/AppFrame.tsx");
+assert.match(loadingRoute,/className="workspace workspace-customer customer-loading-shell"/);
+assert.match(loadingRoute,/<CustomerNativeHeader\/>/);
+assert.match(frameSource,/customer-loading-shell">\{sidebar\}<div className="workspace-main"><CustomerNativeHeader\/>/);
+assert.match(frameSource,/area==="customer"&&<CustomerNativeHeader\/>/);
+assert.match(read("components/CustomerNativeHeader.tsx"),/<Brand href="\/app"\/><CustomerInboxBell\/>/);
 assert.match(refresh,/customer-card-header-actions>button\{\s*position:relative;inset:auto/);
 assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:grayscale\(1\) sepia/);
-console.log("OK: persistent customer layout, aligned card controls and corporate map tint.");
+console.log("OK: shared loading header, aligned actions and warm map without a new navigation layout.");
+
+// Loading remains in the content region; the larger indicator and map tint are isolated.
+assert.match(refresh,/kreyvi-loading-motion\{\s*display:flex;order:0;align-items:center/);
+assert.match(refresh,/\.kreyvi-loading-motion i\{\s*display:block;width:13px;height:13px;border-radius:50%;background:currentColor/);
+assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-motion" aria-hidden="true"><i\/><i\/><i\/>/);
+assert.match(refresh,/kreyvi-loading\{\s*display:flex;flex-direction:column;align-items:center;justify-content:center/);
+assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-caption"/);
+assert.ok(refresh.includes('filter:url("#kreyvi-map-cream-wine")'));
+assert.match(read("components/DirectoryMap.tsx"),/id="kreyvi-map-cream-wine"/);
+assert.doesNotMatch(refresh,/filter:url\("\/brand\/kreyvi-map-palette/);
+assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/#5E1A2B/);
+assert.match(read("public/brand/kreyvi-header-wave-vino.svg"),/#D9A23A/);
+assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma"].source.includes("images.unsplash.com/"));
+assert.match(read("lib/card-images.ts"),/slug==="interno-cafe-noma"/);
+console.log("OK: centered brand loading status and rose-stone cartography.");
+
+assert.match(refresh,/customer-home-top>\.external-add-link\{[\s\S]*?background:var\(--color-brand\);color:var\(--color-on-brand\)/);
+assert.ok(home.indexOf('className="external-add-link"')>home.indexOf('className="customer-home-shortcuts"'));
+assert.match(read("lib/card-images.ts"),/cafe-noma-latte\.webp/);
+assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma-latte"].source.includes("photo-1721277000438-488066df7ac8"));
+console.log("OK: approved wave treatment, clear external card action, inline map palette and coffee photo.");
+
+// Initial content appears together; do not insert a rewards row after the wheel.
+assert.match(home,/const rewardState=useRewards\(account.user.id,30000\)/);
+assert.match(home,/if\(loading\|\|rewardState.loading\|\|!personalReady\)return <KreyviLoading/);
+assert.match(home,/<RewardsShortcut \{\.\.\.rewardState\}\/>/);
+assert.match(refresh,/body:has\(\.loyalty-nav-customer\)\{padding-bottom:0\}/);
+assert.match(refresh,/padding-bottom:calc\(80px \+ env\(safe-area-inset-bottom,0px\)\)/);
+console.log("OK: stable initial wallet, wine-only loading dots and one bottom inset.");

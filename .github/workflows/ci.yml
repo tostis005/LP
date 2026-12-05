@@ -92,7 +92,9 @@ jobs:
       - name: Verificar Wallet y QR ampliado
         run: node tests/demo/wallet-fullscreen-qr.mjs
       - name: Verificar paleta clara del cliente, contraste y usabilidad móvil
-        run: node tests/demo/customer-visual-balance.mjs
+        run: |
+          node tests/demo/customer-visual-balance.mjs
+          node tests/demo/responsive-card-artwork.mjs
       - name: Verificar Tarjeta del dueño y flujos automáticos sin ejemplos
         run: node tests/demo/owner-final-card-flows.mjs
       - name: Comprobar tarjeta visual, QR y datos interactivos del negocio

@@ -41,7 +41,10 @@ try{
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
   else if(path.endsWith("/business-hours"))response={hours:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
   else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
-  else if(path.endsWith("/growth"))response={value:input.scope==="wallet"?walletResponse:[]};
+  else if(path.endsWith("/growth")){
+   if(input.scope==="wallet")await new Promise(r=>setTimeout(r,450));
+   response={value:input.scope==="wallet"?walletResponse:[]};
+  }
   else if(path.endsWith("/push/config"))response={enabled:false,publicKey:""};
   else if(path.endsWith("/push/preferences"))response={businesses:[]};
   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(response)});
@@ -87,6 +90,9 @@ try{
   }else{
    assert.equal(metrics.side,"none",name+" mobile sidebar");
    await page.locator(".loyalty-nav-customer").waitFor({state:"visible",timeout:15000});
+   const insets=await page.evaluate(()=>({body:parseFloat(getComputedStyle(document.body).paddingBottom),content:parseFloat(getComputedStyle(document.querySelector(".workspace-content")).paddingBottom)}));
+   assert.equal(insets.body,0,name+" must not reserve the navigation twice");
+   if(!await page.locator(".customer-wallet-home").count())assert.ok(insets.content>=64&&insets.content<=105,name+" excess bottom padding: "+JSON.stringify(insets));
   }
  }
  for(const [path,selector,name] of routes){
@@ -113,22 +119,45 @@ try{
   await page.waitForFunction(()=>!!document.querySelector(".workspace-customer:not(.customer-loading-shell) .workspace-content"));
   await check(1440,path);
  }
- // The customer layout (including logo and background) must survive real mobile links.
+ // Compare all loading phases on the same mobile viewport, including delayed artwork.
+ await page.addInitScript(()=>{
+  window.__loadingPositions=[];
+  const sample=()=>{
+   const node=document.querySelector(".workspace-customer .workspace-content>.kreyvi-loading.compact, .workspace-customer .customer-wallet-artwork-loader>.kreyvi-loading.compact");
+   if(node){
+    const text=node.querySelector(".kreyvi-loading-caption");
+    if(text&&getComputedStyle(text).display!=="none"){
+     const r=text.getBoundingClientRect(),phase=node.closest(".customer-loading-shell")?"session":node.closest(".customer-wallet-artwork-loader")?"artwork":"data";
+     window.__loadingPositions.push({phase,x:r.x+r.width/2,y:r.y});
+    }
+   }
+   requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+ });
+ businesses[0].card_background="/brand/card-designs/showcase-brunch-club.svg";
+ await context.route("**/brand/card-designs/showcase-brunch-club.svg",async route=>{await new Promise(r=>setTimeout(r,900));await route.continue();});
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+ const loadingLogo=page.locator(".customer-loading-shell .customer-native-header .brand");
+ await loadingLogo.waitFor({state:"visible",timeout:15000});
+ const before=await loadingLogo.boundingBox();
+ const loadingStatus=page.locator(".customer-loading-shell .workspace-content>.kreyvi-loading");
+ const loadingBox=await loadingStatus.boundingBox();
+ assert.ok(loadingBox&&Math.abs(loadingBox.x+loadingBox.width/2-195)<2&&Math.abs(loadingBox.y+loadingBox.height/2-422)<50,"Loading centered within mobile content: "+JSON.stringify(loadingBox));
+ assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").count(),3);
+ assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)");
+ await page.screenshot({path:"artifacts/customer-responsive/loading-390.png"});
  await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
- await page.locator(".loyalty-nav-customer").waitFor({state:"visible"});
- await page.evaluate(()=>{
-  window.__persistentHeader=document.querySelector(".kreyvi-persistent-header");
-  window.__persistentLogo=document.querySelector(".kreyvi-persistent-header .brand");
-  window.__persistentCanvas=document.querySelector(".kreyvi-customer-canvas");
- });
- for(const [path,selector] of [["/app/descubrir",".directory-card-premium"],["/app/perfil",".customer-profile-fields"],["/app",".customer-wallet-stack"]]){
-  await page.locator('.loyalty-nav-customer a[href="'+path+'"]').click();
-  await page.waitForURL(origin+path);
-  await page.locator(selector).first().waitFor({state:"visible",timeout:45000});
-  assert.ok(await page.evaluate(()=>window.__persistentHeader===document.querySelector(".kreyvi-persistent-header")&&window.__persistentLogo===document.querySelector(".kreyvi-persistent-header .brand")&&window.__persistentCanvas===document.querySelector(".kreyvi-customer-canvas")),"Header, logo and canvas must remain the same DOM nodes");
- }
+ await page.waitForFunction(()=>!document.querySelector(".customer-wallet-deck.is-preparing-artwork"),{},{timeout:45000});
+ const positions=await page.evaluate(()=>window.__loadingPositions);
+ assert.ok(positions.some(p=>p.phase==="session")&&positions.some(p=>p.phase==="artwork"),"Exercise session and delayed artwork loaders");
+ assert.ok(Math.max(...positions.map(p=>p.x))-Math.min(...positions.map(p=>p.x))<=2,"Loading caption must not move horizontally: "+JSON.stringify(positions.slice(-8)));
+ assert.ok(Math.max(...positions.map(p=>p.y))-Math.min(...positions.map(p=>p.y))<=2,"Loading caption must not jump between phases: "+JSON.stringify(positions.slice(-8)));
+ businesses[0].card_background=null;
+ await context.unroute("**/brand/card-designs/showcase-brunch-club.svg");
+ const after=await page.locator(".workspace-customer .customer-native-header .brand").boundingBox();
+ assert.ok(before&&after&&["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<2),"Logo moves while loading: "+JSON.stringify({before,after}));
  // Open the actual card modal on a phone and desktop, not just the wallet grid.
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});
@@ -180,8 +209,8 @@ try{
   await loaded;
   await page.locator(".customer-wallet-stack").waitFor({state:"visible"});
   const shortcut=page.locator(".rewards-shortcut");
-  if(expected===null){await shortcut.waitFor({state:"detached"});assert.equal(await shortcut.count(),0);}
-  else{await shortcut.waitFor({state:"visible"});assert.equal(await shortcut.locator("small").innerText(),expected);}
+  if(expected===null){assert.equal(await shortcut.count(),0);}
+  else{assert.equal(await shortcut.isVisible(),true,"Rewards must already be visible when the wallet first appears");assert.equal(await shortcut.locator("small").innerText(),expected);}
  }
  // Real camera-path regression with a synthetic video stream, no native
  // BarcodeDetector: the shared photo decoder alone must advance automatically.

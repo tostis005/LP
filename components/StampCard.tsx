@@ -3,7 +3,8 @@ import {QRCodeSVG} from "qrcode.react";
 import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {StampGrid,LiveBalanceValue} from "@/components/StampMarks";
 import {cardTitleFont} from "@/lib/card-fonts";
-import {cardBackgroundUrl,showcaseCardPhoto} from "@/lib/card-images";
+import {showcaseCardPhoto} from "@/lib/card-images";
+import {CardArtwork} from "@/components/CardArtwork";
 import {logoImageUrl} from "@/lib/asset-images";
 import {units} from "@/lib/format";
 import {BRAND_NAME,BRAND_THEME} from "@/lib/brand";
@@ -18,10 +19,13 @@ type StampCardProps={
 };
 export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,logoScale=100,logoX=0,logoY=0,backgroundUrl,showcasePhoto,message,qrValue,expandableQr=false,textColor,titleFont,stampColor,balanceLabel,locale="es",milestones,animateEarned=false}:StampCardProps){
  const complete=earned>=total;
+ const photo=showcasePhoto||backgroundUrl||undefined;
+ const shade=showcasePhoto?"linear-gradient(90deg,#0009,transparent)":backgroundUrl&&/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(backgroundUrl)?"linear-gradient(0deg,transparent,transparent)":backgroundUrl&&/^\/brand\/card-designs\/(showcase|gallery)-/.test(backgroundUrl)?"linear-gradient(120deg,rgba(0,0,0,.12),rgba(0,0,0,.06))":"linear-gradient(120deg,rgba(0,0,0,.44),rgba(0,0,0,.20))";
  return <div className={"stamp-visual-card stamp-visual-rebalanced"+(showcasePhoto?" has-showcase-photo":"")+(qrValue?" has-qr":"")+(total>=21?" is-very-dense":total>12?" is-dense":"")}
-  style={{backgroundColor:color,color:showcasePhoto?"#ffffff":textColor||"#ffffff",backgroundImage:showcasePhoto?"linear-gradient(90deg,#0009,transparent),url("+showcasePhoto+"),url("+cardBackgroundUrl(backgroundUrl,1200)+")":backgroundUrl?(/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(backgroundUrl)?"linear-gradient(0deg,transparent,transparent)":/^\/brand\/card-designs\/(showcase|gallery)-/.test(backgroundUrl)?"linear-gradient(120deg,rgba(0,0,0,.12),rgba(0,0,0,.06))":"linear-gradient(120deg,rgba(0,0,0,.44),rgba(0,0,0,.20))")+",url("+cardBackgroundUrl(backgroundUrl,1200)+")":undefined}}>
+  style={{backgroundColor:color,color:showcasePhoto?"#ffffff":textColor||"#ffffff"}}>
+  {photo&&<CardArtwork key={photo} source={photo} fallback={showcasePhoto?backgroundUrl||undefined:undefined} shade={shade}/>}
   <div className="stamp-visual-main">
-   <span className="stamp-business-logo">{logoUrl?<img src={logoImageUrl(logoUrl,512)} alt="" decoding="async" style={{transform:`translate(${logoX}%, ${logoY}%) scale(${logoScale/100})`,transformOrigin:"center"}}/>:name.slice(0,1).toUpperCase()}</span>
+   <span className="stamp-business-logo">{logoUrl?<img src={logoImageUrl(logoUrl,192)} alt="" decoding="async" style={{transform:`translate(${logoX}%, ${logoY}%) scale(${logoScale/100})`,transformOrigin:"center"}}/>:name.slice(0,1).toUpperCase()}</span>
    <strong className="stamp-visual-name" style={{fontFamily:cardTitleFont(titleFont)}}>{name}</strong>
    {balanceLabel===undefined?<StampGrid total={total} earned={earned} kind={icon} imageUrl={imageUrl} color={stampColor} locale={locale} milestones={milestones} animateEarned={animateEarned}/>:<strong className="merchant-balance"><LiveBalanceValue balance={earned} animate={animateEarned}>{balanceLabel}</LiveBalanceValue></strong>}
    <span className="stamp-visual-message">{message||(locale==="en"?"GREAT TO SEE YOU AGAIN":"QUÉ BIEN QUE HAS VUELTO")}</span>

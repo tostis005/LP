@@ -4,8 +4,6 @@ import {ArrowUpRight,Check,Clock3,CreditCard,ShieldCheck} from "lucide-react";
 import {AppFrame,type Account} from "@/components/AppFrame";
 import {db} from "@/lib/supabase";
 type Billing={business_id:string;plan:string;status:string;trial_ends_at:string|null;stripe_customer_id:string|null;stripe_subscription_id:string|null;updated_at:string};
-type GroupBilling={locations:{id:string;name:string;currency:string;active:boolean;status:string|null;agreed_monthly_cents:number|null}[];monthly:{currency:string;monthly_cents:number|null;unspecified:number}[];usage:Usage[];pending:{currency:string;amount_cents:number;entries:number}[]};
-const money=(amount:number,currency:string)=>new Intl.NumberFormat("es-MX",{style:"currency",currency}).format(Number(amount)/100);
 type Usage={channel:"email"|"whatsapp"|"push";messages:number;amount_cents:number;currency:string};
 type Charge={offer_id:string;channel:"email"|"whatsapp"|"push";recipients:number;
  unit_price_cents:number;amount_cents:number;currency:string;confirmed_at:string;invoiced_at:string|null};
@@ -15,9 +13,8 @@ const statusLabels:Record<string,string>={
  incomplete_expired:"Pago no completado",paused:"Pausada"
 };
 function OwnerBilling({account}:{account:Account}){
- const owners=account.businesses.filter(r=>r.active&&r.role==="owner");
+ const owners=account.businesses.filter(r=>r.role==="owner");
  const [selected,setSelected]=useState(owners[0]?.business_id||"");
- const [group,setGroup]=useState<GroupBilling|null>(null),[groupView,setGroupView]=useState(false),[groupError,setGroupError]=useState("");
  const [billing,setBilling]=useState<Billing|null>(null),[billingReady,setBillingReady]=useState({checkout:false,portal:false}),[usage,setUsage]=useState<Usage[]>([]),[charges,setCharges]=useState<Charge[]>([]),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  useEffect(()=>{
   const checkout=new URL(window.location.href).searchParams.get("checkout");
@@ -25,8 +22,7 @@ function OwnerBilling({account}:{account:Account}){
   if(checkout==="cancel")setNotice("No se ha realizado ningún cambio en tu suscripción.");
   fetch("/api/billing/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(v)setBillingReady({checkout:v.checkout===true,portal:v.portal===true});}).catch(()=>{});
  },[]);
- useEffect(()=>{if(!selected)return;let active=true;setLoading(true);setError("");setGroup(null);setGroupError("");
-  if(owners.length>1)db().rpc("business_group_billing",{p_business:selected}).then(r=>{if(!active)return;if(r.error)setGroupError(r.error.message);else setGroup(r.data as GroupBilling);});
+ useEffect(()=>{if(!selected)return;let active=true;setLoading(true);setError("");
   Promise.all([
    db().from("business_billing").select("*").eq("business_id",selected).maybeSingle(),
    db().rpc("business_marketing_usage",{p_business:selected}),
@@ -40,7 +36,7 @@ function OwnerBilling({account}:{account:Account}){
    if(bill.error||messages.error||ledger.error)setError(bill.error?.message||messages.error?.message||ledger.error?.message||"No se pudo consultar el consumo.");
   });
   return()=>{active=false}
- },[selected,owners.length]);
+ },[selected]);
  async function action(kind:"checkout"|"portal"){
   if(!selected)return;setBusy(true);setError("");setNotice("");
   const {data}=await db().auth.getSession();
@@ -57,21 +53,9 @@ function OwnerBilling({account}:{account:Account}){
   }catch(e){setError((e as Error).message);setBusy(false)}
  }
  if(!owners.length)return <div className="empty-state"><ShieldCheck size={28}/><h3>Acceso reservado al propietario</h3><p>Los empleados y managers no pueden gestionar métodos de pago ni suscripciones.</p></div>;
- return <>{owners.length>1&&<div className="business-selector"><span>Facturación de</span><select value={selected} onChange={e=>{setSelected(e.target.value);setGroupView(false)}}>{owners.map(o=><option value={o.business_id} key={o.business_id}>{o.businesses?.name||"Negocio"}</option>)}</select></div>}
-  {groupError&&<p className="alert error">{groupError}</p>}
-  {group&&group.locations.length>1&&<div className="owner-metric-switch" role="group" aria-label="Vista de facturación"><button type="button" className={!groupView?"active":""} aria-pressed={!groupView} onClick={()=>setGroupView(false)}>Establecimiento</button><button type="button" className={groupView?"active":""} aria-pressed={groupView} onClick={()=>setGroupView(true)}>Resumen de la cadena</button></div>}
+ return <><div className="business-selector"><span>Facturación de</span><select value={selected} onChange={e=>setSelected(e.target.value)}>{owners.map(o=><option value={o.business_id} key={o.business_id}>{o.businesses?.name||"Negocio"}</option>)}</select></div>
   {error&&<div className="alert error">{error}</div>}{notice&&<div className="alert success"><Check size={17}/>{notice}</div>}
-  {groupView&&group&&group.locations.length>1?<div className="billing-grid">
-   <section className="panel-card billing-marketing-usage"><h2>Contratos de la cadena</h2><p className="muted">Solo los establecimientos de los que eres propietario. Los importes mensuales son los acordados, no una factura ni una confirmación de cobro.</p>
-    {group.locations.map(x=><div key={x.id} className="billing-status"><span>{x.name}<small style={{display:"block"}}>{!x.active?"Inactivo · ":""}{statusLabels[x.status||""]||x.status||"Sin suscripción"}</small></span><strong>{x.agreed_monthly_cents==null?"Sin precio acordado":money(x.agreed_monthly_cents,x.currency)+"/mes"}</strong></div>)}
-    {group.monthly.map(x=><div key={x.currency} className="billing-status"><span>Total mensual conocido · {x.currency}{x.unspecified>0&&<small style={{display:"block"}}>{x.unspecified} sin precio acordado</small>}</span><strong>{x.monthly_cents==null?"—":money(x.monthly_cents,x.currency)}</strong></div>)}
-   </section>
-   <section className="panel-card billing-marketing-usage"><h2>Consumo de campañas de la cadena</h2><p className="muted">Consumo acumulado de los locales autorizados, por canal y moneda, sin duplicar cargos confirmados.</p>
-    {group.usage.length?group.usage.map(x=><div key={x.channel+"-"+x.currency} className="billing-status"><span>{x.channel==="email"?"Correo electrónico":x.channel==="push"?"Notificación push":"WhatsApp"} · {x.messages} destinatarios</span><strong>{money(x.amount_cents,x.currency)}</strong></div>):<p className="muted">No hay consumo adicional.</p>}
-    <h3>Pendiente de facturar</h3>{group.pending.length?group.pending.map(x=><div key={x.currency} className="billing-status"><span>{x.currency} · {x.entries} cargos</span><strong>{money(x.amount_cents,x.currency)}</strong></div>):<p className="muted">No hay cargos unificados pendientes.</p>}
-    <p className="tiny-note">La vista agrupa información; cada contrato, suscripción y cobro permanece asociado a su negocio.</p>
-   </section>
-  </div>:<div className="billing-grid">
+  <div className="billing-grid">
    <section className="panel-card billing-plan"><div className="panel-icon"><CreditCard size={23}/></div>
     <div className="eyebrow">PLAN BUSINESS</div><h2>Una comunidad que vale mucho más.</h2>
     <div className="billing-price">KREYVI Business</div>
@@ -112,7 +96,7 @@ function OwnerBilling({account}:{account:Account}){
      <strong>{new Intl.NumberFormat("es-MX",{style:"currency",currency:x.currency}).format(Number(x.amount_cents)/100)}</strong>
     </div>):<p className="muted">Todavía no se han confirmado campañas unificadas.</p>}
    </section>
-  </div>}
+  </div>
  </>;
 }
 export default function BillingPage(){return <AppFrame area="business" title="Tu suscripción" subtitle="Todo lo necesario para que tu programa siga creciendo.">{a=><OwnerBilling account={a}/>}</AppFrame>}

@@ -157,9 +157,12 @@ jobs:
       - name: Validar iconos rellenos Kreyv en PostgreSQL
         run: node tests/native/kreyv-icons.mjs
 
+  verificar-interfaz:
+    uses: ./.github/workflows/customer-responsive.yml
+
   desplegar:
     if: github.ref == 'refs/heads/main'
-    needs: [verificar, verificar-postgresql]
+    needs: [verificar, verificar-postgresql, verificar-interfaz]
     runs-on: ubuntu-latest
     environment: production
     steps:
