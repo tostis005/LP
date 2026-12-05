@@ -148,5 +148,38 @@ try{
  assert.equal(reversal.operation_business_id,branch,"Reversal retains the original physical location");
  await identity(id.owner);grouped=await report();
  assert.equal(grouped.rows.find(r=>r.id===branch).visits,0);assert.equal(grouped.multi_branch_customers,0);
+ // Shared program: a third, empty branch can join without migrating balances.
+ await q("RESET ROLE");
+ const sharedBranch=randomUUID(),rootCurrency=(await q("SELECT currency FROM public.businesses WHERE id=$1",[id.business])).rows[0].currency;
+ await q("INSERT INTO public.businesses(id,name,slug,active,public_listing,parent_business_id,currency) VALUES($1,'Programa común QA',$2,true,true,$3,$4)",[sharedBranch,"shared-"+sharedBranch.slice(0,8),id.business,rootCurrency]);
+ await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',6,10,0)",[sharedBranch]);
+ await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'employee')",[sharedBranch,id.outsider]);
+ const admin=(await q("SELECT id FROM auth.users WHERE email='admin@demo.loyally.test'")).rows[0].id;
+ await identity(admin);
+ await q("SELECT public.admin_save_shared_program_plan($1,ARRAY[$1::uuid,$2::uuid])",[id.business,sharedBranch]);
+ await rejected("SELECT public.activate_shared_loyalty_program($1)",[id.business],/permission denied/i);
+ await q("RESET ROLE");
+ await q("SELECT public.activate_shared_loyalty_program($1)",[id.business]);
+ await identity(id.customer);
+ assert.equal((await q("SELECT public.join_program($1) AS id",[sharedBranch])).rows[0].id,m.id,"Enrollment at the branch reuses the root card");
+ await q("RESET ROLE");
+ assert.equal((await q("SELECT count(*)::int n FROM public.loyalty_memberships WHERE business_id=$1",[sharedBranch])).rows[0].n,0);
+ const beforeShared=(await q("SELECT balance FROM public.loyalty_memberships WHERE id=$1",[m.id])).rows[0].balance;
+ await identity(id.outsider);
+ const sharedCard=(await q("SELECT public.staff_shared_card($1,false) AS data",[m.card_token])).rows[0].data;
+ assert.equal(sharedCard.membership_id,m.id);assert.deepEqual(sharedCard.locations,[{id:sharedBranch,name:"Programa común QA"}]);
+ const rules=(await q("SELECT business_id,reward_cost FROM public.staff_checkout_programs()")).rows;
+ assert.deepEqual(rules,[{business_id:sharedBranch,reward_cost:6}]);
+ const sharedAccess=(await q("SELECT * FROM public.staff_offline_access() WHERE business_id=$1",[sharedBranch])).rows[0];
+ const sharedArgs=[randomUUID(),id.outsider,sharedBranch,m.card_token,0,6,"ticket-shared",new Date().toISOString(),sharedAccess.revision];
+ assert.equal((await q(award,sharedArgs)).rows[0].balance,beforeShared+6);
+ assert.equal((await q(award,sharedArgs)).rows[0].balance,beforeShared+6);
+ await rejected("SELECT public.staff_shared_redeem($1,$2,NULL,$3,false)",[id.business,m.card_token,reward],/No autorizado/);
+ assert.equal((await q("SELECT public.staff_shared_redeem($1,$2,NULL,$3,false) AS balance",[sharedBranch,m.card_token,reward])).rows[0].balance,beforeShared);
+ await q("RESET ROLE");
+ const cross=(await q("SELECT business_id,operation_business_id,kind FROM public.loyalty_transactions WHERE operation_business_id=$1 ORDER BY kind",[sharedBranch])).rows;
+ assert.deepEqual(cross,[{business_id:id.business,operation_business_id:sharedBranch,kind:"earn"},{business_id:id.business,operation_business_id:sharedBranch,kind:"redeem"}]);
+ await identity(id.owner);
+ await rejected("SELECT public.admin_set_business_group($1,NULL)",[sharedBranch],/No autorizado/);
  await q("ROLLBACK");console.log("OK: offline replay, actor isolation, milestone cycles, costs, one-time redemption, earned rights and multi-location attribution.");
 }catch(e){await q("ROLLBACK").catch(()=>{});throw e}finally{client.release();await pool.end()}

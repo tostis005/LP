@@ -9,7 +9,7 @@ import {showActionToast} from "@/lib/action-toast";
 const mutatingRpcs=new Set([
  "manager_add_stamp_milestone","manager_disable_stamp_milestone","staff_claim_stamp_milestone",
  "invite_staff","invite_group_staff","set_staff_active","join_program","join_program_with_notifications","customer_set_all_notifications","staff_redeem_voucher_choice","staff_redeem_card_choice",
- "staff_redeem_voucher","staff_award_card","staff_redeem_card","business_upsert_consent",
+ "staff_redeem_voucher","staff_shared_redeem","staff_award_card","staff_redeem_card","business_upsert_consent",
  "business_upsert_whatsapp_consent","platform_upsert_consent","admin_create_business",
  "admin_provision_business","admin_set_business_location","admin_set_business_contract","admin_set_business_currency","admin_set_business_group","admin_save_shared_program_plan",
  "manager_reverse_transaction","business_save_default_reward_cost","business_save_push_campaign","business_queue_push_campaign","admin_convert_lead"
@@ -20,7 +20,7 @@ function err(message:string):Error{return new Error(message)}
 async function post<T=any>(endpoint:string,payload:object):Promise<Result<T>>{
  try{
   const request=payload as {operation?:string;name?:string;action?:string};
-  const readOnly=(endpoint==="/api/local/query"&&request.operation==="select")||(endpoint==="/api/local/auth"&&request.action==="getUser")||(endpoint==="/api/local/rpc"&&["staff_lookup_card","staff_lookup_voucher","available_rewards","staff_card_context","stamp_milestone_details","staff_offline_access","business_group_invite_options","business_group_report","admin_shared_program_plan"].includes(request.name||""));
+  const readOnly=(endpoint==="/api/local/query"&&request.operation==="select")||(endpoint==="/api/local/auth"&&request.action==="getUser")||(endpoint==="/api/local/rpc"&&["staff_lookup_card","staff_lookup_voucher","available_rewards","staff_card_context","stamp_milestone_details","staff_offline_access","business_group_invite_options","business_group_report","admin_shared_program_plan","staff_shared_card","staff_checkout_programs","public_shared_programs"].includes(request.name||""));
   const response=await fetch(endpoint,{...(readOnly?{signal:AbortSignal.timeout(8000)}:{}),method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
   if(response.status>=500&&readOnly)return {data:(null as T),error:err("No se pudo conectar con el servidor.")};
   const body=await response.json() as {data?:T;error?:string;count?:number};

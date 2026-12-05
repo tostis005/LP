@@ -27,11 +27,24 @@ export default function JoinPage(){
  const [signed,setSigned]=useState(false),[isBusinessAccount,setIsBusinessAccount]=useState(false),[joined,setJoined]=useState(false),[success,setSuccess]=useState(false);
  useEffect(()=>{let alive=true;async function load(){
   if(!configured()){setError("No se ha podido conectar con KREYVI.");setLoading(false);return}
-  const [o,u,assets,rewards]=await Promise.all([db().rpc("public_business_details",{p_slug:params.slug}),db().auth.getUser(),db().rpc("public_business_card_assets",{p_slug:params.slug}),db().rpc("public_stamp_milestones",{p_slug:params.slug})]);
+  const [o,u,assets,rewards,shared]=await Promise.all([db().rpc("public_business_details",{p_slug:params.slug}),db().auth.getUser(),db().rpc("public_business_card_assets",{p_slug:params.slug}),db().rpc("public_stamp_milestones",{p_slug:params.slug}),db().rpc("public_shared_programs")]);
   if(!alive)return;
   setSigned(!!u.data.user);setMilestones((rewards.data||[]) as MilestoneRule[]);
   if(o.error||!o.data?.length){setError("No hemos encontrado un programa disponible con este enlace.");setLoading(false);return}
-  const found=o.data[0] as Offer;setOffer(found);
+  const found=o.data[0] as Offer;
+  const common=(shared.data||[]).find((s:{location_id:string})=>s.location_id===found.business_id) as {program_business_id:string;program_slug:string}|undefined;
+  if(common){
+   // A shared card always uses the canonical program page (including the
+   // consent/referral flow). Preserve the original explicit signup intent.
+   const pending=window.localStorage.getItem("lp_pending_join");
+   if(pending===found.business_id)window.localStorage.setItem("lp_pending_join",common.program_business_id);
+   const search=new URLSearchParams(window.location.search);
+   // Referral campaigns still belong to their original establishment.
+   search.delete("ref");
+   router.replace("/unirse/"+encodeURIComponent(common.program_slug)+(search.size?"?"+search.toString():""));
+   return;
+  }
+  setOffer(found);
   setBusiness({
    id:found.business_id,name:found.business_name,slug:params.slug,description:found.description,
    category:found.category,accent_color:found.accent_color,logo_url:found.logo_url,

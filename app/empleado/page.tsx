@@ -13,10 +13,12 @@ import {dateShort,normalizeToken,units,customerDisplayName} from "@/lib/format";
 import {displayCurrency} from "@/lib/currency";
 type RewardChoice={id:string;label:string;retail_cents:number|null};
 type StaffNote={rule_id:string;name:string;target:number;expires_at:string;instruction:string;redeemed:boolean};
-type Found={provisional?:boolean;require_ticket_reference?:boolean;membership_id:string;business_id:string;business_name:string;customer_name:string;program_type:"stamps"|"points"|"cashback";balance:number;reward_label:string;reward_cost:number;voucher_id?:string;max_stamps_per_action?:number;require_purchase_amount?:boolean;joined_at?:string;visits?:number;earned_total?:number;staff_notes?:StaffNote[]};
+type CheckoutLocation={id:string;name:string};
+type Found={shared?:boolean;locations?:CheckoutLocation[];provisional?:boolean;require_ticket_reference?:boolean;membership_id:string;business_id:string;business_name:string;customer_name:string;program_type:"stamps"|"points"|"cashback";balance:number;reward_label:string;reward_cost:number;voucher_id?:string;max_stamps_per_action?:number;require_purchase_amount?:boolean;joined_at?:string;visits?:number;earned_total?:number;staff_notes?:StaffNote[]};
 function StaffMain({account}:{account:Account}){
  const params=useSearchParams(),[input,setInput]=useState(""),[card,setCard]=useState<Found|null>(null),[receipt,setReceipt]=useState(""),[stamps,setStamps]=useState(1),[amount,setAmount]=useState(""),[cash,setCash]=useState(""),[busy,setBusy]=useState(false),[scanner,setScanner]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [rewards,setRewards]=useState<RewardChoice[]>([]),[chosen,setChosen]=useState(""),[currency,setCurrency]=useState("MXN");
+ const [checkoutLocation,setCheckoutLocation]=useState("");
  const [milestones,setMilestones]=useState<MilestoneDetails>(emptyMilestones);
  const [queue,setQueue]=useState(()=>awards(account.user.id));
  const [pendingToken,setPendingToken]=useState("");
@@ -65,6 +67,19 @@ function StaffMain({account}:{account:Account}){
   if(!token){setError("El código QR o identificador no es válido.");return}
   setInput(token);setLooking(true);
   if(!navigator.onLine||serverTemporarilyUnavailable()){if(voucherUrl){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");}else openProvisional(token);return;}
+  // The shared lookup returns only the locations this employee may operate.
+  let shared=await db().rpc("staff_shared_card",{p_token:token,p_voucher:!!voucherUrl});
+  if(!voucherUrl&&!shared.error&&!shared.data)shared=await db().rpc("staff_shared_card",{p_token:token,p_voucher:true});
+  if(version!==lookupVersion.current)return;
+  if(shared.error){setLooking(false);if(!voucherUrl&&shared.error.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token);}else setError(shared.error.message);return;}
+  if(shared.data){
+   const found=shared.data as Found&{currency:string;rewards:RewardChoice[];locations:CheckoutLocation[]};
+   setLooking(false);activeToken.current=token;setCurrency(displayCurrency(found.currency));setRewards(found.rewards||[]);setChosen("");setMilestones(emptyMilestones);
+   setCheckoutLocation(found.locations.length===1?found.locations[0].id:"");
+   setAmount("");setReceipt("");setCash("");setStamps(1);
+   setCard({...found,shared:true,require_purchase_amount:found.program_type!=="stamps"||!!found.require_purchase_amount});
+   return;
+  }
   let {data,error}=voucherUrl?await db().rpc("staff_lookup_voucher",{p_token:token}):await db().rpc("staff_lookup_card",{p_token:token});
   if(!voucherUrl&&!error&&(!data||!data.length)){const voucher=await db().rpc("staff_lookup_voucher",{p_token:token});if(!voucher.error&&voucher.data?.length){data=voucher.data;error=null;}}
   if(version!==lookupVersion.current)return;
@@ -105,6 +120,8 @@ function StaffMain({account}:{account:Account}){
  },[scanner,lookup]);
  async function transact(kind:"earn"|"redeem"){if(!card||operationBusy.current||!activeToken.current)return;
   const token=activeToken.current;
+  const operationBusiness=card.shared?checkoutLocation:card.business_id;
+  if(!operationBusiness){setError("Selecciona el establecimiento donde estás atendiendo.");return;}
   if(kind==="redeem"&&card.provisional){setError("El canje necesita validación del servidor.");return;}
   if(kind==="earn"&&card.require_purchase_amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0)){setError("Introduce el importe de la compra.");return}
   if(kind==="earn"&&card.require_ticket_reference&&!receipt.trim()){setError("Introduce el número del ticket.");return}
@@ -112,13 +129,13 @@ function StaffMain({account}:{account:Account}){
   try{
   let result;
   if(kind==="earn"&&!card.voucher_id){
-   try{const a=queueAward({actor:account.user.id,business:card.business_id,token,amount:card.require_purchase_amount?Math.round(Number(amount)*100):0,stamps,ticket:receipt.trim()||null});const r:Awaited<ReturnType<typeof submitAward>>=navigator.onLine&&!serverTemporarilyUnavailable()?await submitAward(a):{state:"pending"};
+   try{const a=queueAward({actor:account.user.id,business:operationBusiness,token,amount:card.require_purchase_amount?Math.round(Number(amount)*100):0,stamps,ticket:receipt.trim()||null});const r:Awaited<ReturnType<typeof submitAward>>=navigator.onLine&&!serverTemporarilyUnavailable()?await submitAward(a):{state:"pending"};
     setQueue(awards(account.user.id));
     if(r.state==="pending"){complete("Compra guardada · pendiente de confirmar.");return}if(r.state==="rejected"){setError(r.message||"Compra rechazada");return}
     result={data:r.balance,error:null};
    }catch(e){setBusy(false);setError((e as Error).message);return}
   }
-  else {if(!window.confirm("¿Confirmas el canje de esta recompensa?")){setBusy(false);return}result=card.voucher_id?await db().rpc("staff_redeem_voucher_choice",{p_token:token,p_reward_option:chosen||null}):await db().rpc("staff_redeem_card_choice",{p_token:token,p_cashback_cents:card.program_type==="cashback"?Math.round(Number(cash)*100):null,p_reward_option:chosen||null})}
+  else {if(!window.confirm("¿Confirmas el canje de esta recompensa?")){setBusy(false);return}result=card.shared?await db().rpc("staff_shared_redeem",{p_location:operationBusiness,p_token:token,p_cashback_cents:card.program_type==="cashback"?Math.round(Number(cash)*100):null,p_reward_option:chosen||null,p_voucher:!!card.voucher_id}):card.voucher_id?await db().rpc("staff_redeem_voucher_choice",{p_token:token,p_reward_option:chosen||null}):await db().rpc("staff_redeem_card_choice",{p_token:token,p_cashback_cents:card.program_type==="cashback"?Math.round(Number(cash)*100):null,p_reward_option:chosen||null})}
   if(result.error){setBusy(false);setError(result.error.message);return}
   complete(kind==="earn"?(card.program_type==="stamps"?"¡Sellos asignados!":card.program_type==="points"?"¡Puntos asignados!":"¡Cashback asignado!")+" Nuevo saldo: "+units(result.data,card.program_type,currency):"¡Recompensa canjeada correctamente!");
   }catch(e){setError((e as Error).message||"No se pudo registrar la operación.");}
@@ -168,14 +185,14 @@ function StaffMain({account}:{account:Account}){
      </div>;
     })}
    </div>}
-  <div className="form-stack">{!card.voucher_id&&<>{card.program_type==="stamps"?<div className="staff-touch-stamps"><label>¿Cuántos sellos asignamos?</label><div className="staff-touch-stepper"><button type="button" aria-label="Restar sello" disabled={stamps<=1} onClick={()=>setStamps(n=>Math.max(1,n-1))}><Minus size={20}/></button><input aria-label="Número de sellos" min={1} max={card.max_stamps_per_action||100} type="number" value={stamps} onChange={e=>setStamps(Math.max(1,Math.min(card.max_stamps_per_action||100,Number(e.target.value)||1)))}/><button type="button" aria-label="Sumar sello" disabled={stamps>=(card.max_stamps_per_action||100)} onClick={()=>setStamps(n=>Math.min(card.max_stamps_per_action||100,n+1))}><Plus size={20}/></button></div><small>Máximo de {card.max_stamps_per_action||100} sellos por operación, según el programa.</small></div>:<label>Importe de la compra ({currency})<input type="number" value={amount} min="0.01" step="0.01" onChange={e=>setAmount(e.target.value)} placeholder="12,50"/></label>}
+  <div className="form-stack">{card.shared&&card.locations&&card.locations.length>1&&<label>Establecimiento de la operación<select value={checkoutLocation} onChange={e=>setCheckoutLocation(e.target.value)} disabled={busy}><option value="">Selecciona el local</option>{card.locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}{!card.voucher_id&&<>{card.program_type==="stamps"?<div className="staff-touch-stamps"><label>¿Cuántos sellos asignamos?</label><div className="staff-touch-stepper"><button type="button" aria-label="Restar sello" disabled={stamps<=1} onClick={()=>setStamps(n=>Math.max(1,n-1))}><Minus size={20}/></button><input aria-label="Número de sellos" min={1} max={card.max_stamps_per_action||100} type="number" value={stamps} onChange={e=>setStamps(Math.max(1,Math.min(card.max_stamps_per_action||100,Number(e.target.value)||1)))}/><button type="button" aria-label="Sumar sello" disabled={stamps>=(card.max_stamps_per_action||100)} onClick={()=>setStamps(n=>Math.min(card.max_stamps_per_action||100,n+1))}><Plus size={20}/></button></div><small>Máximo de {card.max_stamps_per_action||100} sellos por operación, según el programa.</small></div>:<label>Importe de la compra ({currency})<input type="number" value={amount} min="0.01" step="0.01" onChange={e=>setAmount(e.target.value)} placeholder="12,50"/></label>}
   {card.program_type==="stamps"&&card.require_purchase_amount&&<label>Importe de la compra ({currency})<input required type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Ej. 85.00"/><small>Obligatorio para registrar la compra.</small></label>}
   <label>Número del ticket ({card.require_ticket_reference?"obligatorio":"opcional"})<input required={card.require_ticket_reference} value={receipt} onChange={e=>setReceipt(e.target.value)} placeholder="Ej. T-2026-0015"/><small>Evita asignar dos veces puntos al mismo ticket si se registra la referencia.</small></label>
-  <button className="button button-dark button-full" disabled={busy||!!card.voucher_id||(card.require_ticket_reference&&!receipt.trim())||(card.require_purchase_amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0))||(card.program_type==="stamps"&&!(stamps>=1&&stamps<=(card.max_stamps_per_action||100)))} onClick={()=>transact("earn")}><Plus size={17}/> {busy?"Guardando...":card.program_type==="stamps"?"Asignar "+stamps+(stamps===1?" sello":" sellos"):card.program_type==="points"?"Asignar puntos":"Asignar cashback"}</button></>}
+  <button className="button button-dark button-full" disabled={busy||(card.shared&&!checkoutLocation)||!!card.voucher_id||(card.require_ticket_reference&&!receipt.trim())||(card.require_purchase_amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0))||(card.program_type==="stamps"&&!(stamps>=1&&stamps<=(card.max_stamps_per_action||100)))} onClick={()=>transact("earn")}><Plus size={17}/> {busy?"Guardando...":card.program_type==="stamps"?"Asignar "+stamps+(stamps===1?" sello":" sellos"):card.program_type==="points"?"Asignar puntos":"Asignar cashback"}</button></>}
   {!card.provisional&&(card.voucher_id||card.program_type==="cashback"||card.balance>=card.reward_cost)&&<div className="redeem-box staff-reward-focus"><h3>{card.voucher_id?"Canjear premio con QR de un solo uso":"Canjear recompensa"}</h3><p>{card.reward_label}</p>
   {rewards.length>0&&<div><strong>Selecciona la promoción o producto que se entrega</strong><div className="reward-choice-grid">{rewards.map(o=><button type="button" key={o.id} onClick={()=>setChosen(o.id)} className={"reward-choice"+(chosen===o.id?" selected":"")} aria-pressed={chosen===o.id}><strong>{o.label}</strong></button>)}</div></div>}
   {card.program_type==="cashback"&&!card.voucher_id&&<label>Saldo a utilizar ({currency})<input type="number" min=".01" step=".01" value={cash} onChange={e=>setCash(e.target.value)} placeholder="5.00"/></label>}
-  <button disabled={busy||(rewards.length>0&&!chosen)||(card.program_type!=="cashback"&&card.balance<card.reward_cost)} onClick={()=>transact("redeem")} className="button button-dark button-full"><Gift size={18}/> Canjear recompensa</button></div>}
+  <button disabled={busy||(card.shared&&!checkoutLocation)||(rewards.length>0&&!chosen)||(card.program_type!=="cashback"&&card.balance<card.reward_cost)} onClick={()=>transact("redeem")} className="button button-dark button-full"><Gift size={18}/> Canjear recompensa</button></div>}
   </div></section>:
   <section className="staff-scan-home" aria-label="Escanear tarjeta">
    <div className="staff-scan-heading"><h2>Escanear tarjeta</h2><p>{businessNames.length===1?businessNames[0]:"Acerca el QR del cliente"}</p></div>

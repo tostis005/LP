@@ -82,7 +82,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
      if(area==="customer"&&!admins.data&&rs.length===0)saveAccount({id:u.id,area:"customer",at:Date.now(),businesses:[],name:u.user_metadata?.full_name});
      else if(area==="staff"&&rs.some(r=>r.role==="employee")){
       if(typeof navigator.storage?.persist==="function")void navigator.storage.persist().catch(()=>false);
-      const staff=rs.filter(r=>r.role==="employee"),[p,access]=await Promise.all([db().from("loyalty_programs").select("*").in("business_id",staff.map(r=>r.business_id)),db().rpc("staff_offline_access")]);
+      const staff=rs.filter(r=>r.role==="employee"),[p,access]=await Promise.all([db().rpc("staff_checkout_programs"),db().rpc("staff_offline_access")]);
       if(!p.error&&!access.error&&live)saveAccount({id:u.id,area:"staff",at:Date.now(),name:u.user_metadata?.full_name,businesses:staff.map(r=>({id:r.business_id,name:r.businesses?.name||"Negocio",currency:r.businesses?.currency,program:(p.data as Program[]||[]).find(x=>x.business_id===r.business_id),revision:((access.data||[]) as {business_id:string;revision:string}[]).find(x=>x.business_id===r.business_id)?.revision}))});
       // StaffMain synchronizes the queue and refreshes its visible status.
      }else clearOfflineAccount();
