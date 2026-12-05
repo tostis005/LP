@@ -113,6 +113,22 @@ try{
   await page.waitForFunction(()=>!!document.querySelector(".workspace-customer:not(.customer-loading-shell) .workspace-content"));
   await check(1440,path);
  }
+ // The customer layout (including logo and background) must survive real mobile links.
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+ await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
+ await page.locator(".loyalty-nav-customer").waitFor({state:"visible"});
+ await page.evaluate(()=>{
+  window.__persistentHeader=document.querySelector(".kreyvi-persistent-header");
+  window.__persistentLogo=document.querySelector(".kreyvi-persistent-header .brand");
+  window.__persistentCanvas=document.querySelector(".kreyvi-customer-canvas");
+ });
+ for(const [path,selector] of [["/app/descubrir",".directory-card-premium"],["/app/perfil",".customer-profile-fields"],["/app",".customer-wallet-stack"]]){
+  await page.locator('.loyalty-nav-customer a[href="'+path+'"]').click();
+  await page.waitForURL(origin+path);
+  await page.locator(selector).first().waitFor({state:"visible",timeout:45000});
+  assert.ok(await page.evaluate(()=>window.__persistentHeader===document.querySelector(".kreyvi-persistent-header")&&window.__persistentLogo===document.querySelector(".kreyvi-persistent-header .brand")&&window.__persistentCanvas===document.querySelector(".kreyvi-customer-canvas")),"Header, logo and canvas must remain the same DOM nodes");
+ }
  // Open the actual card modal on a phone and desktop, not just the wallet grid.
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});
@@ -121,6 +137,9 @@ try{
   const detail=page.locator(".customer-card-detail-panel");
   await detail.waitFor({state:"visible"});
   await detail.locator(".stamp-visual-card").waitFor({state:"visible"});
+  const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+  assert.equal(buttons.length,3,"Share, favorite and close");
+  assert.ok(buttons.every(r=>Math.abs(r.y-buttons[0].y)<1&&Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1),"Card actions aligned: "+JSON.stringify(buttons));
   const bounds=await detail.locator(".stamp-visual-card").boundingBox();
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
