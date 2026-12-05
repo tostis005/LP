@@ -8,7 +8,7 @@
 ## Entregado en esta fase
 Atribución física inmutable de nuevas operaciones, incluidas las realizadas offline y los canjes, más informes por local, moneda y unidad de fidelización. El disparador aún rechaza operaciones entre negocios distintos.
 ## Activación de tarjeta global: requisitos pendientes
-1. Definir el alcance explícito y opt-in de cada programa común, validando moneda y tipo. No fusionar saldos históricos automáticamente.
+1. Alcance explícito y opt-in: implementado como borrador administrativo con validación dinámica de tipo, moneda, pertenencia y tarjetas existentes. El borrador no concede acceso, no redirige altas ni fusiona saldos. Falta conectar el alcance al motor tras completar los siguientes requisitos.
 2. Resolver altas públicas a una membresía canónica, mostrar una sola tarjeta y preservar el consentimiento.
 3. Seleccionar el establecimiento real de caja cuando un empleado tenga varios; comprobar su autorización local y el alcance del programa, tanto en línea como offline (incluidas revisiones e idempotencia).
 4. Reutilizar los bloqueos y controles de saldo, canjes, cupones, premios intermedios y reversiones. Ajustar el índice de tickets y límites por establecimiento cuando corresponda.
