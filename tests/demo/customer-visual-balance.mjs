@@ -322,3 +322,10 @@ assert.match(read("components/CustomerNativeHeader.tsx"),/<Brand href="\/app"\/>
 assert.match(refresh,/customer-card-header-actions>button\{\s*position:relative;inset:auto/);
 assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:grayscale\(1\) sepia/);
 console.log("OK: shared loading header, aligned actions and warm map without a new navigation layout.");
+
+// Loading remains in the content region; the larger indicator and map tint are isolated.
+assert.match(refresh,/kreyvi-loading::after\{\s*content:"";order:0;width:58px;height:58px/);
+assert.match(refresh,/kreyvi-loading\{\s*display:flex;flex-direction:column;align-items:center;justify-content:center/);
+assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-caption"/);
+assert.match(refresh,/hue-rotate\(305deg\) contrast\(1\.13\)/);
+console.log("OK: centered brand loading status and rose-stone cartography.");

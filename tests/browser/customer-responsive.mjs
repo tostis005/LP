@@ -119,6 +119,11 @@ try{
  const loadingLogo=page.locator(".customer-loading-shell .customer-native-header .brand");
  await loadingLogo.waitFor({state:"visible",timeout:15000});
  const before=await loadingLogo.boundingBox();
+ const loadingStatus=page.locator(".customer-loading-shell .workspace-content>.kreyvi-loading");
+ const loadingBox=await loadingStatus.boundingBox();
+ assert.ok(loadingBox&&Math.abs(loadingBox.x+loadingBox.width/2-195)<2&&Math.abs(loadingBox.y+loadingBox.height/2-422)<50,"Loading centered within mobile content: "+JSON.stringify(loadingBox));
+ assert.equal(await loadingStatus.evaluate(el=>getComputedStyle(el,"::after").width),"58px");
+ await page.screenshot({path:"artifacts/customer-responsive/loading-390.png"});
  await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
  const after=await page.locator(".workspace-customer .customer-native-header .brand").boundingBox();
  assert.ok(before&&after&&["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<2),"Logo moves while loading: "+JSON.stringify({before,after}));

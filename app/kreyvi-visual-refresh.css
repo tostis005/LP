@@ -247,25 +247,38 @@
 @media(max-width:360px){
  .workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions{gap:5px}
 }
-/* During authentication and route suspense the brand stays at its normal
-   coordinates. Only a compact indicator is shown in the content region. */
+/* Keep the native header in place. Center the loading status within the
+   usable content area, reserving the existing bottom navigation on mobile. */
 .workspace.workspace-customer.customer-loading-shell .workspace-main{
  background:var(--kreyvi-header-wave) right top / min(100%,980px) 230px no-repeat,var(--color-bg);
 }
 .workspace-customer.customer-loading-shell .workspace-title{display:none}
+.kreyvi-loading .kreyvi-loading-caption{display:none}
 .workspace-customer .workspace-content .kreyvi-loading.compact,
 .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading{
- min-height:clamp(160px,40dvh,360px);background:transparent;padding:20px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;
+ box-sizing:border-box;min-height:clamp(190px,calc(100dvh - var(--kreyvi-header-height) - 240px),680px);
+ background:transparent;padding:24px;
+}
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading{
+ min-height:max(180px,calc(100dvh - var(--kreyvi-header-height) - 118px - env(safe-area-inset-bottom,0px)));
 }
 .workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-brand,
 .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-brand{
  display:none;
 }
+.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-caption,
+.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-caption{
+ display:block;order:1;color:var(--color-brand);font-family:var(--font-heading);
+ font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.02em;text-align:center;
+}
 .workspace-customer .workspace-content .kreyvi-loading.compact::after,
 .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading::after{
- content:"";width:26px;height:26px;box-sizing:border-box;border-radius:50%;
- border:2px solid var(--color-brand-100);border-top-color:var(--color-brand);
- animation:kreyvi-inline-progress .85s linear infinite;
+ content:"";order:0;width:58px;height:58px;box-sizing:border-box;border-radius:50%;
+ border:3px solid var(--color-brand-100);border-top-color:var(--color-brand);
+ border-right-color:var(--color-accent);
+ box-shadow:inset 0 0 0 6px var(--color-bg),0 0 0 7px color-mix(in srgb,var(--color-brand-100) 52%,transparent);
+ animation:kreyvi-inline-progress 1.05s cubic-bezier(.45,.05,.55,.95) infinite;
 }
 @keyframes kreyvi-inline-progress{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
@@ -275,12 +288,20 @@
 @media(max-width:900px){
  .workspace-customer.customer-loading-shell .workspace-content{padding:10px clamp(16px,4vw,32px) 90px;max-width:800px}
 }
-/* A warm, understated paper tint on OSM raster tiles only. Keep markers,
-   attribution, QR codes and merchant artwork untouched. */
-.customer-map-stage .leaflet-tile-pane{
- filter:grayscale(1) sepia(.22) saturate(1.12) contrast(1.04) brightness(1.035)!important;
+@media(min-width:901px){
+ .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading{
+  min-height:max(180px,calc(100dvh - var(--kreyvi-header-height) - 68px));
+ }
 }
-.customer-map-stage .directory-map .leaflet-container{background:var(--color-bg-2)!important}
+/* Rose-stone cartography with a deeper wine-toned contrast. Raster tiles only:
+   preserve marker semantics, attribution, QR codes and merchant artwork. */
+.customer-map-stage .leaflet-tile-pane{
+ filter:grayscale(1) sepia(.32) saturate(1.75) hue-rotate(305deg) contrast(1.13) brightness(.99)!important;
+}
+.customer-map-stage .directory-map .leaflet-container{background:color-mix(in srgb,var(--color-brand-100) 65%,var(--color-bg-2))!important}
+[data-theme="tinta-maiz"] .customer-map-stage .leaflet-tile-pane{
+ filter:grayscale(1) sepia(.2) saturate(1.4) hue-rotate(175deg) contrast(1.1) brightness(1.02)!important;
+}
 .customer-map-stage .leaflet-control-attribution{
  background:var(--color-surface)!important;color:var(--color-text-2)!important;
 }
