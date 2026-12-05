@@ -12,6 +12,7 @@ import "./customer-deck.css";
 import "./role-app.css";
 import "./public-pages.css";
 import "./customer-entry.css";
+import "./kreyvi-visual-refresh.css";
 import {BRAND_NAME, BRAND_THEME} from "@/lib/brand";
 import {PwaSetup} from "@/components/PwaSetup";
 import {AppBottomNav} from "@/components/AppBottomNav";

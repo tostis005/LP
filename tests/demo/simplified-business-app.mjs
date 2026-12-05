@@ -21,9 +21,9 @@ assert.match(frame,/href="\/negocio\/facturacion"/,"Billing belongs to the accou
 assert.doesNotMatch(items,/facturacion|\/negocio\/designer|\/negocio\/program/);
 assert.match(nav,/label:"Tarjeta"/);
 assert.match(nav,/label:"Reportes"/);
-assert.match(workspace,/tab==="card"&&cardArea==="design"/);
-assert.match(workspace,/tab==="card"&&cardArea==="rules"/);
-assert.match(workspace,/tab==="card"&&cardArea==="rewards"/);
+assert.match(workspace,/tab==="card"&&!sharedConfig&&cardArea==="design"/);
+assert.match(workspace,/tab==="card"&&!sharedConfig&&cardArea==="rules"/);
+assert.match(workspace,/tab==="card"&&!sharedConfig&&cardArea==="rewards"/);
 assert.match(workspace,/onClick=\{\(\)=>setCardArea\("design"\)\}/);
 assert.match(workspace,/onClick=\{\(\)=>setCardArea\("rules"\)\}/);
 assert.match(workspace,/onClick=\{\(\)=>setCardArea\("rewards"\)\}/);

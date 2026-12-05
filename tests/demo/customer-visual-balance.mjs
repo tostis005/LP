@@ -281,3 +281,18 @@ const rewardShortcutSource=read("components/RewardsWallet.tsx");
 assert.match(rewardShortcutSource,/games=data\.experiences\.filter\(e=>isGameKind\(e\.kind\)\)\.length/);
 assert.match(rewardShortcutSource,/if\(loading\|\|error\|\|\(!count&&!games\)\)return null/);
 assert.match(rewardShortcutSource,/\.filter\(Boolean\)\.join\(" · "\)/);
+
+// Shared refresh keeps the real wheel and personal cards.
+const refresh=read("app/kreyvi-visual-refresh.css");
+assert.match(read("app/layout.tsx"),/import "\.\/customer-entry\.css";\s*import "\.\/kreyvi-visual-refresh\.css";/);
+assert.ok(refresh.includes("--kreyvi-card-glass:rgba(255,253,248,.94)"));
+assert.ok(refresh.includes("width:100%;max-width:none;box-sizing:border-box;border:0"));
+assert.ok(refresh.includes("bottom:var(--kreyvi-viewport-bottom,0px)"));
+assert.ok(refresh.includes("env(safe-area-inset-bottom,0px)"));
+assert.ok(refresh.includes("var(--kreyvi-header-wave)"));
+assert.match(home,/Añadir tarjeta externa/);
+assert.match(home,/setAddingExternal\(true\)/);
+assert.match(deck,/ExternalCardFace card=\{c\} compact/);
+assert.match(deck,/customer-wallet-progress/);
+assert.match(deck,/p\.reward_cost-card\.balance/);
+console.log("OK: global refresh, full-width safe-area navigation, neutral card panels and real progress.");
