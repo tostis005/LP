@@ -525,3 +525,103 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
   border-end-start-radius:14px;border-end-end-radius:14px;
  }
 }
+
+
+/* Mobile loyalty detail: independent, opaque sections and one-line QR action. */
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-button{
+ width:100%;min-width:0;gap:clamp(8px,3vw,16px);justify-content:center;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-box{
+ width:min(136px,44%);flex-shrink:0;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-hint{
+ flex:0 1 auto;min-height:44px;max-width:none;min-width:max-content;
+ padding:10px 14px;white-space:nowrap;align-items:center;font-weight:700;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-qr-section .download-card-action{
+ min-height:42px;font-size:12px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-detail-body .customer-card-accordion{
+ border:1px solid var(--color-bg-2);border-radius:14px;overflow:hidden;
+ background:var(--color-surface,#fff);box-shadow:0 2px 7px rgba(40,20,24,.035);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary{
+ min-height:52px;padding:9px 12px;gap:10px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion>summary .panel-icon{
+ width:32px;height:32px;min-width:32px;border-radius:10px;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary{
+ background:var(--color-surface,#fff);color:var(--color-brand);
+ border-bottom:1px solid var(--color-bg-2);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion[open]>summary .panel-icon{
+ background:var(--color-brand-100);
+}
+.workspace-customer .customer-card-detail-panel .customer-card-accordion-content{
+ padding:10px 12px 12px;gap:10px;
+}
+.customer-card-milestones .customer-stamp-reward-list{gap:0}
+.customer-card-milestones .customer-stamp-reward-row{
+ gap:10px;padding:10px 2px;min-height:48px;box-sizing:border-box;
+}
+.customer-card-milestones .customer-stamp-reward-row+.customer-stamp-reward-row{
+ border-top:1px solid var(--color-bg-2);
+}
+.customer-card-milestones .customer-stamp-reward-icon{
+ background:var(--color-bg);border-radius:10px;width:34px;height:34px;
+}
+.customer-card-milestones .customer-stamp-reward-copy{flex:1;min-width:0}
+.customer-card-milestones .customer-stamp-reward-copy strong{font-size:13px;line-height:1.35}
+.customer-card-milestones .customer-stamp-reward-row .customer-stamp-reward-position{
+ flex:none;white-space:nowrap;padding:5px 8px;border-radius:999px;
+ background:var(--color-bg);color:var(--color-brand);font-size:11px;font-weight:700;
+}
+.customer-card-milestones .customer-stamp-reward-row.is-final{
+ margin-top:7px;padding:10px 8px;border:1px solid var(--color-bg-2);
+ background:var(--color-bg);border-radius:11px;
+}
+.customer-card-milestones .customer-stamp-reward-row.is-final .customer-stamp-reward-icon,
+.customer-card-milestones .customer-stamp-reward-row.is-final .customer-stamp-reward-position{
+ background:var(--color-brand-100);color:var(--color-brand);
+}
+.customer-card-hours .public-hours-week,.customer-card-hours .public-hours-exceptions{gap:2px}
+.customer-card-hours .public-hours-row{
+ padding:9px 8px;min-height:35px;box-sizing:border-box;align-items:center;
+ font-size:13px;border-radius:9px;
+}
+.customer-card-hours .public-hours-row:not(.is-today){border-bottom:1px solid var(--color-bg-2);border-radius:0}
+.customer-card-hours .public-hours-row.is-today{background:var(--color-brand-100)}
+.customer-card-hours .public-hours-row small{
+ padding:2px 6px;border-radius:999px;background:var(--color-surface,#fff);
+ font-size:10px;font-weight:700;
+}
+@media(max-width:900px){
+ .workspace-customer .customer-card-detail-panel .customer-card-detail-body,
+ .workspace-customer .customer-card-detail-panel .customer-card-primary-column,
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column{gap:8px}
+ .workspace-customer .customer-card-detail-panel .customer-card-secondary-column>.customer-card-accordion:first-of-type{
+  border-start-start-radius:14px;border-start-end-radius:14px;
+ }
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section{margin-bottom:0}
+}
+@media(max-width:340px){
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-enlarge-button{flex-direction:column}
+ .workspace-customer .customer-card-detail-panel .customer-card-qr-section .qr-box{width:136px;max-width:100%}
+}
+.kreyvi-map-shell{position:relative;isolation:isolate;width:100%;height:100%;border-radius:inherit;overflow:hidden}
+.kreyvi-map-placeholder{
+ width:100%;height:100%;min-height:120px;display:grid;place-items:center;
+ border-radius:inherit;background:var(--color-bg);color:var(--color-brand);
+}
+.kreyvi-map-overlay{position:absolute;inset:0;z-index:1100}
+.kreyvi-map-placeholder .kreyvi-loading.compact{
+ display:grid;place-items:center;align-content:center;min-height:0!important;
+ width:100%;height:100%;padding:12px;background:transparent;
+}
+.kreyvi-map-placeholder .kreyvi-loading .kreyvi-loading-brand{width:min(128px,55%);max-width:128px}
+.kreyvi-map-placeholder .kreyvi-loading .kreyvi-loading-ink{display:none}
+.kreyvi-map-placeholder .kreyvi-loading .kreyvi-loading-wine{display:block;width:100%;height:auto}
+.kreyvi-map-error{display:grid;justify-items:center;gap:8px;padding:16px;text-align:center;font-size:13px}
+.kreyvi-map-error p{margin:0}
+.kreyvi-location-pending{height:200px;border-radius:12px}

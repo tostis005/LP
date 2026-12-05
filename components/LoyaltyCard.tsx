@@ -1,4 +1,5 @@
 "use client";
+import {KreyviLoading} from "@/components/KreyviLoading";
 import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {BusinessMenu} from "@/components/BusinessMenu";
 import {PublicBusinessHours} from "@/components/PublicBusinessHours";
@@ -22,11 +23,12 @@ import {cacheCardDisplay} from "@/lib/client/offline";
 import {useBalancePulse} from "@/lib/client/balance-pulse";
 import {StampGrid} from "@/components/StampMarks";
 import {StampMilestoneIcon} from "@/components/StampMilestoneIcon";
-const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="map-placeholder">Preparando el mapa...</div>});
+const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa"/></div>});
 
 /** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
 export function CustomerBusinessInfo({business,program,publicLocations,hasCard=true}:{business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;publicLocations?:Location[];hasCard?:boolean}){
  const [locations,setLocations]=useState<Location[]|null>(null),[locationError,setLocationError]=useState(false);
+ const [locationOpen,setLocationOpen]=useState(false);
  useEffect(()=>{
   if(publicLocations!==undefined)return;
   let live=true;setLocations(null);setLocationError(false);
@@ -42,9 +44,9 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   {business.description&&<p className="customer-business-description">{business.description}</p>}
-  <details className="customer-card-accordion customer-card-location" aria-label="Ubicación"><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
-  {pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
-   {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:visibleLocations===null?<p role="status">Cargando ubicaciones…</p>:visibleLocations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:visibleLocations.map(l=><div className="join-address" key={l.id}>
+  <details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>setLocationOpen(e.currentTarget.open)}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
+  {locationOpen&&pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
+   {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:visibleLocations===null?<div className="kreyvi-map-placeholder kreyvi-location-pending"><KreyviLoading compact label="Cargando ubicaciones"/></div>:visibleLocations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:visibleLocations.map(l=><div className="join-address" key={l.id}>
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
@@ -56,7 +58,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
 /** Shared customer/public detail sections. Only the real membership supplies claimable rewards. */
 export function CustomerStampRewards({program,rules}:{program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;rules:MilestoneRule[]}){
  return <>{(program||rules.length>0)&&<details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
- {program?.type==="stamps"?<div className="customer-stamp-reward-list">{[...rules].filter(r=>r.kind!=="review"&&r.kind!=="follow").sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div><small>Sello {r.position}</small><strong>{r.label}</strong></div></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div><small>Sello {program.reward_cost} · Recompensa de la tarjeta</small><strong>{program.reward_label||"Tu recompensa final"}</strong></div></div>}</div>:<p>{programPromise(program)}</p>}
+ {program?.type==="stamps"?<div className="customer-stamp-reward-list">{[...rules].filter(r=>r.kind!=="review"&&r.kind!=="follow").sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{program.reward_label||"Tu recompensa final"}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
  </div></details>}</>;
 }
 export function CustomerRewardsSection({children}:{children?:ReactNode}){
@@ -214,9 +216,9 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
  {!expandedQr&&feedback}
  <section className="customer-card-qr-section" aria-label="QR personal"><h3 className="customer-card-qr-title">QR de tu tarjeta</h3><p className="customer-card-qr-caption">{business.name} · Para registrar compras y acumular saldo</p>
-  <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Ampliar QR de "+business.name}>
+  <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Mostrar QR en caja de "+business.name}>
    <span className="qr-box">{deviceQrPending?<span role="status" style={{display:"grid",placeItems:"center",aspectRatio:"1",padding:12}}>Preparando QR…</span>:<QRCodeSVG value={qrUrl} size={200} level="M" marginSize={2}/>}</span>
-   <span className="qr-enlarge-hint"><Maximize2 size={16}/> Mostrar mi QR en caja</span>
+   <span className="qr-enlarge-hint"><Maximize2 size={16}/> <span>Mostrar QR</span></span>
   </button>
  {/* The export uses a separate standards-compliant QR, not the compact preview. */}
  <span hidden data-card-qr={membership.id}><QRCodeSVG value={exportQrUrl} size={582} level="M" marginSize={4}/></span>

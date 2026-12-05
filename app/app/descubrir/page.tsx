@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
+import {KreyviLoading} from "@/components/KreyviLoading";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "leaflet/dist/leaflet.css";
@@ -18,7 +19,7 @@ import {BUSINESS_CATEGORIES,PROGRAM_TYPES,categoryStampKind} from "@/lib/busines
 import {programPromise} from "@/lib/program-presentation";
 import type {DirectoryPin} from "@/components/DirectoryMap";
 type Entry=Location&{businesses:Business;visible?:boolean};
-const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="map-placeholder">Preparando el mapa de negocios...</div>});
+const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa de negocios"/></div>});
 const TIJUANA:[number,number]=[32.5234,-117.0382];
 
 function Discover({account}:{account:Account}){
@@ -109,7 +110,7 @@ function Discover({account}:{account:Account}){
    </div>
   </div>
   <section className="customer-map-stage" aria-label="Explorar negocios en el mapa">
-   <div className="directory-map directory-map-primary"><DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter}/></div>
+   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter}/>}</div>
    <button type="button" className="customer-map-locate" onClick={locate} aria-label={hasLocation?"Actualizar mi ubicación":"Encontrar negocios cerca de mí"} title="Mi ubicación"><Navigation size={20}/></button>
    {selected&&<article className="customer-map-business-card" aria-label={"Negocio seleccionado: "+selected.businesses.name}>
     <button type="button" className="customer-map-card-close" onClick={()=>setSelectedId(null)} aria-label="Cerrar ficha del negocio"><X size={18}/></button>
