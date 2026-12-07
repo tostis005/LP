@@ -12,6 +12,7 @@ const locations=businesses.map((b,i)=>({id:uuid(50+i),business_id:b.id,name:b.na
 const offers=Array.from({length:4},(_,i)=>({id:i===0?offerId:uuid(92+i),business_id:businesses[0].id,business_name:businesses[0].name,title:"Promoción de prueba "+(i+1),preview:"Una promoción para nuestros clientes.",details:"Detalle de la promoción. ".repeat(12),terms:"Consulta las condiciones de la promoción.",kind:"offer",image_url:null,valid_from:null,valid_until:null,received_at:now,seen_at:null}));
 const rewards={prizes:businesses.slice(0,3).map((b,i)=>({id:uuid(70+i),membership:memberships[i].id,business:b.name,slug:b.slug,logo:null,kind:"coupon",label:"Premio de prueba",title:"Premio de prueba",source:"milestone",status:"available",issued_at:now,expires_at:null,redeemed_at:null})),experiences:[]};
 let walletResponse=rewards;
+let emptyCard=false;
 const browser=await chromium.launch({headless:true});
 await mkdir("artifacts/customer-responsive",{recursive:true});
 try{
@@ -36,11 +37,13 @@ try{
    let data=[];
    if(input.name==="customer_external_cards")data={id:null,cards:[]};
    if(input.name==="stamp_milestone_details")data={rules:[{position:2,label:"Café gratis"},{position:4,label:"Postre gratis"}],grants:[{id:uuid(71),position:2,label:"Café gratis",available:true,redeemed:false},{id:uuid(72),position:4,label:"Postre gratis",available:true,redeemed:false}]};
-   if(input.name==="public_business_details")data=[{business_id:businesses[0].id,locations_json:[locations[0]]}];
+   if(emptyCard&&input.name==="stamp_milestone_details")data={rules:[],grants:[]};
+   if(input.name==="customer_card_history"&&!emptyCard)data=[{id:uuid(83),kind:"earn",amount_delta:1,created_at:now}];
+   if(input.name==="public_business_details")data=[{business_id:businesses[0].id,locations_json:emptyCard?[]:[locations[0]]}];
    response={data};
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
-  else if(path.endsWith("/business-hours"))response={hours:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
-  else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
+  else if(path.endsWith("/business-hours"))response={hours:emptyCard?null:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
+  else if(path.endsWith("/business-menu"))response={menu:{default_language:"es",languages:["es"],currency:"MXN",categories:emptyCard?[{id:uuid(81),items:[]}]:[{id:uuid(81),translations:{es:{name:"Bebidas"}},items:[{id:uuid(82),translations:{es:{name:"Café",description:"Café de prueba"}},price_cents:5000,image_url:null}]}]}};
   else if(path.endsWith("/growth")){
    if(input.scope==="wallet")await new Promise(r=>setTimeout(r,450));
    response={value:input.scope==="wallet"?walletResponse:[]};
@@ -172,6 +175,7 @@ try{
   const bounds=await detail.locator(".stamp-visual-card").boundingBox();
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
+  for(const section of ["promotions","hours","location","history"])await detail.locator(".customer-card-"+section).waitFor({state:"visible"});
   const accordions=detail.locator("details.customer-card-accordion");
   assert.equal(await accordions.count(),6);
   assert.equal(await detail.locator("details.customer-card-accordion[open]").count(),0,"All detail sections start collapsed");
@@ -191,6 +195,26 @@ try{
   await page.screenshot({path:"artifacts/customer-responsive/card-detail-"+width+".png",fullPage:true});
   await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
  }
+ // Empty optional sections disappear once the card data resolves.
+ emptyCard=true;
+ await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+ const emptyTab=page.locator(".customer-wallet-stack .customer-wallet-tab.is-front").first();
+ await emptyTab.waitFor();
+ const endOfRequest=predicate=>page.waitForResponse(predicate).then(response=>response.finished());
+ const settled=[
+  ...["business-hours","business-menu"].map(path=>endOfRequest(r=>r.url().includes("/api/local/"+path))),
+  ...["customer_card_history","public_business_details"].map(name=>endOfRequest(r=>r.url().endsWith("/rpc")&&r.request().postDataJSON()?.name===name)),
+  endOfRequest(r=>r.url().endsWith("/growth")&&r.request().postDataJSON()?.scope==="customer")
+ ];
+ await emptyTab.click();
+ await Promise.all(settled);
+ const emptyDetail=page.locator(".customer-card-detail-panel");
+ await emptyDetail.locator(".stamp-visual-card").waitFor({state:"visible"});
+ for(const section of ["promotions","hours","location","menu","history"]){
+  assert.equal(await emptyDetail.locator(".customer-card-"+section).count(),0,section+" must be omitted for an empty card");
+ }
+ await emptyDetail.getByRole("button",{name:"Cerrar",exact:true}).click();
+ emptyCard=false;
  // The shortcut displays only non-zero available categories.
  await page.setViewportSize({width:390,height:900});
  const game={id:uuid(95),membership:memberships[0].id,business:businesses[0].name,slug:businesses[0].slug,kind:"wheel",title:"Ruleta",prize:"Regalo",prize_options:[],win_percent:100,entry:null};
