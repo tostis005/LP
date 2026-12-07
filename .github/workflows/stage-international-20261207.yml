@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: lp-production
+  group: lp-crm-stage-international-20261207
   cancel-in-progress: false
 jobs:
   stage:
