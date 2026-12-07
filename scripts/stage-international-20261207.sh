@@ -12,6 +12,17 @@ if ! docker info >/dev/null 2>&1; then compose=(sudo -n docker compose --env-fil
 {
   cat <<'SQL'
 BEGIN;
+DO $constraint$
+DECLARE existing_check text;
+BEGIN
+ SELECT pg_get_expr(conbin,conrelid) INTO STRICT existing_check
+ FROM pg_constraint
+ WHERE conrelid='public.crm_staged_csv'::regclass AND conname='crm_staged_csv_filename_check' AND contype='c';
+ IF position('crm-internacional-20261207.csv' in existing_check)=0 THEN
+   ALTER TABLE public.crm_staged_csv DROP CONSTRAINT crm_staged_csv_filename_check;
+   EXECUTE format('ALTER TABLE public.crm_staged_csv ADD CONSTRAINT crm_staged_csv_filename_check CHECK ((%s) OR filename = %L)',existing_check,'crm-internacional-20261207.csv');
+ END IF;
+END $constraint$;
 CREATE TEMP TABLE incoming (data text) ON COMMIT DROP;
 COPY incoming FROM STDIN;
 SQL
