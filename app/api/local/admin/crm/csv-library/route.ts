@@ -4,6 +4,7 @@ import {parseContactCsv,contactBatch} from "@/lib/server/crm-contact-batch";
 import {compatibleDenueImport,decodeDenue} from "@/lib/server/denue";
 import {osmFilename,parseOsmCsv,importOsm} from "@/lib/server/crm-osm";
 import {caracasFilename,parseCaracasCsv,importCaracas} from "@/lib/server/crm-caracas-import";
+import {internationalBatch,importInternationalBatch} from "@/lib/server/crm-international-batch";
 import {createHash} from "node:crypto";
 import type {PoolClient} from "pg";
 export const runtime="nodejs";
@@ -50,9 +51,10 @@ export async function POST(request:Request){
    const v=JSON.parse(raw);
    if(!v||typeof v.filename!=="string"||typeof v.sha256!=="string"||!/^[a-f0-9]{64}$/.test(v.sha256)||!["preview","apply"].includes(v.mode))throw new ApiError("Solicitud inválida.");
    if(v.mode==="apply"&&(v.confirm!==true||typeof v.plan!=="string"||!/^[a-f0-9]{64}$/.test(v.plan)))throw new ApiError("Confirma la vista previa de esta versión.");
-   if(osmFilename(v.filename)||caracasFilename(v.filename)){
+   if(v.filename===internationalBatch||osmFilename(v.filename)||caracasFilename(v.filename)){
     const staged=(await c.query("SELECT filename,sha256,data FROM public.crm_staged_csv WHERE filename=$1",[v.filename])).rows[0];
     if(!staged||staged.sha256!==v.sha256)throw new ApiError("El archivo ha cambiado. Actualiza la biblioteca.",409);
+    if(v.filename===internationalBatch)return Response.json(await importInternationalBatch(c,staged.data,v.mode,v.plan),{headers});
     return Response.json(caracasFilename(v.filename)?await importCaracas(c,staged,v.mode,v.plan):await importOsm(c,staged,v.mode,v.plan),{headers});
    }
    const file=await readCityCsv(v.filename);

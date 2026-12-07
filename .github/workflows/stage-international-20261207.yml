@@ -65,20 +65,12 @@ jobs:
           fi
           echo "Identidad SSH configurada. Conexión a Contabo preparada."
 
-      - name: Preparar certificado de transporte para este lote
+      - name: Depositar el CSV en Actualizaciones pendientes
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
-          ssh -i "$HOME/.ssh/id_deploy" -p "${VPS_SSH_PORT:-22}" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" 'set -eu
-            umask 077
-            dir="$HOME/.local/share/lp-crm-batches/20261207"
-            mkdir -p "$dir"
-            cd "$dir"
-            if [ ! -s cert.pem ]; then
-              openssl req -x509 -newkey rsa:3072 -nodes -days 10 -subj /CN=lp-crm-batch-20261207 -keyout key.pem -out new-cert.pem 2>/dev/null
-              mv new-cert.pem cert.pem
-            fi
-            cat cert.pem'
+          remote_script=$(cat scripts/stage-international-20261207.sh)
+          ssh -i "$HOME/.ssh/id_deploy" -p "${VPS_SSH_PORT:-22}" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" "bash -c $(printf '%q' "$remote_script")" < crm-imports-private/international-20261207.cms
