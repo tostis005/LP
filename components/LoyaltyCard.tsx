@@ -10,13 +10,12 @@ import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
 import {ScanCodeDialog,PrizeQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
-import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History, Clock3} from "lucide-react";
+import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
 import {programPromise} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
 import {db} from "@/lib/supabase";
 import {emptyMilestones,type MilestoneDetails,type MilestoneRule} from "@/lib/milestones";
-import type {ReactNode} from "react";
 import {MerchantCard} from "@/components/StampCard";
 import {deviceCardQr} from "@/lib/client/device-card-qr";
 import {cacheCardDisplay} from "@/lib/client/offline";
@@ -27,43 +26,40 @@ const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:fals
 
 /** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
 export function CustomerBusinessInfo({business,program,publicLocations,hasCard=true}:{business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;publicLocations?:Location[];hasCard?:boolean}){
- const [locations,setLocations]=useState<Location[]|null>(null),[locationError,setLocationError]=useState(false);
+ const [locations,setLocations]=useState<Location[]|null>(null);
  const [locationOpen,setLocationOpen]=useState(false);
  useEffect(()=>{
   if(publicLocations!==undefined)return;
-  let live=true;setLocations(null);setLocationError(false);
+  let live=true;setLocations(null);
   db().rpc("public_business_details",{p_slug:business.slug}).then(({data,error})=>{
    if(!live)return;
-   if(error||!Array.isArray(data)||data[0]?.business_id!==business.id){setLocationError(true);return;}
+   if(error||!Array.isArray(data)||data[0]?.business_id!==business.id)return;
    const rows=data[0].locations_json;
    setLocations(Array.isArray(rows)?rows.filter((l:Location)=>l.business_id===business.id):[]);
-  }).catch(()=>{if(live)setLocationError(true);});
+  }).catch(()=>{});
   return()=>{live=false};
  },[business.id,business.slug,publicLocations]);
  const visibleLocations=publicLocations??locations;
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
-  {business.description&&<p className="customer-business-description">{business.description}</p>}
-  <details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>setLocationOpen(e.currentTarget.open)}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
+  {business.description?.trim()&&<p className="customer-business-description">{business.description}</p>}
+  {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>setLocationOpen(e.currentTarget.open)}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
   {locationOpen&&pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
-   {locationError?<p role="status">No hemos podido cargar las ubicaciones en este momento.</p>:visibleLocations===null?<div className="kreyvi-map-placeholder kreyvi-location-pending"><KreyviLoading compact label="Cargando ubicaciones"/></div>:visibleLocations.length===0?<p>Este negocio todavía no ha añadido una dirección pública.</p>:visibleLocations.map(l=><div className="join-address" key={l.id}>
+   {visibleLocations.map(l=><div className="join-address" key={l.id}>
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
-  </div></details>
-  <details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary><span className="panel-icon"><Clock3 size={21}/></span><span className="customer-card-accordion-title">Horario</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><PublicBusinessHours slug={business.slug} embedded/></div></details>
+  </div></details>}
+  <PublicBusinessHours slug={business.slug} embedded/>
   <BusinessMenu slug={business.slug}/>
  </>;
 }
 /** Shared customer/public detail sections. Only the real membership supplies claimable rewards. */
 export function CustomerStampRewards({program,rules}:{program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;rules:MilestoneRule[]}){
- return <>{(program||rules.length>0)&&<details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
- {program?.type==="stamps"?<div className="customer-stamp-reward-list">{[...rules].filter(r=>r.kind!=="review"&&r.kind!=="follow").sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{program.reward_label||"Tu recompensa final"}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
- </div></details>}</>;
-}
-export function CustomerRewardsSection({children}:{children?:ReactNode}){
- return <details className="customer-card-accordion customer-card-promotions"><summary><span className="panel-icon"><Gift size={21}/></span><span className="customer-card-accordion-title">Premios y promociones</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
- {children??<p className="muted">Aún no hay premios disponibles.</p>}
+ const visibleRules=rules.filter(r=>r.kind!=="review"&&r.kind!=="follow");
+ if(!program||(program.type==="stamps"&&!visibleRules.length&&!(program.reward_cost>0)))return null;
+ return <details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
+ {program?.type==="stamps"?<div className="customer-stamp-reward-list">{visibleRules.sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{program.reward_label||"Tu recompensa final"}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
  </div></details>;
 }
 export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget}:{membership:Membership;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
@@ -226,21 +222,20 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
 
  </section>
  <CustomerStampRewards program={program} rules={currentMilestones.rules}/>
- <CustomerRewardsSection>
+ <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}>
  {currentMilestones.grants.filter(g=>g.available&&!g.redeemed).map(g=><PrizeQr key={g.id} value={"kreyvi:milestone:"+g.id} title={g.label}/>)}
  {voucher&&<PrizeQr value={rewardQrUrl} title={voucher.reward_label}/>}
- <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}/>
- </CustomerRewardsSection>
+ </GrowthCustomer>
  </div>
  <div className="customer-card-secondary-column">
  <CustomerBusinessInfo key={business.id} business={business} program={program}/>
- <details className="customer-card-accordion customer-card-history"><summary><span className="panel-icon"><History size={21}/></span><span className="customer-card-accordion-title">Historial de movimientos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><section className="customer-card-visits">
+ {(visits.length>0||historyPage>0||!!historyError)&&<details className="customer-card-accordion customer-card-history"><summary><span className="panel-icon"><History size={21}/></span><span className="customer-card-accordion-title">Historial de movimientos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><section className="customer-card-visits">
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
    <span><strong>{visit.kind==="earn"?"Compra registrada":visit.kind==="redeem"?"Recompensa canjeada":visit.kind==="bonus"?"Premio de campaña":"Corrección"}{visit.reversed?" · Revertida":""}</strong><br/>{visit.amount_delta>0?"+":""}{units(visit.amount_delta,program?.type,business.currency)}{visit.reward_label?" · "+visit.reward_label:""}{visit.purchase_cents!=null?" · "+money(visit.purchase_cents,business.currency):""}</span>
    <span>{new Date(visit.created_at).toLocaleString("es-ES",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
   </div>)}</div>}
   {(historyPage>0||historyMore)&&<div className="owner-data-pagination"><button type="button" className="button button-outline button-sm" disabled={historyPage===0||historyLoading} onClick={()=>setHistoryPage(n=>n-1)}>Anterior</button><span>Página {historyPage+1}</span><button type="button" className="button button-outline button-sm" disabled={!historyMore||historyLoading} onClick={()=>setHistoryPage(n=>n+1)}>Siguiente</button></div>}
- </section></div></details>
+ </section></div></details>}
  <div className="customer-card-visibility">
   {hidden?<button className="button button-outline button-full" disabled={displayBusy} type="button" onClick={()=>void changeDisplay({customer_hidden:false})}><Eye size={18}/> Volver a añadir tarjeta</button>:
    confirmHide?<div className="customer-card-hide-confirm" role="group" aria-label="Confirmar retirar tarjeta"><strong>¿Quitar esta tarjeta de Mis tarjetas?</strong><p>Conservarás tus sellos, puntos, cashback, premios e historial. Puedes recuperarla cuando quieras.</p><div><button type="button" className="button button-outline" disabled={displayBusy} onClick={()=>setConfirmHide(false)}>Cancelar</button><button type="button" className="button button-dark" disabled={displayBusy} onClick={()=>void changeDisplay({customer_hidden:true})}>Quitar tarjeta</button></div></div>:

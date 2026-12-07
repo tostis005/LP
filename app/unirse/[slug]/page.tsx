@@ -1,6 +1,6 @@
 "use client";
 import {ShareBusinessButton} from "@/components/ShareBusinessButton";
-import {CustomerBusinessInfo,CustomerStampRewards,CustomerRewardsSection} from "@/components/LoyaltyCard";
+import {CustomerBusinessInfo,CustomerStampRewards} from "@/components/LoyaltyCard";
 import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {growth} from "@/lib/client/growth";
 import {KreyviLoading} from "@/components/KreyviLoading";
@@ -103,7 +103,6 @@ export default function JoinPage(){
       </div>}
      </section>}
      <CustomerStampRewards program={program} rules={milestones}/>
-     <CustomerRewardsSection/>
      </div>
      <div className="public-card-secondary">
      <CustomerBusinessInfo key={business.id} business={business} program={program} publicLocations={locations} hasCard={!isBusinessAccount&&joined}/>

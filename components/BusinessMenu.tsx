@@ -27,7 +27,9 @@ export function BusinessMenu({slug}:{slug:string}){
   const load=async()=>{try{
    const r=await fetch("/api/local/business-menu?slug="+encodeURIComponent(slug),{cache:"no-store",signal:controller.signal});if(!r.ok)throw Error("Menu unavailable");
    const result=await r.json() as {menu:PublicMenu|null};if(!alive||!result.menu)return;
-   const next=result.menu;let preference="";
+   const categories=result.menu.categories.filter(category=>category.items.length>0);
+   if(!categories.length)return;
+   const next={...result.menu,categories};let preference="";
    try{preference=localStorage.getItem("kreyvi_menu_language")||""}catch{}
    const browser=navigator.languages||[navigator.language];
    setLanguage([preference,...browser,...browser.map(l=>l.split("-")[0]),next.default_language].find(l=>next.languages.includes(l))||next.default_language);
