@@ -108,15 +108,15 @@ assert.match(deck,/node\.getBoundingClientRect\(\)\.top/);
 assert.match(deck,/rect\.top:viewBottom/);
 assert.match(deckCss,/height:var\(--wallet-available-height/);
 const cardMenu=read("components/LoyaltyCard.tsx");
-assert.ok(cardMenu.indexOf("<CustomerStampRewards program=")<cardMenu.indexOf("<CustomerRewardsSection>"),"Milestone rules precede claimable rewards and promotions");
+assert.ok(cardMenu.indexOf("<CustomerStampRewards program=")<cardMenu.indexOf("<GrowthCustomer membership="),"Milestone rules precede claimable rewards and promotions");
 assert.ok(cardMenu.indexOf("<GrowthCustomer membership=")<cardMenu.indexOf("<CustomerBusinessInfo key=")&&cardMenu.indexOf("<CustomerBusinessInfo key=")<cardMenu.indexOf("customer-card-visits"),"Rewards precede the map/menu, which precede the history");
 assert.doesNotMatch(cardMenu,/premios intermedios canjeados|Cada visita tiene algo bueno|Seguir explorando/);
-assert.match(cardMenu,/<details className="customer-card-accordion customer-card-milestones">/);assert.match(cardMenu,/<details className="customer-card-accordion customer-card-promotions">/);
+assert.match(cardMenu,/<details className="customer-card-accordion customer-card-milestones">/);assert.match(read("components/GrowthCampaigns.tsx"),/<details className="customer-card-accordion customer-card-promotions">/);
 assert.match(cardMenu,/g.available&&!g.redeemed/);
 assert.match(read("components/BusinessMenu.tsx"),/integrated-address-heading menu-public-header/);
 assert.match(read("components/business-menu.css"),/menu-public-category\{padding:0;border:0/);
 assert.match(read("components/business-menu.css"),/border-bottom:2px solid var\(--color-brand/);
-assert.match(cardMenu,/<\/div><\/details>\s*<details className="customer-card-accordion customer-card-hours"/,"Location closes before the independent opening-hours accordion");
+assert.match(cardMenu,/<\/div><\/details>\}\s*<PublicBusinessHours/,"Location closes before the independent hours component");
 assert.match(css,/\.customer-card-detail-header\{position:relative;/,"Favorite and close scroll with the detail");
 assert.doesNotMatch(css,/\.customer-card-detail-header\{[^}]*position:(?:sticky|fixed)/);
 assert.doesNotMatch(home,/\.from\("loyalty_transactions"\)/,"Home no longer fetches its removed activity feed");
@@ -204,15 +204,16 @@ assert.match(deckCss,/container-type:size/);
 assert.match(deckCss,/100cqh - 8px/);
 assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);
 
-assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\} embedded\/><\/div><\/details>\s*<BusinessMenu/,"Hours have their own collapsed section before the menu");
+assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\} embedded\/>\s*<BusinessMenu/,"Hours have their own collapsed section before the menu");
 const publicProfile=read("app/unirse/[slug]/page.tsx");
 assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\} publicLocations=\{locations\}/);
-assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerRewardsSection")&&publicProfile.indexOf("<CustomerRewardsSection")<publicProfile.indexOf("<CustomerBusinessInfo"));
+assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerBusinessInfo"));
+assert.doesNotMatch(publicProfile,/<CustomerRewardsSection/);
 assert.doesNotMatch(publicProfile,/Cada visita tiene algo bueno|Descubre negocios, elige tus favoritos|Esta ficha es para tus clientes|Estás dentro con una cuenta de negocio/);
 assert.match(publicProfile,/!isBusinessAccount&&<section className="join-action-panel"/);
 assert.match(publicProfile,/if\(isBusinessAccount\)/);
 assert.match(publicProfile,/balance=\{isBusinessAccount\?0:existingBalance\}/);
-assert.match(cardMenu,/children\?\?<p className="muted">Aún no hay premios disponibles/);
+assert.doesNotMatch(cardMenu,/Aún no hay premios disponibles/);
 assert.doesNotMatch(publicProfile,/deviceCardQr|stamp_milestone_details|kreyvi:milestone:|<GrowthCustomer/);
 assert.match(read("components/PublicBusinessHours.tsx"),/dateRanges\(h,today\)/);
 
@@ -230,7 +231,7 @@ console.log("OK: compact 44px accordion headers, 30px icons, no duplicate addres
 
 // Earned rewards have a visible label, an expandable QR and their actual expiration.
 const prizeQr=read("components/ScanCodeDialog.tsx"),growthCustomer=read("components/GrowthCampaigns.tsx"),loyalty=read("components/LoyaltyCard.tsx");
-assert.match(growthCustomer,/displayed\.map\(c=>embedded&&c\.entry\?<PrizeQr/);
+assert.match(growthCustomer,/cardOffers\.map\(c=>embedded&&c\.entry\?<PrizeQr/);
 assert.match(growthCustomer,/expiresAt=\{c\.entry\.expires_at\}/);
 assert.match(prizeQr,/heading="TU PREMIO" size=\{160\} hideHint/);
 assert.match(prizeQr,/Vence el \{expiry\.toLocaleDateString/);
@@ -273,8 +274,8 @@ assert.match(read("components/BusinessMenu.tsx"),/<details className="customer-c
 assert.match(loyalty,/className="customer-card-accordion customer-card-location" aria-label="Ubicación"/);
 assert.match(loyalty,/className="customer-card-accordion-title">Ubicación<\/span>/);
 
-assert.match(loyalty,/<details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary>/);
-assert.match(loyalty,/className="customer-card-accordion-title">Horario<\/span>/);
+assert.match(read("components/PublicBusinessHours.tsx"),/<details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary>/);
+assert.match(read("components/PublicBusinessHours.tsx"),/className="customer-card-accordion-title">Horario<\/span>/);
 assert.doesNotMatch(loyalty,/Ubicación y horario/);
 
 const rewardShortcutSource=read("components/RewardsWallet.tsx");
