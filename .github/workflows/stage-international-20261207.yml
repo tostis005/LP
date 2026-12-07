@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/stage-international-20261207.yml'
       - 'crm-imports-private/international-20261207.cms'
+      - 'scripts/stage-international-20261207.sh'
 permissions:
   contents: read
 concurrency:
