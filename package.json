@@ -14,6 +14,7 @@
     "prebuild": "node scripts/generate-kreyv-brand-assets.mjs && node scripts/prepare-showcase-photos.mjs && node scripts/prepare-noma-menu-photos.mjs"
   },
   "dependencies": {
+    "cities.json": "1.1.65",
     "@zxing/browser": "^0.1.5",
     "@zxing/library": "^0.21.3",
     "@bwip-js/browser": "4.11.4",
