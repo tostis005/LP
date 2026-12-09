@@ -247,3 +247,21 @@ for(const manualPath of ["app/api/local/admin/crm/send-message/route.ts","app/ap
  assert.match(manual,/unsubscribe:true/);
 }
 console.log("CRM manual sends: no internal daily quota; exclusion, reservation and duplicate controls retained.");
+
+ // International individual messages retain the branded design, but never a local offer.
+const {generalHtml,generalSubject,pueblaHtml}=load(read("lib/server/crm-puebla-template.ts"));
+const internationalHtml=generalHtml("Café <Prueba> & Co","Dirección <fiscal>");
+assert.match(internationalHtml,/Café &lt;Prueba&gt; &amp; Co/);
+assert.match(internationalHtml,/Dirección &lt;fiscal&gt;/);
+assert.match(internationalHtml,/Kreyvi te ayuda a que tus clientes vuelvan/);
+assert.match(internationalHtml,/baja/);
+assert.match(internationalHtml,/¿Te gustaría ver cómo funcionaría Kreyvi en tu negocio\?/);
+assert.doesNotMatch(internationalHtml,/Puebla|Venezuela|MXN|primeros 50|3 meses gratis|62\.5%|\{\{/i);
+assert.doesNotMatch(generalSubject,/Puebla|Venezuela/i);
+assert.match(pueblaHtml("Café","Dirección fiscal"),/Promoción de llegada a Puebla/);
+const individualRoute=read("app/api/local/admin/crm/send-message/route.ts");
+assert.doesNotMatch(individualRoute,/country_code|municipality|pueblaHtml|caracasText/);
+assert.match(individualRoute,/subject:generalSubject,html:generalHtml\(name,address\)/);
+assert.match(individualRoute,/v\.permitted!==true/);
+assert.match(individualRoute,/authorized_by=\$1::uuid/);
+console.log("CRM individual message: universal HTML, local campaigns unchanged, permission and opt-out retained.");
