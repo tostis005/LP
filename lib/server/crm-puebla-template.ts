@@ -4,3 +4,14 @@ const template = "<!DOCTYPE html>\n<html lang=\"es\"><head>\n<meta charset=\"utf
 const entities:Record<string,string>={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,c=>entities[c]||c);
 export function pueblaHtml(name:string,address:string){return template.replace(/\{\{nombre_negocio\}\}|\{\{DIRECCION_FISCAL\}\}/g,key=>escapeHtml(key.includes("nombre")?name:address));}
+
+/** General individual outreach: keep the original visual identity, not its local launch offer. */
+export const generalSubject = pueblaSubject;
+const generalTemplate = template
+  .replace("Kreyvi llega a Puebla. Crea tu programa de lealtad en 5 minutos.", "Convierte clientes ocasionales en habituales con Kreyvi.")
+  .replace("Kreyvi llega a Puebla</strong> para ayudarte con eso.", "Kreyvi te ayuda a que tus clientes vuelvan</strong> con un programa de fidelización digital.")
+  .replace(/  <tr><td class="px" style="padding:0 44px 28px 44px">[\s\S]*?<\/div>\s*<\/td><\/tr>\n\n/, "")
+  .replace("¿Te gustaría que tu negocio fuera uno de los primeros 50?", "¿Te gustaría ver cómo funcionaría Kreyvi en tu negocio?");
+export function generalHtml(name:string,address:string){
+  return generalTemplate.replace(/\{\{nombre_negocio\}\}|\{\{DIRECCION_FISCAL\}\}/g,key=>escapeHtml(key.includes("nombre")?name:address));
+}
