@@ -1,8 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {callMailbox} from "@/lib/server/crm-mailbox";
-import {pueblaHtml,pueblaSubject} from "@/lib/server/crm-puebla-template";
-import {caracasSubject,caracasText} from "@/lib/server/crm-caracas-template";
+import {generalHtml,generalSubject} from "@/lib/server/crm-puebla-template";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -25,15 +24,12 @@ export async function POST(request:Request){
    if(!(await c.query("SELECT public.is_platform_admin() AS allowed")).rows[0]?.allowed)throw new ApiError("Solo administración.",403);
    // Share the same reservation lock and suppression list as the existing campaigns.
    await c.query("SELECT pg_advisory_xact_lock(hashtext('crm-sendcorex-send'))");
-   const row=(await c.query("SELECT id,name,country_code,state,municipality,city,status,closed_at,email,public_email FROM public.crm_prospects WHERE id=$1::uuid FOR UPDATE",[v.id])).rows[0];
+   const row=(await c.query("SELECT id,name,status,closed_at,email,public_email FROM public.crm_prospects WHERE id=$1::uuid FOR UPDATE",[v.id])).rows[0];
    if(!row)throw new ApiError("No se encontró el negocio.",404);
    if(row.closed_at||!["qualified","pending_review"].includes(row.status))throw new ApiError("El negocio no está disponible para un primer contacto.",409);
    const email=String(row.public_email||row.email||"").trim().toLowerCase(),name=String(row.name||"");
    if(!validEmail.test(email)||email!==v.email.trim().toLowerCase()||name!==v.name)throw new ApiError("Los datos del negocio cambiaron o el correo no es válido. Actualiza la ficha.",409);
-   // Never send the Puebla launch offer outside its intended city.
-   const norm=(s:unknown)=>String(s||"").trim().toLowerCase();
-   const template=row.country_code==="VE"?"caracas":row.country_code==="MX"&&norm(row.state)==="puebla"&&norm(row.municipality)==="puebla"&&["puebla","heroica puebla de zaragoza","puebla de zaragoza"].includes(norm(row.city))?"puebla":null;
-   if(!template)throw new ApiError("No existe una plantilla comercial aprobada para la ubicación de este negocio.",409);
+   const template="general";
    for(const address of new Set([email,...[row.email,row.public_email].map(x=>String(x||"").trim().toLowerCase()).filter(Boolean)])){
     if((await c.query("SELECT public.crm_email_blocked_for_first_contact($1) AS blocked",[address])).rows[0]?.blocked)throw new ApiError("La dirección está excluida o ya tiene un contacto o intento previo. Consulta el historial.",409);
    }
@@ -41,8 +37,8 @@ export async function POST(request:Request){
    const domain=String(mailbox?.email||"").trim().toLowerCase().split("@")[1];
    if(!domain||domain==="kreyvi.com"||domain.endsWith(".kreyvi.com"))throw new ApiError("Configura el buzón comercial independiente de Sendcorex.");
    const shared=(await c.query("SELECT fiscal_address,authorized_by FROM public.crm_github_channel WHERE id=true")).rows[0];
-   const local=template==="caracas"?(await c.query("SELECT fiscal_address FROM public.crm_caracas_campaign WHERE id=true AND authorized_by=$1::uuid",[actor.id])).rows[0]:null;
-   const address=String(local?.fiscal_address||(shared?.authorized_by===actor.id?shared.fiscal_address:"")||"").trim();
+   const local=(await c.query("SELECT fiscal_address FROM public.crm_caracas_campaign WHERE id=true AND authorized_by=$1::uuid",[actor.id])).rows[0];
+   const address=String((shared?.authorized_by===actor.id?shared.fiscal_address:"")||local?.fiscal_address||"").trim();
    if(address.length<10||address.length>500||/[{}]/.test(address)||/https?:\/\//i.test(address))throw new ApiError("Configura primero la dirección fiscal en la sección de correo comercial.");
    // Manual administrator sends do not consume a CRM daily quota. Provider limits still apply.
    const attempt=randomUUID();
@@ -50,7 +46,7 @@ export async function POST(request:Request){
    return {email,name,address,template,attempt};
   });
   const {email,name,address,template,attempt}=reserved;
-  const content=template==="caracas"?{subject:caracasSubject(name.replace(/[\r\n]+/g," ")),text:caracasText(name,address)}:{subject:pueblaSubject,html:pueblaHtml(name,address)};
+  const content={subject:generalSubject,html:generalHtml(name,address)};
   const data=await callMailbox(actor,{command:"send_email",args:{to:email,to_name:name,...content,unsubscribe:true,track_opens:false,track_clicks:false}});
   if(data?.queued!==true)throw new ApiError("Sendcorex no confirmó la cola. Consulta el historial antes de repetir.",502);
   await asActor(actor,async c=>{await c.query("SELECT public.crm_record_contacted_email($1)",[email]);});
