@@ -89,12 +89,14 @@ const queries=[];
 const fakeClient={query:async(sql,params=[])=>{
  queries.push({sql,params:Array.from(params)});
  if(sql.includes("is_platform_admin"))return {rows:[{allowed:true,admin:true,marketing:false}]};
+ if(sql.startsWith("WITH raw AS MATERIALIZED"))return {rows:[{points:[],total:0,missing_total:2,missing_points:[{id:"1",name:"Test",country_code:"CL",city:"Santiago"},{id:"2",name:"Test 2",country_code:"CL",city:""}]}]};
  if(sql.startsWith("WITH filtered AS"))return {rows:[{total:521,with_email:100,unique_emails:95,missing_email:421,reviewed:0}]};
  return {rows:[]};
 }};
 const crm=load(crmRoute,{
  "@/lib/server/db":{actorFromRequest:async()=>({id:"admin"}),asActor:async(_actor,fn)=>fn(fakeClient),responseError:e=>{throw e;},ApiError:class extends Error{}},
  "@/lib/server/denue":denue,
+ "@/lib/server/crm-city-location":{cityLocations:(country,city)=>country==="CL"&&city==="Santiago"?{lat:-33.45,lng:-70.67}:null},
  "@/lib/server/crm-directory-metrics":load(read("lib/server/crm-directory-metrics.ts")),
  "@/lib/server/denue-download":{downloadOfficialCsv:async()=>"",officialCities:{}}
 },{Response});
@@ -118,7 +120,10 @@ assert.ok(safeSelect.sql.includes("ORDER BY lower(name) ASC NULLS LAST,id ASC LI
 assert.deepEqual(safeSelect.params,[50,0]);
 console.log("CRM list: server-side filters, pagination clamping, safe sorting and pending-file UI regression checks.");
 
-assert.match(crmUi,/\[category,setCategory\]=useState\("pilot_food"\)/);
+assert.match(crmUi,/\[category,setCategory\]=useState\(""\)/);
+assert.match(crmUi,/countryName\(code\)/);
+assert.match(crmUi,/Intl\.DisplayNames\(\["es"\]/);
+assert.doesNotMatch(crmUi,/if\(e\.target\.value==="VE"\)setCategory/);
 assert.match(crmUi,/\["neighborhood","Colonia o barrio"\]/);
 assert.match(crmUi,/crm-table-top-scroll/);
 assert.match(crmUi,/with_phone/);assert.match(crmUi,/with_website/);
@@ -173,7 +178,13 @@ assert.match(mapUi,/map_channels=/);
 assert.match(crmRoute,/const chosen=channels\.filter/);
 assert.match(crmRoute,/chosen\.map\(key=>"has_"\+key\)\.join\(" OR "\)/);
 queries.length=0;
-await crm.GET({url:"https://example.com/api/local/admin/crm?view=map&country_code=MX&map_channels=email,phone,malicious"});
+const mapResult=await (await crm.GET({url:"https://example.com/api/local/admin/crm?view=map&country_code=MX&map_channels=email,phone,malicious"})).json();
+assert.equal(mapResult.points.length,1);
+assert.equal(mapResult.points[0].approximate,true);
+assert.equal(mapResult.missingTotal,1);
+assert.equal(mapResult.total,2);
+assert.match(mapUi,/Ubicación aproximada/);
+assert.match(mapUi,/alternatives:group/);
 const mapQuery=queries.find(q=>q.sql.startsWith("WITH raw AS MATERIALIZED"));
 assert.match(mapQuery.sql,/FROM available WHERE has_email OR has_phone\)/);
 assert.doesNotMatch(mapQuery.sql,/malicious/);
@@ -269,3 +280,12 @@ assert.match(individualRoute,/subject:generalSubject,html:generalHtml\(name,addr
 assert.match(individualRoute,/v\.permitted!==true/);
 assert.match(individualRoute,/authorized_by=\$1::uuid/);
 console.log("CRM individual message: universal HTML, local campaigns unchanged, permission and opt-out retained.");
+
+const geo=load(read("lib/server/crm-city-location.ts"),{"cities.json":[{country:"CL",name:"Chaitén",lat:"-42.9",lng:"-72.7"},{country:"CL",name:"Santiago",lat:"-33.45",lng:"-70.67"},{country:"ES",name:"Santiago",lat:"42.8",lng:"-8.5"},{country:"GB",name:"Test",lat:"52",lng:"0"},{country:"GB",name:"Test",lat:"55",lng:"0"}]});
+assert.equal(geo.cityLocations("CL","Chaiten").lat,-42.9);
+assert.equal(geo.cityLocations("CL","Santiago").lng,-70.67);
+assert.equal(geo.cityLocations("ES","Santiago").lat,42.8);
+assert.equal(geo.cityLocations("GB","Test"),null);
+assert.equal(geo.cityLocations("ZZ","Santiago"),null);
+assert.equal(geo.cityLocations("CL",""),null);
+console.log("CRM international geography: translated countries, no initial category restriction, city fallback and ambiguous locations remain unplaced.");
