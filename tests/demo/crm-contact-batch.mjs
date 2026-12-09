@@ -253,9 +253,13 @@ const {generalHtml,generalSubject,pueblaHtml}=load(read("lib/server/crm-puebla-t
 const internationalHtml=generalHtml("Café <Prueba> & Co","Dirección <fiscal>");
 assert.match(internationalHtml,/Café &lt;Prueba&gt; &amp; Co/);
 assert.match(internationalHtml,/Dirección &lt;fiscal&gt;/);
-assert.match(internationalHtml,/Kreyvi te ayuda a que tus clientes vuelvan/);
+assert.match(internationalHtml,/Mucho más que un programa de recompensas/);
+assert.match(internationalHtml,/sellos, puntos, cashback y recompensas/);
+assert.match(internationalHtml,/sin necesidad de integraciones con tu sistema de caja/);
+assert.match(internationalHtml,/>Dasha<\/p>/);
+assert.doesNotMatch(internationalHtml,/Daksha|Jose|José/i);
 assert.match(internationalHtml,/baja/);
-assert.match(internationalHtml,/¿Te gustaría ver cómo funcionaría Kreyvi en tu negocio\?/);
+assert.match(internationalHtml,/¿Tienes 15 minutos para que te lo mostremos\?/);
 assert.doesNotMatch(internationalHtml,/Puebla|Venezuela|MXN|primeros 50|3 meses gratis|62\.5%|\{\{/i);
 assert.doesNotMatch(generalSubject,/Puebla|Venezuela/i);
 assert.match(pueblaHtml("Café","Dirección fiscal"),/Promoción de llegada a Puebla/);
