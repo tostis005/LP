@@ -64,3 +64,5 @@ assert.match(demo,/public_listing:false/);
 assert.doesNotMatch(demo,/db\(\)|join_program|loyalty_memberships/);
 assert.match(read("app/admin/demo/page.tsx"),/area="admin"/);
 console.log("OK: 100 isolated showcase venues, visible city choices and honest neighborhood grouping.");
+
+assert.match(map,/scrollWheelZoom=\{true\}/);assert.match(map,/touchZoom=\{true\}/);assert.match(map,/aria-label="Acercar mapa"/);assert.match(map,/aria-label="Alejar mapa"/);assert.match(map,/map\.fitBounds/);
