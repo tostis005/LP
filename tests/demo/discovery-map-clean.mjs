@@ -57,19 +57,19 @@ for(const city of ["Tijuana","Caracas"]){
 assert.match(discover,/mergeDirectory\(\(loc.data\|\|\[\]\) as Entry\[\]\)/);
 assert.match(discover,/showcaseEntries\.filter\(e=>!registered\.has\(listingKey\(e\)\)\)/);
 assert.match(discover,/listEntries\.map\(e=>/);
-assert.match(discover,/const listEntries=qa\?filtered:newBusinesses/);
+assert.match(discover,/const listEntries=filtered.filter\(e=>isPublicListing\(e.business_id\)\|\|!myCards\[e.business_id\]\)/);
 assert.match(discover,/Number\.isFinite\(e\.lat\)/);
 assert.doesNotMatch(discover,/Ver demo|Modo demostración|Programa propuesto|Propuesta de recompensa|ShowcaseCardDetail/);
 assert.match(discover,/isLegacyFixture\(e.businesses\?\.slug\)/);
 assert.match(discover,/<Link className="directory-catalog-card" href=\{"\/unirse\/"\+encodeURIComponent\(e.businesses.slug\)\}/);
-assert.match(discover,/program=\{catalogProgram\} balance=\{0\} informational=\{!preview\}/);
-assert.match(discover,/const preview=isShowcaseCustomer\(account.user.email\)\|\|account.admin/);
+assert.match(discover,/program=\{catalogProgram\} balance=\{0\}/);
+assert.doesNotMatch(discover,/isShowcaseCustomer|const qa=|informational=\{!preview\}/);
 assert.match(adapter,/interno-cafe-noma/);
 const join=read("app/unirse/[slug]/page.tsx");
 assert.match(join,/catalogVenue=showcaseById.get\(params.slug\)/);
 assert.match(join,/catalogVenue=\{catalogVenue\}/);
-assert.match(join,/informational=\{!!catalogVenue&&!catalogPreview\}/);
-assert.match(join,/changeShowcaseCard\(previewUser,business.id,true\)/);
+assert.doesNotMatch(join,/catalogPreview|previewUser|isShowcaseCustomer/);
+assert.match(join,/await setCatalogCard\(catalogUser,business.id,true\)/);
 assert.match(read("app/app/page.tsx"),/isLegacyFixture\(c.businesses.slug\)/);
 assert.match(read("components/CustomerCardDeck.tsx"),/router.push\("\/unirse\/"\+encodeURIComponent\(card.native.businesses.slug\)\)/);
 assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\}/);
@@ -107,3 +107,6 @@ assert.match(read("components/CustomerCardDeck.tsx"),/cardProgramLabel\(p\?\.typ
 assert.ok(rows.filter(v=>v.photos?.length).length>=68,"Expanded venue photography");
 assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.alt)));
 console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
+
+const wallet=read("app/app/page.tsx"),api=read("app/api/local/catalog-cards/route.ts");
+assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/refreshCatalogCards\(account.user.id\)/);assert.match(api,/actorFromRequest\(request\)/);assert.match(api,/checkOrigin\(request\)/);assert.match(api,/ON CONFLICT DO NOTHING/);assert.match(api,/WHERE customer_id=\$1::uuid/);assert.match(join,/await setCatalogCard\(catalogUser,business.id,false\)/);assert.match(join,/canje requieren confirmación del establecimiento/);
