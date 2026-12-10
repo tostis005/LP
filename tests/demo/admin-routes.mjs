@@ -10,6 +10,7 @@ assert.match(route,/if\(!isAdminSection\(section\)\)notFound\(\)/);
 assert.match(route,/<AdminWorkspace section=\{section\}/);
 assert.match(workspace,/<AppFrame area="admin"/);
 assert.match(workspace,/tab=\{config.tab\}/);
+assert.match(workspace,/useEffect\(\(\)=>\{if\(tab!=="crm"\)void load\(\);\},\[tab\]\)/);
 assert.doesNotMatch(workspace,/setTab\(/);
 for(const [slug,{tab}] of Object.entries(adminSections)){
  assert.ok(isAdminSection(slug));

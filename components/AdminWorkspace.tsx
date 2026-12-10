@@ -43,7 +43,8 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
  setBusinesses((b.data||[]) as Biz[]);setUsers((u.data||[]) as Person[]);setTransactionCount(t.count||0);setMembershipCount(m.count||0);setDrafts(c.data||[]);setLeads((l.data||[]) as Lead[]);setRecentOperations((op.data||[]) as RecentOperation[]);
  if(b.error||u.error||l.error)setError(b.error?.message||u.error?.message||l.error?.message||"Error cargando datos");
  }
- useEffect(()=>{load()},[]);
+ // The CRM owns its own paginated PostgreSQL queries; do not load unrelated admin data.
+ useEffect(()=>{if(tab!=="crm")void load();},[tab]);
  function slugify(v:string){return v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
  async function createBusiness(e:React.FormEvent){
   e.preventDefault();setError("");setSuccess("");

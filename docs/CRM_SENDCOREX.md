@@ -21,3 +21,4 @@ El CRM no es un cliente de correo. La pestaña Sincronización de correo configu
 
 ## Rendimiento del directorio CRM
 La tabla usa `view=rows`: una página de PostgreSQL, una fila adicional para detectar si hay más y la actividad de las direcciones visibles. `view=metrics` calcula los indicadores aparte y las opciones de filtros se solicitan tras la primera página. Los indicadores y el total exacto pueden aparecer después; mientras tanto se puede navegar por las páginas consecutivas. Se conserva RLS y el contador de correo empieza tras la carga inicial. Las respuestas GET incluyen `Server-Timing: crm;dur=...` para medir la consulta completa en el navegador (sin datos de contacto en los logs).
+El panel de administración no solicita usuarios, negocios de la plataforma, operaciones, membresías, campañas ni solicitudes al abrir la sección CRM; esas consultas pertenecen a las demás secciones.

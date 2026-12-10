@@ -36,7 +36,7 @@ async function admin<T>(request:Request,fn:(c:PoolClient,actor:Actor)=>Promise<T
 }
 async function crmReader<T>(request:Request,fn:(c:PoolClient,restricted:boolean)=>Promise<T>){const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);return asActor(actor,async c=>{const r=(await c.query("SELECT public.is_platform_admin() AS admin,public.crm_marketing_active() AS marketing")).rows[0];if(!r.admin&&!r.marketing)throw new ApiError("Sin acceso al CRM.",403);return fn(c,!r.admin);});}
 export async function GET(request:Request){
- const started=performance.now();
+ const started=Date.now();
  try{
   const result=await crmReader(request,async (c,restricted)=>{
    const p=new URL(request.url).searchParams;
@@ -139,7 +139,7 @@ export async function GET(request:Request){
    const imports=(await c.query("SELECT filename,created_at,report FROM public.crm_import_runs WHERE source='DENUE' ORDER BY created_at DESC LIMIT 5")).rows;
    return {prospects,count,regions,categories,imports,page,pageSize,totalPages};
   });
-  return Response.json(result,{headers:{...headers,"Server-Timing":"crm;dur="+(performance.now()-started).toFixed(1)}});
+  return Response.json(result,{headers:{...headers,"Server-Timing":"crm;dur="+(Date.now()-started).toFixed(1)}});
  }catch(e){return responseError(e);}
 }
 export async function POST(request:Request){
