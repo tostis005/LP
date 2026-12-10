@@ -1,4 +1,4 @@
-export const POSTER_SIZES={A6:{width:105,height:148},A5:{width:148,height:210}} as const;
+export const POSTER_SIZES={A7:{width:74,height:105},A6:{width:105,height:148},A5:{width:148,height:210},A4:{width:210,height:297}} as const;
 export type PosterSize=keyof typeof POSTER_SIZES;
 export const PRINT_DPI=300;
 export const CARD_RATIO=85.60/53.98;
