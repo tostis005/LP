@@ -65,3 +65,10 @@ assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\} s
 assert.match(read("app/app/descubrir/page.tsx"),/<DiscoverDirectory account=\{a\}/);
 assert.match(read("app/app/page.tsx"),/isShowcaseCustomer\(a\.user\.email\)/);
 assert.match(map,/scrollWheelZoom=\{true\}/);assert.match(map,/touchZoom=\{true\}/);assert.match(map,/aria-label="Acercar mapa"/);assert.match(map,/aria-label="Alejar mapa"/);assert.match(map,/map\.fitBounds/);
+
+// A normal customer can explicitly enter the same isolated demo and return to live data.
+assert.match(discover,/const showcase=locked\|\|preview/);
+assert.match(discover,/aria-pressed=\{preview\} onClick=\{\(\)=>setPreview\(value=>!value\)\}/);
+assert.match(discover,/Modo demostración · 100 negocios/);
+assert.match(discover,/no programas comerciales activos/);
+assert.match(discover,/<DirectoryContent key=\{showcase\?"demo":"live"\} account=\{account\} showcase=\{showcase\}/);
