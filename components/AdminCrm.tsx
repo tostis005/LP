@@ -16,7 +16,7 @@ type Prospect={id:string;origin:string;closed_at:string|null;name:string;phone:s
 type Region={country_code:string;state_code:string;state:string;municipality_code:string;municipality:string;locality_code:string;city:string;total:number};
 type Count={total:number;relevant:number;withEmail:number;missingOrInvalidEmail:number;uniqueEmails:number};
 type Report=Count&{duplicates:number;skipped:number;byCity:Array<Count&{state:string;municipality:string;city:string;state_code:string;municipality_code:string;locality_code:string}>;bySector:Array<Count&{category:string}>};
-type Data={prospects:Prospect[];count:{total:number;unique_emails:number;with_email:number;with_phone:number;with_website:number;missing_email:number;reviewed:number;contacted:number;confirmed_email:number;confirmed_24h:number;pending_contact:number};regions:Region[];categories:Array<{category:string;total:number}>;imports:Array<{filename:string;created_at:string;report:Report&{edition?:string|null}}>;page:number;pageSize:number;totalPages:number};
+type Data={prospects:Prospect[];hasMore:boolean;count?:{total:number;unique_emails:number;with_email:number;with_phone:number;with_website:number;missing_email:number;reviewed:number;contacted:number;confirmed_email:number;confirmed_24h:number;pending_contact:number};regions:Region[];categories:Array<{category:string;total:number}>;imports:Array<{filename:string;created_at:string;report:Report&{edition?:string|null}}>;page:number;pageSize:number;totalPages?:number};
 const stages:Record<string,string>={pending_review:"Sin contactar",qualified:"Sin contactar (revisado)",contacted:"Contactado",interested:"Interesado",trial:"En prueba",converted:"Cliente",discarded:"No interesado",do_not_contact:"No contactar"};
 const reviewStages:Record<string,string>={pending:"Pendiente",source_found:"Fuente localizada",no_contact_found:"Sin contacto localizado",ambiguous:"Identidad dudosa",not_relevant:"No relevante"};
 const countryNames=new Intl.DisplayNames(["es"],{type:"region",fallback:"none"});
@@ -29,6 +29,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  const [creating,setCreating]=useState(false),[draft,setDraft]=useState({name:"",region:"",category:"",neighborhood:"",phone:"",email:"",address:"",website:"",instagram:"",notes:""});
  const [createError,setCreateError]=useState("");
  const [data,setData]=useState<Data|null>(null);
+ const [metrics,setMetrics]=useState<{key:string;count:NonNullable<Data["count"]>}|null>(null),[metricsError,setMetricsError]=useState("");
  const [tab,setTab]=useState<"directory"|"inbox"|"mail"|"imports">("directory");
  const [options,setOptions]=useState<{regions:Region[];categories:Data["categories"];officialImports?:string[];closedCount?:number}>({regions:[],categories:[]});
  const [optionsError,setOptionsError]=useState("");
@@ -41,7 +42,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  const topScroll=useRef<HTMLDivElement>(null),tableScroll=useRef<HTMLDivElement>(null);
  const [scrollWidth,setScrollWidth]=useState(0);
  const [initialReady,setInitialReady]=useState(false);
- useEffect(()=>{if(data&&!loading&&!optionsLoading&&!optionsError)setInitialReady(true);},[data,loading,optionsLoading,optionsError]);
+ useEffect(()=>{if(data&&!loading)setInitialReady(true);},[data,loading]);
  useEffect(()=>{if(tab!=="directory")return;const wrap=tableScroll.current,top=topScroll.current;if(!wrap||!top)return;const update=()=>{setScrollWidth(wrap.scrollWidth);top.scrollLeft=wrap.scrollLeft;};const observer=new ResizeObserver(update);observer.observe(wrap);const table=wrap.querySelector("table");if(table)observer.observe(table);update();return()=>observer.disconnect();},[tab,data,initialReady]);
  const requestVersion=useRef(0),lastRevision=useRef(-1),lastText=useRef("");
  const [optionsRevision,setOptionsRevision]=useState(0),[historyOpen,setHistoryOpen]=useState(true);
@@ -50,15 +51,16 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  const [leonFile,setLeonFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[revision,setRevision]=useState(0),[focus,setFocus]=useState<Prospect|null>(null);
  // Directory updates only on explicit actions.
  const mailSync=useCrmMailSync(()=>{},!marketingOnly&&tab==="mail");
- const inbox=useCrmUnread(!marketingOnly);
+ const inbox=useCrmUnread(!marketingOnly&&(initialReady||tab!=="directory"));
  useEffect(()=>{
+  if(!initialReady&&tab!=="imports")return;
   const controller=new AbortController();setOptionsLoading(true);setOptionsError("");
   fetch("/api/local/admin/crm?view=options"+(optionsRevision>0?"&refresh=1":""),{signal:controller.signal,cache:"no-store"}).then(async r=>{
    const j=await r.json();if(!r.ok)throw new Error(j.error||"No se pudieron cargar los filtros.");
    if(!controller.signal.aborted){setOptions(j);setOptionsError("");}
   }).catch(e=>{if(!controller.signal.aborted)setOptionsError(e.message);}).finally(()=>{if(!controller.signal.aborted)setOptionsLoading(false);});
   return()=>controller.abort();
- },[optionsRevision]);
+ },[optionsRevision,initialReady,tab==="imports"]);
  useEffect(()=>{
   if(tab!=="directory")return;
   const controller=new AbortController(),version=++requestVersion.current;
@@ -66,7 +68,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
   const refresh=lastRevision.current!==-1&&lastRevision.current!==revision;
   const textKey=JSON.stringify([search,columnFilters]);
   const delay=lastText.current!==textKey&&lastRevision.current!==-1?160:0;lastText.current=textKey;
-  const params=new URLSearchParams({compact:"1",...(refresh?{refresh:"1"}:{}),country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,show_closed:showClosed?"1":"0",q:search,page:String(page),page_size:String(pageSize),sort,direction,...columnFilters});
+  const params=new URLSearchParams({view:"rows",compact:"1",...(refresh?{refresh:"1"}:{}),country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,show_closed:showClosed?"1":"0",q:search,page:String(page),page_size:String(pageSize),sort,direction,...columnFilters});
   // Coalesce rapid typing/filter changes and cancel outdated requests.
   const timer=setTimeout(()=>{
    fetch("/api/local/admin/crm?"+params,{signal:controller.signal,cache:"no-store"}).then(async r=>{
@@ -79,6 +81,15 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
   return()=>{clearTimeout(timer);controller.abort();};
  },[country,state,municipality,city,category,status,coverage,review,search,page,pageSize,sort,direction,columnFilters,revision,tab,showClosed]);
  useEffect(()=>{if(!focus)return;const handler=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!busy)setFocus(null);};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);},[focus,busy]);
+ const metricParams=new URLSearchParams({view:"metrics",country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,show_closed:showClosed?"1":"0",q:search,...columnFilters}).toString();
+ const metricKey=JSON.stringify([metricParams,revision]);
+ const count=metrics?.key===metricKey?metrics.count:undefined;
+ useEffect(()=>{
+  if(tab!=="directory"||!initialReady)return;
+  const controller=new AbortController();setMetricsError("");
+  const timer=setTimeout(()=>{fetch("/api/local/admin/crm?"+metricParams+(revision>0?"&refresh=1":""),{signal:controller.signal,cache:"no-store"}).then(async r=>{const j=await r.json();if(!r.ok||!j.count)throw Error(j.error||"No se pudieron cargar los indicadores.");if(!controller.signal.aborted)setMetrics({key:metricKey,count:j.count});}).catch(e=>{if(!controller.signal.aborted)setMetricsError(e.message);});},200);
+  return()=>{clearTimeout(timer);controller.abort();};
+ },[tab,initialReady,metricParams,metricKey,revision]);
  const regions=options.regions,countryRegions=regions.filter(r=>!country||r.country_code===country),states=[...new Map(countryRegions.filter(r=>r.state_code&&r.state).map(r=>[r.state_code,r.state])).entries()];
  const regionKey=(r:Region)=>[r.country_code,r.state_code,r.municipality_code,r.locality_code].join(":");
  const createRegions=regions.filter(r=>r.locality_code&&r.city);
@@ -120,29 +131,32 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
   }catch(e){setError(e instanceof Error?e.message:"Error al guardar.");}finally{setBusy(false);}
  }
  const localities=[...new Map(countryRegions.filter(r=>(!state||r.state_code===state)&&(!municipality||r.municipality_code===municipality)&&r.locality_code&&r.city).map(r=>[r.locality_code,r.city])).entries()];
- const total=data?.count.total||0,totalPages=data?.totalPages||1,shownPage=data?.page??page,shownSize=data?.pageSize??pageSize;
+ const total=count?.total,totalPages=count?Math.max(1,Math.ceil(count.total/pageSize)):undefined,shownPage=data?.page??page,shownSize=data?.pageSize??pageSize;
+ useEffect(()=>{if(totalPages!==undefined&&page>=totalPages)setPage(totalPages-1);},[totalPages,page]);
+ const canNext=totalPages!==undefined?page<totalPages-1:!!data?.hasMore;
  const format=(n:number)=>n.toLocaleString("es-MX");
  function filterColumn(key:string,value:string){setColumnFilters(old=>{const next={...old};if(value)next[key]=value;else delete next[key];return next;});setPage(0);}
  function orderBy(key:string){setDirection(sort===key&&direction==="asc"?"desc":"asc");setSort(key);setPage(0);}
  function clearFilters(){setShowClosed(false);setSearch("");setCountry("");setState("");setMunicipality("");setCity("");setCategory("");setCoverage("");setReview("");setStatus("");setColumnFilters({});setSort("name");setDirection("asc");setPage(0);setJump("");}
- function goPage(n:number){setPage(Math.max(0,Math.min(totalPages-1,n)));setJump("");}
+ function goPage(n:number){setPage(Math.max(0,totalPages===undefined?n:Math.min(totalPages-1,n)));setJump("");}
  const columns=[["name","Negocio"],["origin","Origen"],["state","Estado geográfico"],["municipality","Municipio"],["city","Localidad"],["neighborhood","Colonia o barrio"],["category","Sector"],["activity","Actividad"],["email","Correo"],["phone","Teléfono"],["address","Dirección"],["website","Web"],["status","Estado comercial"],["review","Revisión"]] as const;
  const textColumns=new Set(["name","origin","activity","email","phone","address","website"]);
  const hasFilters=Boolean(showClosed||search||country||state||municipality||city||category||coverage||review||status||Object.keys(columnFilters).length);
  const pendingCities=[{code:"14039",name:"Guadalajara"},{code:"22014",name:"Querétaro"},{code:"21114",name:"Puebla"}].filter(x=>!regions.some(r=>r.state_code+r.municipality_code===x.code));
  function retryDirectory(){setError("");setOptionsError("");setLoading(true);setOptionsLoading(true);setRevision(v=>v+1);setOptionsRevision(v=>v+1);}
  if(tab==="directory"&&!initialReady){
-  if(!loading&&!optionsLoading&&(error||optionsError))return <CrmLoadError title="No se pudo preparar el CRM" message={error||optionsError} onRetry={retryDirectory}/>;
-  return <CrmLoading title="Preparando tu CRM" description="Estamos cargando los negocios, sus indicadores y los filtros de tu zona."/>;
+  if(!loading&&error)return <CrmLoadError title="No se pudo preparar el CRM" message={error} onRetry={retryDirectory}/>;
+  return <CrmLoading title="Preparando tu CRM" description="Consultando los primeros negocios en la base de datos."/>;
  }
  return <div className="panel-card crm-workspace">
-  <div className="crm-hero"><div><span className="crm-eyebrow">GESTIÓN COMERCIAL</span><h2>CRM comercial</h2><p>Organiza tus negocios, contactos y conversaciones en un solo lugar.</p></div>{tab==="directory"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-dark button-sm" onClick={openCreate}><Plus size={17}/> Añadir contacto</button><button type="button" className="button button-outline button-sm" onClick={()=>{setRevision(v=>v+1);setOptionsRevision(v=>v+1);}} disabled={loading}><RefreshCw size={15}/> Actualizar negocios</button></div>}</div>
+  <div className="crm-hero"><div><span className="crm-eyebrow">GESTIÓN COMERCIAL</span><h2>CRM comercial</h2><p>Organiza tus negocios, contactos y conversaciones en un solo lugar.</p></div>{tab==="directory"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className="button button-dark button-sm" disabled={optionsLoading||!!optionsError} onClick={openCreate}><Plus size={17}/> Añadir contacto</button><button type="button" className="button button-outline button-sm" onClick={()=>{setRevision(v=>v+1);setOptionsRevision(v=>v+1);}} disabled={loading}><RefreshCw size={15}/> Actualizar negocios</button></div>}</div>
   <div style={marketingOnly?{display:"none"}:undefined} className="crm-tabs" role="tablist" aria-label="Secciones del CRM">
    {([{id:"directory",label:"Negocios",icon:Building2},{id:"inbox",label:"Bandeja de entrada",icon:MessageSquare},{id:"mail",label:"Sincronización de correo",icon:Mail},{id:"imports",label:"Importaciones",icon:FolderUp}] as const).map(t=><button key={t.id} type="button" role="tab" aria-selected={tab===t.id} className={tab===t.id?"active":""} onClick={()=>setTab(t.id)}><t.icon size={18}/>{t.label}{t.id==="inbox"&&inbox.unread>0&&<span className="crm-unread-count" aria-label={inbox.unread+" correos sin leer"}>{inbox.unread}</span>}</button>)}
   </div>
   {tab==="directory"&&<>{error&&<div role="alert" className="alert error">{error}</div>}{notice&&<div role="status" className="alert success">{notice}</div>}{optionsError&&<div role="alert" className="alert error">{optionsError}</div>}
+  {metricsError&&<p role="status" className="muted">{metricsError} <button type="button" className="inline-table-button" onClick={()=>setRevision(v=>v+1)}>Reintentar</button></p>}
   <div className="crm-metrics" aria-label="Resumen de los resultados filtrados">
-   {([{label:"Negocios",n:data?.count.total,icon:Building2,hint:"Total con los filtros actuales"},{label:"Contactados",n:data?.count.contacted,icon:Users,hint:"Envío confirmado o contacto registrado comercialmente"},{label:"Por contactar",n:data?.count.pending_contact,icon:Clock3,hint:"Con correo y estado pendiente; no implica elegibilidad para una campaña"},{label:"Con envío confirmado",n:data?.count.confirmed_email,icon:Send,hint:"Negocios con al menos un correo aceptado por el destinatario"},{label:"Confirmados últimas 24 h",n:data?.count.confirmed_24h,icon:CheckCircle2,hint:"Negocios distintos con envío confirmado en las últimas 24 horas"},{label:"Con correo",n:data?.count.with_email,icon:Mail,hint:"Negocios con dirección registrada"},{label:"Con teléfono",n:data?.count.with_phone,icon:Phone,hint:"Negocios con teléfono registrado"},{label:"Con web",n:data?.count.with_website,icon:Globe,hint:"Negocios con sitio web registrado"},{label:"Correos únicos",n:data?.count.unique_emails,icon:Mail,hint:"Direcciones de correo distintas"},{label:"Revisados",n:data?.count.reviewed,icon:CheckCircle2,hint:"Contactos con revisión registrada"}] as const).map(m=><div className="crm-metric" key={m.label} title={m.hint}><span><m.icon size={16}/>{m.label}</span><strong>{m.n===undefined?"—":format(m.n)}</strong></div>)}
+   {([{label:"Negocios",n:count?.total,icon:Building2,hint:"Total con los filtros actuales"},{label:"Contactados",n:count?.contacted,icon:Users,hint:"Envío confirmado o contacto registrado comercialmente"},{label:"Por contactar",n:count?.pending_contact,icon:Clock3,hint:"Con correo y estado pendiente; no implica elegibilidad para una campaña"},{label:"Con envío confirmado",n:count?.confirmed_email,icon:Send,hint:"Negocios con al menos un correo aceptado por el destinatario"},{label:"Confirmados últimas 24 h",n:count?.confirmed_24h,icon:CheckCircle2,hint:"Negocios distintos con envío confirmado en las últimas 24 horas"},{label:"Con correo",n:count?.with_email,icon:Mail,hint:"Negocios con dirección registrada"},{label:"Con teléfono",n:count?.with_phone,icon:Phone,hint:"Negocios con teléfono registrado"},{label:"Con web",n:count?.with_website,icon:Globe,hint:"Negocios con sitio web registrado"},{label:"Correos únicos",n:count?.unique_emails,icon:Mail,hint:"Direcciones de correo distintas"},{label:"Revisados",n:count?.reviewed,icon:CheckCircle2,hint:"Contactos con revisión registrada"}] as const).map(m=><div className="crm-metric" key={m.label} title={m.hint}><span><m.icon size={16}/>{m.label}</span><strong>{m.n===undefined?"—":format(m.n)}</strong></div>)}
   </div><p className="crm-metrics-note muted">Indicadores de todos los resultados filtrados, no solo de esta página. Los envíos en cola, fallidos o rebotados no cuentan como confirmados.</p></>}
   {!marketingOnly&&inbox.error&&<small role="status" className="muted" style={{display:"block",marginBottom:8}}>No se ha podido actualizar el contador de correo.</small>}
   {!marketingOnly&&inbox.unread>0&&tab!=="inbox"&&<button type="button" className="button button-outline button-sm" style={{marginBottom:12}} onClick={()=>setTab("inbox")}><Mail size={17}/> {inbox.unread} {inbox.unread===1?"correo sin leer":"correos sin leer"} · Ver bandeja</button>}
@@ -270,7 +284,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
    <label className="crm-filter-field"><span>Revisión</span><select value={review} onChange={e=>{setReview(e.target.value);setPage(0)}}><option value="">Todas</option>{Object.entries(reviewStages).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
   </div></div>
   <div className="crm-list-header">
-   <span className="muted" aria-live="polite">{data?format(total):"—"} negocios · {data?format(data.count.with_email):"—"} con correo · {data?format(data.count.unique_emails):"—"} correos únicos{hasFilters?" · filtros activos":""}</span>
+   <span className="muted" aria-live="polite">{count?format(count.total):"—"} negocios · {count?format(count.with_email):"—"} con correo · {count?format(count.unique_emails):"—"} correos únicos{hasFilters?" · filtros activos":""}</span>
    <button type="button" className="button button-dark crm-map-toggle" aria-expanded={showMap} onClick={()=>setShowMap(v=>!v)}><MapPinned size={21}/>{showMap?"Ocultar mapa":"Ver mapa de negocios"}</button>
   </div>
   {showMap&&<CrmMap key={revision} allowSendMessage={!marketingOnly} query={new URLSearchParams({show_closed:showClosed?"1":"0",country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,q:search,...columnFilters}).toString()}/>}
@@ -299,17 +313,17 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
   </div>
   <div className="crm-pagination">
    <label className="crm-pagination-group">Resultados por página <select aria-label="Resultados por página" value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(0);setJump("")}}>{[25,50,100,200].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-   <span className="muted">{total?format(shownPage*shownSize+1)+"–"+format(Math.min(total,(shownPage+1)*shownSize)):"0"} de {format(total)} resultados</span>
+   <span className="muted">{data?.prospects.length?format(shownPage*shownSize+1)+"–"+format(shownPage*shownSize+data.prospects.length):"0"}{total!==undefined?" de "+format(total):""} resultados</span>
    <div className="crm-pagination-group">
     <button type="button" className="button button-outline button-sm" aria-label="Primera página" title="Primera página" disabled={loading||page===0} onClick={()=>goPage(0)}><ChevronsLeft size={16}/></button>
     <button type="button" className="button button-outline button-sm" aria-label="Página anterior" disabled={loading||page===0} onClick={()=>goPage(page-1)}><ChevronLeft size={16}/></button>
-    <span>Página {format(shownPage+1)} de {format(totalPages)}</span>
-    <button type="button" className="button button-outline button-sm" aria-label="Página siguiente" disabled={loading||page>=totalPages-1} onClick={()=>goPage(page+1)}><ChevronRight size={16}/></button>
-    <button type="button" className="button button-outline button-sm" aria-label="Última página" title="Última página" disabled={loading||page>=totalPages-1} onClick={()=>goPage(totalPages-1)}><ChevronsRight size={16}/></button>
+    <span>Página {format(shownPage+1)}{totalPages!==undefined?" de "+format(totalPages):""}</span>
+    <button type="button" className="button button-outline button-sm" aria-label="Página siguiente" disabled={loading||!canNext} onClick={()=>goPage(page+1)}><ChevronRight size={16}/></button>
+    <button type="button" className="button button-outline button-sm" aria-label="Última página" title="Última página" disabled={loading||totalPages===undefined||!canNext} onClick={()=>{if(totalPages!==undefined)goPage(totalPages-1);}}><ChevronsRight size={16}/></button>
    </div>
-   <form className="crm-pagination-group" onSubmit={e=>{e.preventDefault();const n=Number(jump);if(Number.isInteger(n)&&n>=1&&n<=totalPages)goPage(n-1);}}>
-    <label htmlFor="crm-page-jump">Ir a página</label><input id="crm-page-jump" type="number" min={1} max={totalPages} value={jump} onChange={e=>setJump(e.target.value)} disabled={loading||totalPages===1} placeholder={String(shownPage+1)}/>
-    <button type="submit" className="button button-outline button-sm" disabled={loading||!jump||Number(jump)<1||Number(jump)>totalPages}>Ir</button>
+   <form className="crm-pagination-group" onSubmit={e=>{e.preventDefault();const n=Number(jump);if(totalPages!==undefined&&Number.isInteger(n)&&n>=1&&n<=totalPages)goPage(n-1);}}>
+    <label htmlFor="crm-page-jump">Ir a página</label><input id="crm-page-jump" type="number" min={1} max={totalPages} value={jump} onChange={e=>setJump(e.target.value)} disabled={loading||totalPages===undefined||totalPages===1} placeholder={String(shownPage+1)}/>
+    <button type="submit" className="button button-outline button-sm" disabled={loading||totalPages===undefined||!jump||Number(jump)<1||Number(jump)>totalPages}>Ir</button>
    </form>
   </div>
   {creating&&<div className="crm-inspector-wrap" onClick={e=>{if(e.target===e.currentTarget&&!busy)setCreating(false);}}><div className="admin-inspector crm-contact-card" role="dialog" aria-modal="true" aria-label="Añadir contacto"><div className="crm-contact-heading"><div><h2>Añadir contacto</h2><p className="muted">Solo necesitas los datos básicos del negocio.</p></div><button type="button" className="inline-table-button" disabled={busy} aria-label="Cerrar" onClick={()=>setCreating(false)}><X size={22}/></button></div>

@@ -118,7 +118,18 @@ assert.equal(invalid.pageSize,50);
 const safeSelect=queries.find(q=>q.sql.startsWith("SELECT * FROM public.crm_prospects"));
 assert.ok(safeSelect.sql.includes("ORDER BY lower(name) ASC NULLS LAST,id ASC LIMIT $1 OFFSET $2"));
 assert.deepEqual(safeSelect.params,[50,0]);
-console.log("CRM list: server-side filters, pagination clamping, safe sorting and pending-file UI regression checks.");
+queries.length=0;
+const fast=await (await crm.GET({url:"https://example.com/api/local/admin/crm?view=rows&country_code=MX&page_size=50"})).json();
+assert.equal(fast.page,0);
+assert.equal(fast.hasMore,false);
+assert.equal(fast.count,undefined);
+assert.ok(!queries.some(q=>q.sql.startsWith("WITH filtered AS")));
+assert.deepEqual(queries.find(q=>q.sql.startsWith("SELECT * FROM public.crm_prospects")).params,["MX",51,0]);
+queries.length=0;
+const metrics=await (await crm.GET({url:"https://example.com/api/local/admin/crm?view=metrics&country_code=CL"})).json();
+assert.equal(metrics.count.total,521);
+assert.ok(!queries.some(q=>q.sql.startsWith("SELECT * FROM public.crm_prospects")));
+console.log("CRM list: separate indexed page and aggregate queries; legacy pagination and sorting remain compatible.");
 
 assert.match(crmUi,/\[category,setCategory\]=useState\(""\)/);
 assert.match(crmUi,/countryName\(code\)/);
@@ -150,7 +161,7 @@ assert.match(historyRoute,/sent_matches=1 AND log_matches=1/);
 assert.match(historyRoute,/if\(v\.action==="sync_contact"\)return json\(await syncContact\(actor,v\.contact\)\)/);
 // Inbox polling does not reload the directory, and replies use the actual received message.
 const inboxUi=read("components/CrmInbox.tsx"),inboxRoute=read("app/api/local/admin/crm/inbox/route.ts");
-assert.match(crmUi,/useCrmUnread\(!marketingOnly\)/);
+assert.match(crmUi,/useCrmUnread\(!marketingOnly&&\(initialReady\|\|tab!=="directory"\)\)/);
 assert.match(crmUi,/Bandeja de entrada/);
 assert.match(inboxUi,/setInterval\(refresh,15000\)/);
 assert.match(inboxUi,/action:"reply",\.\.\.fields\(message\)/);
@@ -178,7 +189,10 @@ assert.match(crmUi,/historyOpen&&<CrmContactHistory/);
 
 
 // Branded initial load waits for both directory and filter options; refreshes stay inline.
-assert.match(crmUi,/data&&!loading&&!optionsLoading&&!optionsError/);
+assert.match(crmUi,/if\(data&&!loading\)setInitialReady\(true\)/);
+assert.match(crmUi,/if\(!initialReady&&tab!=="imports"\)return/);
+assert.match(crmUi,/view:"rows"/);
+assert.match(crmUi,/view:"metrics"/);
 assert.match(crmUi,/if\(tab==="directory"&&!initialReady\)/);
 assert.match(crmUi,/CrmLoading title="Preparando tu CRM"/);
 assert.match(crmUi,/CrmLoadError title="No se pudo preparar el CRM"/);

@@ -36,6 +36,7 @@ async function admin<T>(request:Request,fn:(c:PoolClient,actor:Actor)=>Promise<T
 }
 async function crmReader<T>(request:Request,fn:(c:PoolClient,restricted:boolean)=>Promise<T>){const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);return asActor(actor,async c=>{const r=(await c.query("SELECT public.is_platform_admin() AS admin,public.crm_marketing_active() AS marketing")).rows[0];if(!r.admin&&!r.marketing)throw new ApiError("Sin acceso al CRM.",403);return fn(c,!r.admin);});}
 export async function GET(request:Request){
+ const started=performance.now();
  try{
   const result=await crmReader(request,async (c,restricted)=>{
    const p=new URL(request.url).searchParams;
@@ -102,17 +103,23 @@ export async function GET(request:Request){
    const requestedSort=p.get("sort")||"name";
    const sort=Object.prototype.hasOwnProperty.call(sortColumns,requestedSort)?sortColumns[requestedSort]:sortColumns.name;
    const direction=p.get("direction")==="desc"?"DESC":"ASC";
+   const rowsOnly=p.get("view")==="rows",metricsOnly=p.get("view")==="metrics";
    const cacheKey=JSON.stringify([filter,args]),cached=restricted?undefined:countCache.get(cacheKey);
-   let count:Aggregate;
-   if(cached&&cached.expires>Date.now()&&p.get("refresh")!=="1")count=cached.data;
-   else{
+   let count:Aggregate|undefined;
+   // The interactive table must not wait for global aggregates or filter options.
+   if(!rowsOnly){
+    if(cached&&cached.expires>Date.now()&&p.get("refresh")!=="1")count=cached.data;
+    else{
      count=await crmDirectoryCount(c,filter,args);
-    if(countCache.size>=128)countCache.clear();
-    if(!restricted)countCache.set(cacheKey,{expires:Date.now()+15000,data:count});
+     if(!restricted){if(countCache.size>=128)countCache.clear();countCache.set(cacheKey,{expires:Date.now()+15000,data:count});}
+    }
+    if(metricsOnly)return {count};
    }
-   const totalPages=Math.max(1,Math.ceil(count.total/pageSize));
-   const page=Math.min(requestedPage,totalPages-1);
-   const prospects=(await c.query("SELECT * FROM public.crm_prospects"+filter+" ORDER BY "+sort+" "+direction+" NULLS LAST,id ASC LIMIT $"+(args.length+1)+" OFFSET $"+(args.length+2),[...args,pageSize,page*pageSize])).rows;
+   const totalPages=count?Math.max(1,Math.ceil(count.total/pageSize)):undefined;
+   const page=totalPages===undefined?requestedPage:Math.min(requestedPage,totalPages-1);
+   const fetched=(await c.query("SELECT * FROM public.crm_prospects"+filter+" ORDER BY "+sort+" "+direction+" NULLS LAST,id ASC LIMIT $"+(args.length+1)+" OFFSET $"+(args.length+2),[...args,rowsOnly?pageSize+1:pageSize,page*pageSize])).rows;
+   const hasMore=rowsOnly&&fetched.length>pageSize;
+   const prospects=rowsOnly?fetched.slice(0,pageSize):fetched;
    // Look up only the addresses on the visible page, using the correspondence index.
    if(prospects.length){
     const addresses=[...new Set(prospects.flatMap(p=>[p.email,p.public_email].filter((v):v is string=>typeof v==="string"&&!!v).map(v=>v.toLowerCase())))];
@@ -124,6 +131,7 @@ export async function GET(request:Request){
      p.last_sent_at=latest("last_sent_at");p.last_attempt_at=latest("last_attempt_at");p.last_received_at=latest("last_received_at");p.sent_count=matched.reduce((sum,r)=>sum+Number(r?.sent_count||0),0);
     }
    }
+   if(rowsOnly)return {prospects,page,pageSize,hasMore};
    // Legacy callers still receive options; the CRM requests them independently.
    if(restricted||p.get("compact")==="1")return {prospects,count,page,pageSize,totalPages};
    const regions=(await c.query("SELECT country_code,state_code,state,municipality_code,municipality,locality_code,city,count(*)::int AS total FROM public.crm_prospects GROUP BY 1,2,3,4,5,6,7 ORDER BY state,municipality,city")).rows;
@@ -131,7 +139,7 @@ export async function GET(request:Request){
    const imports=(await c.query("SELECT filename,created_at,report FROM public.crm_import_runs WHERE source='DENUE' ORDER BY created_at DESC LIMIT 5")).rows;
    return {prospects,count,regions,categories,imports,page,pageSize,totalPages};
   });
-  return Response.json(result,{headers});
+  return Response.json(result,{headers:{...headers,"Server-Timing":"crm;dur="+(performance.now()-started).toFixed(1)}});
  }catch(e){return responseError(e);}
 }
 export async function POST(request:Request){
