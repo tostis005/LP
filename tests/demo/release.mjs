@@ -22,7 +22,8 @@ assert.match(preview,/<MerchantCard business=\{business\}/,"All programs use the
 assert.match(preview,/!business\.public_listing|business\.public_listing&&business\.active/);
 assert.match(join,/isBusinessAccount/);
 assert.match(map,/pinIcon\(Boolean\(l\.hasCard\),l\.id===selectedId\)/,"The map uses filled/outlined stars based on actual customer memberships and selection");
-assert.match(mapList,/<MerchantCard business=\{e.businesses\}/);
+assert.match(mapList,/<MerchantCard business=\{entries\.find\(x=>x\.business_id===sharedOwners\[e\.business_id\]\)\?\.businesses\|\|e\.businesses\}/,"Shared locations use canonical card artwork; independent shops retain their own card");
+assert.match(mapList,/db\(\)\.rpc\("public_shared_programs"\)/,"Discovery resolves participating locations using the program mapping");
 assert.match(icons,/STAMP_DRAWINGS/);
 assert.match(wallet,/<MerchantCard business=\{business\}/);
 assert.doesNotMatch(wallet,/WalletActions cardId=/,"Wallet buttons hidden until the integration is launched");

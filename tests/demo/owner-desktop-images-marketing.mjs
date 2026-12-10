@@ -36,7 +36,7 @@ assert.match(owner,/n%10<8/,"Most synthetic demo customers may appear opted-in i
 assert.match(panels,/demo\?"Aceptado":"No"/);
 assert.match(panels,/estados de marketing de los clientes de ejemplo son simulados y no permiten enviar campañas/);
 assert.doesNotMatch(owner,/update\(\{opted_in:true/,"Mock display must never update real permissions");
-assert.match(panels,/c\.marketing_ok\?<span className="table-pill">Aceptado/,"Real consent still takes precedence");
+assert.match(panels,/c\.marketing_ok\?<span className="table-pill">\{scope\?"Alguna tarjeta":"Aceptado"\}/,"Real consent still takes precedence");
 
 assert.match(upload,/isLogo=match\[2\]\.startsWith\("logo-"\)/);
 assert.match(upload,/isStamp=match\[2\]\.startsWith\("sello-"\)/);

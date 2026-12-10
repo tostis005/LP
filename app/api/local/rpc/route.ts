@@ -15,8 +15,8 @@ export async function POST(request:Request){
   const args={...(input.args||{})};
   const rawToken=typeof args.p_token==="string"?args.p_token:"";
   const award=input.name==="staff_award_card"||input.name==="staff_sync_award";
-  const redemption=["staff_redeem_card","staff_redeem_card_choice","staff_redeem_voucher","staff_redeem_voucher_choice","staff_claim_stamp_milestone"].includes(input.name);
-  const cardOperation=award||["staff_lookup_card","staff_redeem_card","staff_redeem_card_choice"].includes(input.name);
+  const redemption=["staff_redeem_card","staff_redeem_card_choice","staff_redeem_voucher","staff_redeem_voucher_choice","staff_claim_stamp_milestone","staff_shared_redeem"].includes(input.name);
+  const cardOperation=award||["staff_lookup_card","staff_redeem_card","staff_redeem_card_choice"].includes(input.name)||(["staff_shared_card","staff_shared_redeem"].includes(input.name)&&args.p_voucher!==true);
   if(actor&&cardOperation&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(rawToken)){
    const resolved=await authPool.query<{token:string}>("SELECT public.resolve_device_card_token($1::uuid) AS token",[rawToken]);
    args.p_token=resolved.rows[0]?.token||rawToken;

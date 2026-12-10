@@ -159,7 +159,7 @@ assert.ok(Math.abs(CARD_RATIO-1.586)<.001);
 for(const origin of ["https://kreyviapp.com","https://www.kreyviapp.com","https://kreyvi.com","https://www.kreyvi.com"]){assert.equal(posterAssetUrl(origin+"/api/assets/business-assets/id/logo.webp?w=512",96),"/api/assets/business-assets/id/logo.webp?w=96");}
 const joinUi=readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8");
 assert.ok(joinUi.indexOf('className="join-action-panel"')<joinUi.indexOf('<CustomerStampRewards'));
-assert.match(joinUi,/<MerchantCard business=\{business\}/);
+assert.match(joinUi,/<MerchantCard business=\{cardBusiness\|\|business\}/);
 
 assert.match(posterUi,/QR para mostrador/);
 // The poster is intentionally fixed: all copy must always be present.

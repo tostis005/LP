@@ -26,6 +26,7 @@ function Discover({account}:{account:Account}){
  const [entries,setEntries]=useState<Entry[]>([]);
  const [programs,setPrograms]=useState<Program[]>([]);
  const [myCards,setMyCards]=useState<Record<string,string>>({});
+ const [sharedOwners,setSharedOwners]=useState<Record<string,string>>({});
  const [membersById,setMembersById]=useState<Record<string,Membership>>({});
  const [openCardId,setOpenCardId]=useState<string|null>(null);
  const [filter,setFilter]=useState(""),[category,setCategory]=useState("Todos"),[rewardType,setRewardType]=useState("Todos"),[selectedId,setSelectedId]=useState<string|null>(null),[filtersOpen,setFiltersOpen]=useState(false);
@@ -33,12 +34,13 @@ function Discover({account}:{account:Account}){
  const [error,setError]=useState(""),[loading,setLoading]=useState(true),[directoryFailed,setDirectoryFailed]=useState(false);
  useEffect(()=>{let active=true;setLoading(true);setDirectoryFailed(false);async function load(){
   try{
-  const [loc,members,p]=await Promise.all([
+  const [loc,members,p,shared]=await Promise.all([
    db().from("business_locations").select("*,businesses(*)").eq("visible",true),
    db().from("loyalty_memberships").select("id,business_id,customer_id,balance,total_earned,created_at,card_token,customer_favorite,customer_hidden").eq("customer_id",account.user.id),
-   db().from("loyalty_programs").select("*")
+   db().from("loyalty_programs").select("*"),db().rpc("public_shared_programs")
   ]);
   if(!active)return;
+  setSharedOwners(Object.fromEntries((shared.data||[]).map((r:{location_id:string;program_business_id:string})=>[r.location_id,r.program_business_id])));
   if(loc.error||members.error||p.error)setDirectoryFailed(true);
   if(members.error)setError(members.error.message);
   if(loc.error)setError(loc.error.message);else setEntries((loc.data||[]) as Entry[]);
@@ -49,9 +51,9 @@ function Discover({account}:{account:Account}){
   }catch(e){if(active){setDirectoryFailed(true);setError((e as Error).message);}}finally{if(active)setLoading(false);}
  }void load();return()=>{active=false};},[account.user.id]);
  useEffect(()=>{const listener=(event:Event)=>{const {id,...patch}=(event as CustomEvent<{id:string;customer_favorite?:boolean;customer_hidden?:boolean}>).detail;setMembersById(prev=>{const m=prev[id];return m?{...prev,[id]:{...m,...patch}}:prev;});};window.addEventListener("kreyvi:card-display-changed",listener);return()=>window.removeEventListener("kreyvi:card-display-changed",listener);},[]);
- useEffect(()=>{setMyCards(Object.fromEntries(Object.values(membersById).filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id])));},[membersById]);
+ useEffect(()=>{const cards=Object.fromEntries(Object.values(membersById).filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id]));for(const [local,owner] of Object.entries(sharedOwners)){if(cards[owner])cards[local]=cards[owner];}setMyCards(cards);},[membersById,sharedOwners]);
  useLiveCardBalances(account.user.id,!!openCardId,rows=>{if(!cardStateChanged(Object.values(membersById),rows))return;const byId=new Map(rows.map(r=>[r.id,r]));setMembersById(prev=>Object.fromEntries(Object.entries(prev).map(([id,m])=>[id,{...m,...byId.get(id)}])));});
- const hiddenBusinesses=new Set(Object.values(membersById).filter(x=>x.customer_hidden).map(x=>x.business_id));
+ const hiddenBusinesses=new Set(Object.values(membersById).filter(x=>x.customer_hidden).map(x=>x.business_id));for(const [local,owner] of Object.entries(sharedOwners)){if(hiddenBusinesses.has(owner))hiddenBusinesses.add(local);}
  function locate(){
   if(!navigator.geolocation){setError("Tu navegador no puede consultar la ubicación.");return}
   navigator.geolocation.getCurrentPosition(p=>{setCenter([p.coords.latitude,p.coords.longitude]);setHasLocation(true);setError("")},
@@ -59,7 +61,7 @@ function Discover({account}:{account:Account}){
  }
  useEffect(()=>{setSelectedId(null)},[filter,category,rewardType]);
  const categories=["Todos",...BUSINESS_CATEGORIES.map(x=>x.name).filter(x=>entries.some(e=>e.businesses?.category===x))];
- const programByBusiness=useMemo(()=>new Map(programs.map(p=>[p.business_id,p])),[programs]);
+ const programByBusiness=useMemo(()=>{const map=new Map(programs.map(p=>[p.business_id,p]));for(const [local,owner] of Object.entries(sharedOwners)){const p=map.get(owner);if(p)map.set(local,p);}return map;},[programs,sharedOwners]);
  const distance=(e:Entry)=>{const [a,b]=center,deg=Math.PI/180;const x=(e.lng-b)*Math.cos((a+e.lat)/2*deg),y=e.lat-a;return Math.round(Math.sqrt(x*x+y*y)*111.2*10)/10};
  const filtered=useMemo(()=>entries.filter(e=>
   e.businesses?.active&&e.businesses?.public_listing&&
@@ -136,7 +138,7 @@ function Discover({account}:{account:Account}){
     {allCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>¡Ya tienes todas las tarjetas disponibles!</h3><p>Mientras llegan nuevos negocios, puedes consultar tus tarjetas y explorar sus ubicaciones en el mapa.</p></div><Link className="button button-outline button-sm" href="/app">Mis tarjetas <ArrowUpRight size={15}/></Link></>:matchingCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>Ya tienes las tarjetas de esta selección</h3><p>Prueba otras categorías para descubrir nuevos negocios.</p></div><button className="button button-outline button-sm" type="button" onClick={clearFilters}>Ver todos</button></>:<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>{hasFilters?"No encontramos negocios con estos filtros":"Pronto podrás descubrir nuevos negocios"}</h3><p>{hasFilters?"Cambia la búsqueda o elimina los filtros.":"Los nuevos establecimientos aparecerán aquí cuando estén disponibles."}</p></div>{hasFilters&&<button className="button button-outline button-sm" type="button" onClick={clearFilters}>Quitar filtros</button>}</>}
    </div>:
    newBusinesses.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
-    <div className="directory-merchant-card"><MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr qrValue={cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
+    <div className="directory-merchant-card"><MerchantCard business={entries.find(x=>x.business_id===sharedOwners[e.business_id])?.businesses||e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr qrValue={cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}

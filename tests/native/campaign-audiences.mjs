@@ -62,5 +62,29 @@ try{
  assert.equal((await q("SELECT subject FROM public.marketing_campaigns WHERE offer_id=$1",[legacy])).rows[0].subject,"Instagram actualizado");
  await actor(outsider);await deny("SELECT public.archive_manual_offer($1,$2)",[business,legacy]);await actor(owner);await q("SELECT public.archive_manual_offer($1,$2)",[business,legacy]);
  await q("RESET ROLE");assert.ok((await q("SELECT archived_at FROM public.business_offers WHERE id=$1",[legacy])).rows[0].archived_at);
- await q("ROLLBACK");console.log("OK: compound audience, rank, price, draft, consent, isolation, immutable recipient snapshot and monthly cap");
+ // Shared program: one contact consent, filtered by actual shop visits or signup.
+ await q("RESET ROLE");
+ const branch=randomUUID(),second=randomUUID();
+ for(const id of [branch,second]){
+  await q("INSERT INTO public.businesses(id,name,slug,active,public_listing,parent_business_id) SELECT $1,'QA sucursal',$2,true,true,id FROM public.businesses WHERE id=$3",[id,"audience-"+id,business]);
+  await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,max_stamps_per_action,min_seconds_between_awards) VALUES($1,'stamps',30,10,0)",[id]);
+  await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'employee')",[id,staff]);
+  await q("INSERT INTO public.shared_loyalty_locations(location_id,program_business_id) VALUES($1,$2)",[id,business]);
+ }
+ await q("UPDATE public.loyalty_memberships SET signup_business_id=$2 WHERE id=$1",[members[0].id,branch]);
+ await q("UPDATE public.marketing_consents SET opted_in=true WHERE business_id=$1 AND customer_id=ANY($2::uuid[])",[business,[customers[2],customers[4]]]);
+ await actor(staff);
+ for(const loc of [branch,second]){const access=(await q("SELECT * FROM public.staff_offline_access()")).rows.find(x=>x.business_id===loc);
+  await q("SELECT public.staff_sync_award($1,$2,$3,$4,1000,1,NULL,$5,$6)",[randomUUID(),staff,loc,members[4].card_token,new Date().toISOString(),access.revision]);}
+ await actor(owner);
+ const options=(await q("SELECT * FROM public.campaign_shared_locations($1)",[business])).rows;
+ assert.equal(options.length,3);
+ assert.equal((await quote({...cfg(),location_ids:[branch]})).audience,2);
+ assert.equal((await quote({...cfg(),location_ids:[branch,second]})).audience,2,"Same visitor at two branches is counted once");
+ assert.equal((await quote({...cfg([rule("visits","gte",2)]),location_ids:[branch,second]})).audience,1);
+ assert.equal((await quote({...cfg([rule("spend","gte",20)]),location_ids:[branch]})).audience,0,"Spend criteria use the selected physical shops");
+ await deny("SELECT public.campaign_audience_preview($1,$2,NULL)",[business,JSON.stringify({...cfg(),location_ids:[other]})]);
+ await deny("SELECT public.campaign_audience_preview($1,$2,NULL)",[business,JSON.stringify({...cfg(),location_ids:[]})]);
+ await actor(outsider);await deny("SELECT * FROM public.campaign_shared_locations($1)",[business]);
+ await q("ROLLBACK");console.log("OK: compound audience, rank, price, draft, consent, isolation, immutable recipient snapshot, monthly cap and shared location filters");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
