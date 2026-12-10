@@ -96,7 +96,7 @@ export function DiscoverDirectory({account,showcaseMode=false}:{account:Account;
   {error&&<div className="alert error" role="alert">{error}</div>}
   <div className="customer-discover-tools">
    <div className="customer-map-search">
-    <Search size={19}/><input aria-label="Buscar negocios" placeholder="Busca cafés, panaderías, restaurantes..." value={filter} onChange={e=>setFilter(e.target.value)}/>
+    <Search size={19}/><input aria-label="Buscar negocios" placeholder="Busca por negocio, ciudad o categoría..." value={filter} onChange={e=>setFilter(e.target.value)}/>
     {filter&&<button type="button" onClick={()=>setFilter("")} aria-label="Borrar búsqueda"><X size={18}/></button>}
    </div>
    <div className="customer-discover-filterbar">
@@ -119,7 +119,7 @@ export function DiscoverDirectory({account,showcaseMode=false}:{account:Account;
    </div>
   </div>
   <section className="customer-map-stage" aria-label="Explorar negocios en el mapa">
-   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter} zoom={showcase&&searchAcross?4:undefined}/>}</div>
+   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter} zoom={showcase&&searchAcross?3:undefined}/>}</div>
    <button type="button" className="customer-map-locate" onClick={locate} aria-label={hasLocation?"Actualizar mi ubicación":"Encontrar negocios cerca de mí"} title="Mi ubicación"><Navigation size={20}/></button>
    {selected&&<article className="customer-map-business-card" aria-label={"Negocio seleccionado: "+selected.businesses.name}>
     <button type="button" className="customer-map-card-close" onClick={()=>setSelectedId(null)} aria-label="Cerrar ficha del negocio"><X size={18}/></button>
