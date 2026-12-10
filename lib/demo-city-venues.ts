@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[]};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
@@ -27,9 +27,11 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 19",
     "hours": "Lun–sáb 07:30–22:00; dom 08:00–20:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://www.almaverde.com.mx/hipodromo"
+    "lat": 32.50714,
+    "lng": -116.99934,
+    "source": "https://www.almaverde.com.mx/hipodromo",
+    "coordinateSource": "https://mexico.worldplaces.me/health-food-restaurants-in-tijuana/52313111-alma-verde-hipodromo.html",
+    "menuUrl": "https://www.almaverde.com.mx/hipodromo"
   },
   {
     "name": "Merlot Bistro",
@@ -46,7 +48,9 @@ export const demoVenues:DemoVenue[]=[
       "Pasta",
       "Chilaquiles",
       "Lasaña"
-    ]
+    ],
+    "menuUrl": "https://www.merlotbistro.com/menu/",
+    "galleryUrl": "https://www.merlotbistro.com/galeria/"
   },
   {
     "name": "Taquería Hipódromo",
@@ -272,7 +276,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 08:30–12:45; fin de semana 08:30–13:45",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://www.zibarishospitality.com/mantequilla",
+    "galleryUrl": "https://www.zibarishospitality.com/mantequilla"
   },
   {
     "name": "IMPUNTUAL social coffee",
@@ -335,9 +340,10 @@ export const demoVenues:DemoVenue[]=[
     "zone": "La Cacho",
     "address": "Brasil 8920",
     "hours": "Lun–sáb 07:00–21:00; dom 07:00–20:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "lat": 32.52177,
+    "lng": -117.02797,
+    "source": "https://dascortez.com/pages/ubicaciones",
+    "coordinateSource": "https://mexico.worldplaces.me/es/review/99031575-das-cortez.html"
   },
   {
     "name": "El Pan Nuestro Express - Cacho",
@@ -597,11 +603,11 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
-    "hours": null,
+    "address": "Calle Jalisco 2511, Plaza XIV, local 6",
+    "hours": "Dom–vie 08:00–20:00; sáb con reserva",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://dascortez.com/pages/ubicaciones"
   },
   {
     "name": "Ziba Mediterráneo",
@@ -642,7 +648,9 @@ export const demoVenues:DemoVenue[]=[
       "Espresso",
       "Latte",
       "Cold brew"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/cafe-motatan",
+    "menuUrl": "https://hango.live/venue/cafe-motatan"
   },
   {
     "name": "Carbone Coffee Shop",
@@ -659,7 +667,9 @@ export const demoVenues:DemoVenue[]=[
       "Espresso",
       "Cappuccino",
       "Cold brew"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/carbone",
+    "menuUrl": "https://hango.live/venue/carbone"
   },
   {
     "name": "Chelitē",
@@ -675,7 +685,9 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Pizza sin gluten",
       "Pastelería sin gluten"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/chelite-cafe",
+    "menuUrl": "https://hango.live/venue/chelite-cafe"
   },
   {
     "name": "Labranza Coffee Roasters",
@@ -687,7 +699,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.496269,
     "lng": -66.853734,
-    "source": "https://hango.live/venue/labranza"
+    "source": "https://hango.live/venue/labranza",
+    "galleryUrl": "https://hango.live/venue/labranza"
   },
   {
     "name": "Lunetto",
@@ -702,7 +715,9 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://hango.live/venue/lunetto",
     "dishes": [
       "Medialunas"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/lunetto",
+    "menuUrl": "https://hango.live/venue/lunetto"
   },
   {
     "name": "La Casa Bistró",
@@ -714,7 +729,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 08:00–18:00",
     "lat": 10.502381,
     "lng": -66.843578,
-    "source": "https://hango.live/venue/la-casa-bistro"
+    "source": "https://hango.live/venue/la-casa-bistro",
+    "galleryUrl": "https://hango.live/venue/la-casa-bistro"
   },
   {
     "name": "Aida",
@@ -726,7 +742,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.499527,
     "lng": -66.844526,
-    "source": "https://hango.live/venue/aida"
+    "source": "https://hango.live/venue/aida",
+    "galleryUrl": "https://hango.live/venue/aida"
   },
   {
     "name": "Café Arábica",
@@ -738,7 +755,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.498008,
     "lng": -66.845522,
-    "source": "https://hango.live/venue/cafe-arabica-lpg"
+    "source": "https://hango.live/venue/cafe-arabica-lpg",
+    "galleryUrl": "https://hango.live/venue/cafe-arabica-lpg"
   },
   {
     "name": "Quadro Café",
@@ -750,7 +768,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.500588,
     "lng": -66.842908,
-    "source": "https://hango.live/venue/quadro-cafe"
+    "source": "https://hango.live/venue/quadro-cafe",
+    "galleryUrl": "https://hango.live/venue/quadro-cafe"
   },
   {
     "name": "Zaituna Café",
@@ -762,7 +781,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun 09:00–22:00; mar–dom 08:30–22:00",
     "lat": 10.498764,
     "lng": -66.842861,
-    "source": "https://hango.live/venue/zaituna-cafe-los-palos-grandes"
+    "source": "https://hango.live/venue/zaituna-cafe-los-palos-grandes",
+    "galleryUrl": "https://hango.live/venue/zaituna-cafe-los-palos-grandes"
   },
   {
     "name": "Antonino's Pizza Napoletana",
@@ -774,7 +794,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.502378,
     "lng": -66.848584,
-    "source": "https://hango.live/venue/antoninos-pizza-napoletana"
+    "source": "https://hango.live/venue/antoninos-pizza-napoletana",
+    "galleryUrl": "https://hango.live/venue/antoninos-pizza-napoletana"
   },
   {
     "name": "Aprile",
@@ -786,7 +807,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.502227,
     "lng": -66.851046,
-    "source": "https://hango.live/venue/aprile"
+    "source": "https://hango.live/venue/aprile",
+    "galleryUrl": "https://hango.live/venue/aprile"
   },
   {
     "name": "Burger Shack Altamira",
@@ -798,7 +820,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.500446,
     "lng": -66.848509,
-    "source": "https://hango.live/venue/burger-shack-altamira"
+    "source": "https://hango.live/venue/burger-shack-altamira",
+    "galleryUrl": "https://hango.live/venue/burger-shack-altamira"
   },
   {
     "name": "Cachapas del Este",
@@ -810,7 +833,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.494706,
     "lng": -66.849436,
-    "source": "https://hango.live/venue/cachapas-del-este-altamira"
+    "source": "https://hango.live/venue/cachapas-del-este-altamira",
+    "galleryUrl": "https://hango.live/venue/cachapas-del-este-altamira"
   },
   {
     "name": "Kiraku",
@@ -822,7 +846,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 12:00–00:00",
     "lat": 10.501329,
     "lng": -66.851012,
-    "source": "https://hango.live/venue/kiraku"
+    "source": "https://hango.live/venue/kiraku",
+    "galleryUrl": "https://hango.live/venue/kiraku"
   },
   {
     "name": "Quiero1Café Los Palos Grandes",
@@ -834,7 +859,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.498955,
     "lng": -66.843496,
-    "source": "https://hango.live/venue/quiero-1-cafe-los-palos-grandes"
+    "source": "https://hango.live/venue/quiero-1-cafe-los-palos-grandes",
+    "galleryUrl": "https://hango.live/venue/quiero-1-cafe-los-palos-grandes"
   },
   {
     "name": "Foam Café",
@@ -851,7 +877,9 @@ export const demoVenues:DemoVenue[]=[
       "Espresso",
       "Flat white",
       "Cappuccino"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/foam-cafe",
+    "menuUrl": "https://hango.live/venue/foam-cafe"
   },
   {
     "name": "Mingus Café Bar",
@@ -868,7 +896,9 @@ export const demoVenues:DemoVenue[]=[
       "Espresso",
       "Matcha latte",
       "Tostada de aguacate y salmón"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/mingus-cafe-bar",
+    "menuUrl": "https://hango.live/venue/mingus-cafe-bar"
   },
   {
     "name": "MANVÄ Natural Market",
@@ -885,7 +915,9 @@ export const demoVenues:DemoVenue[]=[
       "Pastelito de asado negro",
       "Buñuelos de yuca",
       "Hamburguesa artesanal"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/manva-natural-market",
+    "menuUrl": "https://hango.live/venue/manva-natural-market"
   },
   {
     "name": "Panadería Cachito",
@@ -902,7 +934,9 @@ export const demoVenues:DemoVenue[]=[
       "Pan de jamón tradicional",
       "Empanada de carne porteña",
       "Empanada de pollo funghi"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/panaderia-cachito",
+    "menuUrl": "https://hango.live/venue/panaderia-cachito"
   },
   {
     "name": "Laco Café",
@@ -914,7 +948,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 08:00–23:30",
     "lat": 10.492793,
     "lng": -66.858298,
-    "source": "https://hango.live/venue/laco-cafe"
+    "source": "https://hango.live/venue/laco-cafe",
+    "galleryUrl": "https://hango.live/venue/laco-cafe"
   },
   {
     "name": "Kōkō Sushi Bar",
@@ -938,7 +973,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Dom–mié 06:30–22:00; jue–sáb 06:30–00:00",
     "lat": 10.497232,
     "lng": -66.844767,
-    "source": "https://hango.live/venue/nola-gourmet-bakery"
+    "source": "https://hango.live/venue/nola-gourmet-bakery",
+    "galleryUrl": "https://hango.live/venue/nola-gourmet-bakery"
   },
   {
     "name": "Catar",
@@ -955,7 +991,9 @@ export const demoVenues:DemoVenue[]=[
       "Tiradito de pesca del día",
       "Ensalada de lentejas",
       "Pollo al curry"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/catar-los-palos-grandes",
+    "menuUrl": "https://hango.live/venue/catar-los-palos-grandes"
   },
   {
     "name": "Arepa Factory",
@@ -984,7 +1022,9 @@ export const demoVenues:DemoVenue[]=[
       "Croissant",
       "Bollería",
       "Café"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/granier-las-mercedes",
+    "menuUrl": "https://hango.live/venue/granier-las-mercedes"
   },
   {
     "name": "Solar del Este",
@@ -1001,7 +1041,9 @@ export const demoVenues:DemoVenue[]=[
       "Medio pollo con hallaquitas",
       "Pollo entero con ensalada",
       "Pollo con papas fritas"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/solar-del-este",
+    "menuUrl": "https://hango.live/venue/solar-del-este"
   },
   {
     "name": "Panadería La Yaya",
@@ -1042,7 +1084,9 @@ export const demoVenues:DemoVenue[]=[
       "Carpaccio de lomito",
       "Cartoccio de lomito",
       "Osobuco"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/balconata-romana",
+    "menuUrl": "https://hango.live/venue/balconata-romana"
   },
   {
     "name": "Barriott",
@@ -1059,7 +1103,9 @@ export const demoVenues:DemoVenue[]=[
       "Carpaccio de pulpo",
       "Vitello tonnato",
       "Penne carbonara"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/barriott",
+    "menuUrl": "https://hango.live/venue/barriott"
   },
   {
     "name": "Bone Restaurante",
@@ -1076,7 +1122,9 @@ export const demoVenues:DemoVenue[]=[
       "T-Bone",
       "Stracciatella trufada",
       "Rolls de sushi"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/bone-restaurante",
+    "menuUrl": "https://hango.live/venue/bone-restaurante"
   },
   {
     "name": "Buddha-Bar Caracas",
@@ -1093,7 +1141,9 @@ export const demoVenues:DemoVenue[]=[
       "Bao de pollo",
       "Róbalo glaseado en miso",
       "Roll Shogun"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/buddha-bar-caracas",
+    "menuUrl": "https://hango.live/venue/buddha-bar-caracas"
   },
   {
     "name": "El Maizal del Este",
@@ -1110,7 +1160,9 @@ export const demoVenues:DemoVenue[]=[
       "Cachapa llanera",
       "Arepa de asado negro",
       "Arepa con queso guayanés"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/el-maizal-del-este",
+    "menuUrl": "https://hango.live/venue/el-maizal-del-este"
   },
   {
     "name": "Il Vero Morandi",
@@ -1125,7 +1177,9 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://hango.live/venue/il-vero-morandi",
     "dishes": [
       "Pasticho"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/il-vero-morandi",
+    "menuUrl": "https://hango.live/venue/il-vero-morandi"
   },
   {
     "name": "Ilios Estiatorio",
@@ -1142,7 +1196,9 @@ export const demoVenues:DemoVenue[]=[
       "Spanakopita con tzatziki",
       "Langostinos en kataifi",
       "Souvlaki de lomito"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/ilios-estiatorio",
+    "menuUrl": "https://hango.live/venue/ilios-estiatorio"
   },
   {
     "name": "La Volta Caracas",
@@ -1159,7 +1215,9 @@ export const demoVenues:DemoVenue[]=[
       "Pasta fresca",
       "Risotto",
       "Carpaccio"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/la-volta-caracas",
+    "menuUrl": "https://hango.live/venue/la-volta-caracas"
   },
   {
     "name": "Marguerite",
@@ -1176,7 +1234,9 @@ export const demoVenues:DemoVenue[]=[
       "Huevos benedictinos",
       "Bagel de salmón",
       "Waffle de pollo crujiente"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/marguerite",
+    "menuUrl": "https://hango.live/venue/marguerite"
   },
   {
     "name": "Maute Grill",
@@ -1193,7 +1253,9 @@ export const demoVenues:DemoVenue[]=[
       "Solomo",
       "Punta trasera",
       "Pabellón criollo"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/maute-grill",
+    "menuUrl": "https://hango.live/venue/maute-grill"
   },
   {
     "name": "Miso",
@@ -1209,7 +1271,9 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Nigiri de atún con foie",
       "Uramaki de salmón flambeado"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/miso-las-mercedes",
+    "menuUrl": "https://hango.live/venue/miso-las-mercedes"
   },
   {
     "name": "Mola",
@@ -1225,7 +1289,9 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Paella",
       "Tapas"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/mola",
+    "menuUrl": "https://hango.live/venue/mola"
   },
   {
     "name": "Restaurant Aranjuez",
@@ -1241,7 +1307,9 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Ensalada Kojak",
       "Cortes de carne"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/restaurant-aranjuez",
+    "menuUrl": "https://hango.live/venue/restaurant-aranjuez"
   },
   {
     "name": "Restaurante Babel",
@@ -1270,7 +1338,9 @@ export const demoVenues:DemoVenue[]=[
       "Lumpias",
       "Dim sum",
       "Arroz frito cantonés"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/salon-canton-las-mercedes",
+    "menuUrl": "https://hango.live/venue/salon-canton-las-mercedes"
   },
   {
     "name": "San Pietro",
@@ -1287,7 +1357,9 @@ export const demoVenues:DemoVenue[]=[
       "Pastas",
       "Risottos",
       "Postres de la casa"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/san-pietro",
+    "menuUrl": "https://hango.live/venue/san-pietro"
   },
   {
     "name": "Taquería Tres Amigos Las Mercedes",
@@ -1317,7 +1389,9 @@ export const demoVenues:DemoVenue[]=[
       "Latte de pistacho",
       "Torta vasca",
       "Gelato artesanal"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/fior-di-latte-las-mercedes",
+    "menuUrl": "https://hango.live/venue/fior-di-latte-las-mercedes"
   },
   {
     "name": "JJJardín",
@@ -1334,7 +1408,9 @@ export const demoVenues:DemoVenue[]=[
       "Café con crema de cajú",
       "Latte",
       "Café espresso"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/jjjardin",
+    "menuUrl": "https://hango.live/venue/jjjardin"
   },
   {
     "name": "Sanza Cucina Italiana",
@@ -1351,7 +1427,9 @@ export const demoVenues:DemoVenue[]=[
       "Pappardelle con osobuco",
       "Risotto",
       "Pizza artesanal"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/sanza-chuao",
+    "menuUrl": "https://hango.live/venue/sanza-chuao"
   },
   {
     "name": "El Tizón Restaurant (CCCT)",
@@ -1368,6 +1446,8 @@ export const demoVenues:DemoVenue[]=[
       "Causas",
       "Flautas",
       "Anticuchos"
-    ]
+    ],
+    "galleryUrl": "https://hango.live/venue/el-tizon-ccct",
+    "menuUrl": "https://hango.live/venue/el-tizon-ccct"
   }
 ];
