@@ -6,8 +6,10 @@ assert.match(f("app/api/local/auth/route.ts"),/customer_pending_verification:tru
 assert.match(f("app/api/local/auth/route.ts"),/resendVerification/);
 assert.match(f("app/api/local/auth/route.ts"),/after\(async/);
 assert.match(f("lib/server/oauth.ts"),/DELETE FROM auth.sessions WHERE user_id/);
-assert.match(f("app/app/descubrir/page.tsx"),/newBusinesses=filtered.filter/);
-assert.match(f("app/app/descubrir/page.tsx"),/pins:DirectoryPin\[\]=filtered.map/);
+assert.match(f("app/app/descubrir/page.tsx"),/<DiscoverDirectory account=\{a\}\/>/);
+const directory=f("components/DiscoverDirectory.tsx");
+assert.match(directory,/newBusinesses=filtered\.filter\(e=>!myCards\[e\.business_id\]\)/);
+assert.match(directory,/pins:DirectoryPin\[\]=filtered\.filter\(e=>Number\.isFinite\(e\.lat\)&&Number\.isFinite\(e\.lng\)\)\.map/);
 assert.match(f("lib/client/install-stamp.ts"),/display-mode: standalone/);
 console.log("OK customer onboarding source contracts");
 
