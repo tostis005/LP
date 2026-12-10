@@ -2404,10 +2404,19 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Espresso",
       "Matcha latte",
-      "Tostada de aguacate y salmón"
+      "Tostada de aguacate y salmón",
+      "Té",
+      "Bollería",
+      "Postres"
     ],
     "galleryUrl": "https://hango.live/venue/mingus-cafe-bar",
-    "menuUrl": "https://hango.live/venue/mingus-cafe-bar"
+    "menuUrl": "https://hango.live/venue/mingus-cafe-bar",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/de5ef300-7340-40ff-85e2-78b7f6a84a56/hero-c60c9103-w640.jpg",
+        "alt": "Equipo de vinilos de Mingus · @__mingus · vía Hango"
+      }
+    ]
   },
   {
     "name": "MANVÄ Natural Market",
@@ -2423,10 +2432,18 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Pastelito de asado negro",
       "Buñuelos de yuca",
-      "Hamburguesa artesanal"
+      "Hamburguesa artesanal",
+      "Café de especialidad",
+      "Torta de jojoto"
     ],
     "galleryUrl": "https://hango.live/venue/manva-natural-market",
-    "menuUrl": "https://hango.live/venue/manva-natural-market"
+    "menuUrl": "https://hango.live/venue/manva-natural-market",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/c43a899e-0deb-4296-aa18-61552da6882a/hero-87d4bc85-w640.jpg",
+        "alt": "Café de MANVÄ · vía Hango"
+      }
+    ]
   },
   {
     "name": "Panadería Cachito",
@@ -2442,10 +2459,22 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Pan de jamón tradicional",
       "Empanada de carne porteña",
-      "Empanada de pollo funghi"
+      "Empanada de pollo funghi",
+      "Pan de jamón",
+      "Cachitos",
+      "Pastelitos",
+      "Empanadas argentinas",
+      "Palmeritas",
+      "Ponqués"
     ],
     "galleryUrl": "https://hango.live/venue/panaderia-cachito",
-    "menuUrl": "https://hango.live/venue/panaderia-cachito"
+    "menuUrl": "https://hango.live/venue/panaderia-cachito",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/f185fcc9-a245-48a2-8f41-2535ef9ddb6a/hero-b5353d4e-w640.jpg",
+        "alt": "Pan de jamón de Panadería Cachito · vía Hango"
+      }
+    ]
   },
   {
     "name": "Laco Café",
@@ -2458,7 +2487,21 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.492793,
     "lng": -66.858298,
     "source": "https://hango.live/venue/laco-cafe",
-    "galleryUrl": "https://hango.live/venue/laco-cafe"
+    "galleryUrl": "https://hango.live/venue/laco-cafe",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/a0799419-8ae3-4f55-adc2-7ebdcad39048/hero-bde9f158-w640.jpg",
+        "alt": "Pizza de Laco Café · vía Hango"
+      }
+    ],
+    "dishes": [
+      "Café árabe",
+      "Dulcería árabe",
+      "Cheesecake",
+      "Pizzas",
+      "Pastas",
+      "Waffles"
+    ]
   },
   {
     "name": "Kōkō Sushi Bar",
@@ -2490,7 +2533,21 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.497232,
     "lng": -66.844767,
     "source": "https://hango.live/venue/nola-gourmet-bakery",
-    "galleryUrl": "https://hango.live/venue/nola-gourmet-bakery"
+    "galleryUrl": "https://hango.live/venue/nola-gourmet-bakery",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/6885c133-a714-4a8d-87e2-019229b06554/hero-a22aec47-w640.jpg",
+        "alt": "Pizza de Nola Gourmet Bakery · vía Hango"
+      }
+    ],
+    "dishes": [
+      "Croissant",
+      "Ensalada prosciutto",
+      "Carpaccio de punta trasera",
+      "Huevos benedictinos",
+      "Empanadas de cazón",
+      "Pasta carbonara"
+    ]
   },
   {
     "name": "Catar",
@@ -2506,10 +2563,21 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Tiradito de pesca del día",
       "Ensalada de lentejas",
-      "Pollo al curry"
+      "Pollo al curry",
+      "Ceviche Catar",
+      "Risottos",
+      "Pizza de masa fina",
+      "Hamburguesa en pan de batata",
+      "Salmón con miso y mandarina"
     ],
     "galleryUrl": "https://hango.live/venue/catar-los-palos-grandes",
-    "menuUrl": "https://hango.live/venue/catar-los-palos-grandes"
+    "menuUrl": "https://hango.live/venue/catar-los-palos-grandes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1e354f09-7f36-4d9b-b68a-54b57271949a/salon-mesas.jpg",
+        "alt": "Mesas del restaurante Catar · vía Hango"
+      }
+    ]
   },
   {
     "name": "Arepa Factory",
@@ -2552,10 +2620,24 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Croissant",
       "Bollería",
-      "Café"
+      "Café",
+      "Croissant París",
+      "Croissant de jamón y queso",
+      "Pan Tradición",
+      "Muffins",
+      "Cappuccino",
+      "Latte",
+      "Mocaccino",
+      "Caramel latte"
     ],
     "galleryUrl": "https://hango.live/venue/granier-las-mercedes",
-    "menuUrl": "https://hango.live/venue/granier-las-mercedes"
+    "menuUrl": "https://hango.live/venue/granier-las-mercedes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/a793b979-8340-4ee5-94c2-b43d96da7dd1/hero-97dfe6cf-w640.jpg",
+        "alt": "Bocadillo y bebidas de Granier · vía Hango"
+      }
+    ]
   },
   {
     "name": "Solar del Este",
@@ -2571,10 +2653,21 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Medio pollo con hallaquitas",
       "Pollo entero con ensalada",
-      "Pollo con papas fritas"
+      "Pollo con papas fritas",
+      "Arepas",
+      "Cachapas",
+      "Pabellón criollo",
+      "Parrillas",
+      "Mondongo"
     ],
     "galleryUrl": "https://hango.live/venue/solar-del-este",
-    "menuUrl": "https://hango.live/venue/solar-del-este"
+    "menuUrl": "https://hango.live/venue/solar-del-este",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b325f1f7-75e4-41e8-903c-32f256db0afb/hero-b1c82137-w640.jpg",
+        "alt": "Plato de Solar del Este · vía Hango"
+      }
+    ]
   },
   {
     "name": "Panadería La Yaya",
@@ -2674,10 +2767,20 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Carpaccio de lomito",
       "Cartoccio de lomito",
-      "Osobuco"
+      "Osobuco",
+      "Lomito Balconata",
+      "Pizza al horno de leña",
+      "Carpaccio",
+      "Risotto"
     ],
     "galleryUrl": "https://hango.live/venue/balconata-romana",
-    "menuUrl": "https://hango.live/venue/balconata-romana"
+    "menuUrl": "https://hango.live/venue/balconata-romana",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/cb85f857-0836-4587-8e51-3fc367e9ed36/hero-864b8720-w640.jpg",
+        "alt": "Entrada de Balconata Romana · vía Hango"
+      }
+    ]
   },
   {
     "name": "Barriott",
@@ -2686,17 +2789,27 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Quinta Toscanella, Calle Madrid",
-    "hours": null,
+    "hours": "Diario 11:30–23:59",
     "lat": 10.483381,
     "lng": -66.859598,
     "source": "https://hango.live/venue/barriott",
     "dishes": [
       "Carpaccio de pulpo",
       "Vitello tonnato",
-      "Penne carbonara"
+      "Penne carbonara",
+      "Carpaccio di polpo",
+      "Frutto di mare",
+      "Risotto",
+      "Penne alla carbonara"
     ],
     "galleryUrl": "https://hango.live/venue/barriott",
-    "menuUrl": "https://hango.live/venue/barriott"
+    "menuUrl": "https://hango.live/venue/barriott",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1b4d9604-6a6b-495d-8fd8-eaa75b06e36f/hero-8cf2dbdc-w640.jpg",
+        "alt": "Risotto de Barriott · vía Hango"
+      }
+    ]
   },
   {
     "name": "Bone Restaurante",
