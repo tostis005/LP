@@ -693,3 +693,13 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .workspace-customer .customer-wallet-deck.is-preparing-artwork .customer-wallet-stack{
  visibility:hidden;
 }
+
+/* Shared discovery and venue location map: calm cartography, crisp controls. */
+.kreyvi-map-shell {isolation:isolate;border-radius:22px;overflow:hidden;background:#eeeae5;}
+.kreyvi-map-shell .leaflet-container {background:#eeeae5;border-radius:22px!important;}
+.kreyvi-map-shell .leaflet-tile-pane {filter:saturate(.55) contrast(.92) brightness(1.055)!important;}
+.kreyvi-map-shell .leaflet-control-zoom {border:1px solid #e8e1db!important;border-radius:14px!important;overflow:hidden;box-shadow:0 4px 16px #2c24231a!important;}
+.kreyvi-map-shell .leaflet-control-zoom a {width:38px;height:38px;line-height:38px;background:white;color:#392a2d;}
+.kreyvi-map-shell .leaflet-control-attribution {font-size:9px;background:#ffffffdf;}
+.kreyvi-map-shell .loyally-map-pin {transition:filter .15s,scale .15s;filter:drop-shadow(0 3px 4px #40202926);}
+.kreyvi-map-shell .loyally-map-pin.is-selected {scale:1.13;}
