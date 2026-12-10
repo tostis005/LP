@@ -20,10 +20,10 @@ export function adminActiveHref(path:string){
  if(section==="lista-espera")return "/admin/solicitudes";
  return isAdminSection(section)?"/admin/"+section:adminDefaultHref;
 }
-export const adminBusinessSections = {overview:"Tarjeta actual",tarjeta:"Diseñar tarjeta",poster:"QR para mostrador",marketing:"Campañas",team:"Empleados",settings:"Información",locations:"Ubicación",reports:"Reportes",customers:"Clientes",transactions:"Transacciones"} as const;
+export const adminBusinessSections = {tarjeta:"Tu tarjeta",settings:"Información",team:"Empleados",marketing:"Campañas",poster:"Material para el local",reports:"Reportes",overview:"Tu tarjeta",locations:"Ubicación",customers:"Clientes",transactions:"Transacciones"} as const;
 export type AdminBusinessSection=keyof typeof adminBusinessSections;
 export function isAdminBusinessSection(section:string):section is AdminBusinessSection{return Object.prototype.hasOwnProperty.call(adminBusinessSections,section)}
-export function adminBusinessHref(id:string,section:AdminBusinessSection="overview"){return "/admin/negocios/"+encodeURIComponent(id)+"/"+section}
+export function adminBusinessHref(id:string,section:AdminBusinessSection="tarjeta"){return "/admin/negocios/"+encodeURIComponent(id)+"/"+section}
 export function managedBusinessHref(id:string|undefined,ownerHref:string){
  if(!id)return ownerHref;
  const section=ownerHref.split("?")[0].split("/")[2]||"overview";
