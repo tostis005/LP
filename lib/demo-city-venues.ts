@@ -24,7 +24,7 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–sáb 07:30–22:00; dom 08:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://www.almaverde.com.mx/hipodromo"
   },
   {
     "name": "Merlot Bistro",
@@ -46,9 +46,9 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 14",
     "hours": "Diario 08:00–00:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "lat": 32.5058,
+    "lng": -116.9992,
+    "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-14-hipodromo-22020-tijuana-b-c-mexico"
   },
   {
     "name": "Princess Tea Party Glamour Restaurante",
@@ -106,9 +106,9 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 9-A",
     "hours": "Lun–vie 07:00–22:00; sáb 09:00–21:00; dom 10:00–19:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "lat": 32.50501,
+    "lng": -116.99896,
+    "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-hipodromo/"
   },
   {
     "name": "Tacos El Jockey",
@@ -118,9 +118,9 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 15",
     "hours": "Mar–dom 14:00–01:00; lun cerrado",
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "lat": 32.506,
+    "lng": -116.9992,
+    "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-15-hipodromo-22480-tijuana-b-c-mexico"
   },
   {
     "name": "Luna Restaurante",
@@ -261,10 +261,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Aguascalientes 2270",
-    "hours": "Lun–vie 07:30–21:00; sáb 07:00–21:00; dom 09:00–18:00",
+    "hours": "Lun–vie 07:30–21:00; sáb 08:00–21:00; dom 10:00–18:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://cafestijuana.com/cafe/impuntual-social-coffee/"
   },
   {
     "name": "Golden Espresso Coffee Bar",
@@ -298,9 +298,9 @@ export const demoVenues:DemoVenue[]=[
     "zone": "La Cacho",
     "address": "España 9011",
     "hours": "Lun–vie 08:00–21:00; sáb 13:00–21:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "lat": 32.51703,
+    "lng": -117.02678,
+    "source": "https://cafestijuana.com/cafe/cachos-cafe/"
   },
   {
     "name": "Das Cortez La Cacho",
@@ -346,9 +346,9 @@ export const demoVenues:DemoVenue[]=[
     "zone": "La Cacho",
     "address": "Fresnillo 2305",
     "hours": "Diario 07:00–22:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "lat": 32.52155,
+    "lng": -117.02667,
+    "source": "https://cafestijuana.com/cafe/regenerativo-coffee-wellness-bar-la-cacho/"
   },
   {
     "name": "Euphoria Café",
@@ -381,10 +381,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Guanajuato 2350",
-    "hours": null,
+    "hours": "Lun–jue 12:00–21:00; vie–sáb 12:00–22:00; dom 12:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://eatoutmap.com/en/mexico/tijuana/almanara-cacho"
   },
   {
     "name": "DIM SUM",
@@ -424,15 +424,15 @@ export const demoVenues:DemoVenue[]=[
   },
   {
     "name": "boh",
-    "kind": "café",
+    "kind": "panadería",
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
     "address": "Querétaro 2371",
-    "hours": "Lun–sáb 07:00–20:00; dom 09:00–18:00",
+    "hours": "Lun–sáb 07:00–19:00; dom 09:30–16:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://eatoutmap.com/en/mexico/tijuana/panaderia-boh"
   },
   {
     "name": "Tijuanazo Cacho",
@@ -537,10 +537,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Brasil 2309",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "hours": "Lun–vie 07:00–22:00; sáb 08:00–21:00; dom 10:00–19:00",
+    "lat": 32.52175,
+    "lng": -117.02599,
+    "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-la-cacho/"
   },
   {
     "name": "Sophia Cucina Italiana",
