@@ -1,5 +1,6 @@
 import {demoVenues,type DemoVenue} from "@/lib/demo-city-venues";
 import {categoryStampKind} from "@/lib/business-categories";
+import {catalogCardDesign} from "@/lib/catalog-card-design";
 import type {Business,Location,Membership,Program} from "@/lib/types";
 // Exact historical fixture slugs; do not hide unrelated merchants.
 const legacyFixtureSlugs=new Set(["interno-cafe-noma","interno-brunch-club","interno-barba-norte","interno-studio-verde","interno-taco-lumbre","interno-pan-mar","interno-dulce-frontera","interno-punto-fit","interno-lavanda-spa","interno-marea-pets"]);
@@ -8,7 +9,6 @@ export const isShowcaseCustomer=(email?:string|null)=>email?.toLowerCase()==="cl
 const key=(v:DemoVenue)=>"showcase-"+v.city.toLowerCase()+"-"+v.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
 export const showcaseById=new Map(demoVenues.map(v=>[key(v),v]));
 // Original Kreyvi artwork, not photographs or official merchant logos.
-import {catalogCardDesign} from "@/lib/catalog-card-design";
 function business(v:DemoVenue):Business{
  const design=catalogCardDesign(v);
  return {id:key(v),slug:key(v),name:v.name,category:design.category,accent_color:design.color,logo_url:null,description:null,card_background:design.artwork,card_text:design.message,card_text_color:"#ffffff",card_title_font:design.font,stamp_icon:categoryStampKind(design.category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
@@ -17,7 +17,9 @@ export const showcaseEntries: (Location&{businesses:Business})[]=demoVenues.map(
 // Design proposals only: these are never registered, earned or redeemed programs.
 export const showcasePrograms:Program[]=demoVenues.map((v,index)=>{
  const type:Program["type"]=index%5<3?"stamps":index%5===3?"points":"cashback";
- const treat=v.kind==="café"?"Café de cortesía":v.kind==="postres"?"Postre de cortesía":v.kind==="panadería"?"Producto de panadería":v.kind==="tacos"?"Orden de tacos":"Recompensa de la casa";
+ const treats:Record<string,string[]>={"café":["Espresso de cortesía","Un cappuccino","Café de cortesía","Bebida de café"],"postres":["Una bola de helado","Postre de cortesía","Una degustación dulce"],"panadería":["Una pieza de bollería","Pan artesanal","Una medialuna"],"tacos":["Un taco de cortesía","Orden de tacos","Taco de tu elección"],"brunch":["Café de cortesía","Un desayuno","Bebida de cortesía"],"italiana":["Entrada de cortesía","Postre italiano","Pizza individual"],"asiática":["Entrada de cortesía","Una porción de gyozas","Postre de la casa"],"mariscos":["Entrada de cortesía","Bebida de cortesía"],"venezolana":["Una arepa","Postre de la casa","Bebida de cortesía"],"hamburguesas":["Papas fritas","Hamburguesa de cortesía"],"parrilla":["Entrada de cortesía","Postre de la casa"],"bar":["Bebida sin alcohol","Entrada de cortesía"],"restaurante":["Postre de la casa","Entrada de cortesía","Bebida de cortesía"]};
+ const options=treats[v.kind]||treats.restaurante;
+ const treat=options[index%options.length];
  const percent=[3,5,8,10][Math.floor(index/5)%4];
  return {id:key(v)+"-program",business_id:key(v),type,reward_label:type==="cashback"?percent+" % de saldo a favor":treat,reward_cost:type==="stamps"?[5,6,8,10][index%4]:type==="points"?[200,300,500][Math.floor(index/5)%3]:1000,cashback_bps:type==="cashback"?percent*100:0,points_per_euro:type==="points"?1:0,max_stamps_per_action:1,max_ticket_cents:0,min_seconds_between_awards:0,max_daily_awards_per_employee:0,require_ticket_reference:false};
 });
