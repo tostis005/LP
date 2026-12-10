@@ -13,9 +13,11 @@ export function catalogInterestLinks(venue:DemoVenue):ProfileLink[]{
   const host=new URL(url).hostname.toLowerCase();
   if(/(^|\.)instagram\.com$/.test(host))add(url,"instagram","Instagram");
   else if(/(^|\.)facebook\.com$/.test(host))add(url,"facebook","Facebook");
+  else if(/(^|\.)waze\.com$/.test(host))add(url,"maps","Cómo llegar");
   else if(/(^|\.)(ubereats\.com|rappi\.com\.mx|rappi\.com)$/.test(host))add(url,"orders","Pedidos online");
   else add(url,"web",label+" · "+host.replace(/^www\./,""));
  };
+ for(const url of venue.links||[])classify(url,"Enlace del negocio");
  classify(venue.source,"Información del negocio");
  classify(venue.menuUrl,"Carta publicada");
  classify(venue.galleryUrl,"Web y galería");

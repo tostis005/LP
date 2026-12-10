@@ -19,3 +19,5 @@
 
 /* Catalogue-only illustrative thumbnails, visually distinct from food photography. */
 .catalog-menu-illustration{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:12px;background:var(--surface-subtle,#f5f0e9);font-size:30px;line-height:1;align-self:center;}
+
+@media(max-width:450px){.catalog-menu-illustration{width:52px;height:52px;flex-basis:52px;font-size:25px}}

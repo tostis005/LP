@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuPriceNote?:string;menuSections?:{name:string;items:{name:string;priceCents?:number;description?:string;photo?:string}[]}[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuPriceNote?:string;menuSections?:{name:string;items:{name:string;priceCents?:number;description?:string;photo?:string}[]}[];menuUrl?:string;galleryUrl?:string;links?:string[];coordinateSource?:string;photos?:{url:string;alt:string}[]};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
@@ -279,6 +279,10 @@ export const demoVenues:DemoVenue[]=[
           }
         ]
       }
+    ],
+    "links": [
+      "https://www.facebook.com/pages/Taqueria%20Hipodromo/794314920709147/",
+      "https://www.zonacomercial.com.mx/tijuana/taqueria-hipodromo/"
     ]
   },
   {
@@ -323,7 +327,13 @@ export const demoVenues:DemoVenue[]=[
       "Cerveza artesanal",
       "Mojitos"
     ],
-    "galleryUrl": "https://cerveceriachapultepec.com/sucursales/"
+    "galleryUrl": "https://cerveceriachapultepec.com/sucursales/",
+    "photos": [
+      {
+        "url": "https://img3.restaurantguru.com/w550/h367/r2bf-design-Cerveceria-Chapultepec-2025-10-1.jpg",
+        "alt": "Interior de Cervecería Chapultepec Galerías Hipódromo · Restaurant Guru"
+      }
+    ]
   },
   {
     "name": "TACO-N-TODO Sonora",
@@ -409,6 +419,15 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-15-hipodromo-22480-tijuana-b-c-mexico",
     "dishes": [
       "Tacos de asada"
+    ],
+    "photos": [
+      {
+        "url": "https://ca-times.brightspotcdn.com/dims4/default/4e4e926/2147483647/strip/true/crop/2820x1562%2B0%2B0/resize/1200x665%21/quality/75/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Fb7%2F2d%2F3b8edd554534a50b7916f96ca6d2%2Ftacos-el-jockey.png",
+        "alt": "Fachada de Tacos El Jockey · Los Angeles Times"
+      }
+    ],
+    "links": [
+      "https://quecomer.com/places/tacos-el-jockey/"
     ]
   },
   {
@@ -476,6 +495,10 @@ export const demoVenues:DemoVenue[]=[
       "Alaska roll",
       "Temaki de soft shell crab",
       "Nieve tempura de matcha"
+    ],
+    "links": [
+      "https://www.instagram.com/poke_lounge/",
+      "https://restaurantguru.com/Poke-Lounge-Tijuana"
     ]
   },
   {
@@ -559,14 +582,26 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
-    "hours": "Lun–vie 07:00–21:30; sáb–dom 07:30–21:00",
+    "address": "Av. Tapachula 7i",
+    "hours": "Diario 07:00–21:30",
     "lat": null,
     "lng": null,
     "source": "https://www.waze.com/live-map/directions/mx/b.c./tijuana/saint-coco-coffee-bar-hipodromo?to=place.ChIJkbXG289J2YARfuHb7z98fE4",
     "dishes": [
       "Latte"
-    ]
+    ],
+    "photos": [
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/19cb49e25bc66270f43c2c320e350825/58f691da9eaef86b0b51f9b2c483fe63.jpeg",
+        "alt": "Bebida fría de Saint Cocó Hipódromo · carta publicada"
+      }
+    ],
+    "links": [
+      "https://stcoco.mx/ubicaciones/",
+      "https://www.instagram.com/saintcocomx/",
+      "https://linktr.ee/saintcocomx"
+    ],
+    "menuUrl": "https://stcoco.mx/our-menu/"
   },
   {
     "name": "Leccero Café Social",
@@ -1209,7 +1244,20 @@ export const demoVenues:DemoVenue[]=[
       "Postres",
       "Bebidas"
     ],
-    "menuUrl": "https://cafedelaflor.com/sucursal.php?id=61"
+    "menuUrl": "https://cafedelaflor.com/sucursal.php?id=61",
+    "photos": [
+      {
+        "url": "https://cafedelaflor.com/images/sucursales/20250806182400pag.web_-_2025-08-06t152400.450.jpg",
+        "alt": "Fachada de Café de La Flor Cacho · sitio oficial"
+      },
+      {
+        "url": "https://www.cafedelaflor.com/images/sucursales/202508061819241.jpg",
+        "alt": "Interior de Café de La Flor Cacho · sitio oficial"
+      }
+    ],
+    "links": [
+      "https://www.instagram.com/cafedelaflor/"
+    ]
   },
   {
     "name": "Giuseppis",
