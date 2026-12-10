@@ -15,10 +15,13 @@ import type {MilestoneRule} from "@/lib/milestones";
 import type {Business,Location,Program} from "@/lib/types";
 import {db,configured} from "@/lib/supabase";
 import {cacheCardDisplay} from "@/lib/client/offline";
+import {showcaseById,showcaseEntries,proposedProgramByBusiness,isShowcaseCustomer,isLegacyFixture,getShowcaseCards,changeShowcaseCard} from "@/lib/showcase-directory";
 type PublicProgram=Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;
 type Offer={business_id:string;business_name:string;description:string|null;accent_color:string;reward_label:string;program_type:Program["type"];reward_cost:number;cashback_bps:number;points_per_euro:number;category:string|null;logo_url:string|null;card_text:string|null;card_text_color:string;stamp_color:string;stamp_icon:string;public_listing:boolean;locations_json:Location[];currency?:Business["currency"];card_title_font?:string};
 export default function JoinPage(){
  const params=useParams<{slug:string}>(),router=useRouter();
+ const catalogVenue=showcaseById.get(params.slug);
+ const [previewUser,setPreviewUser]=useState<string|null>(null),[catalogPreview,setCatalogPreview]=useState(false);
  const [offer,setOffer]=useState<Offer|null>(null),[business,setBusiness]=useState<Business|null>(null);
  const [milestones,setMilestones]=useState<MilestoneRule[]>([]);
  const [program,setProgram]=useState<PublicProgram|null>(null),[locations,setLocations]=useState<Location[]>([]);
@@ -26,11 +29,19 @@ export default function JoinPage(){
  const [membershipId,setMembershipId]=useState(""),[existingHidden,setExistingHidden]=useState(false),[existingBalance,setExistingBalance]=useState(0);
  const [signed,setSigned]=useState(false),[isBusinessAccount,setIsBusinessAccount]=useState(false),[joined,setJoined]=useState(false),[success,setSuccess]=useState(false);
  useEffect(()=>{let alive=true;async function load(){
+  if(catalogVenue){
+   const entry=showcaseEntries.find(e=>e.id===params.slug);if(!entry){if(alive)setLoading(false);return;}
+   const u=await db().auth.getUser().catch(()=>null);if(!alive)return;
+   const user=u?.data?.user,qa=isShowcaseCustomer(user?.email);
+   let admin=false;if(user&&!qa){try{const a=await db().from("platform_admins").select("user_id").eq("user_id",user.id).maybeSingle();admin=!!a.data;}catch{}}
+   if(!alive)return;
+   setBusiness(entry.businesses);setLocations([entry]);setSigned(!!user);setIsBusinessAccount(admin);setCatalogPreview(qa||admin);setPreviewUser(qa&&user?user.id:null);setJoined(!!(qa&&user&&getShowcaseCards(user.id).some(c=>c.business_id===entry.id)));setProgram(qa||admin?proposedProgramByBusiness.get(entry.id)||null:null);setLoading(false);return;
+  }
   if(!configured()){setError("No se ha podido conectar con KREYVI.");setLoading(false);return}
   const [o,u,assets,rewards]=await Promise.all([db().rpc("public_business_details",{p_slug:params.slug}),db().auth.getUser(),db().rpc("public_business_card_assets",{p_slug:params.slug}),db().rpc("public_stamp_milestones",{p_slug:params.slug})]);
   if(!alive)return;
   setSigned(!!u.data.user);setMilestones((rewards.data||[]) as MilestoneRule[]);
-  if(o.error||!o.data?.length){setError("No hemos encontrado un programa disponible con este enlace.");setLoading(false);return}
+  if(isLegacyFixture(params.slug)||o.error||!o.data?.length){setError("No hemos encontrado un programa disponible con este enlace.");setLoading(false);return}
   const found=o.data[0] as Offer;setOffer(found);
   setBusiness({
    id:found.business_id,name:found.business_name,slug:params.slug,description:found.description,
@@ -51,8 +62,9 @@ export default function JoinPage(){
    if(alive){setJoined(!!m.data&&!m.data.customer_hidden);setMembershipId(m.data?.id||"");setExistingHidden(!!m.data?.customer_hidden);setExistingBalance(Number(m.data?.balance||0));setIsBusinessAccount(!!admin.data||!!roles.data?.length);}
   }
   if(alive)setLoading(false);
- }load();return()=>{alive=false}},[params.slug]);
+ }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setPreviewUser(null);setCatalogPreview(false);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug]);
  async function join(){
+  if(catalogVenue){if(!previewUser||!business)return;changeShowcaseCard(previewUser,business.id,true);setJoined(true);router.replace("/app");return;}
   if(!offer||busy)return;
   if(isBusinessAccount){setError("Para guardar tarjetas necesitas una cuenta de cliente.");return;}
   const ref=new URLSearchParams(window.location.search).get("ref");
@@ -84,16 +96,16 @@ export default function JoinPage(){
  },[loading,offer,signed,isBusinessAccount,joined,busy]);
  return <div className="join-page join-page-rich public-customer-profile">
   <div className="join-top"><Brand/>{!isBusinessAccount&&<Link href="/app/descubrir" className="text-link"><ArrowLeft size={16}/> Explorar negocios</Link>}</div>
-  {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:!offer||!business||!program?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
+  {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:(!catalogVenue&&(!offer||!program))||!business?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
    <main className="public-customer-detail customer-card-detail-panel">
     <header className="customer-card-detail-header"><h1>Tu tarjeta</h1><div className="customer-card-header-actions"><ShareBusinessButton slug={business.slug} name={business.name}/></div></header>
     <div className="customer-card-detail-body">
      <div className="public-card-primary">
     <div className="loyally-modal-card-preview merchant-card-detail">
-     <MerchantCard business={business} program={program} milestones={milestones} balance={isBusinessAccount?0:existingBalance}/>
+     <MerchantCard business={business} program={program||undefined} milestones={milestones} informational={!!catalogVenue&&!catalogPreview} balance={isBusinessAccount?0:existingBalance}/>
     </div>
-     {!isBusinessAccount&&<section className="join-action-panel" aria-label="Conseguir mi tarjeta">
-      {success||joined?<div className="join-subscribed"><Check size={20}/><div><strong>¡Ya tienes tu tarjeta!</strong><p>La encontrarás junto a tus demás tarjetas. Puedes abrirla, enseñarla en el negocio o guardarla en tu dispositivo.</p></div><div className="join-subscribed-links"><Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark">Abrir mi tarjeta <ArrowUpRight size={16}/></Link></div></div>:
+     {!isBusinessAccount&&(!catalogVenue||!!previewUser)&&<section className="join-action-panel" aria-label="Conseguir mi tarjeta">
+      {success||joined?<div className="join-subscribed"><Check size={20}/><div><strong>¡Ya tienes tu tarjeta!</strong><p>{catalogVenue?"La encontrarás junto a tus demás tarjetas.":"La encontrarás junto a tus demás tarjetas. Puedes abrirla, enseñarla en el negocio o guardarla en tu dispositivo."}</p></div><div className="join-subscribed-links"><Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark">Abrir mi tarjeta <ArrowUpRight size={16}/></Link></div></div>:
       <div className="join-subscribe">
        <h2>{existingHidden?"Recupera tu tarjeta":"Tu tarjeta, en el móvil"}</h2>
        <p>{existingHidden?"Tu saldo, premios e historial siguen intactos.":"Consíguela gratis y empieza a disfrutar de tus recompensas."}</p>
@@ -102,11 +114,11 @@ export default function JoinPage(){
        <button disabled={busy} onClick={()=>void join()} className="button button-dark button-full">{busy?"Preparando tu tarjeta...":existingHidden?"Recuperar tarjeta":signed?"Añadir tarjeta":"Conseguir mi tarjeta gratis"} <ArrowUpRight size={17}/></button>
       </div>}
      </section>}
-     <CustomerStampRewards program={program} rules={milestones}/>
+     <CustomerStampRewards program={program||undefined} rules={milestones}/>
      </div>
      <div className="public-card-secondary">
-     <CustomerBusinessInfo key={business.id} business={business} program={program} publicLocations={locations} hasCard={!isBusinessAccount&&joined}/>
-     {!isBusinessAccount&&<section className="public-profile-share" aria-label="Compartir ficha pública"><ExpandableQr value={publicJoinUrl(params.slug)} title={business.name} heading="COMPARTIR FICHA" hint="Compartir ficha pública" help="Escanea este código para abrir la ficha pública del negocio."/></section>}
+     <CustomerBusinessInfo key={business.id} business={business} program={program||undefined} publicLocations={locations} hasCard={!isBusinessAccount&&joined} catalogVenue={catalogVenue}/>
+     {!isBusinessAccount&&!catalogVenue&&<section className="public-profile-share" aria-label="Compartir ficha pública"><ExpandableQr value={publicJoinUrl(params.slug)} title={business.name} heading="COMPARTIR FICHA" hint="Compartir ficha pública" help="Escanea este código para abrir la ficha pública del negocio."/></section>}
      </div>
     </div>
    </main>
