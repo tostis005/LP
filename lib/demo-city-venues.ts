@@ -510,6 +510,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://cafestijuana.com/cafe/cachos-cafe/",
     "dishes": [
       "Paninis"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/cachos-cafe-madero-cacho-1-768x1024.webp",
+        "alt": "Panini y decoración de Cachos Café · vía Qué Comer"
+      }
     ]
   },
   {
@@ -526,6 +532,12 @@ export const demoVenues:DemoVenue[]=[
     "coordinateSource": "https://mexico.worldplaces.me/es/review/99031575-das-cortez.html",
     "dishes": [
       "Latte"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/das-cortez-la-cacho-madero-cacho-1-1024x656.webp",
+        "alt": "Bebida de Das Cortez · vía Qué Comer"
+      }
     ]
   },
   {
@@ -565,6 +577,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://cafestijuana.com/cafe/regenerativo-coffee-wellness-bar-la-cacho/",
     "dishes": [
       "Smoothie"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/regenerativo-coffee-wellness-bar-madero-cacho-1-768x1024.webp",
+        "alt": "Bebida de Regenerativo · vía Qué Comer"
+      }
     ]
   },
   {
@@ -2961,7 +2979,21 @@ export const demoVenues:DemoVenue[]=[
       "Roll Shogun"
     ],
     "galleryUrl": "https://hango.live/venue/buddha-bar-caracas",
-    "menuUrl": "https://hango.live/venue/buddha-bar-caracas"
+    "menuUrl": "https://hango.live/venue/buddha-bar-caracas",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/0cd4e315-eee8-4ad4-9798-64ec034265a8/hero-162954c1-1280.jpg",
+        "alt": "Salón de Buddha-Bar · @buddhabarccs, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/0cd4e315-eee8-4ad4-9798-64ec034265a8/g1-8a6d9322-r.jpg",
+        "alt": "Fachada de Buddha-Bar · @buddhabarccs, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/0cd4e315-eee8-4ad4-9798-64ec034265a8/g2-bab67ffb-r.jpg",
+        "alt": "Interior de Buddha-Bar · @buddhabarccs, vía Hango"
+      }
+    ]
   },
   {
     "name": "El Maizal del Este",
@@ -3385,7 +3417,21 @@ export const demoVenues:DemoVenue[]=[
       "Café espresso"
     ],
     "galleryUrl": "https://hango.live/venue/jjjardin",
-    "menuUrl": "https://hango.live/venue/jjjardin"
+    "menuUrl": "https://hango.live/venue/jjjardin",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/fd179bda-74a3-4881-8d87-f15252f075f3/hero-f0fa2af5-v2o0.jpg",
+        "alt": "Café de JJJardín · @jjjardin_caracas, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/fd179bda-74a3-4881-8d87-f15252f075f3/hero-aeb320e7-w640.jpg",
+        "alt": "Pasta de JJJardín · @jjjardin_caracas, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/fd179bda-74a3-4881-8d87-f15252f075f3/hero-9e1be07a-w640.jpg",
+        "alt": "Desayuno de JJJardín · @jjjardin_caracas, vía Hango"
+      }
+    ]
   },
   {
     "name": "Sanza Cucina Italiana",
@@ -3394,7 +3440,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Chuao",
-    "hours": null,
+    "hours": "Lun–mié 12:00–21:00; jue–sáb 12:00–22:30; dom 12:00–20:00",
     "lat": 10.481272,
     "lng": -66.841724,
     "source": "https://hango.live/venue/sanza-chuao",
@@ -3404,7 +3450,17 @@ export const demoVenues:DemoVenue[]=[
       "Pizza artesanal"
     ],
     "galleryUrl": "https://hango.live/venue/sanza-chuao",
-    "menuUrl": "https://hango.live/venue/sanza-chuao"
+    "menuUrl": "https://hango.live/venue/sanza-chuao",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/4d209f06-8914-42bc-ba6e-757ec509f1b5/fachada.jpg",
+        "alt": "Fachada de Sanza · @sanzacucina, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/4d209f06-8914-42bc-ba6e-757ec509f1b5/salon.jpg",
+        "alt": "Decoración de Sanza · @sanzacucina, vía Hango"
+      }
+    ]
   },
   {
     "name": "El Tizón Restaurant (CCCT)",
