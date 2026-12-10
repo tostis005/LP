@@ -239,7 +239,14 @@ try{
  // Real camera-path regression with a synthetic video stream, no native
  // BarcodeDetector: the shared photo decoder alone must advance automatically.
  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
- await page.locator(".external-add-link").first().waitFor({state:"visible",timeout:45000});
+ const addMenu=page.locator(".customer-add-menu");
+ await addMenu.locator("summary").waitFor({state:"visible",timeout:45000});
+ assert.equal(await addMenu.locator(".external-add-link").isVisible(),false,"External action is tucked into the compact add menu");
+ await addMenu.locator("summary").click();
+ await addMenu.locator(".external-add-link").waitFor({state:"visible"});
+ assert.equal(await addMenu.locator('a[href="/app/descubrir"]').isVisible(),true,"Discover stays available in the add menu");
+ assert.equal(await page.locator(".customer-wallet-stack").isVisible(),true,"Vertical carousel remains available");
+
  await page.evaluate(()=>{
   Object.defineProperty(window,"BarcodeDetector",{configurable:true,value:undefined});
   const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=720;
@@ -260,7 +267,7 @@ try{
   }});
   Object.defineProperty(navigator.mediaDevices,"enumerateDevices",{configurable:true,value:async()=>[]});
  });
- await page.locator(".external-add-link").first().click();
+ await addMenu.locator(".external-add-link").click();
  const external=page.locator(".external-card-dialog");
  await external.locator(".external-design-preview").waitFor({state:"visible",timeout:30000});
  assert.equal(await external.locator(".external-code-view small").innerText(),"001234","Video scan must preserve leading zeros");
