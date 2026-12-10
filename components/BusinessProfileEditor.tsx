@@ -9,7 +9,7 @@ import {ACCESS_LABELS,LINK_TYPES,PROFILE_API,emptyProfile,profileRequest,profile
 import "./business-profile.css";
 
 type RecordData={document:ProfileDocument|null;version:number};
-export function BusinessProfileEditor({business}:{business:string}){
+export function BusinessProfileEditor({business,section="enlaces"}:{business:string;section?:"enlaces"|"fotos"}){
  const [doc,setDoc]=useState<ProfileDocument>(emptyProfile),[version,setVersion]=useState(0),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[showPassword,setShowPassword]=useState(false),[retry,setRetry]=useState(0),[original,setOriginal]=useState("");
  const [uploading,setUploading]=useState(false);
  const url=PROFILE_API+"?business="+encodeURIComponent(business);
@@ -23,10 +23,10 @@ export function BusinessProfileEditor({business}:{business:string}){
   setUploading(true);try{const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";const path=business+"/gallery-"+crypto.randomUUID()+"."+ext;const result=await db().storage.from("business-assets").upload(path,file,{contentType:file.type});if(result.error)throw Error(result.error.message);const uploaded=(result.data as {path?:string}|null)?.path;if(!uploaded)throw Error("No se recibió la ruta de la foto.");setDoc(d=>({...d,gallery:[...(d.gallery||[]),{url:"/api/assets/business-assets/"+uploaded,alt:""}]}));}catch(e){setError((e as Error).message)}finally{setUploading(false)}}
  function movePhoto(i:number,step:number){setDoc(d=>{const gallery=[...(d.gallery||[])];const j=i+step;if(j<0||j>=gallery.length)return d;[gallery[i],gallery[j]]=[gallery[j],gallery[i]];return {...d,gallery};});setNotice("");}
  return <form className="profile-editor" onSubmit={e=>{e.preventDefault();void save()}}>
- {!loaded?<section className="panel-card"><BusinessSectionHeading icon={<Link2 size={22}/>} title="Enlaces y WiFi"/>{error?<><p role="alert" className="alert error">{error}</p><button type="button" className="button button-outline" onClick={()=>setRetry(n=>n+1)}>Reintentar</button></>:<p className="muted" role="status">Cargando configuración…</p>}</section>:<>
- <section className="panel-card profile-settings-card">
+ {!loaded?<section className="panel-card"><BusinessSectionHeading icon={section==="fotos"?<ImagePlus size={22}/>:<Link2 size={22}/>} title={section==="fotos"?"Fotos del local":"Enlaces y WiFi"}/>{error?<><p role="alert" className="alert error">{error}</p><button type="button" className="button button-outline" onClick={()=>setRetry(n=>n+1)}>Reintentar</button></>:<p className="muted" role="status">Cargando configuración…</p>}</section>:<>
+ {section==="enlaces"&&<><section className="panel-card profile-settings-card">
  <BusinessSectionHeading icon={<Link2 size={22}/>} title="Enlaces de interés" description="Comparte tus redes, reseñas y servicios desde el mismo QR."/>
- <fieldset disabled={busy} className="profile-fieldset form-stack">
+ <fieldset disabled={busy||uploading} className="profile-fieldset form-stack">
  {doc.links.length===0&&<div className="profile-empty"><Link2 size={24}/><div><strong>Añade tu primer enlace</strong><p>Los enlaces visibles aparecerán en la ficha de tu negocio.</p></div></div>}
  {doc.links.map((l,i)=><div className="profile-edit-link" key={l.id}>
   <div className="profile-link-header"><div className="profile-link-name"><span className="profile-link-number">{i+1}</span><strong>{l.label||"Nuevo enlace"}</strong></div><div className="profile-edit-actions">
@@ -53,12 +53,12 @@ export function BusinessProfileEditor({business}:{business:string}){
  <label className="profile-wide">¿Quién puede consultar la contraseña?<select value={doc.wifi.access} onChange={e=>updateWifi({access:e.target.value as Access})}>{Object.entries(ACCESS_LABELS).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
  </div>
  <div className="profile-access-note"><ShieldCheck size={20}/><div><strong>Protege la red de tu negocio</strong><p>Usa exclusivamente una red de invitados. La contraseña puede compartirse después de obtenerla.{doc.wifi.access==="nearby"?" La ubicación del navegador puede falsearse.":""}</p></div></div></>}
- </fieldset></section>
- <section className="panel-card profile-settings-card"><BusinessSectionHeading icon={<ImagePlus size={22}/>} title="Galería del local" description="Sube hasta 12 fotografías propias del establecimiento. Se mostrarán como un carrusel en la ficha."/>
- <fieldset disabled={busy||uploading} className="profile-fieldset form-stack"><label>Subir foto <input type="file" accept="image/jpeg,image/png,image/webp" disabled={(doc.gallery?.length||0)>=12} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void uploadPhoto(f)}}/></label>{uploading&&<p role="status">Subiendo imagen…</p>}
+ </fieldset></section></>}
+ {section==="fotos"&&<section className="panel-card profile-settings-card"><BusinessSectionHeading icon={<ImagePlus size={22}/>} title="Fotos del local" description="Sube hasta 12 fotografías propias del establecimiento. Se mostrarán como un carrusel en la ficha."/>
+ <fieldset disabled={busy||uploading} className="profile-fieldset form-stack">{!doc.gallery?.length&&<div className="profile-empty"><ImagePlus size={26}/><div><strong>Añade fotos de tu establecimiento</strong><p>Enseña el ambiente, el interior y la terraza. La galería se mostrará en la ficha cuando guardes tu primera foto.</p></div></div>}<div className="profile-add-row"><label className="file-input"><ImagePlus size={18}/> Subir foto <input type="file" accept="image/jpeg,image/png,image/webp" disabled={(doc.gallery?.length||0)>=12} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void uploadPhoto(f)}}/></label><small className="muted">{doc.gallery?.length||0} de 12 fotos · JPG, PNG o WEBP, hasta 5 MB</small></div>{uploading&&<p role="status">Subiendo imagen…</p>}
  <div className="venue-gallery-edit-grid">{(doc.gallery||[]).map((photo,i)=><div key={photo.url}><img src={photo.url} alt={photo.alt||"Foto del local"}/><input aria-label={"Descripción de foto "+(i+1)} maxLength={120} placeholder="Descripción opcional" value={photo.alt} onChange={e=>{const alt=e.target.value;setDoc(d=>({...d,gallery:(d.gallery||[]).map((p,j)=>j===i?{...p,alt}:p)}));setNotice("")}}/><div className="profile-edit-actions"><button type="button" className="profile-icon-button" aria-label="Mover foto antes" disabled={i===0} onClick={()=>movePhoto(i,-1)}><ArrowUp size={16}/></button><button type="button" className="profile-icon-button" aria-label="Mover foto después" disabled={i===(doc.gallery?.length||0)-1} onClick={()=>movePhoto(i,1)}><ArrowDown size={16}/></button><button type="button" className="profile-icon-button profile-delete" aria-label="Quitar foto" onClick={()=>{setDoc(d=>({...d,gallery:(d.gallery||[]).filter((_,j)=>j!==i)}));setNotice("")}}><Trash2 size={16}/></button></div></div>)}</div>
  {!!doc.gallery?.length&&<VenueGallery photos={doc.gallery}/>}
- </fieldset></section>
+ </fieldset></section>}
  <div className="panel-card profile-save-row"><div aria-live="polite">{notice?<span className="profile-save-confirm"><Check size={18}/>{notice}</span>:<span className="muted">{dirty?"Tienes cambios sin guardar.":"No hay cambios pendientes."}</span>}{error&&<p role="alert" className="alert error">{error}</p>}</div><button type="submit" className="button button-dark" disabled={busy||uploading||!dirty}>{busy?"Guardando…":"Guardar cambios"}</button></div>
  </>}
  </form>
