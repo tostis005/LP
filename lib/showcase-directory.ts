@@ -10,7 +10,18 @@ function business(v:DemoVenue):Business{
  return {id:key(v),slug:key(v),name:v.name,category,accent_color:color,logo_url:null,description:null,card_background:v.photos?.[0]?.url||art,card_text:"GRACIAS POR VOLVER",card_text_color:"#ffffff",stamp_icon:categoryStampKind(category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
 }
 export const showcaseEntries: (Location&{businesses:Business})[]=demoVenues.map(v=>({id:key(v),business_id:key(v),name:v.name,address:v.address||v.zone,city:v.city,country:v.country,lat:v.lat??Number.NaN,lng:v.lng??Number.NaN,businesses:business(v)}));
-export const showcasePrograms:Program[]=demoVenues.map(v=>({id:key(v)+"-program",business_id:key(v),type:"stamps",reward_label:v.kind==="café"?"Café de cortesía":v.kind==="postres"?"Postre de cortesía":"Recompensa de la casa",reward_cost:8,cashback_bps:0,points_per_euro:0,max_stamps_per_action:1,max_ticket_cents:0,min_seconds_between_awards:0,max_daily_awards_per_employee:0,require_ticket_reference:false}));
+// Design proposals only: these are never registered, earned or redeemed programs.
+export const showcasePrograms:Program[]=demoVenues.map((v,index)=>{
+ const type:Program["type"]=index%5<3?"stamps":index%5===3?"points":"cashback";
+ const treat=v.kind==="café"?"Café de cortesía":v.kind==="postres"?"Postre de cortesía":v.kind==="panadería"?"Producto de panadería":v.kind==="tacos"?"Orden de tacos":"Recompensa de la casa";
+ const percent=[3,5,8,10][Math.floor(index/5)%4];
+ return {id:key(v)+"-program",business_id:key(v),type,reward_label:type==="cashback"?percent+" % de saldo a favor":treat,reward_cost:type==="stamps"?[5,6,8,10][index%4]:type==="points"?[200,300,500][Math.floor(index/5)%3]:1000,cashback_bps:type==="cashback"?percent*100:0,points_per_euro:type==="points"?1:0,max_stamps_per_action:1,max_ticket_cents:0,min_seconds_between_awards:0,max_daily_awards_per_employee:0,require_ticket_reference:false};
+});
+export const proposedProgramByBusiness=new Map(showcasePrograms.map(p=>[p.business_id,p]));
+export function proposedCardBusiness(business:Business):Business{
+ const venue=showcaseById.get(business.id);
+ return {...business,card_background:venue?.photos?.[0]?.url||null,card_text:"PROPUESTA · NO ACTIVA"};
+}
 const storageKey=(user:string)=>"kreyvi-showcase-wallet-v1:"+user;
 export function getShowcaseCards(user:string): (Membership&{businesses:Business})[]{
  if(typeof window==="undefined")return [];
