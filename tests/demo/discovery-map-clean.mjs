@@ -54,21 +54,16 @@ for(const city of ["Tijuana","Caracas"]){
  assert.equal(venues.length,50);assert.equal(new Set(venues.map(v=>v.name)).size,50);
  assert.ok(venues.every(v=>v.source.startsWith("https://")));
 }
-assert.match(discover,/setEntries\(showcaseEntries\)/);
+assert.match(discover,/mergeDirectory\(\(loc.data\|\|\[\]\) as Entry\[\]\)/);
+assert.match(discover,/showcaseEntries\.filter\(e=>!registered\.has\(listingKey\(e\)\)\)/);
 assert.match(discover,/listEntries\.map\(e=>/);
-assert.match(discover,/showcase\?filtered:newBusinesses/);
+assert.match(discover,/const listEntries=newBusinesses/);
 assert.match(discover,/Number\.isFinite\(e\.lat\)/);
-assert.match(discover,/showcaseMode\|\|isShowcaseCustomer/);
-assert.doesNotMatch(discover,/CityDemo|discover-city-switch|Tijuana · 50/);
-assert.match(adapter,/cliente@kreyvi\.com/);
-assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\} showcaseMode/);
+assert.doesNotMatch(discover,/Ver demo|Modo demostración|showcaseMode|isShowcaseCustomer|showcasePrograms|changeShowcaseCard/);
+assert.match(discover,/readOnly onClose=/);
+assert.match(discover,/!listing&&<div className="directory-reward-highlight"/);
+assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\}/);
 assert.match(read("app/app/descubrir/page.tsx"),/<DiscoverDirectory account=\{a\}/);
-assert.match(read("app/app/page.tsx"),/isShowcaseCustomer\(a\.user\.email\)/);
+assert.match(read("app/app/page.tsx"),/<CustomerHome account=\{a\}/);
+assert.doesNotMatch(read("app/app/page.tsx"),/isShowcaseCustomer|ShowcaseWallet/);
 assert.match(map,/scrollWheelZoom=\{true\}/);assert.match(map,/touchZoom=\{true\}/);assert.match(map,/aria-label="Acercar mapa"/);assert.match(map,/aria-label="Alejar mapa"/);assert.match(map,/map\.fitBounds/);
-
-// A normal customer can explicitly enter the same isolated demo and return to live data.
-assert.match(discover,/const showcase=locked\|\|preview/);
-assert.match(discover,/aria-pressed=\{preview\} onClick=\{\(\)=>setPreview\(value=>!value\)\}/);
-assert.match(discover,/Modo demostración · 100 negocios/);
-assert.match(discover,/no programas comerciales activos/);
-assert.match(discover,/<DirectoryContent key=\{showcase\?"demo":"live"\} account=\{account\} showcase=\{showcase\}/);
