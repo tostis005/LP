@@ -23,6 +23,6 @@ export async function refreshCatalogCards(user:string){
 export async function setCatalogCard(user:string,id:string,add:boolean){
  if(!showcaseById.has(id))throw Error("Tarjeta no disponible.");
  if(!migrated(user))await refreshCatalogCards(user);
- const ids=await request({action:add?"add":"remove",id});
+ const ids=await request(user,{action:add?"add":"remove",id});
  return replaceShowcaseCards(user,ids);
 }
