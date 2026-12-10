@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuSections?:{name:string;items:{name:string;priceCents?:number;description?:string;photo?:string}[]}[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
@@ -769,7 +769,109 @@ export const demoVenues:DemoVenue[]=[
       "Cold brew"
     ],
     "galleryUrl": "https://hango.live/venue/cafe-motatan",
-    "menuUrl": "https://hango.live/venue/cafe-motatan"
+    "menuUrl": "https://hango.live/venue/cafe-motatan",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/7bf8fe12-302e-472e-842b-576b8f117071/hero-97ee7933-w640.jpg",
+        "alt": "Tés de Motatán · Café Motatán (Hango)"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Café",
+        "items": [
+          {
+            "name": "Ristretto"
+          },
+          {
+            "name": "Espresso"
+          },
+          {
+            "name": "Doppio espresso"
+          },
+          {
+            "name": "Lungo"
+          },
+          {
+            "name": "Americano"
+          },
+          {
+            "name": "Latte"
+          },
+          {
+            "name": "Latte vainilla"
+          },
+          {
+            "name": "Capuccino"
+          },
+          {
+            "name": "Mocaccino"
+          },
+          {
+            "name": "Flat white"
+          },
+          {
+            "name": "Macchiato"
+          },
+          {
+            "name": "Latte macchiato"
+          },
+          {
+            "name": "Caramel iced latte"
+          },
+          {
+            "name": "Chocolate iced latte"
+          },
+          {
+            "name": "Caramel frozen latte"
+          },
+          {
+            "name": "Chocolate frozen"
+          },
+          {
+            "name": "Cold brew"
+          },
+          {
+            "name": "Café catuche"
+          },
+          {
+            "name": "Leche de almendra o merey"
+          }
+        ]
+      },
+      {
+        "name": "Té",
+        "items": [
+          {
+            "name": "Matcha latte"
+          },
+          {
+            "name": "Iced matcha latte"
+          },
+          {
+            "name": "Matcha palmer"
+          },
+          {
+            "name": "African melon"
+          },
+          {
+            "name": "Granny apple"
+          },
+          {
+            "name": "Piña colada"
+          },
+          {
+            "name": "Chai"
+          },
+          {
+            "name": "Chai latte"
+          },
+          {
+            "name": "Dirty chai"
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Carbone Coffee Shop",
@@ -788,7 +890,138 @@ export const demoVenues:DemoVenue[]=[
       "Cold brew"
     ],
     "galleryUrl": "https://hango.live/venue/carbone",
-    "menuUrl": "https://hango.live/venue/carbone"
+    "menuUrl": "https://hango.live/venue/carbone",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/970a4f42-5d24-4893-8267-1d47185bd314/hero-9e791945-w640.jpg",
+        "alt": "Interior del café · Carbone (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/970a4f42-5d24-4893-8267-1d47185bd314/hero-2406d7d8-w640.jpg",
+        "alt": "Estantes y tazas del local · Carbone (Hango)"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Bebidas calientes",
+        "items": [
+          {
+            "name": "Espresso",
+            "priceCents": 250
+          },
+          {
+            "name": "Americano",
+            "priceCents": 250
+          },
+          {
+            "name": "Café colado",
+            "priceCents": 250
+          },
+          {
+            "name": "Café colado free refill",
+            "priceCents": 400
+          },
+          {
+            "name": "Cappuccino",
+            "priceCents": 350
+          },
+          {
+            "name": "Cappuccino grande",
+            "priceCents": 450
+          },
+          {
+            "name": "Macchiato",
+            "priceCents": 270
+          },
+          {
+            "name": "Mokaccino",
+            "priceCents": 400
+          },
+          {
+            "name": "Bombón",
+            "priceCents": 350
+          },
+          {
+            "name": "Té e infusiones",
+            "priceCents": 350
+          },
+          {
+            "name": "Chocolate caliente especiado",
+            "priceCents": 400
+          },
+          {
+            "name": "Café filtrado",
+            "priceCents": 500
+          },
+          {
+            "name": "Matcha",
+            "priceCents": 450
+          },
+          {
+            "name": "Matcha latte",
+            "priceCents": 500
+          }
+        ]
+      },
+      {
+        "name": "Bebidas frías",
+        "items": [
+          {
+            "name": "Carbone Frozen",
+            "priceCents": 500
+          },
+          {
+            "name": "Coldbrew",
+            "priceCents": 400
+          },
+          {
+            "name": "Coldbrew con limón o parchita",
+            "priceCents": 500
+          },
+          {
+            "name": "Carbone Tonic",
+            "priceCents": 500
+          },
+          {
+            "name": "Iced coffee",
+            "priceCents": 450
+          },
+          {
+            "name": "Infusiones frías",
+            "priceCents": 400
+          },
+          {
+            "name": "Limonada",
+            "priceCents": 350
+          },
+          {
+            "name": "Parchitada",
+            "priceCents": 350
+          },
+          {
+            "name": "Agua Fontana",
+            "priceCents": 350
+          },
+          {
+            "name": "Refrescos",
+            "priceCents": 200
+          }
+        ]
+      },
+      {
+        "name": "Dulces",
+        "items": [
+          {
+            "name": "Tiramisú",
+            "priceCents": 850
+          },
+          {
+            "name": "Tiramisú de pistacho",
+            "priceCents": 950
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Chelitē",
@@ -797,7 +1030,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Calle Elice, San Marino",
-    "hours": "Mar–sáb 11:00–20:00",
+    "hours": "Lun cerrado; mar–sáb 11:00–20:00; dom cerrado",
     "lat": 10.498353,
     "lng": -66.856555,
     "source": "https://hango.live/venue/chelite-cafe",
@@ -806,7 +1039,64 @@ export const demoVenues:DemoVenue[]=[
       "Pastelería sin gluten"
     ],
     "galleryUrl": "https://hango.live/venue/chelite-cafe",
-    "menuUrl": "https://hango.live/venue/chelite-cafe"
+    "menuUrl": "https://hango.live/venue/chelite-cafe",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/74b1f297-56ce-474f-a9d3-2b5b49643816/hero-77c4a05f-w640.jpg",
+        "alt": "Café y bebidas · Chelitē (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/74b1f297-56ce-474f-a9d3-2b5b49643816/hero-a574a28a-w640.jpg",
+        "alt": "Empanadas · Chelitē (Hango)"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Brunch",
+        "items": [
+          {
+            "name": "Trío de arepas"
+          },
+          {
+            "name": "Tostada capressa"
+          }
+        ]
+      },
+      {
+        "name": "Combos",
+        "items": [
+          {
+            "name": "Combo individual"
+          },
+          {
+            "name": "Combo mixto"
+          },
+          {
+            "name": "Combo familiar"
+          }
+        ]
+      },
+      {
+        "name": "Pastas, hamburguesas y pizzas",
+        "items": [
+          {
+            "name": "Pasta bologna"
+          },
+          {
+            "name": "Pasta amatricciana"
+          },
+          {
+            "name": "Hamburguesa tradicional"
+          },
+          {
+            "name": "Hamburguesa crispy chicken"
+          },
+          {
+            "name": "Pizza margarita de zanahoria"
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Labranza Coffee Roasters",
@@ -815,11 +1105,133 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Av. Mohedano con Urdaneta",
-    "hours": null,
+    "hours": "Lun–mié 08:00–18:00; jue–sáb 09:00–19:00; dom cerrado",
     "lat": 10.496269,
     "lng": -66.853734,
     "source": "https://hango.live/venue/labranza",
-    "galleryUrl": "https://hango.live/venue/labranza"
+    "galleryUrl": "https://hango.live/venue/labranza",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/88682fc6-5c08-42ea-9af2-a0b09b9f2291/g1-e4a32ddc.jpg",
+        "alt": "Métodos de preparación · Labranza (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/88682fc6-5c08-42ea-9af2-a0b09b9f2291/hero-0181cb1f-w640.jpg",
+        "alt": "Interior de la cafetería · Labranza (Hango)"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Café",
+        "items": [
+          {
+            "name": "Flat white",
+            "priceCents": 300
+          },
+          {
+            "name": "Espresso",
+            "priceCents": 200
+          },
+          {
+            "name": "Ristretto",
+            "priceCents": 200
+          },
+          {
+            "name": "Macchiato",
+            "priceCents": 200
+          },
+          {
+            "name": "Lungo",
+            "priceCents": 200
+          },
+          {
+            "name": "Doppio",
+            "priceCents": 200
+          },
+          {
+            "name": "Americano",
+            "priceCents": 200
+          },
+          {
+            "name": "Guayoyo",
+            "priceCents": 200
+          },
+          {
+            "name": "Cubano",
+            "priceCents": 250
+          },
+          {
+            "name": "Irlandés",
+            "priceCents": 250
+          },
+          {
+            "name": "Capuccino",
+            "priceCents": 250
+          },
+          {
+            "name": "Latte",
+            "priceCents": 250
+          },
+          {
+            "name": "Mocaccino",
+            "priceCents": 300
+          },
+          {
+            "name": "Chocolate",
+            "priceCents": 350
+          },
+          {
+            "name": "Bombón",
+            "priceCents": 350
+          },
+          {
+            "name": "Latte vainilla",
+            "priceCents": 350
+          }
+        ]
+      },
+      {
+        "name": "Métodos",
+        "items": [
+          {
+            "name": "Cold brew",
+            "priceCents": 500
+          },
+          {
+            "name": "V-60",
+            "priceCents": 500
+          },
+          {
+            "name": "V-60 Kalita",
+            "priceCents": 500
+          },
+          {
+            "name": "Chemex",
+            "priceCents": 500
+          },
+          {
+            "name": "Aeropress",
+            "priceCents": 500
+          },
+          {
+            "name": "Origami",
+            "priceCents": 500
+          },
+          {
+            "name": "Prensa francesa",
+            "priceCents": 500
+          },
+          {
+            "name": "Sifón",
+            "priceCents": 800
+          },
+          {
+            "name": "Moka",
+            "priceCents": 400
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Lunetto",
@@ -828,7 +1240,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Calle Cecilio Acosta",
-    "hours": null,
+    "hours": "Lun cerrado; mar–dom 09:00–20:00",
     "lat": 10.496048,
     "lng": -66.854187,
     "source": "https://hango.live/venue/lunetto",
@@ -836,7 +1248,148 @@ export const demoVenues:DemoVenue[]=[
       "Medialunas"
     ],
     "galleryUrl": "https://hango.live/venue/lunetto",
-    "menuUrl": "https://hango.live/venue/lunetto"
+    "menuUrl": "https://hango.live/venue/lunetto",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/955aae13-4158-4f92-97fe-89da2d43b58a/hero-ebb6c05a-w640.jpg",
+        "alt": "Fachada · Lunetto (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/955aae13-4158-4f92-97fe-89da2d43b58a/hero-5b207e8a-w640.jpg",
+        "alt": "Vitrina y salón · Lunetto (Hango)"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Dulces 7 cm",
+        "items": [
+          {
+            "name": "Clásica",
+            "priceCents": 364
+          },
+          {
+            "name": "Café",
+            "priceCents": 431
+          },
+          {
+            "name": "Nutella",
+            "priceCents": 431
+          },
+          {
+            "name": "Pastelera",
+            "priceCents": 431
+          },
+          {
+            "name": "Dulce de leche",
+            "priceCents": 431
+          },
+          {
+            "name": "Mermelada de fresa",
+            "priceCents": 431
+          },
+          {
+            "name": "Mermelada de parchita",
+            "priceCents": 431
+          },
+          {
+            "name": "Pistacho",
+            "priceCents": 431
+          },
+          {
+            "name": "Chocolate Dubai",
+            "priceCents": 543
+          }
+        ]
+      },
+      {
+        "name": "Salados 7 cm",
+        "items": [
+          {
+            "name": "Jamón y queso",
+            "priceCents": 431
+          },
+          {
+            "name": "Salmón ahumado",
+            "priceCents": 448
+          },
+          {
+            "name": "Caprese",
+            "priceCents": 431
+          },
+          {
+            "name": "TLT",
+            "priceCents": 431
+          },
+          {
+            "name": "Mortadela de pistacho",
+            "priceCents": 431
+          }
+        ]
+      },
+      {
+        "name": "Medialunas 10 cm",
+        "items": [
+          {
+            "name": "Lunetto Clásica",
+            "priceCents": 504
+          },
+          {
+            "name": "Jamón y queso",
+            "priceCents": 588
+          },
+          {
+            "name": "TLT",
+            "priceCents": 588
+          },
+          {
+            "name": "Salmón ahumado",
+            "priceCents": 588
+          },
+          {
+            "name": "Mortadela de pistacho",
+            "priceCents": 588
+          },
+          {
+            "name": "Caprese",
+            "priceCents": 588
+          }
+        ]
+      },
+      {
+        "name": "Café",
+        "items": [
+          {
+            "name": "Expreso",
+            "priceCents": 224
+          },
+          {
+            "name": "Americano",
+            "priceCents": 224
+          },
+          {
+            "name": "Capuchino",
+            "priceCents": 392
+          },
+          {
+            "name": "Mocaccino",
+            "priceCents": 392
+          },
+          {
+            "name": "Latte",
+            "priceCents": 392
+          }
+        ]
+      },
+      {
+        "name": "Alfajores",
+        "items": [
+          {
+            "name": "Alfajores (4 unidades)",
+            "priceCents": 560
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "La Casa Bistró",
@@ -853,16 +1406,27 @@ export const demoVenues:DemoVenue[]=[
   },
   {
     "name": "Aida",
-    "kind": "café",
+    "kind": "panadería",
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Ed. Miami, 2da Av., Los Palos Grandes",
-    "hours": null,
+    "hours": "Lun–sáb 07:00–20:00; dom sin confirmar",
     "lat": 10.499527,
     "lng": -66.844526,
     "source": "https://hango.live/venue/aida",
-    "galleryUrl": "https://hango.live/venue/aida"
+    "galleryUrl": "https://hango.live/venue/aida",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/d1a261d9-47c4-4c30-9f1d-49910d939101/hero-ae4e3220-w640.jpg",
+        "alt": "Terraza del establecimiento · Aida (Hango)"
+      }
+    ],
+    "dishes": [
+      "Caracolas",
+      "Cachitos de jamón y queso",
+      "Bastones de almendra"
+    ]
   },
   {
     "name": "Café Arábica",
@@ -871,11 +1435,171 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Multicentro Empresarial, Los Palos Grandes",
-    "hours": null,
+    "hours": "Lun–vie 07:00–18:00; sáb–dom 07:00–17:00",
     "lat": 10.498008,
     "lng": -66.845522,
     "source": "https://hango.live/venue/cafe-arabica-lpg",
-    "galleryUrl": "https://hango.live/venue/cafe-arabica-lpg"
+    "galleryUrl": "https://hango.live/venue/cafe-arabica-lpg",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/7d64a925-ccf1-41b3-8c02-46a81c8c9d37/g1-e374cc25-r.jpg",
+        "alt": "Desayuno en el café · Café Arábica (Hango)"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Bebidas calientes",
+        "items": [
+          {
+            "name": "Espresso / Ristretto pequeño",
+            "priceCents": 250
+          },
+          {
+            "name": "Espresso grande",
+            "priceCents": 300
+          },
+          {
+            "name": "Macchiato pequeño",
+            "priceCents": 350
+          },
+          {
+            "name": "Macchiato grande",
+            "priceCents": 400
+          },
+          {
+            "name": "Latte pequeño",
+            "priceCents": 350
+          },
+          {
+            "name": "Latte grande",
+            "priceCents": 400
+          },
+          {
+            "name": "Cappuccino pequeño",
+            "priceCents": 350
+          },
+          {
+            "name": "Cappuccino grande",
+            "priceCents": 400
+          },
+          {
+            "name": "Guayoyo pequeño",
+            "priceCents": 250
+          },
+          {
+            "name": "Guayoyo grande",
+            "priceCents": 350
+          },
+          {
+            "name": "Bowl de café con leche",
+            "priceCents": 500
+          },
+          {
+            "name": "Frappuccino de caramelo",
+            "priceCents": 550
+          },
+          {
+            "name": "Chocolate caliente",
+            "priceCents": 550
+          }
+        ]
+      },
+      {
+        "name": "Bebidas frías",
+        "items": [
+          {
+            "name": "Naranja fresca",
+            "priceCents": 400
+          },
+          {
+            "name": "Limonada",
+            "priceCents": 350
+          },
+          {
+            "name": "Piña / Lechosa / Parchita",
+            "priceCents": 350
+          },
+          {
+            "name": "Papelón con limón",
+            "priceCents": 350
+          },
+          {
+            "name": "Green juice",
+            "priceCents": 500
+          },
+          {
+            "name": "Smoothie Detox",
+            "priceCents": 500
+          },
+          {
+            "name": "Smoothie OM",
+            "priceCents": 600
+          }
+        ]
+      },
+      {
+        "name": "Desayunos",
+        "items": [
+          {
+            "name": "Ensalada de frutas",
+            "priceCents": 800
+          },
+          {
+            "name": "Ensalada de frutas con yogurt, granola y miel",
+            "priceCents": 950
+          },
+          {
+            "name": "Tostadas de aguacate",
+            "priceCents": 900
+          },
+          {
+            "name": "Cachapa con queso de mano",
+            "priceCents": 1000
+          },
+          {
+            "name": "Desayuno criollo",
+            "priceCents": 1300
+          },
+          {
+            "name": "Desayuno americano",
+            "priceCents": 1200
+          },
+          {
+            "name": "Huevos al gusto",
+            "priceCents": 1100
+          },
+          {
+            "name": "Omelette",
+            "priceCents": 1000
+          }
+        ]
+      },
+      {
+        "name": "Panadería",
+        "items": [
+          {
+            "name": "Croissant simple",
+            "priceCents": 400
+          },
+          {
+            "name": "Croissant de jamón, queso y tomate",
+            "priceCents": 700
+          },
+          {
+            "name": "Croissant con huevos",
+            "priceCents": 700
+          },
+          {
+            "name": "Caracola",
+            "priceCents": 500
+          },
+          {
+            "name": "Pan de banana / Torta de zanahoria",
+            "priceCents": 400
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Quadro Café",
