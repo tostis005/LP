@@ -44,7 +44,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
   return()=>{live=false};
  },[business.id,business.slug,publicLocations,catalogVenue]);
  const visibleLocations=publicLocations??locations;
- const catalogMenu:PublicMenu|null=catalogVenue?.dishes?.length?{currency:business.currency||"USD",languages:["es"],default_language:"es",categories:[{id:"especialidades",translations:{es:{name:"Especialidades"}},items:catalogVenue.dishes.map((name,index)=>({id:"plato-"+index,translations:{es:{name}},price_cents:null,image_url:null}))}]}:null;
+ const catalogMenu:PublicMenu|null=catalogVenue?.dishes?.length?{currency:business.currency||"USD",languages:["es"],default_language:"es",categories:[{id:"especialidades",translations:{es:{name:"Especialidades"}},items:catalogVenue.dishes.map((name,index)=>({id:"plato-"+index,translations:{es:{name}},price_cents:catalogVenue.menuPrices?.[name]??null,image_url:null}))}]}:null;
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   {business.description?.trim()&&<p className="customer-business-description">{business.description}</p>}
