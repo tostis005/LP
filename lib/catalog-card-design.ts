@@ -35,7 +35,8 @@ const special:Record<string,{colors:Palette;font?:string;motif?:string}>={
  "Taquería Tres Amigos Las Mercedes":{colors:["#6e2929","#d77a43","#f3d193"],font:"display"}
 };
 const hash=(s:string)=>{let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;};
-const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]||c));
+const xmlEntities:Record<string,string>={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"};
+const esc=(s:string)=>s.replace(/[&<>"']/g,c=>xmlEntities[c]||c);
 function motif(name:string,c:string):string{
  const paths:Record<string,string>={
  bean:'<ellipse rx="66" ry="99" transform="rotate(32)"/><path d="M-45 75Q45 30-7-10T44-82"/>',
