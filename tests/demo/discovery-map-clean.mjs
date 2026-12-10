@@ -44,7 +44,7 @@ console.log("OK: clean greyscale map, no duplicate popups, one dismissible card 
 assert.match(discover,/allCardsOwned/);
 assert.match(discover,/¡Ya tienes todas las tarjetas disponibles!/);
 assert.match(discover,/No encontramos negocios con estos filtros/);
-assert.match(discover,/!loading&&!directoryFailed&&newBusinesses.length>0/);
+assert.match(discover,/!loading&&!directoryFailed&&listEntries.length>0/);
 
 const catalog=read("lib/demo-city-venues.ts"),adapter=read("lib/showcase-directory.ts");
 const rows=JSON.parse(catalog.slice(catalog.indexOf("[]=")+3).trim().replace(/;$/,""));
