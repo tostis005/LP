@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
