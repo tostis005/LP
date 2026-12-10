@@ -795,3 +795,5 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 @media(max-width:380px){.stamp-program-label{font-size:9px;padding:3px 5px;gap:3px}.stamp-program-label>svg{width:11px;height:11px}}
 
 .catalog-card-terms{font-size:12px;line-height:1.45;color:var(--color-text-2);margin:8px 0 0}.stamp-program-label small{font-size:8px;white-space:nowrap}
+
+.catalog-reward-detail{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--color-bg-2);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text)}.catalog-reward-detail>svg{flex:none;color:var(--color-brand);margin-top:3px}.catalog-reward-detail>div{display:grid;gap:4px}.catalog-reward-detail small,.catalog-reward-detail p{font-size:12px;color:var(--color-text-2);margin:0}.public-customer-detail .customer-card-header-actions .modal-close{position:static;inset:auto;flex:none}
