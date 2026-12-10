@@ -1,0 +1,38 @@
+import type {DemoVenue} from "./demo-city-venues";
+import {safeProfileUrl,type ProfileLink,type LinkType} from "./business-profile";
+
+/** Public listing links; no inferred official domain or social handle. */
+export function catalogInterestLinks(venue:DemoVenue):ProfileLink[]{
+ const links:ProfileLink[]=[];const seen=new Set<string>();
+ const add=(raw:string|undefined,type:LinkType,label:string)=>{
+  if(!raw)return;const url=safeProfileUrl(raw);if(!url||seen.has(url))return;
+  seen.add(url);links.push({id:"catalog-link-"+links.length,type,label,url,visible:true});
+ };
+ const classify=(raw:string|undefined,label:string)=>{
+  if(!raw)return;const url=safeProfileUrl(raw);if(!url)return;
+  const host=new URL(url).hostname.toLowerCase();
+  if(/(^|\.)instagram\.com$/.test(host))add(url,"instagram","Instagram");
+  else if(/(^|\.)facebook\.com$/.test(host))add(url,"facebook","Facebook");
+  else if(/(^|\.)(ubereats\.com|rappi\.com\.mx|rappi\.com)$/.test(host))add(url,"orders","Pedidos online");
+  else add(url,"web",label+" · "+host.replace(/^www\./,""));
+ };
+ classify(venue.source,"Información del negocio");
+ classify(venue.menuUrl,"Carta publicada");
+ classify(venue.galleryUrl,"Web y galería");
+ return links;
+}
+
+/** A category pictogram is an illustration, never a photograph of a dish. */
+export function catalogDishIllustration(name:string):string{
+ const n=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const groups:[RegExp,string][]=[
+ [/pizza|focaccia/,"🍕"],[/hamburgues|burger/,"🍔"],[/taco|quesadilla|tostada|burrito|burro|nacho|totopo|birria/,"🌮"],
+ [/sushi|nigiri|maki|sashimi|roll|poke/,"🍣"],[/ramen|udon|sopa|caldo/,"🍜"],[/pasta|lasana|spaghetti|pappardelle|fettuccine|raviol|linguine|tagliatelle/,"🍝"],
+ [/cafe|espresso|latte|cappuccino|capuccino|americano|macchiato|cortado|moka|mocha|flat white/,"☕"],[/te\b|matcha|infusion|chai/,"🍵"],
+ [/jugo|zumo|limonada|smoothie|batido|frappe|refresco|soda|agua|bebida|coctel|mocktail/,"🥤"],
+ [/helado|gelato|nieve|sorbete/,"🍨"],[/pastel|torta|tarta|cheesecake|pay|postre|brownie/,"🍰"],
+ [/croissant|medialuna/,"🥐"],[/pan\b|baguette|bolleria|panaderia/,"🍞"],[/donut|dona\b/,"🍩"],[/galleta|cookie/,"🍪"],[/waffle|gofre/,"🧇"],[/pancake|hotcake|crepa|french toast/,"🥞"],
+ [/ensalada|verdura|vegetal|hummus/,"🥗"],[/pollo|chicken|alita/,"🍗"],[/carne|parrilla|steak|filete|costilla|asado|arrachera|corte/,"🥩"],[/pescado|salmon|atun|ceviche|marisco|camaron|pulpo/,"🐟"],
+ [/huevo|omelette|chilaquil|desayuno/,"🍳"],[/sandwich|sanduche|panini|torta de|bocadillo/,"🥪"],[/arroz|risotto/,"🍚"],[/gyoza|dim sum|dumpling/,"🥟"],[/arepa|empanada/,"🫓"],[/fruta|bowl/,"🍓"],[/cerveza/,"🍺"],[/vino/,"🍷"]];
+ return groups.find(([pattern])=>pattern.test(n))?.[1]||"🍽️";
+}

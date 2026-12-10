@@ -6,6 +6,7 @@ import {PublicBusinessProfile} from "@/components/PublicBusinessProfile";
 import {trackProfile} from "@/lib/business-profile";
 import {PublicBusinessHours} from "@/components/PublicBusinessHours";
 import type {DemoVenue} from "@/lib/demo-city-venues";
+import {catalogInterestLinks} from "@/lib/catalog-profile";
 import type {PublicMenu} from "@/lib/business-menu";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
@@ -45,7 +46,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
  },[business.id,business.slug,publicLocations,catalogVenue]);
  const visibleLocations=publicLocations??locations;
  const sections=catalogVenue?.menuSections?.length?catalogVenue.menuSections:catalogVenue?.dishes?.length?[{name:"Especialidades",items:catalogVenue.dishes.map(name=>({name,priceCents:catalogVenue.menuPrices?.[name],description:undefined,photo:undefined}))}]:[];
- const catalogMenu:PublicMenu|null=sections.length?{currency:business.currency||"USD",languages:["es"],default_language:"es",categories:sections.map((section,i)=>({id:"seccion-"+i,translations:{es:{name:section.name}},items:section.items.map((dish,j)=>({id:"plato-"+i+"-"+j,translations:{es:{name:dish.name,description:dish.description}},price_cents:dish.priceCents??null,image_url:dish.photo??null}))}))}:null;
+ const catalogMenu:PublicMenu|null=sections.length?{currency:business.currency||"USD",languages:["es"],default_language:"es",categories:sections.map((section,i)=>({id:"seccion-"+i,translations:{es:{name:section.name}},items:section.items.map((dish,j)=>({id:"plato-"+i+"-"+j,translations:{es:{name:dish.name,description:dish.description}},price_cents:catalogVenue?.menuPriceNote?null:dish.priceCents??null,image_url:dish.photo??null}))}))}:null;
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   {business.description?.trim()&&<p className="customer-business-description">{business.description}</p>}
@@ -57,8 +58,8 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
    </div>)}
   </div></details>}
   <PublicBusinessHours slug={business.slug} embedded publishedText={catalogVenue?catalogVenue.hours:undefined}/>
-  <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined} priceNote={catalogVenue?.menuPriceNote}/>
-  <PublicBusinessProfile key={business.slug} slug={business.slug} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined}/>
+  <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined}/>
+  <PublicBusinessProfile key={business.slug} slug={business.slug} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined} publishedLinks={catalogVenue?catalogInterestLinks(catalogVenue):undefined}/>
  </>;
 }
 /** Shared customer/public detail sections. Only the real membership supplies claimable rewards. */

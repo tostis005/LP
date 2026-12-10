@@ -4,24 +4,25 @@ import {useEffect,useState} from "react";
 import {Utensils,RefreshCw,ChevronDown} from "lucide-react";
 import {MenuLanguagePicker} from "@/components/MenuLanguagePicker";
 import {menuLanguage,menuText,menuPrice,type PublicMenu} from "@/lib/business-menu";
+import {catalogDishIllustration} from "@/lib/catalog-profile";
 import {logoImageUrl} from "@/lib/asset-images";
 import "./business-menu.css";
 const labels:Record<string,{title:string;language:string;fallback:string;price:string}>={es:{title:"Carta y menú",language:"Idioma de la carta",fallback:"Algunos textos se muestran en su idioma original.",price:"Consultar precio"},en:{title:"Menu",language:"Menu language",fallback:"Some text is shown in the original language.",price:"Ask for price"},fr:{title:"Carte",language:"Langue de la carte",fallback:"Certains textes sont dans la langue originale.",price:"Prix sur demande"},de:{title:"Speisekarte",language:"Sprache",fallback:"Einige Texte erscheinen in der Originalsprache.",price:"Preis auf Anfrage"},it:{title:"Menù",language:"Lingua del menù",fallback:"Alcuni testi sono nella lingua originale.",price:"Prezzo su richiesta"},pt:{title:"Menu",language:"Idioma do menu",fallback:"Alguns textos estão no idioma original.",price:"Consultar preço"}};
-export function MenuContents({menu,language}:{menu:PublicMenu;language:string}){
+export function MenuContents({menu,language,catalog=false}:{menu:PublicMenu;language:string;catalog?:boolean}){
  const copy=labels[language]||labels.en;
  const fallback=menu.categories.some(c=>menuText(c.translations,language,menu.default_language).fallback||c.items.some(i=>menuText(i.translations,language,menu.default_language).fallback));
  return <div className="business-menu-content" lang={language} dir={["ar","he","fa","ur"].includes(language.split("-")[0])?"rtl":"ltr"}>
   {fallback&&<p className="menu-fallback">{copy.fallback} ({menuLanguage(menu.default_language)})</p>}
   {menu.categories.map(cat=><section key={cat.id} className="menu-public-category"><h3>{menuText(cat.translations,language,menu.default_language).name}</h3>
    {cat.items.map(dish=>{const text=menuText(dish.translations,language,menu.default_language);return <article key={dish.id} className="menu-public-item">
-    {dish.image_url&&<img src={logoImageUrl(dish.image_url,256)} alt="" loading="lazy" decoding="async"/>}
+    {dish.image_url?<img src={logoImageUrl(dish.image_url,256)} alt={text.name} loading="lazy" decoding="async" referrerPolicy="no-referrer"/>:catalog?<span className="catalog-menu-illustration" role="img" aria-label={"Ilustración de "+text.name}>{catalogDishIllustration(text.name)}</span>:null}
     <div className="menu-public-copy"><strong>{text.name}</strong>{text.description&&<p>{text.description}</p>}</div>
-    <span className="menu-public-price">{dish.price_cents===null?copy.price:menuPrice(dish.price_cents,menu.currency,language)}</span>
+    {(!catalog||dish.price_cents!==null)&&<span className="menu-public-price">{dish.price_cents===null?copy.price:menuPrice(dish.price_cents,menu.currency,language)}</span>}
    </article>})}
   </section>)}
  </div>;
 }
-export function BusinessMenu({slug,publishedMenu,priceNote}:{slug:string;publishedMenu?:PublicMenu|null;priceNote?:string}){
+export function BusinessMenu({slug,publishedMenu}:{slug:string;publishedMenu?:PublicMenu|null}){
  const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState(""),[loadedSlug,setLoadedSlug]=useState(""),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{
   if(publishedMenu!==undefined)return;
@@ -39,7 +40,7 @@ export function BusinessMenu({slug,publishedMenu,priceNote}:{slug:string;publish
   }catch{if(alive)setError(true)}};
   void load();return()=>{alive=false;controller.abort()};
  },[slug,retry,publishedMenu]);
- if(publishedMenu!==undefined)return publishedMenu?.categories.length?<details className="customer-card-accordion business-menu-public customer-card-menu" id="carta" aria-label="Carta y menú"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">{publishedMenu&&<MenuContents menu={publishedMenu} language="es"/>}<p className="menu-fallback">{priceNote||"Precios publicados, sujetos a cambios."}</p></div></details>:null;
+ if(publishedMenu!==undefined)return publishedMenu?.categories.length?<details className="customer-card-accordion business-menu-public customer-card-menu" id="carta" aria-label="Carta y menú"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">{publishedMenu&&<MenuContents menu={publishedMenu} language="es" catalog/>}</div></details>:null;
  if(error)return <details className="customer-card-accordion business-menu-public customer-card-menu"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><p role="status">No hemos podido consultar la carta.</p><button type="button" className="button button-outline button-sm" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={15}/> Reintentar</button></div></details>;
  if(!menu||!language||loadedSlug!==slug)return null;
  const copy=labels[language]||labels.en;

@@ -24,6 +24,27 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/tijuanazo-hipodromo-hipodromo-1-819x1024.webp",
         "alt": "Tacos de Tijuanazo Hipódromo · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/33ffc79f90f42090ceff466d23a136fc/bc9c318a9c96996e2d990faf2b0c65f6.jpeg",
+        "alt": "Taco de Tijuanazo Hipódromo · imagen de su carta publicada en Uber Eats"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Tacos",
+        "items": [
+          {
+            "name": "Tacos de adobada",
+            "photo": "https://tb-static.uber.com/prod/image-proc/processed_images/33ffc79f90f42090ceff466d23a136fc/bc9c318a9c96996e2d990faf2b0c65f6.jpeg"
+          },
+          {
+            "name": "Tacos de carne asada"
+          },
+          {
+            "name": "Birria"
+          }
+        ]
       }
     ]
   },
@@ -180,6 +201,84 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-14-hipodromo-22020-tijuana-b-c-mexico",
     "dishes": [
       "Tacos de carne asada"
+    ],
+    "photos": [
+      {
+        "url": "https://img-sandiegored.buscafs.com/303963/303963_735x390.jpg",
+        "alt": "Fachada de Taquería Hipódromo · San Diego Red"
+      }
+    ],
+    "menuUrl": "https://invermovil10.mobi/tacoshipodromo/menu/",
+    "menuSections": [
+      {
+        "name": "Tacos",
+        "items": [
+          {
+            "name": "Taco de carne asada"
+          },
+          {
+            "name": "Taco de adobada"
+          },
+          {
+            "name": "Taco de chorizo"
+          },
+          {
+            "name": "Taco de pollo"
+          },
+          {
+            "name": "Taco vegetariano"
+          },
+          {
+            "name": "Taco de suadero"
+          },
+          {
+            "name": "Taco de tripa"
+          },
+          {
+            "name": "Taco de cabeza"
+          },
+          {
+            "name": "Taco de lengua"
+          }
+        ]
+      },
+      {
+        "name": "Burros",
+        "items": [
+          {
+            "name": "Orden de burros de asada"
+          },
+          {
+            "name": "Orden de burros de adobada"
+          },
+          {
+            "name": "Orden de burros de pollo"
+          },
+          {
+            "name": "Orden de burros de machaca"
+          }
+        ]
+      },
+      {
+        "name": "Bebidas",
+        "items": [
+          {
+            "name": "Jugo de naranja"
+          },
+          {
+            "name": "Café"
+          },
+          {
+            "name": "Chocolate caliente"
+          },
+          {
+            "name": "Aguas frescas"
+          },
+          {
+            "name": "Refrescos"
+          }
+        ]
+      }
     ]
   },
   {
@@ -212,7 +311,7 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
+    "address": "Blvd. Agua Caliente 11999, Galerías Hipódromo",
     "hours": "Lun–mié/dom 12:00–00:00; jue 12:00–01:00; vie–sáb 12:00–02:00",
     "lat": null,
     "lng": null,
@@ -223,7 +322,8 @@ export const demoVenues:DemoVenue[]=[
       "Cochinita",
       "Cerveza artesanal",
       "Mojitos"
-    ]
+    ],
+    "galleryUrl": "https://cerveceriachapultepec.com/sucursales/"
   },
   {
     "name": "TACO-N-TODO Sonora",
