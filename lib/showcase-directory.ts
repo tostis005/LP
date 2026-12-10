@@ -29,16 +29,18 @@ export function proposedCardBusiness(business:Business):Business{
  const venue=showcaseById.get(business.id);
  return venue?{...business,card_background:catalogCardDesign(venue).artwork}:business;
 }
+const favoriteKey=(user:string)=>"kreyvi-catalog-favorites-v1:"+user;
+function cachedFavorites(user:string):string[]{try{const data:unknown=JSON.parse(localStorage.getItem(favoriteKey(user))||"[]");return Array.isArray(data)?data.filter((x):x is string=>typeof x==="string"):[];}catch{return [];}}
 const storageKey=(user:string)=>"kreyvi-showcase-wallet-v1:"+user;
 export function getShowcaseCards(user:string): (Membership&{businesses:Business})[]{
  if(typeof window==="undefined")return [];
- try{const ids:unknown=JSON.parse(localStorage.getItem(storageKey(user))||"[]");if(!Array.isArray(ids))return [];return [...new Set(ids)].flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses}]:[]});}catch{return [];}
+ try{const ids:unknown=JSON.parse(localStorage.getItem(storageKey(user))||"[]");if(!Array.isArray(ids))return [];return [...new Set(ids)].flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses,customer_favorite:cachedFavorites(user).includes(e.id)}]:[]});}catch{return [];}
 }
-export function replaceShowcaseCards(user:string,ids:string[]): (Membership&{businesses:Business})[]{
+export function replaceShowcaseCards(user:string,ids:string[],favorites:string[]=cachedFavorites(user)): (Membership&{businesses:Business})[]{
  const valid=[...new Set(ids)].filter(id=>showcaseById.has(id));
- try{localStorage.setItem(storageKey(user),JSON.stringify(valid));}catch{}
+ try{localStorage.setItem(storageKey(user),JSON.stringify(valid));localStorage.setItem(favoriteKey(user),JSON.stringify(favorites));}catch{}
  // Return from canonical records even when browser storage is disabled.
- return valid.flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses}]:[]});
+ return valid.flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses,customer_favorite:favorites.includes(e.id)}]:[]});
 }
 export function changeShowcaseCard(user:string,id:string,add:boolean){
  if(!showcaseById.has(id))return;
