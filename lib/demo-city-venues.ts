@@ -39,11 +39,97 @@ export const demoVenues:DemoVenue[]=[
     "lng": -116.99934,
     "source": "https://www.almaverde.com.mx/hipodromo",
     "coordinateSource": "https://mexico.worldplaces.me/health-food-restaurants-in-tijuana/52313111-alma-verde-hipodromo.html",
-    "menuUrl": "https://www.almaverde.com.mx/hipodromo",
+    "menuUrl": "https://www.ubereats.com/mx/store/alma-verde-hipodromo/Z-0zd3GzXdOlifGvjtCJvw?isMatchbox=true",
     "photos": [
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/alma-verde-hipodromo-hipodromo-1.webp",
         "alt": "Desayuno de Alma Verde · vía Qué Comer"
+      }
+    ],
+    "menuPriceNote": "Precios de pedido a domicilio; pueden diferir en el local.",
+    "menuSections": [
+      {
+        "name": "Desayunos",
+        "items": [
+          {
+            "name": "Chilaquiles de la casa",
+            "priceCents": 26000
+          },
+          {
+            "name": "Breakfast burrito",
+            "priceCents": 23000
+          },
+          {
+            "name": "Omelette de la casa",
+            "priceCents": 26000
+          },
+          {
+            "name": "Omelette de calabaza",
+            "priceCents": 26000
+          },
+          {
+            "name": "Pancakes integrales",
+            "priceCents": 25000
+          },
+          {
+            "name": "Chilaquiles verdes",
+            "priceCents": 26000
+          },
+          {
+            "name": "French toast relleno",
+            "priceCents": 29000
+          },
+          {
+            "name": "Avena y quinoa",
+            "priceCents": 18000
+          }
+        ]
+      },
+      {
+        "name": "Comidas",
+        "items": [
+          {
+            "name": "Pin-pollo",
+            "priceCents": 22000
+          },
+          {
+            "name": "Rainbow spring rolls",
+            "priceCents": 25000
+          },
+          {
+            "name": "Nachos veganos",
+            "priceCents": 25000
+          },
+          {
+            "name": "Hamburguesa AV",
+            "priceCents": 26500
+          }
+        ]
+      },
+      {
+        "name": "Bebidas y postres",
+        "items": [
+          {
+            "name": "Pistaccino",
+            "priceCents": 13500
+          },
+          {
+            "name": "Cacao Bliss",
+            "priceCents": 18500
+          },
+          {
+            "name": "Pinky promise",
+            "priceCents": 15000
+          },
+          {
+            "name": "Detox II",
+            "priceCents": 15000
+          },
+          {
+            "name": "Pay de queso frutos rojos",
+            "priceCents": 16500
+          }
+        ]
       }
     ]
   },
@@ -977,7 +1063,15 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 07:00–21:00",
     "lat": null,
     "lng": null,
-    "source": "https://cafedelaflor.com/sucursal.php?id=61"
+    "source": "https://cafedelaflor.com/sucursal.php?id=61",
+    "dishes": [
+      "Pasteles enteros",
+      "Pasteles por rebanada",
+      "Crepas",
+      "Postres",
+      "Bebidas"
+    ],
+    "menuUrl": "https://cafedelaflor.com/sucursal.php?id=61"
   },
   {
     "name": "Giuseppis",
@@ -986,10 +1080,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": null,
-    "hours": null,
+    "hours": "Lun–jue 12:00–21:00; vie–dom 12:00–22:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "source": "https://es.restaurantguru.com/Giuseppis-Tijuana",
     "dishes": [
       "Sangría"
     ]
@@ -1019,7 +1113,76 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–sáb 13:00–23:00; dom 13:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://es.restaurantguru.com/Tijuana-TapHouse-Tijuana"
+    "source": "https://es.restaurantguru.com/Tijuana-TapHouse-Tijuana",
+    "menuUrl": "https://thesushitaplacacho.gotoeat.net/menu",
+    "menuSections": [
+      {
+        "name": "Nigiris",
+        "items": [
+          {
+            "name": "Nigiri O'toro",
+            "priceCents": 14000
+          },
+          {
+            "name": "Nigiri Hiramasa",
+            "priceCents": 6500
+          },
+          {
+            "name": "Nigiri Atún Chu Toro",
+            "priceCents": 11500
+          },
+          {
+            "name": "Nigiri Sake",
+            "priceCents": 8000
+          },
+          {
+            "name": "Nigiri Hotate",
+            "priceCents": 8500
+          },
+          {
+            "name": "Nigiri Unagi",
+            "priceCents": 10500
+          },
+          {
+            "name": "Nigiri Ebi",
+            "priceCents": 6500
+          },
+          {
+            "name": "Nigiri Atún Akami",
+            "priceCents": 10000
+          },
+          {
+            "name": "Nigiri Hamachi",
+            "priceCents": 10000
+          },
+          {
+            "name": "Nigiri Albacore",
+            "priceCents": 8000
+          }
+        ]
+      },
+      {
+        "name": "Tazones",
+        "items": [
+          {
+            "name": "Spicy Karage Don",
+            "priceCents": 27500
+          },
+          {
+            "name": "Poke",
+            "priceCents": 35500
+          },
+          {
+            "name": "Teriyaki",
+            "priceCents": 26500
+          },
+          {
+            "name": "Sake",
+            "priceCents": 34000
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Mondo",
@@ -1369,10 +1532,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Calle Páez",
-    "hours": null,
+    "hours": "Diario 08:30–20:00",
     "lat": 10.494675,
     "lng": -66.854454,
-    "source": "https://hango.live/venue/carbone",
+    "source": "https://enchacao.com/carbone-espresso/",
     "dishes": [
       "Espresso",
       "Cappuccino",
