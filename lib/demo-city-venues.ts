@@ -498,7 +498,8 @@ export const demoVenues:DemoVenue[]=[
     ],
     "links": [
       "https://www.instagram.com/poke_lounge/",
-      "https://restaurantguru.com/Poke-Lounge-Tijuana"
+      "https://restaurantguru.com/Poke-Lounge-Tijuana",
+      "https://www.facebook.com/pokelounge"
     ]
   },
   {
@@ -515,6 +516,12 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Pizza",
       "Cerveza artesanal"
+    ],
+    "photos": [
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/3cc396e70e0df439b1280e5819048813/fb86662148be855d931b37d6c1e5fcbe.jpeg",
+        "alt": "Pizzas y especialidades de Taberna DiJhon · Uber Eats"
+      }
     ]
   },
   {
@@ -892,6 +899,10 @@ export const demoVenues:DemoVenue[]=[
           }
         ]
       }
+    ],
+    "links": [
+      "https://www.elpannuestro.mx/",
+      "https://wa.me/526646341632"
     ]
   },
   {
@@ -909,7 +920,13 @@ export const demoVenues:DemoVenue[]=[
       "Cerveza artesanal",
       "Tacos"
     ],
-    "menuUrl": "https://es.restaurantguru.com/Cerveceria-Madero-Tijuana/menu"
+    "menuUrl": "https://es.restaurantguru.com/Cerveceria-Madero-Tijuana/menu",
+    "photos": [
+      {
+        "url": "https://cdn.res-menu.net/cerveceria-madero/3.jpg",
+        "alt": "Mesa de Cervecería Madero · galería pública"
+      }
+    ]
   },
   {
     "name": "Regenerativo Coffee & Wellness Bar",
@@ -1039,6 +1056,12 @@ export const demoVenues:DemoVenue[]=[
       "Res a la pimienta negra",
       "Fideos con res",
       "Fideos con pollo"
+    ],
+    "photos": [
+      {
+        "url": "https://img02.restaurantguru.com/ca7d-Dim-sum-Tijuana-dumplings.jpg",
+        "alt": "Especialidades de DIM SUM · Restaurant Guru"
+      }
     ]
   },
   {
@@ -1253,6 +1276,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://www.cafedelaflor.com/images/sucursales/202508061819241.jpg",
         "alt": "Interior de Café de La Flor Cacho · sitio oficial"
+      },
+      {
+        "url": "https://cafedelaflor.com/images/sucursales/202508061820064.jpg",
+        "alt": "Interior del café · web oficial"
       }
     ],
     "links": [
@@ -1404,6 +1431,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-la-cacho/",
     "dishes": [
       "Limonada de frutos rojos"
+    ],
+    "photos": [
+      {
+        "url": "https://amotijuana.com/wp-content/uploads/2019/06/ele.jpg",
+        "alt": "Interior de Electric Coffee Roasters · Yo Amo Tijuana"
+      }
     ]
   },
   {
@@ -1589,6 +1622,16 @@ export const demoVenues:DemoVenue[]=[
       "Gyozas",
       "Bao",
       "Edamames"
+    ],
+    "photos": [
+      {
+        "url": "https://images.squarespace-cdn.com/content/v1/66773366892db152575b3409/77804582-2a0a-41b1-86f2-002ab0a06bb1/Kemuri-1.jpg",
+        "alt": "Fachada de Kemuri · Saen Studio"
+      },
+      {
+        "url": "https://architizer-prod.imgix.net/media/mediadata/uploads/1761932602926Kemuri-13-Copy.jpg?auto=format%2Ccompress&cs=strip&q=60&w=1680",
+        "alt": "Barra de Kemuri · Saen Studio"
+      }
     ]
   },
   {
@@ -3384,6 +3427,9 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/c43a899e-0deb-4296-aa18-61552da6882a/hero-87d4bc85-w640.jpg",
         "alt": "Café de MANVÄ · vía Hango"
       }
+    ],
+    "links": [
+      "https://www.instagram.com/manvanaturalmarket/"
     ]
   },
   {
@@ -3446,6 +3492,9 @@ export const demoVenues:DemoVenue[]=[
       "Pizzas",
       "Pastas",
       "Waffles"
+    ],
+    "links": [
+      "https://www.instagram.com/laco_cafe/"
     ]
   },
   {
@@ -4043,7 +4092,7 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": "Calle Madrid",
+    "address": "Calle Madrid, Las Mercedes",
     "hours": "Lun–sáb 12:00–00:00; dom 09:00–00:00",
     "lat": 10.483037,
     "lng": -66.858966,
@@ -4061,6 +4110,9 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/450fbd97-20fc-4f39-800c-88db97d3ccc2/hero-79f04ab3-w640.jpg",
         "alt": "Salón de Mola · vía Hango"
       }
+    ],
+    "links": [
+      "https://www.instagram.com/molacaracas/"
     ]
   },
   {
@@ -4069,7 +4121,7 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": null,
+    "address": "Calle Madrid entre Mucuchíes y Monterrey, Quinta Anacoa, Las Mercedes",
     "hours": "Diario 12:00–23:00",
     "lat": 10.484467,
     "lng": -66.862731,
@@ -4085,6 +4137,10 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e0f11481-6f74-47f4-ab97-20d9236699b5/hero-22e57c0b-w640.jpg",
         "alt": "Barra de Restaurant Aranjuez · vía Hango"
       }
+    ],
+    "links": [
+      "https://www.instagram.com/restaurantaranjuezccs/",
+      "https://wa.me/584122704218"
     ]
   },
   {
