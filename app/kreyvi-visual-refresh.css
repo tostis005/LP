@@ -783,3 +783,7 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .directory-public-face span{display:flex;align-items:center;gap:8px;max-width:100%;padding:8px;border-radius:8px;background:#22201fbb;color:#fff}
 .directory-public-face strong{overflow-wrap:anywhere;font-size:16px;line-height:1.2}
 .directory-public-face:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px}
+
+.directory-proposal-card{display:block;width:100%;border:0;background:transparent;padding:0;text-align:left;color:inherit;cursor:pointer}
+.directory-proposal-card:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px;border-radius:12px}
+.directory-proposal-label{display:block;margin:0 0 6px;font-size:12px;font-weight:650;color:var(--color-text-2);line-height:1.4}
