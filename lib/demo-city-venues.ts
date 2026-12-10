@@ -19,7 +19,13 @@ export const demoVenues:DemoVenue[]=[
       "Birria"
     ],
     "coordinateSource": "https://www.zonacomercial.com.mx/tijuana/tijuanazo-hipodromo/",
-    "menuUrl": "https://www.ubereats.com/mx/store/tijuanazo-hipodromo/Y2YJCaxCTGWwiZYTrRGE9w"
+    "menuUrl": "https://www.ubereats.com/mx/store/tijuanazo-hipodromo/Y2YJCaxCTGWwiZYTrRGE9w",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/tijuanazo-hipodromo-hipodromo-1-819x1024.webp",
+        "alt": "Tacos de Tijuanazo Hipódromo · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Alma Verde Hipódromo",
@@ -33,7 +39,13 @@ export const demoVenues:DemoVenue[]=[
     "lng": -116.99934,
     "source": "https://www.almaverde.com.mx/hipodromo",
     "coordinateSource": "https://mexico.worldplaces.me/health-food-restaurants-in-tijuana/52313111-alma-verde-hipodromo.html",
-    "menuUrl": "https://www.almaverde.com.mx/hipodromo"
+    "menuUrl": "https://www.almaverde.com.mx/hipodromo",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/alma-verde-hipodromo-hipodromo-1.webp",
+        "alt": "Desayuno de Alma Verde · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Merlot Bistro",
@@ -53,7 +65,13 @@ export const demoVenues:DemoVenue[]=[
     ],
     "menuUrl": "https://www.merlotbistro.com/menu/",
     "galleryUrl": "https://www.merlotbistro.com/galeria/",
-    "coordinateSource": "https://cafestijuana.com/cafe/merlot-bistro/"
+    "coordinateSource": "https://cafestijuana.com/cafe/merlot-bistro/",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/merlot-bistro-hipodromo-1-1024x768.webp",
+        "alt": "Pasta de Merlot Bistro · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Taquería Hipódromo",
@@ -117,6 +135,12 @@ export const demoVenues:DemoVenue[]=[
       "Taco de arrachera",
       "Tostada lorenza",
       "Torta de sirloin"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/taco-n-todo-sonora-hipodromo-1-1024x1024.webp",
+        "alt": "Taco de TACO-N-TODO · vía Qué Comer"
+      }
     ]
   },
   {
@@ -136,6 +160,12 @@ export const demoVenues:DemoVenue[]=[
       "Churros con nieve",
       "Mermelada de zarzamora",
       "Café"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/churros-el-4to-anhelo-hipodromo-1-768x1024.webp",
+        "alt": "Churros de El 4to Anhelo · vía Qué Comer"
+      }
     ]
   },
   {
@@ -151,6 +181,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-hipodromo/",
     "dishes": [
       "Latte"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/electric-coffee-roasters-hipodromo-1.webp",
+        "alt": "Latte de Electric Coffee Roasters · vía Qué Comer"
+      }
     ]
   },
   {
@@ -183,6 +219,12 @@ export const demoVenues:DemoVenue[]=[
       "Bento",
       "Tostadas de atún",
       "Ramen"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/luna-restaurante-hipodromo-1.webp",
+        "alt": "Rollos de Luna Restaurante · vía Qué Comer"
+      }
     ]
   },
   {
@@ -200,6 +242,12 @@ export const demoVenues:DemoVenue[]=[
       "Pollo a la naranja",
       "Camarones",
       "Chow mein"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/restaurant-bella-cristal-hipodromo-1.webp",
+        "alt": "Plato de Bella Cristal · vía Qué Comer"
+      }
     ]
   },
   {
@@ -252,6 +300,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
     "dishes": [
       "Matcha"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/corteza-madre-hipodromo-1-768x1024.webp",
+        "alt": "Bebidas y salón de Corteza Madre · vía Qué Comer"
+      }
     ]
   },
   {
@@ -279,7 +333,13 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 13:00–22:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/places/mizuchi-sushi-house/"
+    "source": "https://quecomer.com/places/mizuchi-sushi-house/",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/mizuchi-sushi-house-hipodromo-1-1024x768.webp",
+        "alt": "Rollos de Mizuchi Sushi House · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Saint Cocó Coffee Bar Hipódromo",
@@ -429,7 +489,13 @@ export const demoVenues:DemoVenue[]=[
       "Hotcakes",
       "Pan francés relleno de queso crema"
     ],
-    "menuUrl": "https://www.ubereats.com/mx/store/pancake-place-cacho/3SyN5dMvWP2ptDyPzb8jZQ"
+    "menuUrl": "https://www.ubereats.com/mx/store/pancake-place-cacho/3SyN5dMvWP2ptDyPzb8jZQ",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/pancake-place-madero-cacho-1-1024x769.webp",
+        "alt": "Desayuno de Pancake Place · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Cachos Café",
@@ -553,6 +619,12 @@ export const demoVenues:DemoVenue[]=[
       "Chilaquiles",
       "Pizza de pesto",
       "Costillas"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/ancor-restaurant-madero-cacho-1-1024x461.webp",
+        "alt": "Pulpo de Ancor · vía Qué Comer"
+      }
     ]
   },
   {
@@ -575,6 +647,12 @@ export const demoVenues:DemoVenue[]=[
       "Labneh",
       "Sopa de lentejas",
       "Pay de dátil"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/almanara-cacho-madero-cacho-1-1024x978.webp",
+        "alt": "Plato de Almanara · vía Qué Comer"
+      }
     ]
   },
   {
@@ -616,6 +694,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
     "dishes": [
       "Teriyaki"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/la-postal-cacho-madero-cacho-1-1024x576.webp",
+        "alt": "Sushi de La Postal Cacho · vía Qué Comer"
+      }
     ]
   },
   {
@@ -630,7 +714,13 @@ export const demoVenues:DemoVenue[]=[
     "lng": -117.02496,
     "source": "https://quecomer.com/places/boh/",
     "coordinateSource": "https://mapcarta.com/es/N10698746513",
-    "galleryUrl": "https://quecomer.com/places/boh/"
+    "galleryUrl": "https://quecomer.com/places/boh/",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/12/boh-madero-cacho-1-1024x576.webp",
+        "alt": "Vitrina de bollería de boh · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Tijuanazo Cacho",
@@ -650,7 +740,13 @@ export const demoVenues:DemoVenue[]=[
       "Tacos de buche",
       "Birria"
     ],
-    "galleryUrl": "https://quecomer.com/places/tijuanazo-cacho/"
+    "galleryUrl": "https://quecomer.com/places/tijuanazo-cacho/",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/tijuanazo-cacho-madero-cacho-1-768x1024.webp",
+        "alt": "Fachada de Tijuanazo Cacho · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Takunoya Ramen & Gyoza",
@@ -734,7 +830,13 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/amora-restaurante-madero-cacho-1-1024x768.webp",
+        "alt": "Desayuno de Amora · vía Qué Comer"
+      }
+    ]
   },
   {
     "name": "Café de la Flor Pastelería Cacho",
@@ -803,6 +905,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
     "dishes": [
       "Pastel Magnum"
+    ],
+    "photos": [
+      {
+        "url": "https://quecomer.com/wp-content/uploads/2026/11/mondo-madero-cacho-1-768x1024.webp",
+        "alt": "Postres y bebidas de Mondo · vía Qué Comer"
+      }
     ]
   },
   {
@@ -3252,7 +3360,13 @@ export const demoVenues:DemoVenue[]=[
       "Gelato artesanal"
     ],
     "galleryUrl": "https://hango.live/venue/fior-di-latte-las-mercedes",
-    "menuUrl": "https://hango.live/venue/fior-di-latte-las-mercedes"
+    "menuUrl": "https://hango.live/venue/fior-di-latte-las-mercedes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b9c0c15e-7e40-4274-8331-10b29d4bba82/hero-c036d5ae-w640.jpg",
+        "alt": "Bebidas de Fior di Latte · @fiordilattevzla, vía Hango"
+      }
+    ]
   },
   {
     "name": "JJJardín",
