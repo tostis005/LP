@@ -12,7 +12,7 @@ import {CustomerInboxNavCount} from "@/components/CustomerInboxBell";
 type Role="customer"|"business"|"staff"|"admin";
 const tabs={
  customer:[{href:"/app",label:"Tarjetas",icon:"mis-tarjetas"},{href:"/app/descubrir",label:"Descubrir",icon:"buscar"},{href:"/app/novedades",label:"Avisos",icon:"campanas"},{href:"/app/ajustes",label:"Ajustes",icon:"ajustes"},{href:"/app/perfil",label:"Mi perfil",icon:"perfil"}],
- business:[{href:"/negocio",label:"Mi negocio",icon:"inicio"},{href:"/negocio/tarjeta",label:"Tarjeta",icon:"mi-tarjeta"},{href:"/negocio/team",label:"Empleados",icon:"perfil"},{href:"/negocio/reports",label:"Reportes",icon:"recompensa"},{href:"/negocio/marketing",label:"Campañas",icon:"campanas"}],
+ business:[{href:"/negocio/tarjeta",label:"Tu tarjeta",icon:"mi-tarjeta"},{href:"/negocio/settings",label:"Información",icon:"comercio"},{href:"/negocio/team",label:"Empleados",icon:"perfil"},{href:"/negocio/marketing",label:"Campañas",icon:"campanas"},{href:"/negocio/poster",label:"Material",icon:"qr"},{href:"/negocio/reports",label:"Reportes",icon:"recompensa"}],
  staff:[{href:"/empleado",label:"Escanear",icon:"qr"}],
  admin:adminNavigation.map(item=>({href:item.href,label:item.short,icon:item.icon}))
 } as const;
@@ -85,7 +85,7 @@ export function AppBottomNav(){
  }
  return <nav ref={navRef} className={"mobile-bottom-nav loyalty-global-bottom-nav loyalty-nav-"+role} aria-label="Menú principal de KREYVI">
   {items.map(item=>{
-   const active=role==="customer"&&pathname==="/app/premios"?item.href==="/app":role==="admin"?adminActiveHref(pathname)===item.href:item.href==="/negocio"?["/negocio","/negocio/overview","/negocio/settings","/negocio/locations","/negocio/poster"].includes(pathname):item.href==="/negocio/reports"?["/negocio/reports","/negocio/transactions","/negocio/customers"].includes(pathname):pathname===item.href;
+   const active=role==="customer"&&pathname==="/app/premios"?item.href==="/app":role==="admin"?adminActiveHref(pathname)===item.href:item.href==="/negocio/tarjeta"?["/negocio","/negocio/overview","/negocio/tarjeta","/negocio/designer","/negocio/program"].includes(pathname):item.href==="/negocio/settings"?["/negocio/settings","/negocio/locations"].includes(pathname):item.href==="/negocio/reports"?["/negocio/reports","/negocio/transactions","/negocio/customers"].includes(pathname):pathname===item.href;
    return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} className={"mobile-bottom-link"+(active?" active":"")}>{item.href==="/negocio/reports"?<BarChart3 size={20}/>:<KreyvIcon name={item.icon} size={20}/> }<span>{item.label}</span>{role==="customer"&&item.href==="/app/novedades"&&<CustomerInboxNavCount/>}</Link>;
   })}
   {role==="admin"&&<button type="button" className="mobile-bottom-link" onClick={logout}><LogOut size={20}/><span>Salir</span></button>}
