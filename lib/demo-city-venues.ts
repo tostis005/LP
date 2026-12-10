@@ -2246,6 +2246,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/7d64a925-ccf1-41b3-8c02-46a81c8c9d37/g1-e374cc25-r.jpg",
         "alt": "Desayuno en el café · Café Arábica (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/7d64a925-ccf1-41b3-8c02-46a81c8c9d37/g2-6b647e06-r.jpg",
+        "alt": "Tostador del café de Café Arábica · vía Hango"
       }
     ],
     "menuSections": [
@@ -2789,6 +2793,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1e8fb216-967f-4f40-9451-bb023aa350ee/hero-b72f9410-w640.jpg",
         "alt": "Hamburguesas y papas de Burger Shack · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1e8fb216-967f-4f40-9451-bb023aa350ee/hero-ad3fb19c-w640.jpg",
+        "alt": "Hamburguesa y aros de cebolla de Burger Shack Altamira · vía Hango"
       }
     ],
     "menuSections": [
@@ -3037,6 +3045,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/4500f375-9e6e-4138-93d5-42e791d1d0b4/hero-e8bbe273-w640.jpg",
         "alt": "Café Greca Blend de Quiero1Café · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/4500f375-9e6e-4138-93d5-42e791d1d0b4/hero-e329de20-w640.jpg",
+        "alt": "Café filtrado de Quiero1Café Los Palos Grandes · vía Hango"
       }
     ],
     "dishes": [
@@ -3152,6 +3164,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/de5ef300-7340-40ff-85e2-78b7f6a84a56/hero-c60c9103-w640.jpg",
         "alt": "Equipo de vinilos de Mingus · @__mingus · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/de5ef300-7340-40ff-85e2-78b7f6a84a56/hero-f8b59bf1-w640.jpg",
+        "alt": "Tocadiscos de Mingus Café Bar · vía Hango"
       }
     ]
   },
@@ -3209,6 +3225,10 @@ export const demoVenues:DemoVenue[]=[
     "photos": [
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/f185fcc9-a245-48a2-8f41-2535ef9ddb6a/hero-b5353d4e-w640.jpg",
+        "alt": "Pan de jamón de Panadería Cachito · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/f185fcc9-a245-48a2-8f41-2535ef9ddb6a/hero-0a58f0a6-w640.jpg",
         "alt": "Pan de jamón de Panadería Cachito · vía Hango"
       }
     ]
@@ -4114,6 +4134,12 @@ export const demoVenues:DemoVenue[]=[
       "Anticuchos"
     ],
     "galleryUrl": "https://hango.live/venue/el-tizon-ccct",
-    "menuUrl": "https://hango.live/venue/el-tizon-ccct"
+    "menuUrl": "https://hango.live/venue/el-tizon-ccct",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b1404c59-fbf9-4f56-b6ca-a7421b8c8f2e/hero-b82d4663-w640.jpg",
+        "alt": "Flautas con salsa de El Tizón Restaurant (CCCT) · vía Hango"
+      }
+    ]
   }
 ];
