@@ -44,6 +44,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/alma-verde-hipodromo-hipodromo-1.webp",
         "alt": "Desayuno de Alma Verde · vía Qué Comer"
+      },
+      {
+        "url": "https://static.wixstatic.com/media/d1cd56_ae90d14b520c4254807dbbfe4023fb14~mv2.jpg/v1/fill/w_1560%2Ch_1119%2Cal_c/d1cd56_ae90d14b520c4254807dbbfe4023fb14~mv2.jpg",
+        "alt": "Fachada de Alma Verde Hipódromo · web oficial"
       }
     ],
     "menuPriceNote": "Precios de pedido a domicilio; pueden diferir en el local.",
@@ -156,6 +160,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/merlot-bistro-hipodromo-1-1024x768.webp",
         "alt": "Pasta de Merlot Bistro · vía Qué Comer"
+      },
+      {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0a/3d/1b/f1/nuestras-mesas.jpg?h=500&s=1&w=900",
+        "alt": "Comedor de Merlot Bistro · TripAdvisor"
       }
     ]
   },
@@ -190,6 +198,12 @@ export const demoVenues:DemoVenue[]=[
       "Chilaquiles",
       "Waffles",
       "Hotcakes"
+    ],
+    "photos": [
+      {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/24/84/99/48/galerias-hipodromo-tijuana.jpg?h=-1&s=1&w=900",
+        "alt": "Salón de Princess Tea Party, Galerías Hipódromo · TripAdvisor"
+      }
     ]
   },
   {
@@ -470,7 +484,13 @@ export const demoVenues:DemoVenue[]=[
       "Latte",
       "Galletas"
     ],
-    "menuUrl": "https://es.restaurantguru.com/Leccero-Cafe-Social-Tijuana/menu"
+    "menuUrl": "https://es.restaurantguru.com/Leccero-Cafe-Social-Tijuana/menu",
+    "photos": [
+      {
+        "url": "https://img3.restaurantguru.com/w550/h367/r7a5-Leccero-Cafe-Social-interior-2025-10-1.jpg",
+        "alt": "Interior de Leccero Café Social · Restaurant Guru"
+      }
+    ]
   },
   {
     "name": "Sabor a Mí Hipódromo",
@@ -2200,7 +2220,21 @@ export const demoVenues:DemoVenue[]=[
         ]
       }
     ],
-    "menuUrl": "https://www.casabistrocaracas.com/menu"
+    "menuUrl": "https://www.casabistrocaracas.com/menu",
+    "photos": [
+      {
+        "url": "https://revistapanorama.com/storage/2024/04/D2_8-Casa-Bristo-04-768x576.jpg",
+        "alt": "Terraza de La Casa Bistró · Revista Panorama"
+      },
+      {
+        "url": "https://media.elestimulo.com/uploads/2025/02/La-Casa-bistro_foto-Samuel-Kaufman_2-576x1024.webp",
+        "alt": "Salón de La Casa Bistró · Samuel Kaufman, Bienmesabe"
+      },
+      {
+        "url": "https://media.elestimulo.com/uploads/2015/11/La_casa_bistro_portada-1100x572.jpg",
+        "alt": "Desayuno de La Casa Bistró · Bienmesabe"
+      }
+    ]
   },
   {
     "name": "Aida",
@@ -2909,7 +2943,13 @@ export const demoVenues:DemoVenue[]=[
       }
     ],
     "menuPriceNote": "Precios de pedido en línea; pueden diferir en el local.",
-    "menuUrl": "https://cachapasdeleste.winktienda.com/productos"
+    "menuUrl": "https://cachapasdeleste.winktienda.com/productos",
+    "photos": [
+      {
+        "url": "https://degusta-pic-sq.b-cdn.net/pix_5_102839_52951_65fa5a2e583df.jpg",
+        "alt": "Cachapa de jamón y queso con tequeños · Degusta, sede Altamira"
+      }
+    ]
   },
   {
     "name": "Kiraku",
@@ -3516,7 +3556,13 @@ export const demoVenues:DemoVenue[]=[
       "Torta de Zanahoria": 5000,
       "Cheese Tart · Entera": 5000,
       "Helado de pistacho": 550
-    }
+    },
+    "photos": [
+      {
+        "url": "https://degusta-pictures-hd.b-cdn.net/5_102992_r_0.jpg?v=77",
+        "alt": "Barra de Casa Canela · Degusta"
+      }
+    ]
   },
   {
     "name": "Balconata Romana",
@@ -3747,7 +3793,17 @@ export const demoVenues:DemoVenue[]=[
       "Carpaccio"
     ],
     "galleryUrl": "https://hango.live/venue/la-volta-caracas",
-    "menuUrl": "https://hango.live/venue/la-volta-caracas"
+    "menuUrl": "https://hango.live/venue/la-volta-caracas",
+    "photos": [
+      {
+        "url": "https://storage.googleapis.com/aur-sitemap-img/dishes/la-volta-ccs/47e05d4961ad.jpg",
+        "alt": "Pizza caprese de La Volta · GuíaPana"
+      },
+      {
+        "url": "https://degusta-pic-sq.b-cdn.net/pix_5_102820_32468_6900f5c7a6038.jpg",
+        "alt": "Pizza de pepperoni de La Volta · Degusta"
+      }
+    ]
   },
   {
     "name": "Marguerite",
