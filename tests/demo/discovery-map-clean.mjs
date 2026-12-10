@@ -75,3 +75,24 @@ assert.match(read("components/CustomerCardDeck.tsx"),/router.push\("\/unirse\/"\
 assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\}/);
 assert.match(read("app/app/descubrir/page.tsx"),/<DiscoverDirectory account=\{a\}/);
 assert.match(map,/scrollWheelZoom=\{true\}/);assert.match(map,/touchZoom=\{true\}/);assert.match(map,/aria-label="Acercar mapa"/);assert.match(map,/aria-label="Alejar mapa"/);assert.match(map,/map\.fitBounds/);
+
+const {catalogCardDesign}=await import("../../lib/catalog-card-design.ts");
+const {publishedWeek}=await import("../../lib/business-hours.ts");
+const designs=rows.map(catalogCardDesign);
+assert.equal(new Set(designs.map(d=>d.artwork)).size,100,"Every venue has distinct original artwork");
+assert.ok(designs.every(d=>/^#[0-9a-f]{6}$/i.test(d.color)&&d.artwork.startsWith("data:image/svg+xml;")));
+assert.ok(new Set(designs.map(d=>d.color)).size>=20,"Different brand palettes across the catalog");
+for(const v of rows){assert.deepEqual(catalogCardDesign(v),catalogCardDesign(v));if(v.hours)assert.ok(publishedWeek(v.hours).some(Boolean),v.name+" has displayable hours");}
+assert.deepEqual(publishedWeek("Lun–mié 08:00–18:00; jue–sáb 09:00–19:00; dom cerrado"),["08:00–18:00","08:00–18:00","08:00–18:00","09:00–19:00","09:00–19:00","09:00–19:00","Cerrado"]);
+assert.deepEqual(publishedWeek("Jue 10:00–18:00"),[null,null,null,"10:00–18:00",null,null,null]);
+assert.deepEqual(publishedWeek("Diario 24 horas"),Array(7).fill("24 horas"));
+assert.match(adapter,/card_background:design.artwork/);
+assert.match(adapter,/card_photo_url:v.photos\?\.\[0\]\?\.url/);
+const info=read("components/LoyaltyCard.tsx");
+assert.match(info,/catalogVenue\?\.menuSections/);
+assert.match(info,/price_cents:dish.priceCents\?\?null/);
+const menu=read("components/BusinessMenu.tsx"),profile=read("components/PublicBusinessProfile.tsx");
+assert.doesNotMatch(menu,/Consultar carta publicada|href=\{menuUrl\}/);
+assert.match(profile,/publishedGallery.length>0\?<VenueGallery/);
+assert.doesNotMatch(profile,/href=\{galleryUrl\}/);
+console.log("OK: 100 individualized card designs, integrated menu and gallery, seven-day opening hours.");
