@@ -339,13 +339,14 @@ assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma"].source.inclu
 assert.match(read("lib/card-images.ts"),/slug==="interno-cafe-noma"/);
 console.log("OK: centered brand loading status and rose-stone cartography.");
 
-// The new compact add menu replaces the old standalone external-card button.
-assert.match(home, /<details className="customer-add-menu"/);
-assert.match(home, /<summary aria-label="Añadir tarjeta"><Plus size=\{24\}\/><\/summary>/);
-assert.match(home, /className="customer-add-options">[\s\S]*?href="\/app\/descubrir"[\s\S]*?className="external-add-link"[\s\S]*?setAddingExternal\(true\)/);
+// External cards open directly; the carousel reserves room for the action.
+assert.doesNotMatch(home,/customer-add-menu|customer-add-options/);
 assert.match(home, /<CustomerCardDeck cards=\{visibleCards\}/);
-assert.match(refresh, /\.customer-add-menu summary\{[^}]*min-width:44px;min-height:44px/);
-assert.match(refresh, /\.loyalty-global-bottom-nav\.loyalty-nav-customer\{background:#fcfbf8/);
+assert.match(home, /className="customer-wallet-add"><button type="button" className="external-add-link"[^>]*onClick=\{\(\)=>setAddingExternal\(true\)\}/);
+assert.ok(home.indexOf('className="customer-wallet-add"')>home.indexOf("<CustomerCardDeck cards="));
+assert.match(refresh, /\.customer-wallet-add>\.external-add-link\{[^}]*min-height:44px/);
+assert.match(refresh, /\.loyalty-global-bottom-nav\.loyalty-nav-customer\{background:#fffefd/);
+assert.match(read("components/CustomerCardDeck.tsx"),/bottom-top-10-actionReserve/);
 assert.match(read("lib/card-images.ts"),/cafe-noma-latte\.webp/);
 assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma-latte"].source.includes("photo-1721277000438-488066df7ac8"));
 console.log("OK: approved wave treatment, clear external card action, inline map palette and coffee photo.");
