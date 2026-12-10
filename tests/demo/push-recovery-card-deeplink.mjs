@@ -4,7 +4,7 @@ const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 const settings=read("components/PushPreferences.tsx");
 const sync=read("lib/client/push-sync.ts");
 const testRoute=read("app/api/local/push/test/route.ts");
-const discover=read("app/app/descubrir/page.tsx");
+const discover=read("components/DiscoverDirectory.tsx");
 const cards=read("components/LoyaltyCard.tsx");
 const map=read("components/DirectoryMap.tsx");
 const home=read("app/app/page.tsx");
