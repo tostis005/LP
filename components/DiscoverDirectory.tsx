@@ -1,8 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {KreyviLoading} from "@/components/KreyviLoading";
-import {ShowcaseCardDetail} from "@/components/ShowcaseCardDetail";
-import {showcaseEntries,showcaseById,proposedProgramByBusiness,proposedCardBusiness} from "@/lib/showcase-directory";
+import {showcaseEntries,showcaseById,proposedProgramByBusiness,isShowcaseCustomer,isLegacyFixture,getShowcaseCards} from "@/lib/showcase-directory";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "leaflet/dist/leaflet.css";
@@ -28,12 +27,14 @@ const TIJUANA:[number,number]=[32.5234,-117.0382];
 // establishment always takes precedence over its public listing.
 const listingKey=(e:Entry)=>[e.businesses?.name,e.city].map(v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")).join("|");
 function mergeDirectory(live:Entry[]):Entry[]{
+ live=live.filter(e=>!isLegacyFixture(e.businesses?.slug));
  const registered=new Set(live.map(listingKey));
  return [...live,...showcaseEntries.filter(e=>!registered.has(listingKey(e)))];
 }
 const isPublicListing=(id:string)=>showcaseById.has(id);
 export function DiscoverDirectory({account}:{account:Account}){
- const [showcaseDetail,setShowcaseDetail]=useState<Business|null>(null);
+ const preview=isShowcaseCustomer(account.user.email)||account.admin;
+ const qa=isShowcaseCustomer(account.user.email);
  const [entries,setEntries]=useState<Entry[]>(()=>mergeDirectory([]));
  const [programs,setPrograms]=useState<Program[]>([]);
  const [myCards,setMyCards]=useState<Record<string,string>>({});
@@ -55,11 +56,11 @@ export function DiscoverDirectory({account}:{account:Account}){
   if(members.error)setError(members.error.message);
   if(loc.error)setError(loc.error.message);else setEntries(mergeDirectory((loc.data||[]) as Entry[]));
   if(p.error)setError(p.error.message);else setPrograms((p.data||[]) as Program[]);
-  const owned=(members.data||[]) as Membership[];
+  const owned=[...(members.data||[]) as Membership[],...(qa?getShowcaseCards(account.user.id):[])];
   setMyCards(Object.fromEntries(owned.filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id])));
   setMembersById(Object.fromEntries(owned.map(x=>[x.id,x])));
   }catch(e){if(active){setDirectoryFailed(true);setError((e as Error).message);}}finally{if(active)setLoading(false);}
- }void load();return()=>{active=false};},[account.user.id]);
+ }void load();return()=>{active=false};},[account.user.id,qa]);
  useEffect(()=>{const listener=(event:Event)=>{const {id,...patch}=(event as CustomEvent<{id:string;customer_favorite?:boolean;customer_hidden?:boolean}>).detail;setMembersById(prev=>{const m=prev[id];return m?{...prev,[id]:{...m,...patch}}:prev;});};window.addEventListener("kreyvi:card-display-changed",listener);return()=>window.removeEventListener("kreyvi:card-display-changed",listener);},[]);
  useEffect(()=>{setMyCards(Object.fromEntries(Object.values(membersById).filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id])));},[membersById]);
  useLiveCardBalances(account.user.id,!!openCardId,rows=>{if(!cardStateChanged(Object.values(membersById),rows))return;const byId=new Map(rows.map(r=>[r.id,r]));setMembersById(prev=>Object.fromEntries(Object.entries(prev).map(([id,m])=>[id,{...m,...byId.get(id)}])));});
@@ -76,10 +77,10 @@ export function DiscoverDirectory({account}:{account:Account}){
  const filtered=useMemo(()=>entries.filter(e=>
   e.businesses?.active&&e.businesses?.public_listing&&
   (category==="Todos"||e.businesses?.category===category)&&
-  (rewardType==="Todos"||(programByBusiness.get(e.business_id)||proposedProgramByBusiness.get(e.business_id))?.type===rewardType)&&
+  (rewardType==="Todos"||(programByBusiness.get(e.business_id)||(preview?proposedProgramByBusiness.get(e.business_id):undefined))?.type===rewardType)&&
   [e.businesses?.name,e.businesses?.description,e.name,e.city,e.country,e.address,programByBusiness.get(e.business_id)?.reward_label]
    .join(" ").toLocaleLowerCase().includes(filter.toLocaleLowerCase())
- ).sort((a,b)=>hasLocation?distance(a)-distance(b):a.businesses.name.localeCompare(b.businesses.name,"es")),[entries,category,rewardType,filter,center,hasLocation,programByBusiness]);
+ ).sort((a,b)=>hasLocation?distance(a)-distance(b):a.businesses.name.localeCompare(b.businesses.name,"es")),[entries,category,rewardType,filter,center,hasLocation,programByBusiness,preview]);
  const newBusinesses=filtered.filter(e=>!myCards[e.business_id]);
  const availableEntries=entries.filter(e=>e.businesses?.active&&e.businesses?.public_listing);
  const allCardsOwned=availableEntries.length>0&&availableEntries.every(e=>!!myCards[e.business_id]);
@@ -94,10 +95,10 @@ export function DiscoverDirectory({account}:{account:Account}){
  const selected=selectedId?filtered.find(entry=>entry.id===selectedId)||null:null;
  const selectedPhoto=selected?(isPublicListing(selected.business_id)?showcaseById.get(selected.business_id)?.photos?.[0]?.url:(showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background))):undefined;
  const selectedCard=selected?myCards[selected.business_id]:null;
- const selectedProgram=selected?(programByBusiness.get(selected.business_id)||proposedProgramByBusiness.get(selected.business_id)):undefined;
+ const selectedProgram=selected?(programByBusiness.get(selected.business_id)||(preview?proposedProgramByBusiness.get(selected.business_id):undefined)):undefined;
  const viewingMembership=openCardId?membersById[openCardId]:undefined;
  const viewingBusiness=viewingMembership?entries.find(e=>e.business_id===viewingMembership.business_id)?.businesses:undefined;
- const listEntries=newBusinesses;
+ const listEntries=qa?filtered:newBusinesses;
  return <>
   {error&&<div className="alert error" role="alert">{error}</div>}
   <div className="customer-discover-tools">
@@ -136,9 +137,9 @@ export function DiscoverDirectory({account}:{account:Account}){
      <div className="customer-map-business-name"><h2>{selected.businesses.name}</h2><span>{selected.businesses.category||"Negocio local"} · {hasLocation&&Number.isFinite(distance(selected))?distance(selected)+" km aprox.":selected.city}</span></div>
      {!isPublicListing(selected.business_id)&&<span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>}
     </div>
-    {selectedProgram&&<p className="customer-map-business-reward">{isPublicListing(selected.business_id)?"Propuesta no activa · ":""}{programPromise(selectedProgram)}</p>}
+    {selectedProgram&&<p className="customer-map-business-reward">{programPromise(selectedProgram)}</p>}
     <div className="customer-map-business-actions">
-     {isPublicListing(selected.business_id)?<button type="button" className="customer-map-primary-action" onClick={()=>setShowcaseDetail(selected.businesses)}>Ver ficha</button>:selectedCard?
+     {isPublicListing(selected.business_id)?<Link href={"/unirse/"+encodeURIComponent(selected.businesses.slug)} className="customer-map-primary-action">Ver tarjeta</Link>:selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>setOpenCardId(selectedCard)}>Ver tarjeta</button>:
       <Link href={"/unirse/"+encodeURIComponent(selected.businesses.slug)} className="customer-map-primary-action">{hiddenBusinesses.has(selected.business_id)?"Recuperar tarjeta":"Añadir tarjeta"}</Link>}
      <a className="customer-map-secondary-action" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(selected.lat+","+selected.lng)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Cómo llegar</a>
@@ -150,22 +151,21 @@ export function DiscoverDirectory({account}:{account:Account}){
    {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed&&listEntries.length===0?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0?<div className="customer-discover-empty" role="status">
     {allCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>¡Ya tienes todas las tarjetas disponibles!</h3><p>Mientras llegan nuevos negocios, puedes consultar tus tarjetas y explorar sus ubicaciones en el mapa.</p></div><Link className="button button-outline button-sm" href="/app">Mis tarjetas <ArrowUpRight size={15}/></Link></>:matchingCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>Ya tienes las tarjetas de esta selección</h3><p>Prueba otras categorías para descubrir nuevos negocios.</p></div><button className="button button-outline button-sm" type="button" onClick={clearFilters}>Ver todos</button></>:<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>{hasFilters?"No encontramos negocios con estos filtros":"Pronto podrás descubrir nuevos negocios"}</h3><p>{hasFilters?"Cambia la búsqueda o elimina los filtros.":"Los nuevos establecimientos aparecerán aquí cuando estén disponibles."}</p></div>{hasFilters&&<button className="button button-outline button-sm" type="button" onClick={clearFilters}>Quitar filtros</button>}</>}
    </div>:
-   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId,listing=isPublicListing(e.business_id),proposal=listing?proposedProgramByBusiness.get(e.business_id):undefined;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
-    <div className="directory-merchant-card">{listing?<button type="button" className="directory-proposal-card" onClick={()=>setShowcaseDetail(e.businesses)} aria-label={"Ver propuesta de tarjeta de "+e.businesses.name}><span className="directory-proposal-label">Programa propuesto · no disponible</span><MerchantCard business={proposedCardBusiness(e.businesses)} program={proposal} balance={0}/></button>:<MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr qrValue={cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>}{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
+   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId,listing=isPublicListing(e.business_id),catalogProgram=listing&&preview?proposedProgramByBusiness.get(e.business_id):undefined;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
+    <div className="directory-merchant-card">{listing?<Link className="directory-catalog-card" href={"/unirse/"+encodeURIComponent(e.businesses.slug)} aria-label={"Ver tarjeta de "+e.businesses.name}><MerchantCard business={e.businesses} program={catalogProgram} balance={0} informational={!preview}/></Link>:<MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr qrValue={cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>}{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
-     <div className="directory-reward-highlight"><span><Gift size={16}/> {listing?"Propuesta de recompensa":"Recompensa"}</span><strong>{programPromise(listing?proposal:program)}</strong></div>
+     {(!listing||catalogProgram)&&<div className="directory-reward-highlight"><span><Gift size={16}/> Recompensa</span><strong>{programPromise(listing?catalogProgram:program)}</strong></div>}
      <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}</span></p>
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
-      {listing?<button type="button" onClick={()=>setShowcaseDetail(e.businesses)} className="button button-dark button-sm">Ver ficha <ArrowUpRight size={16}/></button>:already?<button type="button" onClick={()=>setOpenCardId(cardId)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
+      {listing?<Link href={"/unirse/"+encodeURIComponent(e.businesses.slug)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></Link>:already?<button type="button" onClick={()=>setOpenCardId(cardId)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
         <Link href={"/unirse/"+encodeURIComponent(e.businesses.slug)} className="button button-dark button-sm">{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></Link>}
      </div>
     </div>
    </article>})}
   </div>
-  {showcaseDetail&&<ShowcaseCardDetail key={showcaseDetail.id} business={showcaseDetail} readOnly onClose={()=>setShowcaseDetail(null)}/>}
   {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly onClose={()=>setOpenCardId(null)}/>}
  </>;
 }
