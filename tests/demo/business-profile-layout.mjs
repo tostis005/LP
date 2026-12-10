@@ -11,3 +11,12 @@ assert.match(reports,/Evolución diaria/);
 assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);
 assert.match(read("components/PublicBusinessProfile.tsx"),/customer-card-accordion customer-card-profile/);
 console.log("OK: shared switches, responsive profile controls and reporting separation");
+
+assert.match(workspace,/id:"fotos",label:"Fotos del local"/);
+assert.match(workspace,/settings"\)\+"#fotos"/);
+assert.match(workspace,/section=\{infoArea==="fotos"\?"fotos":"enlaces"\}/);
+assert.equal((workspace.match(/<BusinessProfileEditor\b/g)||[]).length,1,"Gallery and links share the versioned profile draft");
+assert.match(editor,/section==="fotos"&&<section/);
+assert.match(editor,/Añade fotos de tu establecimiento/);
+assert.match(editor,/Subir foto/);
+assert.match(read("components/PublicBusinessProfile.tsx"),/profile\.gallery\?\.length&&<VenueGallery/);
