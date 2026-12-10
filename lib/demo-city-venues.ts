@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuSections?:{name:string;items:{name:string;priceCents?:number;description?:string;photo?:string}[]}[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuPriceNote?:string;menuSections?:{name:string;items:{name:string;priceCents?:number;description?:string;photo?:string}[]}[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
@@ -65,7 +65,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 08:00–00:00",
     "lat": 32.5058,
     "lng": -116.9992,
-    "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-14-hipodromo-22020-tijuana-b-c-mexico"
+    "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-14-hipodromo-22020-tijuana-b-c-mexico",
+    "dishes": [
+      "Tacos de carne asada"
+    ]
   },
   {
     "name": "Princess Tea Party Glamour Restaurante",
@@ -122,11 +125,18 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
-    "hours": null,
+    "address": "Av. Hipódromo 4575",
+    "hours": "Lun 13:00–21:00; mar cerrado; mié–dom 13:00–21:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/places/churros-el-4to-anhelo/",
+    "dishes": [
+      "Churros",
+      "Dip de cajeta",
+      "Churros con nieve",
+      "Mermelada de zarzamora",
+      "Café"
+    ]
   },
   {
     "name": "ELECTRIC Coffee Roasters",
@@ -138,7 +148,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 07:00–22:00; sáb 09:00–21:00; dom 10:00–19:00",
     "lat": 32.50501,
     "lng": -116.99896,
-    "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-hipodromo/"
+    "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-hipodromo/",
+    "dishes": [
+      "Latte"
+    ]
   },
   {
     "name": "Tacos El Jockey",
@@ -150,7 +163,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Mar–dom 14:00–01:00; lun cerrado",
     "lat": 32.506,
     "lng": -116.9992,
-    "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-15-hipodromo-22480-tijuana-b-c-mexico"
+    "source": "https://www.addresshistory.mx/av-hip%C3%B3dromo-15-hipodromo-22480-tijuana-b-c-mexico",
+    "dishes": [
+      "Tacos de asada"
+    ]
   },
   {
     "name": "Luna Restaurante",
@@ -192,11 +208,20 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "address": "Av. Hipódromo 16",
+    "hours": "Lun–mié 12:00–21:00; jue–sáb 12:00–23:00; dom 12:00–21:00",
+    "lat": 32.5065105,
+    "lng": -116.9992446,
+    "source": "https://www.zonacomercial.com.mx/tijuana/poke-lounge-sushi-bar/",
+    "coordinateSource": "https://www.zonacomercial.com.mx/tijuana/poke-lounge-sushi-bar/",
+    "dishes": [
+      "Poke bowls",
+      "Nigiri de wagyu",
+      "Nigiri de salmón",
+      "Alaska roll",
+      "Temaki de soft shell crab",
+      "Nieve tempura de matcha"
+    ]
   },
   {
     "name": "Taberna Dijhon Pizza",
@@ -208,7 +233,11 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "dishes": [
+      "Pizza",
+      "Cerveza artesanal"
+    ]
   },
   {
     "name": "Corteza Madre",
@@ -220,7 +249,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 06:30–21:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "dishes": [
+      "Matcha"
+    ]
   },
   {
     "name": "Jintori",
@@ -232,7 +264,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "dishes": [
+      "Pho"
+    ]
   },
   {
     "name": "Mizuchi Sushi House",
@@ -256,7 +291,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "dishes": [
+      "Latte"
+    ]
   },
   {
     "name": "Leccero Café Social",
@@ -403,7 +441,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 08:00–21:00; sáb 13:00–21:00",
     "lat": 32.51703,
     "lng": -117.02678,
-    "source": "https://cafestijuana.com/cafe/cachos-cafe/"
+    "source": "https://cafestijuana.com/cafe/cachos-cafe/",
+    "dishes": [
+      "Paninis"
+    ]
   },
   {
     "name": "Das Cortez La Cacho",
@@ -416,7 +457,10 @@ export const demoVenues:DemoVenue[]=[
     "lat": 32.52177,
     "lng": -117.02797,
     "source": "https://dascortez.com/pages/ubicaciones",
-    "coordinateSource": "https://mexico.worldplaces.me/es/review/99031575-das-cortez.html"
+    "coordinateSource": "https://mexico.worldplaces.me/es/review/99031575-das-cortez.html",
+    "dishes": [
+      "Latte"
+    ]
   },
   {
     "name": "El Pan Nuestro Express - Cacho",
@@ -452,7 +496,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 07:00–22:00",
     "lat": 32.52155,
     "lng": -117.02667,
-    "source": "https://cafestijuana.com/cafe/regenerativo-coffee-wellness-bar-la-cacho/"
+    "source": "https://cafestijuana.com/cafe/regenerativo-coffee-wellness-bar-la-cacho/",
+    "dishes": [
+      "Smoothie"
+    ]
   },
   {
     "name": "Euphoria Café",
@@ -497,10 +544,16 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Durango 2263",
-    "hours": null,
+    "hours": "Lun–mar 08:00–22:00; mié–jue 08:00–23:00; vie sin confirmar; sáb 08:00–23:59; dom 08:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/places/ancor-restaurant/",
+    "dishes": [
+      "Pulpo",
+      "Chilaquiles",
+      "Pizza de pesto",
+      "Costillas"
+    ]
   },
   {
     "name": "Almanara Cacho",
@@ -552,7 +605,7 @@ export const demoVenues:DemoVenue[]=[
   },
   {
     "name": "La Postal – Cacho",
-    "kind": "italiana",
+    "kind": "asiática",
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
@@ -560,7 +613,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 10:00–23:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "dishes": [
+      "Teriyaki"
+    ]
   },
   {
     "name": "boh",
@@ -602,11 +658,71 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": "Durango",
+    "address": "Calle Durango 2227, locales 2 y 3",
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://www.ubereats.com/mx/store/takunoya-ramen/_A8J2NkLQnqwSYmahOKkxQ",
+    "menuPriceNote": "Precios de pedido a domicilio; pueden diferir en el local.",
+    "menuSections": [
+      {
+        "name": "Ramen",
+        "items": [
+          {
+            "name": "Ramen miso",
+            "priceCents": 29000
+          },
+          {
+            "name": "Ramen shoyu",
+            "priceCents": 28000
+          },
+          {
+            "name": "Ramen tonkotsu",
+            "priceCents": 29500
+          },
+          {
+            "name": "Tantan men",
+            "priceCents": 27500
+          },
+          {
+            "name": "Ramen de res"
+          }
+        ]
+      },
+      {
+        "name": "Entradas",
+        "items": [
+          {
+            "name": "Gyoza clásica",
+            "priceCents": 25500
+          },
+          {
+            "name": "Arroz blanco",
+            "priceCents": 7800
+          },
+          {
+            "name": "Takoyaki"
+          }
+        ]
+      },
+      {
+        "name": "Bebidas",
+        "items": [
+          {
+            "name": "Té con fruta",
+            "priceCents": 9500
+          },
+          {
+            "name": "Té helado",
+            "priceCents": 8000
+          },
+          {
+            "name": "Limonada",
+            "priceCents": 7500
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Amora Restaurante",
@@ -642,7 +758,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "dishes": [
+      "Sangría"
+    ]
   },
   {
     "name": "Tony’s Pizza",
@@ -650,11 +769,14 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
-    "hours": null,
+    "address": "Brasil 9030, Col. Madero",
+    "hours": "Lun cerrado; mar–mié 11:30–20:00; jue–sáb 11:30–22:00; dom 13:30–19:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://localmexico.net/negocio/tonys-pizza-tijuana",
+    "dishes": [
+      "Pizza"
+    ]
   },
   {
     "name": "The Sushi Tap – La Cacho",
@@ -678,7 +800,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "dishes": [
+      "Pastel Magnum"
+    ]
   },
   {
     "name": "Electric Coffee Roasters Cacho",
@@ -690,7 +815,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 07:00–22:00; sáb 08:00–21:00; dom 10:00–19:00",
     "lat": 32.52175,
     "lng": -117.02599,
-    "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-la-cacho/"
+    "source": "https://cafestijuana.com/cafe/electric-coffee-roasters-la-cacho/",
+    "dishes": [
+      "Limonada de frutos rojos"
+    ]
   },
   {
     "name": "Sophia Cucina Italiana",
@@ -702,7 +830,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "dishes": [
+      "Tiramisú"
+    ]
   },
   {
     "name": "La Corriente Cevichería + Nais",
@@ -710,11 +841,119 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
-    "hours": null,
+    "address": "Colombia 9350, Plaza 14",
+    "hours": "Lun/dom 12:00–21:00; mar–mié 12:00–22:00; jue–sáb 12:00–23:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://www.opentable.com/r/la-corriente-cevicheria-and-nais-cacho-tijuana?lang=es",
+    "menuPriceNote": "Los precios disponibles proceden de la carta de pedido a domicilio y pueden diferir en el local.",
+    "menuSections": [
+      {
+        "name": "Barra cruda",
+        "items": [
+          {
+            "name": "Almeja chocolata"
+          },
+          {
+            "name": "Aguachile de camarón El Picosito"
+          },
+          {
+            "name": "Aguachile de camarón El Werito"
+          },
+          {
+            "name": "Cóctel de camarón"
+          },
+          {
+            "name": "Cóctel de pulpo"
+          },
+          {
+            "name": "Tiradito de atún aleta azul"
+          },
+          {
+            "name": "Callo de hacha"
+          }
+        ]
+      },
+      {
+        "name": "Ceviches y tostadas",
+        "items": [
+          {
+            "name": "Orden de ceviche de pescado",
+            "priceCents": 35000
+          },
+          {
+            "name": "Ceviche de camarón"
+          },
+          {
+            "name": "Tostada La Corriente",
+            "priceCents": 20500
+          },
+          {
+            "name": "Tostada Red Snapper",
+            "priceCents": 15500
+          },
+          {
+            "name": "Tostada Ahí Tuna",
+            "priceCents": 15500
+          },
+          {
+            "name": "Tostada ahogada La Reyna"
+          },
+          {
+            "name": "Tostada Pacífico"
+          }
+        ]
+      },
+      {
+        "name": "Tacos",
+        "items": [
+          {
+            "name": "Taco de pescado Ensenada",
+            "priceCents": 15500
+          },
+          {
+            "name": "Taco de camarón Ensenada",
+            "priceCents": 15500
+          },
+          {
+            "name": "Taco Chorriada de camarón",
+            "priceCents": 19500
+          },
+          {
+            "name": "Taco Kalifornia",
+            "priceCents": 19500
+          },
+          {
+            "name": "Tacos árabes de camarón (2)",
+            "priceCents": 31500
+          },
+          {
+            "name": "Taco Cachetada de pulpo",
+            "priceCents": 20500
+          }
+        ]
+      },
+      {
+        "name": "Caldo y huerto",
+        "items": [
+          {
+            "name": "Chowder de almeja"
+          },
+          {
+            "name": "Pozole de camarón"
+          },
+          {
+            "name": "Ensalada La Corriente"
+          },
+          {
+            "name": "Coliflor asada"
+          },
+          {
+            "name": "Guacamole del patrón"
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Baristas Bravos",
@@ -738,7 +977,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "dishes": [
+      "Hummus"
+    ]
   },
   {
     "name": "KEMURI RAMEN",
@@ -746,11 +988,17 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
+    "address": "Av. Guanajuato 2730",
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://es.restaurantguru.com/KEMURI-RAMEN-Tijuana",
+    "dishes": [
+      "Ramen miso",
+      "Gyozas",
+      "Bao",
+      "Edamames"
+    ]
   },
   {
     "name": "Café Motatán",
