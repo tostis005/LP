@@ -25,7 +25,18 @@ const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:fals
 const TIJUANA:[number,number]=[32.5234,-117.0382];
 
 export function DiscoverDirectory({account,showcaseMode=false}:{account:Account;showcaseMode?:boolean}){
- const showcase=showcaseMode||isShowcaseCustomer(account.user.email);
+ const locked=showcaseMode||isShowcaseCustomer(account.user.email);
+ const [preview,setPreview]=useState(false);
+ const showcase=locked||preview;
+ return <>
+  <div className="customer-demo-access">
+   {showcase?<div><strong>Modo demostración · 100 negocios</strong><small>50 en Tijuana y 50 en Caracas. Tarjetas y recompensas de ejemplo, no programas comerciales activos.</small></div>:<div><strong>Explora Kreyvi</strong><small>Descubre 100 negocios de México y Venezuela en la demostración.</small></div>}
+   {!locked&&<button type="button" className="button button-outline button-sm" aria-pressed={preview} onClick={()=>setPreview(value=>!value)}>{preview?"Volver a negocios reales":"Ver demo"}</button>}
+  </div>
+  <DirectoryContent key={showcase?"demo":"live"} account={account} showcase={showcase}/>
+ </>;
+}
+function DirectoryContent({account,showcase}:{account:Account;showcase:boolean}){
  const [showcaseDetail,setShowcaseDetail]=useState<Business|null>(null);
  const [entries,setEntries]=useState<Entry[]>([]);
  const [programs,setPrograms]=useState<Program[]>([]);
