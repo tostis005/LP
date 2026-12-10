@@ -12,6 +12,7 @@ import {KreyviLoading} from "@/components/KreyviLoading";
 import {offlineAccount,offlineCards,clearOfflineAccount,type OfflineAccount,type Snapshot} from "@/lib/client/offline";
 import {db} from "@/lib/supabase";
 import {visibleWalletCards} from "@/lib/customer-card-order";
+import {isLegacyFixture} from "@/lib/showcase-directory";
 
 export function CachedCustomerSpace({embedded=false,recover=false}:{embedded?:boolean;recover?:boolean}){
  const [personal,setPersonal]=useState<ExternalCard[]>([]),[personalId,setPersonalId]=useState("");
@@ -35,7 +36,7 @@ export function CachedCustomerSpace({embedded=false,recover=false}:{embedded?:bo
   const timer=window.setInterval(retry,15000);
   return()=>{live=false;window.removeEventListener("online",retry);window.removeEventListener("focus",retry);window.clearInterval(timer)};
  },[recover,account,signingOut]);
- const visible=visibleWalletCards(snapshot?.cards||[]);
+ const visible=visibleWalletCards(snapshot?.cards||[]).filter(c=>!isLegacyFixture(c.businesses?.slug));
  const chosen=personal.find(c=>c.id===personalId);
  const card=visible.find(c=>c.id===selected);
  const content=<div className="customer-first-layout customer-cached-space">
