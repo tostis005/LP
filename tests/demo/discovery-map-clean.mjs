@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 const map=read("components/DirectoryMap.tsx");
-const discover=read("app/app/descubrir/page.tsx");
+const discover=read("components/DiscoverDirectory.tsx");
 const css=read("app/customer-app.css");
 
 // No competing popup in Leaflet: exactly one conditional business card is rendered by Discover.
@@ -46,23 +46,22 @@ assert.match(discover,/¡Ya tienes todas las tarjetas disponibles!/);
 assert.match(discover,/No encontramos negocios con estos filtros/);
 assert.match(discover,/!loading&&!directoryFailed&&newBusinesses.length>0/);
 
-const demo=read("components/CityDemo.tsx"),catalog=read("lib/demo-city-venues.ts");
+const catalog=read("lib/demo-city-venues.ts"),adapter=read("lib/showcase-directory.ts");
 const rows=JSON.parse(catalog.slice(catalog.indexOf("[]=")+3).trim().replace(/;$/,""));
 assert.equal(rows.length,100);
 for(const city of ["Tijuana","Caracas"]){
  const venues=rows.filter(v=>v.city===city);
- assert.equal(venues.length,50,city+" has exactly fifty showcase venues");
- assert.equal(new Set(venues.map(v=>v.name)).size,50);
+ assert.equal(venues.length,50);assert.equal(new Set(venues.map(v=>v.name)).size,50);
  assert.ok(venues.every(v=>v.source.startsWith("https://")));
 }
-assert.match(discover,/Tijuana · 50/);assert.match(discover,/Caracas · 50/);
-assert.match(discover,/<CityDemo key=\{mode\} initialCity=\{mode\}/);
-assert.match(demo,/venues\.map\(v=>/);
-assert.match(demo,/ubicación exacta pendiente/);
-assert.match(demo,/groupCount:count/);
-assert.match(demo,/public_listing:false/);
-assert.doesNotMatch(demo,/db\(\)|join_program|loyalty_memberships/);
-assert.match(read("app/admin/demo/page.tsx"),/area="admin"/);
-console.log("OK: 100 isolated showcase venues, visible city choices and honest neighborhood grouping.");
-
+assert.match(discover,/setEntries\(showcaseEntries\)/);
+assert.match(discover,/listEntries\.map\(e=>/);
+assert.match(discover,/showcase\?filtered:newBusinesses/);
+assert.match(discover,/Number\.isFinite\(e\.lat\)/);
+assert.match(discover,/showcaseMode\|\|isShowcaseCustomer/);
+assert.doesNotMatch(discover,/CityDemo|discover-city-switch|Tijuana · 50/);
+assert.match(adapter,/cliente@kreyvi\.com/);
+assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\} showcaseMode/);
+assert.match(read("app/app/descubrir/page.tsx"),/<DiscoverDirectory account=\{a\}/);
+assert.match(read("app/app/page.tsx"),/isShowcaseCustomer\(a\.user\.email\)/);
 assert.match(map,/scrollWheelZoom=\{true\}/);assert.match(map,/touchZoom=\{true\}/);assert.match(map,/aria-label="Acercar mapa"/);assert.match(map,/aria-label="Alejar mapa"/);assert.match(map,/map\.fitBounds/);
