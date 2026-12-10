@@ -9,7 +9,7 @@ const upload=read("app/api/local/assets/route.ts");
 const serve=read("app/api/assets/[...path]/route.ts");
 const stamp=read("components/StampCard.tsx");
 const loyalty=read("components/LoyaltyCard.tsx");
-const discovery=read("app/app/descubrir/page.tsx");
+const discovery=read("components/DiscoverDirectory.tsx");
 const marks=read("components/StampMarks.tsx");
 const preview=read("app/negocio/vista-previa/page.tsx");
 
