@@ -339,8 +339,13 @@ assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma"].source.inclu
 assert.match(read("lib/card-images.ts"),/slug==="interno-cafe-noma"/);
 console.log("OK: centered brand loading status and rose-stone cartography.");
 
-assert.match(refresh,/customer-home-top>\.external-add-link\{[\s\S]*?background:var\(--color-brand\);color:var\(--color-on-brand\)/);
-assert.ok(home.indexOf('className="external-add-link"')>home.indexOf('className="customer-home-shortcuts"'));
+// The new compact add menu replaces the old standalone external-card button.
+assert.match(home, /<details className="customer-add-menu"/);
+assert.match(home, /<summary aria-label="Añadir tarjeta"><Plus size=\{24\}\/><\/summary>/);
+assert.match(home, /className="customer-add-options">[\s\S]*?href="\/app\/descubrir"[\s\S]*?className="external-add-link"[\s\S]*?setAddingExternal\(true\)/);
+assert.match(home, /<CustomerCardDeck cards=\{visibleCards\}/);
+assert.match(refresh, /\.customer-add-menu summary\{[^}]*min-width:44px;min-height:44px/);
+assert.match(refresh, /\.loyalty-global-bottom-nav\.loyalty-nav-customer\{background:#fcfbf8/);
 assert.match(read("lib/card-images.ts"),/cafe-noma-latte\.webp/);
 assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma-latte"].source.includes("photo-1721277000438-488066df7ac8"));
 console.log("OK: approved wave treatment, clear external card action, inline map palette and coffee photo.");
