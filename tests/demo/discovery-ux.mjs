@@ -52,7 +52,7 @@ assert.match(map,/pinIcon\(Boolean\(l\.hasCard\),l\.id===selectedId\)/,"Map icon
 assert.match(map,/hasCard\?:boolean/);
 assert.match(map,/hasCard\?'currentColor':'none'/,"Owned stars fill, unknown stars stay outlined");
 assert.doesNotMatch(map,/stampMarkup|categoryStampKind|stampKind/,"Map must never show business-category stamp drawings");
-const discover=readFileSync(new URL("../../app/app/descubrir/page.tsx",import.meta.url),"utf8");
+const discover=readFileSync(new URL("../../components/DiscoverDirectory.tsx",import.meta.url),"utf8");
 assert.match(discover,/hasCard:Boolean\(myCards\[e\.business_id\]\)/,"Memberships drive markers per business");
 assert.match(discover,/directory-map-legend/);
 assert.match(map,/iconAnchor:\[23,52\]/);
