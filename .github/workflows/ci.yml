@@ -91,6 +91,8 @@ jobs:
         run: node tests/demo/push-navigation.mjs
       - name: Verificar Wallet y QR ampliado
         run: node tests/demo/wallet-fullscreen-qr.mjs
+      - name: Verificar configuración y reportes de ficha pública
+        run: node tests/demo/business-profile-layout.mjs
       - name: Verificar paleta clara del cliente, contraste y usabilidad móvil
         run: |
           node tests/demo/customer-visual-balance.mjs

@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(p,"utf8");
+const editor=read("components/BusinessProfileEditor.tsx"),reports=read("components/BusinessProfileReports.tsx"),workspace=read("components/BusinessWorkspace.tsx"),css=read("components/business-profile.css");
+assert.match(editor,/<KreyviSwitch id="profile-wifi-enabled"/);
+assert.match(editor,/<KreyviSwitch id=\{"profile-link-visible-"\+l.id\}/);
+assert.doesNotMatch(editor,/profile_stats|ProfileStats|Estadísticas de la ficha|&days=/);
+assert.match(workspace,/<BusinessProfileReports key=\{selected\} business=\{selected\} days=\{periodDays\}/);
+assert.match(reports,/&days="\+days/);
+assert.match(reports,/Evolución diaria/);
+assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);
+assert.match(read("components/PublicBusinessProfile.tsx"),/customer-card-accordion customer-card-profile/);
+console.log("OK: shared switches, responsive profile controls and reporting separation");

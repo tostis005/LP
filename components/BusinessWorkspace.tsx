@@ -26,6 +26,7 @@ import {publicJoinUrl} from "@/lib/public-url";
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessProfileEditor} from "@/components/BusinessProfileEditor";
+import {BusinessProfileReports} from "@/components/BusinessProfileReports";
 import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
 import {BusinessActivityHeatmap} from "@/components/BusinessActivityHeatmap";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
@@ -528,6 +529,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </nav>
      {dataArea==="summary"&&<>
       <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
+       <BusinessProfileReports key={selected} business={selected} days={periodDays}/>
        <BusinessActivityHeatmap key={selected} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount}/>
        <GrowthReports business={selected} days={periodDays}/>
        <AutomaticExternalReport business={selected} days={periodDays}/>
