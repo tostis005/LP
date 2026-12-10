@@ -1,11 +1,11 @@
 -- Public profile links, guest WiFi and anonymous daily interaction totals.
-CREATE TABLE public.business_profile_extras (
+CREATE TABLE IF NOT EXISTS public.business_profile_extras (
  business_id uuid PRIMARY KEY REFERENCES public.businesses(id) ON DELETE CASCADE,
  document jsonb NOT NULL,
  version integer NOT NULL DEFAULT 1,
  CHECK(octet_length(document::text)<=60000)
 );
-CREATE TABLE public.business_profile_daily (
+CREATE TABLE IF NOT EXISTS public.business_profile_daily (
  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
  day date NOT NULL, event text NOT NULL, label text NOT NULL, hits bigint NOT NULL DEFAULT 1,
  PRIMARY KEY(business_id,day,event)
@@ -14,7 +14,7 @@ ALTER TABLE public.business_profile_extras ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.business_profile_daily ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.business_profile_extras,public.business_profile_daily FROM PUBLIC,anon,authenticated,lp_api,lp_auth;
 
-CREATE FUNCTION public.profile_extras_read(p_business uuid) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.profile_extras_read(p_business uuid) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE cfg public.business_profile_extras%rowtype;
 BEGIN
@@ -23,7 +23,7 @@ BEGIN
  RETURN jsonb_build_object('document',cfg.document,'version',coalesce(cfg.version,0));
 END $$;
 
-CREATE FUNCTION public.profile_extras_save(p_business uuid,p_version integer,p_doc jsonb) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.profile_extras_save(p_business uuid,p_version integer,p_doc jsonb) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE v integer; item jsonb; w jsonb; ids text[]:=ARRAY[]::text[];
 BEGIN
@@ -55,7 +55,7 @@ BEGIN
  RETURN public.profile_extras_read(p_business);
 END $$;
 
-CREATE FUNCTION public.profile_extras_public(p_slug text) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.profile_extras_public(p_slug text) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
  SELECT jsonb_build_object('links',coalesce((SELECT jsonb_agg(x ORDER BY ord) FROM jsonb_array_elements(e.document->'links') WITH ORDINALITY AS j(x,ord) WHERE x->>'visible'='true'),'[]'::jsonb),
  'wifi',CASE WHEN e.document->'wifi'->>'enabled'='true' THEN jsonb_build_object('ssid',e.document->'wifi'->>'ssid','access',e.document->'wifi'->>'access') ELSE NULL END)
@@ -63,7 +63,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
  WHERE b.slug=p_slug AND b.active AND EXISTS(SELECT 1 FROM public.loyalty_programs lp WHERE lp.business_id=b.id)
 $$;
 
-CREATE FUNCTION public.profile_wifi_access(p_slug text,p_lat double precision,p_lng double precision,p_accuracy double precision) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.profile_wifi_access(p_slug text,p_lat double precision,p_lng double precision,p_accuracy double precision) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE bid uuid; w jsonb; mode text; allowed boolean:=false;
 BEGIN
@@ -87,7 +87,7 @@ BEGIN
  RETURN jsonb_build_object('ssid',w->>'ssid','password',w->>'password');
 END $$;
 
-CREATE FUNCTION public.profile_track(p_slug text,p_event text) RETURNS void
+CREATE OR REPLACE FUNCTION public.profile_track(p_slug text,p_event text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE bid uuid; label_value text; doc jsonb;
 BEGIN
@@ -100,7 +100,7 @@ BEGIN
  ON CONFLICT(business_id,day,event) DO UPDATE SET hits=business_profile_daily.hits+1,label=EXCLUDED.label;
 END $$;
 
-CREATE FUNCTION public.profile_stats(p_business uuid,p_days integer) RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.profile_stats(p_business uuid,p_days integer) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 BEGIN
  IF auth.uid() IS NULL OR NOT coalesce(public.is_business_manager(p_business) OR public.is_platform_admin(),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
