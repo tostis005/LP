@@ -19,7 +19,7 @@ export function PublicBusinessProfile({slug,publishedGallery}:{slug:string;publi
   const result=await profilePost<{ssid:string;password:string}>({action:"wifi",slug,...coordinates});setWifi(result);
  }catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function copy(){if(!wifi)return;try{await navigator.clipboard.writeText(wifi.password);setCopied(true);trackProfile(slug,"wifi_copy")}catch{setShow(true);setError("Copia la contraseña manualmente.")}}
- if(publishedGallery!==undefined)return publishedGallery.length>0?<VenueGallery key={slug} photos={publishedGallery}/>:null;
+ if(publishedGallery!==undefined)return publishedGallery.length>0?<VenueGallery key={slug} photos={publishedGallery} showCaptions/>:null;
  if(!profile)return null;
  const links=profile.links.filter(l=>l.visible&&safeProfileUrl(l.url));
  return <>
