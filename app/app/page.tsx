@@ -5,7 +5,7 @@ import {RewardsShortcut,useRewards} from "@/components/RewardsWallet";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {ArrowUpRight,Compass,Plus,Eye,EyeOff,X,CreditCard} from "lucide-react";
+import {ArrowUpRight,Compass,Eye,EyeOff,X,CreditCard} from "lucide-react";
 import {AppFrame, type Account} from "@/components/AppFrame";
 import {ExternalCardAdd} from "@/components/ExternalCardModal";
 import {externalCards,cachedExternalCards} from "@/lib/client/external-cards";
@@ -124,13 +124,6 @@ function CustomerHome({account}:{account:Account}){
   <div className="customer-home-top">
   <div className="customer-home-greeting customer-list-heading customer-home-compact">
    <div className="customer-wallet-title">{firstName&&<p>Hola, {firstName}</p>}<h2>Mis tarjetas</h2></div>
-   <details className="customer-add-menu" onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget as Node))e.currentTarget.open=false}} onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}}>
-    <summary aria-label="Añadir tarjeta"><Plus size={24}/></summary>
-    <div className="customer-add-options">
-     <Link href="/app/descubrir" onClick={e=>e.currentTarget.closest("details")?.removeAttribute("open")}><Compass size={19}/><span>Descubrir negocios</span></Link>
-     <button type="button" className="external-add-link" aria-label="Añadir tarjeta de fidelidad externa" disabled={!personalReady} onClick={e=>{e.currentTarget.closest("details")?.removeAttribute("open");setAddingExternal(true)}}><CreditCard size={19}/><span>Añadir tarjeta externa</span></button>
-    </div>
-   </details>
   </div>
   <div className="customer-home-shortcuts"><RewardsShortcut {...rewardState}/>{hiddenCards.length>0&&<button className="customer-hidden-compact" type="button" aria-label={"Tarjetas retiradas ("+hiddenCards.length+")"} onClick={()=>setHiddenOpen("list")}><EyeOff size={16}/><span>{hiddenCards.length}</span></button>}<CustomerProfileReminder account={account}/></div>
   </div>
@@ -140,6 +133,7 @@ function CustomerHome({account}:{account:Account}){
   {visibleCards.length===0&&personal.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts} external={personal} user={account.user.id} externalSelected={externalSelected} onExternalOpened={()=>setExternalSelected(null)} onExternalChanged={setPersonal}/>}
 
 
+  <div className="customer-wallet-add"><button type="button" className="external-add-link" aria-label="Añadir tarjeta de fidelidad externa" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><CreditCard size={19}/><span>Añadir tarjeta externa</span></button></div>
   {hiddenOpen==="list"&&<div className="modal-backdrop customer-hidden-dialog" onMouseDown={()=>setHiddenOpen(null)}><section className="modal-card" role="dialog" aria-modal="true" aria-label="Tarjetas retiradas" onMouseDown={e=>e.stopPropagation()}><button type="button" className="modal-close" onClick={()=>setHiddenOpen(null)} aria-label="Cerrar"><X size={20}/></button><h2>Tarjetas retiradas</h2><p>Tu saldo, premios e historial se conservan.</p>{!hiddenCards.length&&<p>No tienes tarjetas retiradas.</p>}{hiddenCards.map(c=><div className="customer-hidden-row" key={c.id}><div><strong>{c.businesses.name}</strong><small>{units(c.balance,prog(c.business_id)?.type,c.businesses.currency)}</small></div><button type="button" className="button button-outline button-sm" disabled={restoring!==null} onClick={()=>void restore(c.id)}><Eye size={16}/> Recuperar</button></div>)}</section></div>}
   {addingExternal&&<ExternalCardAdd user={account.user.id} onClose={()=>setAddingExternal(false)} onSaved={(rows,id)=>{setPersonal(rows);setExternalSelected(id)}}/>}
   {hiddenMembership&&<LoyaltyCard key={hiddenMembership.id} membership={hiddenMembership} business={hiddenMembership.businesses} program={prog(hiddenMembership.business_id)} milestones={milestones[hiddenMembership.id]} autoOpen modalOnly onClose={()=>setHiddenOpen(null)}/>}
