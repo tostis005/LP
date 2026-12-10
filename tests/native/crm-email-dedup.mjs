@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
 import pg from "pg";
+import {selectBatchRecipients} from "../../lib/server/crm-batch-preview.ts";
 assert.equal(process.env.POSTGRES_DB,"lp_test","Only run against isolated CI database");
 const pool=new pg.Pool({host:process.env.PGHOST||"127.0.0.1",port:Number(process.env.PGPORT||5432),database:process.env.POSTGRES_DB,user:process.env.POSTGRES_USER,password:process.env.POSTGRES_PASSWORD,max:1});
 const c=await pool.connect(),tag=randomUUID(),address=tag+"@example.test",failed=tag+"-failed@example.test",delivered=tag+"-external@example.test";
@@ -58,6 +59,25 @@ try{
  await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,delivery_status) VALUES($1,'logs',$2,$3,'outbound',now(),'delivered')",[tag+"@example.test",tag,delivered.toUpperCase()]);
  assert.equal(await get("external"),"contacted");assert.equal(await blocked(delivered),true);
  assert.equal(await add("external-late",delivered),"contacted");
+ // Actual batch preview: active filters, directory order, deduplication and exclusion.
+ const batchA=tag+"-batch-a@example.test",batchB=tag+"-batch-b@example.test",batchC=tag+"-batch-c@example.test";
+ await add("batch01",batchA,"pending_review","León");
+ await add("batch02",batchA.toUpperCase(),"qualified","León");
+ await add("batch03",batchB,"qualified","León");
+ await add("batch04",batchC,"pending_review","Puebla");
+ await add("batch05",failed,"pending_review","León");
+ await add("batch06",null,"pending_review","León",batchA);
+ await add("batch07",tag+"-closed@example.test","pending_review","León");
+ await c.query("UPDATE public.crm_prospects SET closed_at=now() WHERE source_id=$1",[tag+"batch07"]);
+ const filter=["source_id LIKE $1","city=$2"],args=[tag+"batch%","León"];
+ const asc=await selectBatchRecipients(c,filter,args,"lower(name)","ASC",2);
+ assert.deepEqual(asc.map(r=>r.name),["batch01","batch03"]);
+ assert.deepEqual(asc.map(r=>r.email),[batchA,batchB]);
+ const desc=await selectBatchRecipients(c,filter,args,"lower(name)","DESC",1);
+ assert.deepEqual(desc.map(r=>r.name),["batch06"]);
+ await assert.rejects(selectBatchRecipients(c,filter,args,"lower(name)","ASC",101),RangeError);
+ await c.query("INSERT INTO public.crm_mail_attempts(id,recipient) VALUES($1,$2)",[randomUUID(),batchA]);
+ assert.deepEqual((await selectBatchRecipients(c,filter,args,"lower(name)","ASC",30)).map(r=>r.email),[batchB]);
  // Direct anonymous execution is denied.
  await c.query("RESET ROLE");await c.query("SET LOCAL ROLE anon");await c.query("SAVEPOINT anon_test");
  await assert.rejects(c.query("SELECT public.crm_record_contacted_email($1)",[address]),{code:"42501"});

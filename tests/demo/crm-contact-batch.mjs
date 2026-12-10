@@ -98,6 +98,7 @@ const crm=load(crmRoute,{
  "@/lib/server/denue":denue,
  "@/lib/server/crm-city-location":{cityLocations:(country,city)=>country==="CL"&&city==="Santiago"?{lat:-33.45,lng:-70.67}:null},
  "@/lib/server/crm-directory-metrics":load(read("lib/server/crm-directory-metrics.ts")),
+ "@/lib/server/crm-batch-preview":load(read("lib/server/crm-batch-preview.ts")),
  "@/lib/server/denue-download":{downloadOfficialCsv:async()=>"",officialCities:{}}
 },{Response});
 const result=await crm.GET({url:"https://example.com/api/local/admin/crm?country_code=MX&filter_name=cafe&filter_email=example.com&has_phone=yes&sort=email&direction=desc&page=999&page_size=100"});

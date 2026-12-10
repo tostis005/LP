@@ -2,6 +2,7 @@ import {actorFromRequest,asActor,checkOrigin,responseError,ApiError,type Actor} 
 import {foodPilotImport,compatibleDenueImport,decodeDenue} from "@/lib/server/denue";
 import {downloadOfficialCsv,officialCities} from "@/lib/server/denue-download";
 import type {PoolClient} from "pg";
+import {selectBatchRecipients} from "@/lib/server/crm-batch-preview";
 import {cityLocations} from "@/lib/server/crm-city-location";
 import {crmDirectoryCount,type CrmDirectoryCount} from "@/lib/server/crm-directory-metrics";
 export const runtime="nodejs";
@@ -103,6 +104,15 @@ export async function GET(request:Request){
    const requestedSort=p.get("sort")||"name";
    const sort=Object.prototype.hasOwnProperty.call(sortColumns,requestedSort)?sortColumns[requestedSort]:sortColumns.name;
    const direction=p.get("direction")==="desc"?"DESC":"ASC";
+   // Batch preview uses exactly the directory's filters and stable ordering, across all pages.
+   // Sending is still performed by the individual endpoint, which rechecks every recipient.
+   if(p.get("view")==="batch_preview"){
+    if(restricted)throw new ApiError("Solo administración.",403);
+    const limit=Number(p.get("limit"));
+    if(!Number.isInteger(limit)||limit<1||limit>100)throw new ApiError("Indica entre 1 y 100 correos.");
+    const recipients=await selectBatchRecipients(c,where,args,sort,direction,limit);
+    return {recipients};
+   }
    const rowsOnly=p.get("view")==="rows",metricsOnly=p.get("view")==="metrics";
    const cacheKey=JSON.stringify([filter,args]),cached=restricted?undefined:countCache.get(cacheKey);
    let count:Aggregate|undefined;
