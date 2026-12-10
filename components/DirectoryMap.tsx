@@ -16,10 +16,10 @@ function ResizeMap(){
  useEffect(()=>{const node=map.getContainer();let frame=0;const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>map.invalidateSize({pan:false,debounceMoveend:true}))};const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);resize();return()=>{observer?.disconnect();cancelAnimationFrame(frame)}},[map]);
  return null;
 }
-function Recenter({center}:{center:[number,number]}){
+function Recenter({center,zoom}:{center:[number,number];zoom:number}){
  const map=useMap();
  const [lat,lng]=center;
- useEffect(()=>{const current=map.getCenter();if(current.lat!==lat||current.lng!==lng)map.setView([lat,lng],Math.max(map.getZoom(),11),{animate:false})},[lat,lng,map]);
+ useEffect(()=>{const current=map.getCenter();if(current.lat!==lat||current.lng!==lng)map.setView([lat,lng],Math.abs(current.lat-lat)+Math.abs(current.lng-lng)>.15?zoom:Math.max(map.getZoom(),zoom),{animate:false})},[lat,lng,map,zoom]);
  return null;
 }
 /** Marcador independiente de la categoría: estrella rellena = tarjeta guardada. */
@@ -42,7 +42,8 @@ function DismissOnMapClick({onDismiss}:{onDismiss?:()=>void}){
  useMapEvents({click:()=>onDismiss?.()});
  return null;
 }
-export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void}){
+export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss,zoom}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void;zoom?:number}){
+ const initialZoom=zoom??(locations.length===1?16:13);
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const [attempt,setAttempt]=useState(0);
  const loadedTiles=useRef(0);
@@ -58,10 +59,10 @@ export default function DirectoryMap({locations,center,onSelect,selectedId,onDis
   <filter id="kreyvi-map-cream-wine" colorInterpolationFilters="sRGB">
    <feColorMatrix type="matrix" values=".55 .25 .10 0 .10  .12 .71 .08 0 .035  .14 .40 .34 0 .045  0 0 0 1 0"/>
   </filter>
- </defs></svg><MapContainer key={attempt} center={center} zoom={11} fadeAnimation={false} zoomAnimation={false} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
+ </defs></svg><MapContainer key={attempt} center={center} zoom={initialZoom} fadeAnimation={false} zoomAnimation={false} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
   <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents}/>
   <ResizeMap/>
-  <Recenter center={center}/>
+  <Recenter center={center} zoom={initialZoom}/>
   <DismissOnMapClick onDismiss={onDismiss}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>
  </MapContainer>{status!=="ready"&&<div className="kreyvi-map-placeholder kreyvi-map-overlay">{status==="loading"?<KreyviLoading compact label="Cargando mapa y ubicaciones"/>:<div className="kreyvi-map-error" role="status"><p>No se ha podido cargar el mapa.</p><button type="button" className="button button-outline" onClick={retry}>Reintentar</button></div>}</div>}</div>;
