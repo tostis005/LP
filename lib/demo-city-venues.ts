@@ -319,8 +319,37 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 07:30–21:00; sáb 08:00–21:00; dom 10:00–18:00",
     "lat": null,
     "lng": null,
-    "source": "https://cafestijuana.com/cafe/impuntual-social-coffee/",
-    "galleryUrl": "https://www.facebook.com/impuntual"
+    "source": "https://jfwebagency.com/impuntual/",
+    "galleryUrl": "https://jfwebagency.com/impuntual/",
+    "menuUrl": "https://jfwebagency.com/impuntual/",
+    "dishes": [
+      "Latte de pistache con compota de fresa",
+      "Latte",
+      "Americano",
+      "Espresso",
+      "Latte de vainilla",
+      "Moccachino",
+      "Café de olla",
+      "Matcha latte",
+      "Chocolate",
+      "Té",
+      "Cold brew",
+      "Espresso tonic",
+      "Frappé",
+      "Galletas",
+      "Pasteles y pan",
+      "Waffles"
+    ],
+    "photos": [
+      {
+        "url": "https://jfwebagency.com/impuntual/img/ig/post09.jpg",
+        "alt": "Interior y barra de IMPUNTUAL · página del café"
+      },
+      {
+        "url": "https://jfwebagency.com/impuntual/img/ig/post05.jpg",
+        "alt": "Máquina de espresso · página del café"
+      }
+    ]
   },
   {
     "name": "Golden Espresso Coffee Bar",
@@ -329,7 +358,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Brasil 8871",
-    "hours": "Diario 07:00–21:00",
+    "hours": "Diario 07:00–22:00",
     "lat": null,
     "lng": null,
     "source": "https://cafestijuana.com/cafe/golden-espresso-coffee-bar-la-cacho-tijuana/",
@@ -337,6 +366,13 @@ export const demoVenues:DemoVenue[]=[
       "Flat white",
       "Cinnamon rolls",
       "Cookies con sal de mar"
+    ],
+    "galleryUrl": "https://notiportada.com/negocios/golden-espresso",
+    "photos": [
+      {
+        "url": "https://notiportada.com/_image?f=webp&fit=cover&h=1600&href=https%3A%2F%2Fnotiportada.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M6FNVWJFCJR66PBE256KB7J1.jpg&position=center&q=85&w=1600",
+        "alt": "Bebidas en la barra de Golden Espresso · NotiPortada"
+      }
     ]
   },
   {
@@ -428,7 +464,31 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 07:00–21:00; sáb 08:00–20:00; dom 12:00–19:00",
     "lat": null,
     "lng": null,
-    "source": "https://cafestijuana.com/cafe/euphoria-cafe/"
+    "source": "https://jfwebagency.com/euphoria-cafe/",
+    "menuUrl": "https://jfwebagency.com/euphoria-cafe/",
+    "galleryUrl": "https://jfwebagency.com/euphoria-cafe/",
+    "dishes": [
+      "Euphoria House",
+      "Latte frío",
+      "Ojos Rojos",
+      "Tónico",
+      "Cold brew",
+      "Latte crema de coco"
+    ],
+    "menuPrices": {
+      "Euphoria House": 6500,
+      "Latte frío": 6500
+    },
+    "photos": [
+      {
+        "url": "https://jfwebagency.com/euphoria-cafe/img/g/51-0.webp",
+        "alt": "Salón de Euphoria Café · página del local"
+      },
+      {
+        "url": "https://jfwebagency.com/euphoria-cafe/img/g/48-0.webp",
+        "alt": "Neón del interior · página del local"
+      }
+    ]
   },
   {
     "name": "ANCOR RESTAURANT",
@@ -453,7 +513,16 @@ export const demoVenues:DemoVenue[]=[
     "lat": null,
     "lng": null,
     "source": "https://quecomer.com/places/almanara-cacho/",
-    "galleryUrl": "https://quecomer.com/places/almanara-cacho/"
+    "galleryUrl": "https://quecomer.com/places/almanara-cacho/",
+    "dishes": [
+      "Gyros",
+      "Shawarma de pollo",
+      "Shawarma de carne",
+      "Hummus",
+      "Labneh",
+      "Sopa de lentejas",
+      "Pay de dátil"
+    ]
   },
   {
     "name": "DIM SUM",
