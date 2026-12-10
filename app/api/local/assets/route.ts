@@ -31,15 +31,16 @@ export async function POST(request:Request) {
   const isCardBackground=match[2].startsWith("cardbg-");
   const isOfferImage=match[2].startsWith("oferta-");
   const isLogo=match[2].startsWith("logo-");
+  const isGalleryImage=match[2].startsWith("gallery-");
   const isStamp=match[2].startsWith("sello-");
-  const outputName=(isCardBackground||isOfferImage||isLogo||isStamp)?match[2].replace(/\.(png|jpe?g|webp)$/i,".webp"):match[2];
+  const outputName=(isCardBackground||isOfferImage||isLogo||isStamp||isGalleryImage)?match[2].replace(/\.(png|jpe?g|webp)$/i,".webp"):match[2];
   let output:Buffer<ArrayBufferLike>=image;
-  if(isCardBackground||isOfferImage||isLogo||isStamp){
+  if(isCardBackground||isOfferImage||isLogo||isStamp||isGalleryImage){
    try{
     output=await sharp(image,{limitInputPixels:36_000_000,failOn:"error"})
      .rotate()
-     .resize(isCardBackground?1200:isOfferImage?1280:isLogo?512:192,
-      isCardBackground?756:isOfferImage?900:isLogo?512:192,
+     .resize(isCardBackground?1200:(isOfferImage||isGalleryImage)?1280:isLogo?512:192,
+      isCardBackground?756:(isOfferImage||isGalleryImage)?900:isLogo?512:192,
       {fit:isCardBackground?"cover":"inside",position:"attention",withoutEnlargement:true})
      .webp({quality:80,effort:4}).toBuffer();
    }catch{throw new ApiError("No se ha podido procesar la imagen. Prueba con otra foto.");}
