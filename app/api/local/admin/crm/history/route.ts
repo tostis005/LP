@@ -35,6 +35,48 @@ async function logsCall(key:string,command:string,args:Record<string,unknown>){
  if(!r.ok||result?.type!=="SUCCESS")throw new ApiError("Sendcorex no autorizó la lectura de envíos. Comprueba la API key y el permiso logs:read.",400);
  return result.data;
 }
+// Refresh the most recent messages for the open contact without waiting for the
+// global backfill cursor. The normal worker continues importing older pages.
+async function syncContact(actor:Actor,id:unknown){
+ if(typeof id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw new ApiError("Contacto inválido.");
+ const job=await asActor(actor,async c=>{
+  const contact=(await c.query("SELECT email,public_email FROM public.crm_prospects WHERE id=$1::uuid",[id])).rows[0];
+  if(!contact)throw new ApiError("Contacto no encontrado.",404);
+  const mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
+  return {email:addr(mailbox?.email),addresses:[...new Set<string>([addr(contact.email),addr(contact.public_email)].filter(Boolean))]};
+ });
+ if(!job.email||!job.addresses.length)return {synced:0};
+ const pages=await Promise.all(job.addresses.flatMap(query=>["from","to"].map(field=>callMailbox(actor,{command:"search",args:{query,field,limit:25}}))));
+ const listed=new Map<string,any>();
+ for(const page of pages){
+  if(!Array.isArray(page?.messages))throw new ApiError("No se pudo actualizar el correo del contacto.",503);
+  for(const m of page.messages){const uid=str(m.message_uid,300);if(uid)listed.set(uid,m);}
+ }
+ const ids=[...listed.keys()],rows:Row[]=[];
+ for(let i=0;i<ids.length;i+=50){
+  const batch=ids.slice(i,i+50);
+  const details=await callMailbox(actor,{command:"get_messages",args:{ids:batch,include:["body"]}});
+  if(!Array.isArray(details?.messages))throw new ApiError("No se pudieron leer los mensajes del contacto.",503);
+  if(batch.some(uid=>!details.messages.some((m:any)=>m.message_uid===uid)&&!(details.not_found||[]).includes(uid)))throw new ApiError("Lectura incompleta del correo.",503);
+  for(const m of details.messages){
+   const uid=str(m.message_uid,300),sender=addr(m.from_email),outbound=sender===job.email||m.direction==="outbound",when=date(outbound?(m.sent_at||m.received_at):m.received_at);
+   const folders=(Array.isArray(m.folders)?m.folders:Array.isArray(listed.get(uid)?.folders)?listed.get(uid).folders:[]).map((f:unknown)=>String(f).toLowerCase());
+   if(!uid||!listed.has(uid)||!sender||!when||folders.some((f:string)=>["drafts","draft","scheduled","spam","trash"].includes(f)))continue;
+   const addresses=outbound?recipients(m).filter(a=>a!==job.email):[sender];
+   if(!addresses.some(a=>job.addresses.includes(a)))continue;
+   // Persist every actual recipient, not just the selected alias, so the global
+   // worker can safely skip a message whose complete envelope is already saved.
+   for(const address of addresses)rows.push({id:uid,address,direction:outbound?"outbound":"inbound",source:outbound?"sent":"inbox",date:when,subject:str(m.subject,1000),body:str(m.body?.text,50000)||plain(m.body?.html)||str(listed.get(uid)?.preview,50000),status:outbound?"sent_unconfirmed":"received"});
+  }
+ }
+ if(!rows.length)return {synced:0};
+ return asActor(actor,async c=>{
+  const current=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true FOR SHARE")).rows[0];
+  if(current?.email!==job.email)return {synced:0};
+  await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,subject,body_text,delivery_status) SELECT $1,source,id,address,direction,date::timestamptz,subject,body,status FROM jsonb_to_recordset($2::jsonb) AS x(id text,address text,direction text,date text,subject text,body text,status text,source text) ON CONFLICT(mailbox,source,external_id,correspondent) DO UPDATE SET subject=EXCLUDED.subject,body_text=COALESCE(NULLIF(EXCLUDED.body_text,''),crm_mail_history.body_text),occurred_at=EXCLUDED.occurred_at",[job.email,JSON.stringify(rows)]);
+  return {synced:rows.length};
+ });
+}
 async function sync(actor:Actor,source:Source){
  const lease=randomUUID();
  const job=await asActor(actor,async c=>{
@@ -150,6 +192,7 @@ export async function POST(request:Request){
    return json(actor?await sync(actor,v.source):{skipped:true});
   }
   checkOrigin(request);const actor=await admin(request);
+  if(v.action==="sync_contact")return json(await syncContact(actor,v.contact));
   if(v.action==="sync"){
    if(!sources.includes(v.source))throw new ApiError("Origen inválido.");
    await asActor(actor,async c=>{await c.query("UPDATE public.crm_mailbox SET sync_actor=$1::uuid WHERE id=true AND sync_actor IS NULL",[actor.id]);});
