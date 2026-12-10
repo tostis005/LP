@@ -19,4 +19,4 @@ assert.equal((workspace.match(/<BusinessProfileEditor\b/g)||[]).length,1,"Galler
 assert.match(editor,/section==="fotos"&&<section/);
 assert.match(editor,/Añade fotos de tu establecimiento/);
 assert.match(editor,/Subir foto/);
-assert.match(read("components/PublicBusinessProfile.tsx"),/profile\.gallery\?\.length&&<PhotoSection/);
+assert.match(read("components/PublicBusinessProfile.tsx"),/gallery\?\.length&&<PhotoSection/);

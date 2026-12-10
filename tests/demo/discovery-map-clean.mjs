@@ -90,10 +90,12 @@ assert.match(adapter,/card_background:design.artwork/);
 assert.match(adapter,/card_photo_url:v.photos\?\.\[0\]\?\.url/);
 const info=read("components/LoyaltyCard.tsx");
 assert.match(info,/catalogVenue\?\.menuSections/);
-assert.match(info,/price_cents:dish.priceCents\?\?null/);
+assert.match(info,/price_cents:catalogVenue\?\.menuPriceNote\?null:dish.priceCents\?\?null/,"Do not display unverified delivery prices as local prices");
 const menu=read("components/BusinessMenu.tsx"),profile=read("components/PublicBusinessProfile.tsx");
 assert.doesNotMatch(menu,/Consultar carta publicada|href=\{menuUrl\}/);
-assert.match(profile,/publishedGallery.length>0\?<PhotoSection/);assert.match(profile,/customer-card-accordion customer-card-photos/);assert.match(profile,/<VenueGallery photos=\{photos\} showCaptions=\{showCaptions\} embedded/);
+assert.match(profile,/const gallery=catalog\?publishedGallery:profile\?\.gallery/);assert.match(profile,/gallery\?\.length&&<PhotoSection/);assert.match(profile,/customer-card-accordion customer-card-photos/);assert.match(profile,/<VenueGallery photos=\{photos\} embedded/);assert.match(profile,/publishedLinks/);
+const gallery=read("components/VenueGallery.tsx");assert.doesNotMatch(gallery,/<small className="venue-gallery-caption"|showCaptions&&/);assert.match(gallery,/dialog\.showModal\(\)/);assert.match(gallery,/aria-label="Cerrar fotografía"/);assert.match(gallery,/onTouchEnd/);assert.match(read("components/venue-gallery-viewer.css"),/object-fit:contain/);
+assert.match(menu,/catalogDishPhoto\(text.name\)/);assert.doesNotMatch(menu,/Precios publicados, sujetos a cambios/);
 assert.doesNotMatch(profile,/href=\{galleryUrl\}/);
 console.log("OK: 100 individualized card designs, integrated menu and gallery, seven-day opening hours.");
 
