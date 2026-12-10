@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[]};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
@@ -612,7 +612,12 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 08:00–20:00",
     "lat": 10.495801,
     "lng": -66.857896,
-    "source": "https://hango.live/venue/cafe-motatan"
+    "source": "https://hango.live/venue/cafe-motatan",
+    "dishes": [
+      "Espresso",
+      "Latte",
+      "Cold brew"
+    ]
   },
   {
     "name": "Carbone Coffee Shop",
@@ -624,7 +629,12 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.494675,
     "lng": -66.854454,
-    "source": "https://hango.live/venue/carbone"
+    "source": "https://hango.live/venue/carbone",
+    "dishes": [
+      "Espresso",
+      "Cappuccino",
+      "Cold brew"
+    ]
   },
   {
     "name": "Chelitē",
@@ -636,7 +646,11 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Mar–sáb 11:00–20:00",
     "lat": 10.498353,
     "lng": -66.856555,
-    "source": "https://hango.live/venue/chelite-cafe"
+    "source": "https://hango.live/venue/chelite-cafe",
+    "dishes": [
+      "Pizza sin gluten",
+      "Pastelería sin gluten"
+    ]
   },
   {
     "name": "Labranza Coffee Roasters",
@@ -660,7 +674,10 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": 10.496048,
     "lng": -66.854187,
-    "source": "https://hango.live/venue/lunetto"
+    "source": "https://hango.live/venue/lunetto",
+    "dishes": [
+      "Medialunas"
+    ]
   },
   {
     "name": "La Casa Bistró",
@@ -912,7 +929,12 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 07:00–20:30",
     "lat": 10.480475,
     "lng": -66.862296,
-    "source": "https://hango.live/venue/granier-las-mercedes"
+    "source": "https://hango.live/venue/granier-las-mercedes",
+    "dishes": [
+      "Croissant",
+      "Bollería",
+      "Café"
+    ]
   },
   {
     "name": "Solar del Este",
@@ -957,10 +979,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Av. Río de Janeiro entre Caroní y Nueva York",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "hours": "Lun–sáb 12:00–23:00; dom 12:00–22:00",
+    "lat": 10.482963,
+    "lng": -66.857673,
+    "source": "https://hango.live/venue/balconata-romana",
+    "dishes": [
+      "Carpaccio de lomito",
+      "Cartoccio de lomito",
+      "Osobuco"
+    ]
   },
   {
     "name": "Barriott",
@@ -970,9 +997,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Quinta Toscanella, Calle Madrid",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.483381,
+    "lng": -66.859598,
+    "source": "https://hango.live/venue/barriott",
+    "dishes": [
+      "Carpaccio de pulpo",
+      "Vitello tonnato",
+      "Penne carbonara"
+    ]
   },
   {
     "name": "Bone Restaurante",
@@ -982,9 +1014,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Torre Nakatomi",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.481682,
+    "lng": -66.856017,
+    "source": "https://hango.live/venue/bone-restaurante",
+    "dishes": [
+      "T-Bone",
+      "Stracciatella trufada",
+      "Rolls de sushi"
+    ]
   },
   {
     "name": "Buddha-Bar Caracas",
@@ -994,9 +1031,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Av. Orinoco",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.480635,
+    "lng": -66.855341,
+    "source": "https://hango.live/venue/buddha-bar-caracas",
+    "dishes": [
+      "Bao de pollo",
+      "Róbalo glaseado en miso",
+      "Roll Shogun"
+    ]
   },
   {
     "name": "El Maizal del Este",
@@ -1005,10 +1047,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Calle Madrid",
-    "hours": "24 horas",
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "hours": "Diario 24 horas",
+    "lat": 10.483883,
+    "lng": -66.861228,
+    "source": "https://hango.live/venue/el-maizal-del-este",
+    "dishes": [
+      "Cachapa llanera",
+      "Arepa de asado negro",
+      "Arepa con queso guayanés"
+    ]
   },
   {
     "name": "Il Vero Morandi",
@@ -1018,9 +1065,12 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Calle París",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.483555,
+    "lng": -66.862453,
+    "source": "https://hango.live/venue/il-vero-morandi",
+    "dishes": [
+      "Pasticho"
+    ]
   },
   {
     "name": "Ilios Estiatorio",
@@ -1030,9 +1080,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Torre Jalisco",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.483731,
+    "lng": -66.866419,
+    "source": "https://hango.live/venue/ilios-estiatorio",
+    "dishes": [
+      "Spanakopita con tzatziki",
+      "Langostinos en kataifi",
+      "Souvlaki de lomito"
+    ]
   },
   {
     "name": "La Volta Caracas",
@@ -1042,9 +1097,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Av. Principal con Nueva York",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.480895,
+    "lng": -66.860424,
+    "source": "https://hango.live/venue/la-volta-caracas",
+    "dishes": [
+      "Pasta fresca",
+      "Risotto",
+      "Carpaccio"
+    ]
   },
   {
     "name": "Marguerite",
@@ -1053,10 +1113,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Calle California",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "hours": "Lun–jue 08:00–21:00; vie–sáb 08:00–22:00; dom 08:00–19:00",
+    "lat": 10.484226,
+    "lng": -66.865191,
+    "source": "https://hango.live/venue/marguerite",
+    "dishes": [
+      "Huevos benedictinos",
+      "Bagel de salmón",
+      "Waffle de pollo crujiente"
+    ]
   },
   {
     "name": "Maute Grill",
@@ -1066,9 +1131,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Av. Río de Janeiro",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.483584,
+    "lng": -66.859069,
+    "source": "https://hango.live/venue/maute-grill",
+    "dishes": [
+      "Solomo",
+      "Punta trasera",
+      "Pabellón criollo"
+    ]
   },
   {
     "name": "Miso",
@@ -1078,9 +1148,13 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "La Grand Plaz",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.483044,
+    "lng": -66.858037,
+    "source": "https://hango.live/venue/miso-las-mercedes",
+    "dishes": [
+      "Nigiri de atún con foie",
+      "Uramaki de salmón flambeado"
+    ]
   },
   {
     "name": "Mola",
@@ -1089,10 +1163,14 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Calle Madrid",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "hours": "Lun–sáb 12:00–00:00; dom 09:00–00:00",
+    "lat": 10.483037,
+    "lng": -66.858966,
+    "source": "https://hango.live/venue/mola",
+    "dishes": [
+      "Paella",
+      "Tapas"
+    ]
   },
   {
     "name": "Restaurant Aranjuez",
@@ -1102,9 +1180,13 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": null,
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.484467,
+    "lng": -66.862731,
+    "source": "https://hango.live/venue/restaurant-aranjuez",
+    "dishes": [
+      "Ensalada Kojak",
+      "Cortes de carne"
+    ]
   },
   {
     "name": "Restaurante Babel",
@@ -1186,9 +1268,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Chuao",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.481272,
+    "lng": -66.841724,
+    "source": "https://hango.live/venue/sanza-chuao",
+    "dishes": [
+      "Pappardelle con osobuco",
+      "Risotto",
+      "Pizza artesanal"
+    ]
   },
   {
     "name": "El Tizón Restaurant (CCCT)",
@@ -1198,8 +1285,13 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "PB CCCT, Chuao",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.485354,
+    "lng": -66.855039,
+    "source": "https://hango.live/venue/el-tizon-ccct",
+    "dishes": [
+      "Causas",
+      "Flautas",
+      "Anticuchos"
+    ]
   }
 ];
