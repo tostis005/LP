@@ -11,9 +11,6 @@ import {ExternalCardAdd} from "@/components/ExternalCardModal";
 import {externalCards,cachedExternalCards} from "@/lib/client/external-cards";
 import type {ExternalCard} from "@/lib/external-card-types";
 import {CustomerCardDeck} from "@/components/CustomerCardDeck";
-import {ShowcaseCardDetail} from "@/components/ShowcaseCardDetail";
-import {isShowcaseCustomer,getShowcaseCards,changeShowcaseCard,showcasePrograms} from "@/lib/showcase-directory";
-import {MerchantCard} from "@/components/StampCard";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {visibleWalletCards} from "@/lib/customer-card-order";
 import {cardStateChanged,useLiveCardBalances} from "@/lib/client/live-card-balances";
@@ -148,9 +145,4 @@ function CustomerHome({account}:{account:Account}){
   {hiddenMembership&&<LoyaltyCard key={hiddenMembership.id} membership={hiddenMembership} business={hiddenMembership.businesses} program={prog(hiddenMembership.business_id)} milestones={milestones[hiddenMembership.id]} autoOpen modalOnly onClose={()=>setHiddenOpen(null)}/>}
  </div>;
 }
-function ShowcaseWallet({account}:{account:Account}){
- const [cards,setCards]=useState<CompleteCard[]>([]),[selected,setSelected]=useState<Business|null>(null);
- useEffect(()=>{const refresh=()=>setCards(getShowcaseCards(account.user.id));refresh();window.addEventListener("kreyvi:showcase-wallet",refresh);return()=>window.removeEventListener("kreyvi:showcase-wallet",refresh)},[account.user.id]);
- return <div className="customer-first-layout"><div className="customer-home-top"><div className="customer-home-greeting customer-list-heading customer-home-compact"><div className="customer-wallet-title"><h2>Mis tarjetas</h2></div><Link className="button button-outline button-sm" href="/app/descubrir"><Plus size={18}/> Añadir tarjeta</Link></div></div>{cards.length?<div className="directory-results-grid">{cards.map(c=><article className="directory-card directory-card-rich directory-card-premium" key={c.id}><button className="showcase-wallet-card" type="button" aria-label={"Ver tarjeta de "+c.businesses.name} onClick={()=>setSelected(c.businesses)}><MerchantCard business={c.businesses} program={showcasePrograms.find(p=>p.business_id===c.business_id)} balance={c.balance}/></button><button type="button" className="button button-outline button-sm" onClick={()=>setSelected(c.businesses)}>Ver tarjeta <ArrowUpRight size={15}/></button></article>)}</div>:<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>Aún no tienes tarjetas</h3><p>Busca tus lugares favoritos y añade sus tarjetas.</p><Link className="button button-dark" href="/app/descubrir">Descubrir negocios <ArrowUpRight size={17}/></Link></div>}{selected&&<ShowcaseCardDetail key={selected.id} business={selected} saved={cards.some(c=>c.business_id===selected.id)} onToggle={()=>changeShowcaseCard(account.user.id,selected.id,!cards.some(c=>c.business_id===selected.id))} onClose={()=>setSelected(null)}/>}</div>
-}
-export default function CustomerPage(){return <AppFrame area="customer" title="Mis tarjetas" subtitle="">{a=>isShowcaseCustomer(a.user.email)?<ShowcaseWallet account={a}/>:<CustomerHome account={a}/>}</AppFrame>}
+export default function CustomerPage(){return <AppFrame area="customer" title="Mis tarjetas" subtitle="">{a=><CustomerHome account={a}/>}</AppFrame>}
