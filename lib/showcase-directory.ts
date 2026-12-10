@@ -5,7 +5,6 @@ import type {Business,Location,Membership,Program} from "@/lib/types";
 // Exact historical fixture slugs; do not hide unrelated merchants.
 const legacyFixtureSlugs=new Set(["interno-cafe-noma","interno-brunch-club","interno-barba-norte","interno-studio-verde","interno-taco-lumbre","interno-pan-mar","interno-dulce-frontera","interno-punto-fit","interno-lavanda-spa","interno-marea-pets"]);
 export const isLegacyFixture=(slug?:string|null)=>!!slug&&legacyFixtureSlugs.has(slug);
-export const isShowcaseCustomer=(email?:string|null)=>email?.toLowerCase()==="cliente@kreyvi.com";
 const key=(v:DemoVenue)=>"showcase-"+v.city.toLowerCase()+"-"+v.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
 export const showcaseById=new Map(demoVenues.map(v=>[key(v),v]));
 // Original Kreyvi artwork, not photographs or official merchant logos.
@@ -16,7 +15,7 @@ function business(v:DemoVenue,index:number):Business{
  return {id:key(v),slug:key(v),name:v.name,category:design.category,accent_color:design.color,logo_url:null,description:null,card_background:design.artwork,card_photo_url:v.photos?.[0]?.url,card_preview_type:previewType(index),card_text:design.message,card_text_color:"#ffffff",card_title_font:design.font,stamp_icon:categoryStampKind(design.category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
 }
 export const showcaseEntries: (Location&{businesses:Business})[]=demoVenues.map((v,index)=>({id:key(v),business_id:key(v),name:v.name,address:v.address||v.zone,city:v.city,country:v.country,lat:v.lat??Number.NaN,lng:v.lng??Number.NaN,businesses:business(v,index)}));
-// Design proposals only: these are never registered, earned or redeemed programs.
+// Card configurations are available to everyone. Merchant authorization is required for monetary rewards and redemption.
 export const showcasePrograms:Program[]=demoVenues.map((v,index)=>{
  const type=previewType(index);
  const treats:Record<string,string[]>={"café":["Espresso de cortesía","Un cappuccino","Café de cortesía","Bebida de café"],"postres":["Una bola de helado","Postre de cortesía","Una degustación dulce"],"panadería":["Una pieza de bollería","Pan artesanal","Una medialuna"],"tacos":["Un taco de cortesía","Orden de tacos","Taco de tu elección"],"brunch":["Café de cortesía","Un desayuno","Bebida de cortesía"],"italiana":["Entrada de cortesía","Postre italiano","Pizza individual"],"asiática":["Entrada de cortesía","Una porción de gyozas","Postre de la casa"],"mariscos":["Entrada de cortesía","Bebida de cortesía"],"venezolana":["Una arepa","Postre de la casa","Bebida de cortesía"],"hamburguesas":["Papas fritas","Hamburguesa de cortesía"],"parrilla":["Entrada de cortesía","Postre de la casa"],"bar":["Bebida sin alcohol","Entrada de cortesía"],"restaurante":["Postre de la casa","Entrada de cortesía","Bebida de cortesía"]};
@@ -35,9 +34,14 @@ export function getShowcaseCards(user:string): (Membership&{businesses:Business}
  if(typeof window==="undefined")return [];
  try{const ids:unknown=JSON.parse(localStorage.getItem(storageKey(user))||"[]");if(!Array.isArray(ids))return [];return [...new Set(ids)].flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses}]:[]});}catch{return [];}
 }
+export function replaceShowcaseCards(user:string,ids:string[]){
+ const valid=[...new Set(ids)].filter(id=>showcaseById.has(id));
+ try{localStorage.setItem(storageKey(user),JSON.stringify(valid));}catch{}
+ // Return from canonical records even when browser storage is disabled.
+ return valid.flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses}]:[]});
+}
 export function changeShowcaseCard(user:string,id:string,add:boolean){
  if(!showcaseById.has(id))return;
  const ids=new Set(getShowcaseCards(user).map(c=>c.id));if(add)ids.add(id);else ids.delete(id);
- try{localStorage.setItem(storageKey(user),JSON.stringify([...ids]));}catch{}
- window.dispatchEvent(new Event("kreyvi:showcase-wallet"));
+ replaceShowcaseCards(user,[...ids]);window.dispatchEvent(new Event("kreyvi:showcase-wallet"));
 }
