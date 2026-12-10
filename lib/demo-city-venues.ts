@@ -2828,7 +2828,13 @@ export const demoVenues:DemoVenue[]=[
       "Rolls de sushi"
     ],
     "galleryUrl": "https://hango.live/venue/bone-restaurante",
-    "menuUrl": "https://hango.live/venue/bone-restaurante"
+    "menuUrl": "https://hango.live/venue/bone-restaurante",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/3abce495-0770-4c58-8587-c749f6455115/g2-e7c7fd10.jpg",
+        "alt": "Decoración interior de Bone Restaurante · vía Hango"
+      }
+    ]
   },
   {
     "name": "Buddha-Bar Caracas",
@@ -2837,7 +2843,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Av. Orinoco",
-    "hours": null,
+    "hours": "Lun–sáb 12:00–02:00; dom 12:00–00:00",
     "lat": 10.480635,
     "lng": -66.855341,
     "source": "https://hango.live/venue/buddha-bar-caracas",
@@ -2863,10 +2869,22 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Cachapa llanera",
       "Arepa de asado negro",
-      "Arepa con queso guayanés"
+      "Arepa con queso guayanés",
+      "Arepa El Maizal",
+      "Arepa La Llanera",
+      "Arepa de pernil",
+      "Cachapas",
+      "Pizzas",
+      "Batidos de fruta"
     ],
     "galleryUrl": "https://hango.live/venue/el-maizal-del-este",
-    "menuUrl": "https://hango.live/venue/el-maizal-del-este"
+    "menuUrl": "https://hango.live/venue/el-maizal-del-este",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/c33bbd5e-d771-416a-a4e8-38623282bb5e/hero-e32d05b9-w640.jpg",
+        "alt": "Interior de El Maizal del Este · vía Hango"
+      }
+    ]
   },
   {
     "name": "Il Vero Morandi",
@@ -2875,15 +2893,23 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Calle París",
-    "hours": null,
+    "hours": "Diario 11:30–21:00",
     "lat": 10.483555,
     "lng": -66.862453,
     "source": "https://hango.live/venue/il-vero-morandi",
     "dishes": [
-      "Pasticho"
+      "Pasticho",
+      "Fettuccine all’amatriciana",
+      "Tres leches"
     ],
     "galleryUrl": "https://hango.live/venue/il-vero-morandi",
-    "menuUrl": "https://hango.live/venue/il-vero-morandi"
+    "menuUrl": "https://hango.live/venue/il-vero-morandi",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/42dfb225-9d3a-4310-bd6c-8492b1eb2e99/hero-b612cf79-w640.jpg",
+        "alt": "Pastas de Il Vero Morandi · vía Hango"
+      }
+    ]
   },
   {
     "name": "Ilios Estiatorio",
@@ -2892,17 +2918,26 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Torre Jalisco",
-    "hours": null,
+    "hours": "Lun cerrado; mar–mié 12:00–22:00; jue–sáb 12:00–23:59; dom 12:00–18:00",
     "lat": 10.483731,
     "lng": -66.866419,
     "source": "https://hango.live/venue/ilios-estiatorio",
     "dishes": [
       "Spanakopita con tzatziki",
       "Langostinos en kataifi",
-      "Souvlaki de lomito"
+      "Souvlaki de lomito",
+      "Spanakopitas con tzatziki",
+      "Keftedes de cordero",
+      "Souvlaki de lomito con papas trufadas"
     ],
     "galleryUrl": "https://hango.live/venue/ilios-estiatorio",
-    "menuUrl": "https://hango.live/venue/ilios-estiatorio"
+    "menuUrl": "https://hango.live/venue/ilios-estiatorio",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b77e5bec-15b0-412c-904b-4dc0b9d20c68/hero-ca4dba2a-w640.jpg",
+        "alt": "Langostinos de Ilios Estiatorio · vía Hango"
+      }
+    ]
   },
   {
     "name": "La Volta Caracas",
@@ -2937,10 +2972,18 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Huevos benedictinos",
       "Bagel de salmón",
-      "Waffle de pollo crujiente"
+      "Waffle de pollo crujiente",
+      "Avo toast",
+      "Waffle de pollo crispy"
     ],
     "galleryUrl": "https://hango.live/venue/marguerite",
-    "menuUrl": "https://hango.live/venue/marguerite"
+    "menuUrl": "https://hango.live/venue/marguerite",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/a148a1df-eda0-42b7-a5d8-1b9d17dca42f/hero-ac5a3f46-w640.jpg",
+        "alt": "Hamburguesa de Marguerite · vía Hango"
+      }
+    ]
   },
   {
     "name": "Maute Grill",
@@ -2949,17 +2992,26 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Av. Río de Janeiro",
-    "hours": null,
+    "hours": "Lun–sáb 11:30–23:00; dom 11:30–22:00",
     "lat": 10.483584,
     "lng": -66.859069,
     "source": "https://hango.live/venue/maute-grill",
     "dishes": [
       "Solomo",
       "Punta trasera",
-      "Pabellón criollo"
+      "Pabellón criollo",
+      "Pabellón",
+      "Pork belly",
+      "Lomito al roquefort"
     ],
     "galleryUrl": "https://hango.live/venue/maute-grill",
-    "menuUrl": "https://hango.live/venue/maute-grill"
+    "menuUrl": "https://hango.live/venue/maute-grill",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/d554fd24-3682-4b18-b3ff-1f5a889637cf/hero-385a9b04-w640.jpg",
+        "alt": "Fachada de Maute Grill · vía Hango"
+      }
+    ]
   },
   {
     "name": "Miso",
@@ -2968,16 +3020,23 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "La Grand Plaz",
-    "hours": null,
+    "hours": "Dom–mié 12:00–23:00; jue–sáb 12:00–00:00",
     "lat": 10.483044,
     "lng": -66.858037,
     "source": "https://hango.live/venue/miso-las-mercedes",
     "dishes": [
       "Nigiri de atún con foie",
-      "Uramaki de salmón flambeado"
+      "Uramaki de salmón flambeado",
+      "Nigiri de wagyu"
     ],
     "galleryUrl": "https://hango.live/venue/miso-las-mercedes",
-    "menuUrl": "https://hango.live/venue/miso-las-mercedes"
+    "menuUrl": "https://hango.live/venue/miso-las-mercedes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/9db771a4-877d-447b-83b2-9548cd67fa29/g1-b888f62e-r.jpg",
+        "alt": "Decoración de Miso · vía Hango"
+      }
+    ]
   },
   {
     "name": "Mola",
@@ -2992,10 +3051,18 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://hango.live/venue/mola",
     "dishes": [
       "Paella",
-      "Tapas"
+      "Tapas",
+      "Paellas",
+      "Carnes"
     ],
     "galleryUrl": "https://hango.live/venue/mola",
-    "menuUrl": "https://hango.live/venue/mola"
+    "menuUrl": "https://hango.live/venue/mola",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/450fbd97-20fc-4f39-800c-88db97d3ccc2/hero-79f04ab3-w640.jpg",
+        "alt": "Salón de Mola · vía Hango"
+      }
+    ]
   },
   {
     "name": "Restaurant Aranjuez",
@@ -3004,7 +3071,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": null,
-    "hours": null,
+    "hours": "Diario 12:00–23:00",
     "lat": 10.484467,
     "lng": -66.862731,
     "source": "https://hango.live/venue/restaurant-aranjuez",
@@ -3013,7 +3080,13 @@ export const demoVenues:DemoVenue[]=[
       "Cortes de carne"
     ],
     "galleryUrl": "https://hango.live/venue/restaurant-aranjuez",
-    "menuUrl": "https://hango.live/venue/restaurant-aranjuez"
+    "menuUrl": "https://hango.live/venue/restaurant-aranjuez",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e0f11481-6f74-47f4-ab97-20d9236699b5/hero-22e57c0b-w640.jpg",
+        "alt": "Barra de Restaurant Aranjuez · vía Hango"
+      }
+    ]
   },
   {
     "name": "Restaurante Babel",
@@ -3060,10 +3133,20 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Lumpias",
       "Dim sum",
-      "Arroz frito cantonés"
+      "Arroz frito cantonés",
+      "Plato de degustación",
+      "Pollo a la miel",
+      "Costillas sal y pimienta",
+      "Pato laqueado"
     ],
     "galleryUrl": "https://hango.live/venue/salon-canton-las-mercedes",
-    "menuUrl": "https://hango.live/venue/salon-canton-las-mercedes"
+    "menuUrl": "https://hango.live/venue/salon-canton-las-mercedes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/bd408ef3-92df-40ab-8bd5-73cc94ffe3c4/hero-d0297441-w640.jpg",
+        "alt": "Plato de Salón Cantón · vía Hango"
+      }
+    ]
   },
   {
     "name": "San Pietro",
@@ -3079,10 +3162,17 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Pastas",
       "Risottos",
-      "Postres de la casa"
+      "Postres de la casa",
+      "Carnes"
     ],
     "galleryUrl": "https://hango.live/venue/san-pietro",
-    "menuUrl": "https://hango.live/venue/san-pietro"
+    "menuUrl": "https://hango.live/venue/san-pietro",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/fc30de4b-45ef-4018-8e94-0eb56810a58d/hero-ae6adf46-w640.jpg",
+        "alt": "Pasta de San Pietro · vía Hango"
+      }
+    ]
   },
   {
     "name": "Taquería Tres Amigos Las Mercedes",
