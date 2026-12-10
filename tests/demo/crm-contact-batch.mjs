@@ -133,7 +133,21 @@ assert.match(crmRoute,/neighborhood ILIKE/);
 // The open directory is stable until an explicit action changes the query.
 assert.doesNotMatch(crmUi,/setInterval|activityRevision|addEventListener\("focus"/);
 assert.match(crmUi,/useCrmMailSync\(\(\)=>\{\},!marketingOnly&&tab==="mail"\)/);
-assert.doesNotMatch(read("components/CrmContactHistory.tsx"),/setInterval/);
+// Only the active contact's mailbox refreshes; the directory remains stable.
+const historyUi=read("components/CrmContactHistory.tsx");
+const [settingsUi,contactHistoryUi]=historyUi.split("export function CrmContactHistory(");
+assert.doesNotMatch(settingsUi,/setInterval/);
+assert.match(contactHistoryUi,/setInterval\(refresh,15000\)/);
+assert.match(contactHistoryUi,/setInterval\(\(\)=>\{if\(!document\.hidden\)void refreshRemote\(\);\},60000\)/);
+assert.match(contactHistoryUi,/action:"sync_contact",contact:id/);
+assert.match(contactHistoryUi,/clearInterval\(timer\)/);
+assert.match(contactHistoryUi,/\["all","Todos"\],\["outbound","Enviados"\],\["inbound","Recibidos"\]/);
+assert.match(crmUi,/setFocus\(saved\);setData\(old=>/);
+const historyRoute=read("app/api/local/admin/crm/history/route.ts");
+assert.match(historyRoute,/source==="sent"\?"Sent":"Archive"/);
+assert.match(historyRoute,/sent_unconfirmed/);
+assert.match(historyRoute,/sent_matches=1 AND log_matches=1/);
+assert.match(historyRoute,/if\(v\.action==="sync_contact"\)return json\(await syncContact\(actor,v\.contact\)\)/);
 assert.match(crmUi,/crm-map-toggle/);
 assert.match(crmUi,/Ver mapa de negocios/);
 const mapUi=read("components/CrmMap.tsx");
