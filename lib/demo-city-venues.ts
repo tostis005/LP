@@ -220,11 +220,11 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
-    "hours": null,
+    "address": "Plaza Galerías Hipódromo, Blvd. Gustavo Díaz Ordaz 11999",
+    "hours": "Diario 13:00–22:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/places/mizuchi-sushi-house/"
   },
   {
     "name": "Saint Cocó Coffee Bar Hipódromo",
@@ -876,11 +876,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Calle Miranda, Edif. Elvira, PB, local 5",
+    "hours": "Lun–mié 09:00–18:00; jue–sáb 09:00–19:00; dom 11:00–18:00",
+    "lat": 10.495991,
+    "lng": -66.852627,
+    "source": "https://hango.live/venue/manva-natural-market",
+    "dishes": [
+      "Pastelito de asado negro",
+      "Buñuelos de yuca",
+      "Hamburguesa artesanal"
+    ]
   },
   {
     "name": "Panadería Cachito",
@@ -888,11 +893,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Av. Francisco de Miranda",
+    "hours": "Diario 06:30–20:00",
+    "lat": 10.492913,
+    "lng": -66.855072,
+    "source": "https://hango.live/venue/panaderia-cachito",
+    "dishes": [
+      "Pan de jamón tradicional",
+      "Empanada de carne porteña",
+      "Empanada de pollo funghi"
+    ]
   },
   {
     "name": "Laco Café",
@@ -900,11 +910,11 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Calle Urdaneta con Av. Guaicaipuro, Edificio San Marcos, PB local 4",
+    "hours": "Diario 08:00–23:30",
+    "lat": 10.492793,
+    "lng": -66.858298,
+    "source": "https://hango.live/venue/laco-cafe"
   },
   {
     "name": "Kōkō Sushi Bar",
@@ -924,11 +934,11 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "2da Av. Los Palos Grandes entre 1ra Transversal y Av. Francisco de Miranda",
+    "hours": "Dom–mié 06:30–22:00; jue–sáb 06:30–00:00",
+    "lat": 10.497232,
+    "lng": -66.844767,
+    "source": "https://hango.live/venue/nola-gourmet-bakery"
   },
   {
     "name": "Catar",
@@ -936,11 +946,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Cuadra Gastronómica, Los Palos Grandes",
+    "hours": "Diario 11:00–23:59",
+    "lat": 10.505268,
+    "lng": -66.843133,
+    "source": "https://hango.live/venue/catar-los-palos-grandes",
+    "dishes": [
+      "Tiradito de pesca del día",
+      "Ensalada de lentejas",
+      "Pollo al curry"
+    ]
   },
   {
     "name": "Arepa Factory",
@@ -978,10 +993,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Av. Río de Janeiro, Las Mercedes",
-    "hours": "24 horas",
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "hours": "24 horas, todos los días",
+    "lat": 10.485217,
+    "lng": -66.862263,
+    "source": "https://hango.live/venue/solar-del-este",
+    "dishes": [
+      "Medio pollo con hallaquitas",
+      "Pollo entero con ensalada",
+      "Pollo con papas fritas"
+    ]
   },
   {
     "name": "Panadería La Yaya",
@@ -1241,11 +1261,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": "Calle Londres",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "address": "Calle Londres entre Calle Caroní y Calle Nueva York",
+    "hours": "Diario 12:00–22:00",
+    "lat": 10.480626,
+    "lng": -66.857672,
+    "source": "https://hango.live/venue/salon-canton-las-mercedes",
+    "dishes": [
+      "Lumpias",
+      "Dim sum",
+      "Arroz frito cantonés"
+    ]
   },
   {
     "name": "San Pietro",
@@ -1282,11 +1307,17 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "address": "Calle París con Calle Nueva York, Quinta Zumarraga",
+    "hours": "Dom–mié y sáb 09:00–23:00; jue–vie 09:00–23:30",
+    "lat": 10.481626,
+    "lng": -66.858939,
+    "source": "https://hango.live/venue/fior-di-latte-las-mercedes",
+    "dishes": [
+      "Espresso",
+      "Latte de pistacho",
+      "Torta vasca",
+      "Gelato artesanal"
+    ]
   },
   {
     "name": "JJJardín",
@@ -1294,11 +1325,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "address": "Centro Financiero Madrid, PB local 1, Calle Madrid",
+    "hours": "Diario 07:00–21:00",
+    "lat": 10.483941,
+    "lng": -66.860815,
+    "source": "https://hango.live/venue/jjjardin",
+    "dishes": [
+      "Café con crema de cajú",
+      "Latte",
+      "Café espresso"
+    ]
   },
   {
     "name": "Sanza Cucina Italiana",
