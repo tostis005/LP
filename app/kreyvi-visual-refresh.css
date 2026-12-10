@@ -2,18 +2,16 @@
    Revert the release commit to restore the previous visual system. */
 :root{
  --kreyvi-stamp-glass:rgba(255,253,248,.84);
- --kreyvi-header-wave:url("/brand/kreyvi-header-wave-vino.svg");
+ --kreyvi-header-wave:none;
  --kreyvi-header-height:64px;
  --kreyvi-wave-height:164px;
  --kreyvi-header-logo-width:145px;
  --kreyvi-header-logo-height:42px;
 }
-[data-theme="tinta-maiz"]{--kreyvi-header-wave:url("/brand/kreyvi-header-wave-tinta.svg")}
 @media(min-width:701px){
  :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px;--kreyvi-wave-height:210px}
 }
-/* Same brand canvas for every authenticated workspace and card detail.
-   SVG Bezier curves, not circles; no texture on top of merchant cards or QR. */
+/* Plain theme canvas for every authenticated workspace and card detail. */
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main,
 .workspace-customer .qr-modal.customer-card-detail-panel{
  background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
