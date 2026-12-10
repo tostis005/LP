@@ -9,10 +9,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 126 Int. B",
-    "hours": null,
+    "hours": "Lun–jue 08:00–01:00; vie 08:00–03:00; sáb 08:50–03:00; dom 08:00–00:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/places/tijuanazo-hipodromo/",
+    "dishes": [
+      "Tacos de adobada",
+      "Tacos de carne asada",
+      "Birria"
+    ]
   },
   {
     "name": "Alma Verde Hipódromo",
@@ -32,11 +37,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
-    "hours": null,
+    "address": "Av. Tapachula 3",
+    "hours": "Dom–jue 08:00–22:00; vie–sáb 08:00–23:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/places/merlot-bistro/",
+    "dishes": [
+      "Pasta",
+      "Chilaquiles",
+      "Lasaña"
+    ]
   },
   {
     "name": "Taquería Hipódromo",
@@ -129,10 +139,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 4",
-    "hours": null,
+    "hours": "Lun/mié 13:00–22:00; jue–sáb 13:00–23:00; dom 13:00–21:00; mar cerrado",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/places/luna-restaurante/",
+    "dishes": [
+      "Bento",
+      "Tostadas de atún",
+      "Ramen"
+    ]
   },
   {
     "name": "Restaurant BELLA CRISTAL",
@@ -140,11 +155,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
+    "address": "Calle Alba Roja 13038-2",
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/places/restaurant-bella-cristal/",
+    "dishes": [
+      "Pollo a la naranja",
+      "Camarones",
+      "Chow mein"
+    ]
   },
   {
     "name": "Poke Lounge & Sushi Bar",
@@ -224,11 +244,11 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
+    "address": "Av. Zitácuaro 40B",
     "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "lat": 32.5041,
+    "lng": -116.99918,
+    "source": "https://mapcarta.com/es/N8477412717"
   },
   {
     "name": "Sabor a Mí Hipódromo",
@@ -273,10 +293,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Brasil 8871",
-    "hours": "Diario 07:00–22:00",
+    "hours": "Diario 07:00–21:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://cafestijuana.com/cafe/golden-espresso-coffee-bar-la-cacho-tijuana/",
+    "dishes": [
+      "Flat white",
+      "Cinnamon rolls",
+      "Cookies con sal de mar"
+    ]
   },
   {
     "name": "Pancake Place",
@@ -360,7 +385,7 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 07:00–21:00; sáb 08:00–20:00; dom 12:00–19:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://cafestijuana.com/cafe/euphoria-cafe/"
   },
   {
     "name": "ANCOR RESTAURANT",
@@ -817,11 +842,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Calle Monseñor Juan Grilc Rezman, Edif. Los Cárpatos",
+    "hours": "Lun–sáb 09:00–20:30; dom 10:30–18:30",
+    "lat": 10.494921,
+    "lng": -66.857712,
+    "source": "https://hango.live/venue/foam-cafe",
+    "dishes": [
+      "Espresso",
+      "Flat white",
+      "Cappuccino"
+    ]
   },
   {
     "name": "Mingus Café Bar",
@@ -829,11 +859,16 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "C. José Félix Ribas, entre Av. Mohedano y C. Cecilio Acosta",
+    "hours": "Dom–mié 08:00–21:00; jue–sáb 08:00–00:00",
+    "lat": 10.495652,
+    "lng": -66.853767,
+    "source": "https://hango.live/venue/mingus-cafe-bar",
+    "dishes": [
+      "Espresso",
+      "Matcha latte",
+      "Tostada de aguacate y salmón"
+    ]
   },
   {
     "name": "MANVÄ Natural Market",
@@ -1219,10 +1254,15 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Calle Londres",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "hours": "Diario 12:00–23:00",
+    "lat": 10.481876,
+    "lng": -66.860255,
+    "source": "https://hango.live/venue/san-pietro",
+    "dishes": [
+      "Pastas",
+      "Risottos",
+      "Postres de la casa"
+    ]
   },
   {
     "name": "Taquería Tres Amigos Las Mercedes",
