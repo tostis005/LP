@@ -41,7 +41,7 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
    <span className="stamp-visual-pill stamp-visual-brand" style={{backgroundColor:"rgba(255,255,255,.88)",border:"1px solid rgba(255,255,255,.64)",boxShadow:"0 1px 3px rgba(0,0,0,.06)",display:"inline-flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",maxWidth:"100%",padding:"3px 6px"}}>
     <img src={BRAND_THEME==="tinta-maiz"?"/brand/kreyv-pegada-tinta-maiz-claro.svg":"/brand/kreyv-pegada-vino-mostaza-claro.svg"} alt={BRAND_NAME} width={62} height={16} style={{display:"block",width:"62px",maxWidth:"100%",height:"auto",objectFit:"contain"}}/>
    </span>
-   {programType&&<span className="stamp-program-label" data-program-type={programType}><ProgramIcon size={12} aria-hidden="true"/><span>{cardProgramLabel(programType,locale)}{(informational||unconfirmed)&&<small>{locale==="en"?"Terms pending":"Por confirmar"}</small>}</span></span>}
+   {programType&&<span className="stamp-program-label" data-program-type={programType}><ProgramIcon size={12} aria-hidden="true"/><span>{cardProgramLabel(programType,locale)}{(informational||unconfirmed)&&<small>{locale==="en"?"Not redeemable":"No canjeable"}</small>}</span></span>}
    {/* Compact card preview; the dedicated customer scan view preserves the full four-module quiet zone. */}
    {qrValue&&(expandableQr?<ExpandableQr value={qrValue} title={name} compact size={240} margin={2}/>:<div className="stamp-qr-white" aria-label="Código QR de la tarjeta"><QRCodeSVG value={qrValue} size={240} marginSize={2} level="M"/></div>)}
   </div>
@@ -51,7 +51,7 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
 /** All business-facing and customer-facing cards use the same saved appearance. */
 export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false,informational=false}:{business:Business;informational?:boolean;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
  const isStamps=program?.type==="stamps";
- return <StampCard informational={informational} programType={program?.type||business.card_preview_type} unconfirmed={!!business.card_preview_type} name={business.name} color={business.accent_color||"#571c32"} reward={business.card_preview_type?"Condiciones por confirmar":program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
+ return <StampCard informational={informational} programType={program?.type||business.card_preview_type} unconfirmed={!!business.card_preview_type} name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
   balanceLabel={isStamps?undefined:units(balance,program?.type,business.currency)} icon={business.stamp_icon} imageUrl={business.stamp_image_url} logoUrl={business.logo_url} logoScale={business.card_logo_scale} logoX={business.card_logo_x} logoY={business.card_logo_y}
   backgroundUrl={business.card_background} showcasePhoto={business.card_photo_url||showcaseCardPhoto(business.slug,business.card_background)} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} expandableQr={expandableQr} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
 }
