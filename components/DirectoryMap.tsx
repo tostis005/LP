@@ -1,6 +1,7 @@
 "use client";
 import {MapContainer,TileLayer,Marker,useMap,useMapEvents} from "react-leaflet";
-import {divIcon} from "leaflet";
+import {divIcon,latLngBounds} from "leaflet";
+import {Plus,Minus,Maximize2} from "lucide-react";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import type {Location} from "@/lib/types";
@@ -47,6 +48,13 @@ function DismissOnMapClick({onDismiss}:{onDismiss?:()=>void}){
  useMapEvents({click:()=>onDismiss?.()});
  return null;
 }
+function MapTools({locations,center,zoom}:{locations:DirectoryPin[];center:[number,number];zoom:number}){
+ const map=useMap();
+ const [level,setLevel]=useState(map.getZoom());
+ useMapEvents({zoomend:()=>setLevel(map.getZoom())});
+ function fit(){if(locations.length>1)map.fitBounds(latLngBounds(locations.map(p=>[p.lat,p.lng] as [number,number])),{padding:[35,35],maxZoom:16,animate:false});else map.setView(locations.length?[locations[0].lat,locations[0].lng]:center,zoom,{animate:false});}
+ return <div className="directory-map-tools" role="group" aria-label="Controles del mapa" onClick={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()}><button type="button" aria-label="Acercar mapa" title="Acercar mapa" disabled={level>=map.getMaxZoom()} onClick={()=>map.zoomIn()}><Plus size={21}/></button><button type="button" aria-label="Alejar mapa" title="Alejar mapa" disabled={level<=map.getMinZoom()} onClick={()=>map.zoomOut()}><Minus size={21}/></button><button type="button" aria-label="Ver todos los negocios en el mapa" title="Ver todos los negocios" onClick={fit}><Maximize2 size={18}/></button></div>;
+}
 export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss,zoom}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void;zoom?:number}){
  const initialZoom=zoom??(locations.length===1?16:13);
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
@@ -64,9 +72,10 @@ export default function DirectoryMap({locations,center,onSelect,selectedId,onDis
   <filter id="kreyvi-map-cream-wine" colorInterpolationFilters="sRGB">
    <feColorMatrix type="matrix" values=".55 .25 .10 0 .10  .12 .71 .08 0 .035  .14 .40 .34 0 .045  0 0 0 1 0"/>
   </filter>
- </defs></svg><MapContainer key={attempt} center={center} zoom={initialZoom} fadeAnimation={false} zoomAnimation={false} scrollWheelZoom={false} style={{height:"100%",width:"100%",borderRadius:18}}>
+ </defs></svg><MapContainer key={attempt} center={center} zoom={initialZoom} fadeAnimation={false} zoomAnimation={false} scrollWheelZoom={true} touchZoom={true} doubleClickZoom={true} zoomControl={false} minZoom={3} maxZoom={19} style={{height:"100%",width:"100%",borderRadius:18}}>
   <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents}/>
   <ResizeMap/>
+  <MapTools locations={locations} center={center} zoom={initialZoom}/>
   <Recenter center={center} zoom={initialZoom}/>
   <DismissOnMapClick onDismiss={onDismiss}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>
