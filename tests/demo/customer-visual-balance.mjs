@@ -274,7 +274,7 @@ assert.match(read("components/BusinessMenu.tsx"),/<details className="customer-c
 assert.match(loyalty,/className="customer-card-accordion customer-card-location" aria-label="Ubicación"/);
 assert.match(loyalty,/className="customer-card-accordion-title">Ubicación<\/span>/);
 
-assert.match(read("components/PublicBusinessHours.tsx"),/<details className="customer-card-accordion customer-card-hours" aria-label="Horario"><summary>/);
+assert.match(read("components/PublicBusinessHours.tsx"),/<details className="customer-card-accordion customer-card-hours" aria-label="Horario"(?:\s+onToggle=\{[^\n]*?\})?><summary>/);
 assert.match(read("components/PublicBusinessHours.tsx"),/className="customer-card-accordion-title">Horario<\/span>/);
 assert.doesNotMatch(loyalty,/Ubicación y horario/);
 
