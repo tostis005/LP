@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  calidad-completa:
+    uses: ./.github/workflows/ci.yml
   verificar:
     runs-on: ubuntu-latest
     steps:
@@ -166,7 +168,7 @@ jobs:
 
   desplegar:
     if: github.ref == 'refs/heads/main'
-    needs: [verificar, verificar-postgresql, verificar-interfaz]
+    needs: [calidad-completa, verificar, verificar-postgresql, verificar-interfaz]
     runs-on: ubuntu-latest
     environment: production
     steps:
