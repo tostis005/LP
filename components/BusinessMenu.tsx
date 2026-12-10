@@ -21,7 +21,7 @@ export function MenuContents({menu,language}:{menu:PublicMenu;language:string}){
   </section>)}
  </div>;
 }
-export function BusinessMenu({slug,publishedMenu,menuUrl}:{slug:string;publishedMenu?:PublicMenu|null;menuUrl?:string}){
+export function BusinessMenu({slug,publishedMenu}:{slug:string;publishedMenu?:PublicMenu|null}){
  const [menu,setMenu]=useState<PublicMenu|null>(null),[language,setLanguage]=useState(""),[loadedSlug,setLoadedSlug]=useState(""),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{
   if(publishedMenu!==undefined)return;
@@ -39,7 +39,7 @@ export function BusinessMenu({slug,publishedMenu,menuUrl}:{slug:string;published
   }catch{if(alive)setError(true)}};
   void load();return()=>{alive=false;controller.abort()};
  },[slug,retry,publishedMenu]);
- if(publishedMenu!==undefined)return publishedMenu?.categories.length||menuUrl?<details className="customer-card-accordion business-menu-public customer-card-menu" id="carta" aria-label="Carta y menú"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">{publishedMenu&&<MenuContents menu={publishedMenu} language="es"/>}{menuUrl&&<a className="button button-outline button-sm" href={menuUrl} target="_blank" rel="noopener noreferrer">Consultar carta publicada</a>}</div></details>:null;
+ if(publishedMenu!==undefined)return publishedMenu?.categories.length?<details className="customer-card-accordion business-menu-public customer-card-menu" id="carta" aria-label="Carta y menú"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">{publishedMenu&&<MenuContents menu={publishedMenu} language="es"/>}<p className="menu-fallback">Precios publicados, sujetos a cambios.</p></div></details>:null;
  if(error)return <details className="customer-card-accordion business-menu-public customer-card-menu"><summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><p role="status">No hemos podido consultar la carta.</p><button type="button" className="button button-outline button-sm" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={15}/> Reintentar</button></div></details>;
  if(!menu||!language||loadedSlug!==slug)return null;
  const copy=labels[language]||labels.en;
