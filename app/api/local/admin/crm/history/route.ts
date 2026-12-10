@@ -73,7 +73,7 @@ async function syncContact(actor:Actor,id:unknown){
  return asActor(actor,async c=>{
   const current=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true FOR SHARE")).rows[0];
   if(current?.email!==job.email)return {synced:0};
-  await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,subject,body_text,delivery_status) SELECT $1,source,id,address,direction,date::timestamptz,subject,body,status FROM jsonb_to_recordset($2::jsonb) AS x(id text,address text,direction text,date text,subject text,body text,status text,source text) ON CONFLICT(mailbox,source,external_id,correspondent) DO UPDATE SET subject=EXCLUDED.subject,body_text=COALESCE(NULLIF(EXCLUDED.body_text,''),crm_mail_history.body_text),occurred_at=EXCLUDED.occurred_at",[job.email,JSON.stringify(rows)]);
+  await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,subject,body_text,delivery_status) SELECT $1,source,id,address,direction,date::timestamptz,subject,body,status FROM jsonb_to_recordset($2::jsonb) AS x(id text,address text,direction text,date text,subject text,body text,status text,source text) ON CONFLICT(mailbox,source,external_id,correspondent) DO UPDATE SET subject=EXCLUDED.subject,body_text=COALESCE(NULLIF(EXCLUDED.body_text,''),crm_mail_history.body_text),delivery_status=EXCLUDED.delivery_status,occurred_at=EXCLUDED.occurred_at",[job.email,JSON.stringify(rows)]);
   return {synced:rows.length};
  });
 }
