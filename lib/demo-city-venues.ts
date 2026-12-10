@@ -771,7 +771,16 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 12:00–21:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://dim-sum.zoyaf.com/menu.html",
+    "dishes": [
+      "Ha Gao",
+      "Sheng Jian Bao",
+      "Xiao Long Bao",
+      "Camarones con nueces",
+      "Res a la pimienta negra",
+      "Fideos con res",
+      "Fideos con pollo"
+    ]
   },
   {
     "name": "La Ventanita del Pan",
@@ -785,7 +794,11 @@ export const demoVenues:DemoVenue[]=[
     "lng": -117.027993,
     "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
     "coordinateSource": "https://www.zonacomercial.com.mx/tijuana/la-ventanita-del-pan/",
-    "menuUrl": "https://www.laventanitadelpan.com/"
+    "menuUrl": "https://es.restaurantguru.com/La-Ventanita-Del-Pan-Tijuana",
+    "dishes": [
+      "Empanadas",
+      "Pasteles"
+    ]
   },
   {
     "name": "La Postal – Cacho",
@@ -818,7 +831,7 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–sáb 07:00–19:00; dom 09:30–16:00",
     "lat": 32.52144,
     "lng": -117.02496,
-    "source": "https://quecomer.com/places/boh/",
+    "source": "https://www.zonacomercial.com.mx/tijuana/boh/",
     "coordinateSource": "https://mapcarta.com/es/N10698746513",
     "galleryUrl": "https://quecomer.com/places/boh/",
     "photos": [
@@ -826,6 +839,12 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://quecomer.com/wp-content/uploads/2026/12/boh-madero-cacho-1-1024x576.webp",
         "alt": "Vitrina de bollería de boh · vía Qué Comer"
       }
+    ],
+    "dishes": [
+      "Pan de masa madre",
+      "Croissants",
+      "Conchas",
+      "Pasteles"
     ]
   },
   {
@@ -861,10 +880,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Calle Durango 2227, locales 2 y 3",
-    "hours": null,
+    "hours": "Lun–jue 12:00–21:00; vie–sáb 12:00–22:00; dom 12:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://www.ubereats.com/mx/store/takunoya-ramen/_A8J2NkLQnqwSYmahOKkxQ",
+    "source": "https://es.restaurantguru.com/Tacunoya-Tijuana?com=1070860",
     "menuPriceNote": "Precios de pedido a domicilio; pueden diferir en el local.",
     "menuSections": [
       {
@@ -942,7 +961,11 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://quecomer.com/wp-content/uploads/2026/11/amora-restaurante-madero-cacho-1-1024x768.webp",
         "alt": "Desayuno de Amora · vía Qué Comer"
       }
-    ]
+    ],
+    "dishes": [
+      "Chilaquiles rojos"
+    ],
+    "menuUrl": "https://www.urbantj.com/restaurant/amora-restaurante/"
   },
   {
     "name": "Café de la Flor Pastelería Cacho",
@@ -1005,10 +1028,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": null,
-    "hours": null,
+    "hours": "Diario 12:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "source": "https://quecomer.com/places/mondo-2/",
     "dishes": [
       "Pastel Magnum"
     ],
@@ -1041,10 +1064,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": null,
-    "hours": null,
+    "hours": "Lun–mié/dom 13:00–21:00; vie–sáb 13:00–22:00; jue sin confirmar",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "source": "https://es.restaurantguru.com/Riochia-7-Cacho-Tijuana",
     "dishes": [
       "Tiramisú"
     ]
@@ -1203,7 +1226,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Av. Guanajuato 2730",
-    "hours": null,
+    "hours": "Lun cerrado; mar–dom 14:00–21:30",
     "lat": null,
     "lng": null,
     "source": "https://es.restaurantguru.com/KEMURI-RAMEN-Tijuana",
@@ -1868,7 +1891,130 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.502381,
     "lng": -66.843578,
     "source": "https://hango.live/venue/la-casa-bistro",
-    "galleryUrl": "https://hango.live/venue/la-casa-bistro"
+    "galleryUrl": "https://hango.live/venue/la-casa-bistro",
+    "menuSections": [
+      {
+        "name": "Desayunos",
+        "items": [
+          {
+            "name": "Huevos benedictinos",
+            "priceCents": 1140
+          },
+          {
+            "name": "Huevos horneados al sartén",
+            "priceCents": 780
+          },
+          {
+            "name": "Huevos fritos",
+            "priceCents": 660
+          },
+          {
+            "name": "Omelette de jamón y queso",
+            "priceCents": 780
+          },
+          {
+            "name": "Omelette de vegetales",
+            "priceCents": 780
+          },
+          {
+            "name": "Sánduche de desayuno",
+            "priceCents": 840
+          },
+          {
+            "name": "Tostada Casa Bistro",
+            "priceCents": 780
+          }
+        ]
+      },
+      {
+        "name": "Empanadas",
+        "items": [
+          {
+            "name": "Queso",
+            "priceCents": 300
+          },
+          {
+            "name": "Dominó",
+            "priceCents": 300
+          },
+          {
+            "name": "Cazón",
+            "priceCents": 450
+          },
+          {
+            "name": "Plátano con queso",
+            "priceCents": 300
+          },
+          {
+            "name": "Chicharrón",
+            "priceCents": 400
+          },
+          {
+            "name": "Carne desmechada",
+            "priceCents": 400
+          },
+          {
+            "name": "Camarón",
+            "priceCents": 500
+          },
+          {
+            "name": "Carne molida",
+            "priceCents": 350
+          },
+          {
+            "name": "Pollo",
+            "priceCents": 350
+          }
+        ]
+      },
+      {
+        "name": "De maíz",
+        "items": [
+          {
+            "name": "Arepa de maíz pilado al horno",
+            "priceCents": 400
+          },
+          {
+            "name": "Mandocas",
+            "priceCents": 600
+          },
+          {
+            "name": "Cachapa",
+            "priceCents": 540
+          },
+          {
+            "name": "Cachapa con queso",
+            "priceCents": 900
+          }
+        ]
+      },
+      {
+        "name": "Principales",
+        "items": [
+          {
+            "name": "Arroz con pollo",
+            "priceCents": 2200
+          },
+          {
+            "name": "Asado negro",
+            "priceCents": 1900
+          },
+          {
+            "name": "Lengua de res en salsa caraqueña",
+            "priceCents": 2200
+          },
+          {
+            "name": "Pollo rostizado",
+            "priceCents": 2000
+          },
+          {
+            "name": "Hamburguesa de la casa",
+            "priceCents": 1450
+          }
+        ]
+      }
+    ],
+    "menuUrl": "https://www.casabistrocaracas.com/menu"
   },
   {
     "name": "Aida",
@@ -2503,7 +2649,65 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.494706,
     "lng": -66.849436,
     "source": "https://hango.live/venue/cachapas-del-este-altamira",
-    "galleryUrl": "https://hango.live/venue/cachapas-del-este-altamira"
+    "galleryUrl": "https://hango.live/venue/cachapas-del-este-altamira",
+    "menuSections": [
+      {
+        "name": "Cachapas",
+        "items": [
+          {
+            "name": "Cachapa de jamón (50 g)",
+            "priceCents": 599
+          },
+          {
+            "name": "Doble queso fino",
+            "priceCents": 699
+          },
+          {
+            "name": "Tocineta (80 g)",
+            "priceCents": 799
+          },
+          {
+            "name": "Mechada (80 g)",
+            "priceCents": 799
+          },
+          {
+            "name": "Pernil (100 g)",
+            "priceCents": 799
+          },
+          {
+            "name": "Pollo (170 g)",
+            "priceCents": 899
+          },
+          {
+            "name": "Queso grueso",
+            "priceCents": 599
+          },
+          {
+            "name": "Doble queso grueso",
+            "priceCents": 899
+          },
+          {
+            "name": "Cachapa sola",
+            "priceCents": 149
+          }
+        ]
+      },
+      {
+        "name": "Entradas",
+        "items": [
+          {
+            "name": "Tequeños de maíz (6 unidades)",
+            "priceCents": 399
+          },
+          {
+            "name": "Mini cachapas con natilla (4 unidades)",
+            "priceCents": 199
+          }
+        ]
+      }
+    ],
+    "menuPriceNote": "Precios de pedido en línea; pueden diferir en el local.",
+    "menuUrl": "https://cachapasdeleste.winktienda.com/productos"
   },
   {
     "name": "Kiraku",
@@ -3299,10 +3503,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Av. Principal con Nueva York",
-    "hours": null,
+    "hours": "Mar 12:00–22:00; mié–lun 12:00–22:30",
     "lat": 10.480895,
     "lng": -66.860424,
-    "source": "https://hango.live/venue/la-volta-caracas",
+    "source": "https://lavolta.winktienda.com/contacto",
     "dishes": [
       "Pasta fresca",
       "Risotto",
