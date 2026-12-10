@@ -32,7 +32,7 @@ assert.match(css,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:saturate/)
 assert.match(css,/\.loyalty-global-bottom-nav\.loyalty-nav-customer\{\s*border:1px solid #e2d5cb;background:#fffdf9f7/);
 assert.match(css,/\.workspace-customer \.qr-modal\{\s*background:var\(--color-bg\)/);
 assert.match(css,/\.workspace-customer \.customer-profile-only/);
-const home=read("app/app/page.tsx"),map=read("app/app/descubrir/page.tsx");
+const home=read("app/app/page.tsx"),map=read("components/DiscoverDirectory.tsx");
 const deck=read("components/CustomerCardDeck.tsx"),deckCss=read("app/customer-deck.css");
 assert.match(home,/<CustomerCardDeck/,"Keep the customer card deck");
 assert.match(deck,/onPointerMove=\{pointerMove\}/,"The wheel follows the finger throughout the gesture");assert.match(deck,/wheelDestination\(pos.current,velocity\)/,"Release retains momentum");assert.match(deck,/requestAnimationFrame/);assert.match(deckCss,/perspective:1050px/);assert.match(deckCss,/border:1px solid rgba\(255,255,255,.30\)/);
