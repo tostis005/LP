@@ -47,6 +47,7 @@ try{await q("BEGIN");
  await q("INSERT INTO public.customer_catalog_cards(customer_id,catalog_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[customer,catalog]);
  await q("INSERT INTO public.customer_catalog_cards(customer_id,catalog_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[customer,catalog]);
  assert.equal((await q("SELECT catalog_id FROM public.customer_catalog_cards")).rows.length,1);
+ await q("UPDATE public.customer_catalog_cards SET customer_favorite=true WHERE catalog_id=$1",[catalog]);assert.equal((await q("SELECT customer_favorite FROM public.customer_catalog_cards")).rows[0].customer_favorite,true);
  await deny(()=>q("INSERT INTO public.customer_catalog_cards(customer_id,catalog_id) VALUES($1,$2)",[stranger,catalog]));
  await actor(stranger);assert.equal((await q("SELECT * FROM public.customer_catalog_cards")).rows.length,0);
  assert.equal((await q("DELETE FROM public.customer_catalog_cards WHERE customer_id=$1",[customer])).rowCount,0);
