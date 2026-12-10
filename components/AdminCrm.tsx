@@ -48,6 +48,10 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  const [optionsRevision,setOptionsRevision]=useState(0),[historyOpen,setHistoryOpen]=useState(true);
  const [messageResult,setMessageResult]=useState<{id:string;text:string;error:boolean}|null>(null);
  const sendingMessage=useRef(false);
+ const [batchCount,setBatchCount]=useState("30"),[batchPreview,setBatchPreview]=useState<{key:string;recipients:Array<{id:string;name:string;email:string}>}|null>(null),[batchPermitted,setBatchPermitted]=useState(false);
+ const [batchRunning,setBatchRunning]=useState(false),[batchNotice,setBatchNotice]=useState(""),[batchFailed,setBatchFailed]=useState(false);
+ const batchLock=useRef(false),batchStop=useRef(false);
+
  const [leonFile,setLeonFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[revision,setRevision]=useState(0),[focus,setFocus]=useState<Prospect|null>(null);
  // Directory updates only on explicit actions.
  const mailSync=useCrmMailSync(()=>{},!marketingOnly&&tab==="mail");
@@ -83,6 +87,46 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  useEffect(()=>{if(!focus)return;const handler=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!busy)setFocus(null);};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);},[focus,busy]);
  const metricParams=new URLSearchParams({view:"metrics",country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,show_closed:showClosed?"1":"0",q:search,...columnFilters}).toString();
  const metricKey=JSON.stringify([metricParams,revision]);
+ const batchParams=new URLSearchParams(metricParams);
+ batchParams.set("view","batch_preview");batchParams.set("sort",sort);batchParams.set("direction",direction);batchParams.set("limit",batchCount);
+ const batchKey=JSON.stringify([batchParams.toString(),revision]);
+ const batchCurrent=batchPreview?.key===batchKey?batchPreview:null;
+ const batchLimit=Number(batchCount);
+ const batchCountValid=Number.isInteger(batchLimit)&&batchLimit>=1&&batchLimit<=100;
+ async function previewBatch(){
+  if(marketingOnly||busy||batchLock.current||!batchCountValid)return;
+  batchLock.current=true;setBusy(true);setBatchNotice("");setBatchFailed(false);setBatchPermitted(false);setBatchPreview(null);
+  try{
+   const r=await fetch("/api/local/admin/crm?"+batchParams.toString(),{cache:"no-store"}),j=await r.json();
+   if(!r.ok||!Array.isArray(j.recipients))throw Error(j.error||"No se pudo preparar el lote.");
+   setBatchPreview({key:batchKey,recipients:j.recipients});
+   if(!j.recipients.length)setBatchNotice("No hay destinatarios elegibles con estos filtros.");
+  }catch(e){setBatchFailed(true);setBatchNotice(e instanceof Error?e.message:"No se pudo preparar el lote.");}
+  finally{batchLock.current=false;setBusy(false);}
+ }
+ async function sendBatch(){
+  if(marketingOnly||busy||batchLock.current||!batchCurrent?.recipients.length||!batchPermitted)return;
+  const recipients=batchCurrent.recipients.slice();
+  if(!confirm("¿Enviar la plantilla comercial a los "+recipients.length+" destinatarios revisados? Solo se enviará a esta selección."))return;
+  batchLock.current=true;batchStop.current=false;setBatchRunning(true);setBusy(true);setBatchFailed(false);setBatchPermitted(false);setBatchPreview(null);
+  let accepted=0,stopped="",cancelled=false;
+  try{
+   for(const recipient of recipients){
+    if(batchStop.current){cancelled=true;break;}
+    setBatchNotice("Envíos aceptados: "+accepted+" de "+recipients.length+". Procesando "+recipient.name+"…");
+    const r=await fetch("/api/local/admin/crm/send-message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...recipient,permitted:true})});
+    const j=await r.json();
+    if(!r.ok||j.queued!==true){stopped=recipient.name+": "+(j.error||"Sendcorex no confirmó el envío.");break;}
+    accepted++;
+   }
+  }catch(e){stopped=e instanceof Error?e.message:"No se pudo confirmar el envío.";}
+  finally{
+   batchLock.current=false;setBatchRunning(false);setBusy(false);setRevision(x=>x+1);
+   setBatchFailed(!!stopped);
+   setBatchNotice(accepted+" de "+recipients.length+" aceptados por Sendcorex. "+(stopped?"Lote detenido: "+stopped+" No se reintentará automáticamente. Consulta el historial.":cancelled?"Lote cancelado; no se enviarán los pendientes.":"Consulta el historial para verificar la entrega."));
+  }
+ }
+
  const count=metrics?.key===metricKey?metrics.count:undefined;
  useEffect(()=>{
   if(tab!=="directory"||!initialReady)return;
@@ -287,6 +331,22 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
    <span className="muted" aria-live="polite">{count?format(count.total):"—"} negocios · {count?format(count.with_email):"—"} con correo · {count?format(count.unique_emails):"—"} correos únicos{hasFilters?" · filtros activos":""}</span>
    <button type="button" className="button button-dark crm-map-toggle" aria-expanded={showMap} onClick={()=>setShowMap(v=>!v)}><MapPinned size={21}/>{showMap?"Ocultar mapa":"Ver mapa de negocios"}</button>
   </div>
+  {!marketingOnly&&<section className="admin-inspector" aria-label="Envío por lote" style={{marginBottom:12}}>
+   <div style={{display:"flex",gap:12,alignItems:"end",flexWrap:"wrap"}}>
+    <label className="crm-filter-field" style={{width:150}}><span>Correos a enviar</span><input className="crm-filter-input" type="number" min={1} max={100} step={1} value={batchCount} disabled={busy} onChange={e=>{setBatchCount(e.target.value);setBatchPermitted(false);setBatchPreview(null);}}/></label>
+    <button type="button" className="button button-dark button-sm" disabled={busy||!batchCountValid} onClick={()=>void previewBatch()}><Send size={16}/> Preparar envío</button>
+    {batchRunning&&<button type="button" className="button button-outline button-sm" onClick={()=>{batchStop.current=true;}}>Detener pendientes</button>}
+   </div>
+   <p className="muted" style={{margin:"8px 0"}}>Selecciona los primeros correos elegibles del listado filtrado, en el orden actual, desde la primera página. Omite direcciones repetidas, excluidas y contactos con intentos anteriores.</p>
+   {batchNotice&&<p role={batchFailed?"alert":"status"} className="muted">{batchNotice}</p>}
+   {batchCurrent&&batchCurrent.recipients.length>0&&<div>
+    <strong>{batchCurrent.recipients.length} de {batchLimit} destinatarios seleccionados</strong>
+    <ol style={{maxHeight:220,overflowY:"auto",paddingLeft:26}}>{batchCurrent.recipients.map(r=><li key={r.id}>{r.name} — {r.email}</li>)}</ol>
+    <label style={{display:"flex",gap:8,alignItems:"start",marginBottom:12}}><input type="checkbox" checked={batchPermitted} disabled={busy} onChange={e=>setBatchPermitted(e.target.checked)}/> Confirmo que he revisado estos destinatarios y tengo permiso para enviarles la comunicación comercial.</label>
+    <button type="button" className="button button-dark button-sm" disabled={busy||!batchPermitted} onClick={()=>void sendBatch()}><Send size={16}/> Enviar {batchCurrent.recipients.length} correos</button>
+    <button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>{setBatchPreview(null);setBatchPermitted(false);}}>Cancelar</button>
+   </div>}
+  </section>}
   {showMap&&<CrmMap key={revision} allowSendMessage={!marketingOnly} query={new URLSearchParams({show_closed:showClosed?"1":"0",country_code:country,state_code:state,municipality_code:municipality,locality_code:city,category,status,coverage,review,q:search,...columnFilters}).toString()}/>}
   <div className="crm-results-status" role="status">{loading?<span className="crm-inline-progress"><Loader2 size={15} className="crm-list-spinner"/> Actualizando resultados…</span>:<span>{error?"No se han actualizado los resultados.":"Resultados del directorio"}</span>}</div>
   <div className="crm-table-shell" aria-busy={loading}>
