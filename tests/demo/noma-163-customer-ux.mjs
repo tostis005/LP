@@ -12,7 +12,7 @@ const join=read("app/unirse/[slug]/page.tsx");
 const notify=read("components/CustomerNotificationSettings.tsx");
 const push=read("components/PushPreferences.tsx");
 const loyalty=read("components/LoyaltyCard.tsx");
-const discover=read("app/app/descubrir/page.tsx");
+const discover=read("components/DiscoverDirectory.tsx");
 const css=read("app/customer-app.css");
 assert.match(migr,/slug='interno-cafe-noma'/,"Match production internal business slug");
 assert.match(migr,/gestor@loyally\.local/,"Scope role cleanup to the demo owner");
