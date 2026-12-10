@@ -9,11 +9,11 @@ const css=read("app/role-app.css");
 
 assert.doesNotMatch(owner,/className="owner-start-actions"/,"Inicio must not duplicate the four bottom navigation destinations");
 assert.match(owner,/className="owner-start-card-preview"/,"Inicio displays the merchant's actual card instead");
-assert.match(owner,/owner-card-intro/);
+assert.match(owner,/merchant-subnavigation/);
 assert.match(owner,/business-card-tabs/,"Card configuration remains integrated");
 assert.match(read("components/AppFrame.tsx"),/href:"\/negocio\/settings",label:"Información"/);
 assert.match(owner,/workspaceHref\("\/negocio\/customers"\)/,"Clientes is still available as a top tab");
-assert.match(owner,/Información del negocio/);
+assert.match(owner,/title="Datos comerciales"/);
 
 const logo=preview.indexOf('className="stamp-business-logo"');
 const name=preview.indexOf('className="stamp-visual-name"');
