@@ -10,6 +10,8 @@ export type DirectoryPin=Omit<Location,"businesses">&{
  offerText?:string;
  hasCard?:boolean;
  cardId?:string;
+ /** Demo-only neighborhood count, not an individual business coordinate. */
+ groupCount?:number;
 };
 function ResizeMap(){
  const map=useMap();
@@ -31,9 +33,12 @@ function pinIcon(hasCard:boolean,selected=false){
   iconSize:[46,53],iconAnchor:[23,52],popupAnchor:[0,-48]
  });
 }
+function pendingGroupIcon(count:number){
+ return divIcon({className:"loyally-map-marker",html:'<span class="demo-zone-pending-pin" aria-hidden="true">'+Math.max(1,Math.floor(count))+'</span>',iconSize:[44,44],iconAnchor:[22,22]});
+}
 /** El marcador selecciona el negocio; no abre un segundo popup de Leaflet. */
 function Pins({locations,onSelect,selectedId}:{locations:DirectoryPin[];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null}){
- const icons=useMemo(()=>new Map(locations.map(l=>[l.id,pinIcon(Boolean(l.hasCard),l.id===selectedId)])),[locations,selectedId]);
+ const icons=useMemo(()=>new Map(locations.map(l=>[l.id,l.groupCount?pendingGroupIcon(l.groupCount):pinIcon(Boolean(l.hasCard),l.id===selectedId)])),[locations,selectedId]);
  return <>{locations.map(x=><Marker key={x.id} position={[x.lat,x.lng]} icon={icons.get(x.id)!}
   title={x.businesses?.name||x.name} bubblingMouseEvents={false}
   eventHandlers={{click:()=>onSelect?.(x)}}/>)}</>;
