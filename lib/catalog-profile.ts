@@ -1,3 +1,4 @@
+import generatedDishPhotos from "./catalog-dish-photos.json";
 import type {DemoVenue} from "./demo-city-venues";
 import {safeProfileUrl,type ProfileLink,type LinkType} from "./business-profile";
 
@@ -13,6 +14,7 @@ export function catalogInterestLinks(venue:DemoVenue):ProfileLink[]{
   const host=new URL(url).hostname.toLowerCase();
   if(/(^|\.)instagram\.com$/.test(host))add(url,"instagram","Instagram");
   else if(/(^|\.)facebook\.com$/.test(host))add(url,"facebook","Facebook");
+  else if(/(^|\.)(wa\.me|whatsapp\.com)$/.test(host))add(url,"whatsapp","WhatsApp");
   else if(/(^|\.)waze\.com$/.test(host))add(url,"maps","Cómo llegar");
   else if(/(^|\.)(ubereats\.com|rappi\.com\.mx|rappi\.com)$/.test(host))add(url,"orders","Pedidos online");
   else add(url,"web",label+" · "+host.replace(/^www\./,""));
@@ -37,4 +39,9 @@ export function catalogDishIllustration(name:string):string{
  [/ensalada|verdura|vegetal|hummus/,"🥗"],[/pollo|chicken|alita/,"🍗"],[/carne|parrilla|steak|filete|costilla|asado|arrachera|corte/,"🥩"],[/pescado|salmon|atun|ceviche|marisco|camaron|pulpo/,"🐟"],
  [/huevo|omelette|chilaquil|desayuno/,"🍳"],[/sandwich|sanduche|panini|torta de|bocadillo/,"🥪"],[/arroz|risotto/,"🍚"],[/gyoza|dim sum|dumpling/,"🥟"],[/arepa|empanada/,"🫓"],[/fruta|bowl/,"🍓"],[/cerveza/,"🍺"],[/vino/,"🍷"]];
  return groups.find(([pattern])=>pattern.test(n))?.[1]||"🍽️";
+}
+
+export function catalogDishPhoto(name:string):string|undefined{
+ const key=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+ return (generatedDishPhotos as Record<string,string>)[key];
 }
