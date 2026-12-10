@@ -10,14 +10,16 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 126 Int. B",
     "hours": "Lun–jue 08:00–01:00; vie 08:00–03:00; sáb 08:50–03:00; dom 08:00–00:00",
-    "lat": null,
-    "lng": null,
+    "lat": 32.5038668,
+    "lng": -116.9988131,
     "source": "https://quecomer.com/places/tijuanazo-hipodromo/",
     "dishes": [
       "Tacos de adobada",
       "Tacos de carne asada",
       "Birria"
-    ]
+    ],
+    "coordinateSource": "https://www.zonacomercial.com.mx/tijuana/tijuanazo-hipodromo/",
+    "menuUrl": "https://www.ubereats.com/mx/store/tijuanazo-hipodromo/Y2YJCaxCTGWwiZYTrRGE9w"
   },
   {
     "name": "Alma Verde Hipódromo",
@@ -71,11 +73,17 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "Hipódromo",
-    "address": null,
-    "hours": null,
+    "address": "Galerías Hipódromo, Blvd. Agua Caliente 11999, local 203",
+    "hours": "Lun–sáb 09:00–20:00; dom 09:00–19:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "dishes": [
+      "Crepas",
+      "Chilaquiles",
+      "Waffles",
+      "Hotcakes"
+    ]
   },
   {
     "name": "Cervecería Chapultepec",
@@ -96,10 +104,17 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 10-3 local 1",
-    "hours": null,
+    "hours": "Lun–jue 13:00–00:30; vie–dom 12:00–00:30",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "menuUrl": "https://www.rappi.com.mx/restaurantes/1923793100-taco-n-todo-sonora-tijuana",
+    "dishes": [
+      "Taco de costilla",
+      "Taco de arrachera",
+      "Tostada lorenza",
+      "Torta de sirloin"
+    ]
   },
   {
     "name": "CHURROS EL 4TO ANHELO",
@@ -278,7 +293,21 @@ export const demoVenues:DemoVenue[]=[
     "lat": null,
     "lng": null,
     "source": "https://www.zibarishospitality.com/mantequilla",
-    "galleryUrl": "https://www.zibarishospitality.com/mantequilla"
+    "galleryUrl": "https://www.zibarishospitality.com/mantequilla",
+    "photos": [
+      {
+        "url": "https://images.squarespace-cdn.com/content/v1/5ed82f7a529187029d73d1ca/1775512451551-SRG8UAYY4KU2PK6FDGH1/Mantequilla%2BCacho%2B-%2BMar24-19-Edit.jpg",
+        "alt": "Chilaquiles de Mantequilla Cacho · web oficial"
+      },
+      {
+        "url": "https://images.squarespace-cdn.com/content/v1/5ed82f7a529187029d73d1ca/1775511881287-9P9KLP59D3DN5XS9NE8L/Mantequilla%2BCacho%2B-%2BMar24-18-Edit.jpg",
+        "alt": "Hotcakes de Mantequilla Cacho · web oficial"
+      }
+    ],
+    "dishes": [
+      "Chilaquiles",
+      "Hotcakes con fruta"
+    ]
   },
   {
     "name": "IMPUNTUAL social coffee",
@@ -319,7 +348,13 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 07:00–15:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/places/pancake-place/",
+    "dishes": [
+      "Chilaquiles",
+      "Hotcakes",
+      "Pan francés relleno de queso crema"
+    ],
+    "menuUrl": "https://www.ubereats.com/mx/store/pancake-place-cacho/3SyN5dMvWP2ptDyPzb8jZQ"
   },
   {
     "name": "Cachos Café",
@@ -437,10 +472,12 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Durango 2426",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "hours": "Jue 10:00–18:00; sáb 10:00–14:00 (consultar resto de días)",
+    "lat": 32.5198307,
+    "lng": -117.027993,
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "coordinateSource": "https://www.zonacomercial.com.mx/tijuana/la-ventanita-del-pan/",
+    "menuUrl": "https://www.laventanitadelpan.com/"
   },
   {
     "name": "La Postal – Cacho",
@@ -544,7 +581,7 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
+    "address": "Brasil 8971, Col. Madero (Cacho)",
     "hours": null,
     "lat": null,
     "lng": null,
@@ -963,7 +1000,13 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.494878,
     "lng": -66.852716,
     "source": "https://hango.live/venue/koko-sushi-chacao",
-    "galleryUrl": "https://hango.live/venue/koko-sushi-chacao"
+    "galleryUrl": "https://hango.live/venue/koko-sushi-chacao",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/735d32c1-8349-45f4-a8f0-2b2a5a0a6f64/hero-koko-chacao-letrero.jpg",
+        "alt": "Letrero del local · @kokosushiccs, vía Hango"
+      }
+    ]
   },
   {
     "name": "Nola Gourmet Bakery",
@@ -1332,6 +1375,16 @@ export const demoVenues:DemoVenue[]=[
       "Mashawi Babel",
       "Kibbe labaniye",
       "Knafeh"
+    ],
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/6c5f0a64-8e35-4547-adc6-c221672524ba/hero-8c4a46b2-w640.jpg",
+        "alt": "Plato de Restaurante Babel · @restaurantbabel, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/6c5f0a64-8e35-4547-adc6-c221672524ba/hero-185207dd-w640.jpg",
+        "alt": "Entradas de Restaurante Babel · @restaurantbabel, vía Hango"
+      }
     ]
   },
   {
