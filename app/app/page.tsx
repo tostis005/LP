@@ -11,6 +11,7 @@ import {ExternalCardAdd} from "@/components/ExternalCardModal";
 import {externalCards,cachedExternalCards} from "@/lib/client/external-cards";
 import type {ExternalCard} from "@/lib/external-card-types";
 import {CustomerCardDeck} from "@/components/CustomerCardDeck";
+import {isLegacyFixture,isShowcaseCustomer,getShowcaseCards,showcasePrograms} from "@/lib/showcase-directory";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {visibleWalletCards} from "@/lib/customer-card-order";
 import {cardStateChanged,useLiveCardBalances} from "@/lib/client/live-card-balances";
@@ -27,6 +28,9 @@ function completeCard(card:CardRow):card is CompleteCard {
   &&typeof card.card_token==="string"&&card.card_token.length>0;
 }
 function CustomerHome({account}:{account:Account}){
+ const qa=isShowcaseCustomer(account.user.email);
+ const [catalogCards,setCatalogCards]=useState<CompleteCard[]>([]);
+ useEffect(()=>{if(!qa){setCatalogCards([]);return;}const refresh=()=>setCatalogCards(getShowcaseCards(account.user.id));refresh();window.addEventListener("kreyvi:showcase-wallet",refresh);return()=>window.removeEventListener("kreyvi:showcase-wallet",refresh)},[qa,account.user.id]);
  const [cards,setCards]=useState<CompleteCard[]>([]),[programs,setPrograms]=useState<Program[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
  const [cached,setCached]=useState(false);
  const rewardState=useRewards(account.user.id,30000);
@@ -52,7 +56,7 @@ function CustomerHome({account}:{account:Account}){
   if(loadingRef.current)return;
   loadingRef.current=true;
   const saved=offlineCards();
-  if(!quiet&&saved?.id===account.user.id&&!navigator.onLine){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setCached(true);setLoading(false);loadingRef.current=false;return;}
+  if(!quiet&&saved?.id===account.user.id&&!navigator.onLine){setCards(saved.cards.filter(c=>!isLegacyFixture(c.businesses?.slug)));setPrograms(saved.programs);setMilestones(saved.milestones||{});setCached(true);setLoading(false);loadingRef.current=false;return;}
   // Online: do not paint a stale snapshot before the current business artwork arrives.
   if(!quiet){setLoading(true);setError("");}
   try{
@@ -68,10 +72,11 @@ function CustomerHome({account}:{account:Account}){
      rows=rows.map(card=>({...card,businesses:card.businesses||byId.get(card.business_id)||null}));
     }
    }
-   const complete=rows.filter(completeCard);
-   if(complete.length!==rows.length&&saved?.id===account.user.id)throw Error("Tarjetas incompletas");
+   const valid=rows.filter(completeCard);
+   const complete=valid.filter(c=>!isLegacyFixture(c.businesses.slug));
+   if(valid.length!==rows.length&&saved?.id===account.user.id)throw Error("Tarjetas incompletas");
    setCards(complete);
-   if(complete.length!==rows.length){
+   if(valid.length!==rows.length){
     setError("No hemos podido mostrar algunas tarjetas. Vuelve a intentarlo.");
    }
    if(complete.length){
@@ -82,7 +87,7 @@ function CustomerHome({account}:{account:Account}){
     if((p.error||ms.error)&&saved?.id===account.user.id)throw Error("Tarjetas no actualizadas");
     setPrograms((p.data||[]) as Program[]);
     const md:Record<string,MilestoneDetails>=Object.fromEntries(((ms.data||[]) as {membership_id:string;details:MilestoneDetails}[]).map(x=>[x.membership_id,x.details]));setMilestones(md);
-    if(!p.error&&!ms.error&&complete.length===rows.length)saveCards({id:account.user.id,at:Date.now(),cards:complete,programs:(p.data||[]) as Program[],milestones:md});
+    if(!p.error&&!ms.error&&valid.length===rows.length)saveCards({id:account.user.id,at:Date.now(),cards:complete,programs:(p.data||[]) as Program[],milestones:md});
     if(p.error||ms.error)setError("Algunas operaciones no están disponibles. Puedes actualizar para intentarlo de nuevo.");
    }else{
     setPrograms([]);setMilestones({});if(!rows.length)saveCards({id:account.user.id,at:Date.now(),cards:[],programs:[]});
@@ -90,7 +95,7 @@ function CustomerHome({account}:{account:Account}){
    setCached(false);
   }catch{
    if(quiet)return;
-   if(saved?.id===account.user.id){setCards(saved.cards);setPrograms(saved.programs);setMilestones(saved.milestones||{});setCached(true);return;}
+   if(saved?.id===account.user.id){setCards(saved.cards.filter(c=>!isLegacyFixture(c.businesses?.slug)));setPrograms(saved.programs);setMilestones(saved.milestones||{});setCached(true);return;}
    setError("No hemos podido cargar tus tarjetas. Comprueba la conexión e inténtalo de nuevo.");
    setCards([]);setPrograms([]);
   }finally{loadingRef.current=false;setLoading(false);}
@@ -106,7 +111,7 @@ function CustomerHome({account}:{account:Account}){
  },[account.user.id]);
  useEffect(()=>{const listener=(event:Event)=>{const {id,...patch}=(event as CustomEvent<{id:string;customer_favorite?:boolean;customer_hidden?:boolean}>).detail;updateDisplay(id,patch);};window.addEventListener("kreyvi:card-display-changed",listener);return()=>window.removeEventListener("kreyvi:card-display-changed",listener);},[updateDisplay]);
  useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(""),3500);return()=>clearTimeout(timer);},[notice]);
- const visibleCards=visibleWalletCards(cards),hiddenCards=cards.filter(c=>c.customer_hidden);
+ const visibleCards=visibleWalletCards([...cards,...catalogCards]),hiddenCards=cards.filter(c=>c.customer_hidden);
  const hiddenMembership=hiddenCards.find(c=>c.id===hiddenOpen);
  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("card");if(id&&cards.some(c=>c.id===id&&c.customer_hidden))setHiddenOpen(id);},[cards]);
  async function restore(id:string){
@@ -130,7 +135,7 @@ function CustomerHome({account}:{account:Account}){
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
   {installNotice&&<p className="customer-display-notice" role="status">{installNotice}</p>}
-  {visibleCards.length===0&&personal.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts} external={personal} user={account.user.id} externalSelected={externalSelected} onExternalOpened={()=>setExternalSelected(null)} onExternalChanged={setPersonal}/>}
+  {visibleCards.length===0&&personal.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={qa?[...programs,...showcasePrograms]:programs} milestones={milestones} offerCounts={offerCounts} external={personal} user={account.user.id} externalSelected={externalSelected} onExternalOpened={()=>setExternalSelected(null)} onExternalChanged={setPersonal}/>}
 
 
   <div className="customer-wallet-add"><button type="button" className="external-add-link" aria-label="Añadir tarjeta de fidelidad externa" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><CreditCard size={19}/><span>Añadir tarjeta externa</span></button></div>
