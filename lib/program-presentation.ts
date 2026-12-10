@@ -24,3 +24,5 @@ export function programExplanation(p?:PublicProgram|null):string{
  if(p.type==="points")return "Suma puntos con tus compras y utilízalos cuando alcances los necesarios para la recompensa.";
  return "Una parte de cada compra válida se añade a tu saldo para que puedas disfrutarla en tus próximas visitas.";
 }
+
+export function cardProgramLabel(type?:ProgramType|null,locale:"es"|"en"="es"){if(!type)return "";return type==="stamps"?(locale==="es"?"Sellos":"Stamps"):type==="points"?(locale==="es"?"Puntos":"Points"):"Cashback";}
