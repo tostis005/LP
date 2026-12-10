@@ -789,3 +789,7 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .loyalty-global-bottom-nav.loyalty-nav-customer{border-top-color:#f0ede8}
 
 .directory-catalog-card{display:block;width:100%;text-decoration:none;color:inherit;border-radius:12px}.directory-catalog-card:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px}
+
+/* The programme type is visible on the actual card, not only in its detail. */
+.stamp-program-label{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 7px;border-radius:8px;max-width:100%;background:#16131cbb;border:1px solid #ffffff50;color:#fff;font-size:10px;font-weight:750;line-height:1.15;white-space:nowrap;box-sizing:border-box}.stamp-program-label>svg{flex:none}.stamp-program-label>span{display:grid;gap:2px}.stamp-program-label small{font-size:8px;font-weight:500;opacity:.92}.stamp-program-label[data-program-type="stamps"] svg{color:#f9df9e}.stamp-program-label[data-program-type="points"] svg{color:#f7d8ff}.stamp-program-label[data-program-type="cashback"] svg{color:#b4f1d2}.wallet-program-label{display:inline-block;font-size:9px;line-height:1.1;margin-right:6px;border:1px solid #ffffff72;padding:3px 5px;border-radius:5px;background:#17141c77;color:#fff;vertical-align:baseline;white-space:nowrap}
+@media(max-width:380px){.stamp-program-label{font-size:9px;padding:3px 5px;gap:3px}.stamp-program-label>svg{width:11px;height:11px}}
