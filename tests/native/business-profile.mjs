@@ -27,5 +27,17 @@ try{await q("BEGIN");
  await actor(owner);await save(3,{...doc,wifi:{...doc.wifi,access:"public"}});await actor(null);assert.equal((await access()).password,secret);
  for(const event of ["view","view","link:"+doc.links[0].id,"link:"+doc.links[1].id,"fake"])await q("SELECT public.profile_track($1,$2)",[slug,event]);
  await actor(owner);const stats=await value("SELECT public.profile_stats($1,30) AS v",[business]);assert.equal(stats.totals.find(x=>x.event==="view").hits,2);assert.equal(stats.totals.length,2);
- await save(4,{...doc,wifi:{...doc.wifi,enabled:false}});await actor(null);assert.equal(await access(),null);await q("ROLLBACK");console.log("OK: public links, WiFi access modes, isolation and anonymous totals");
+ await save(4,{...doc,wifi:{...doc.wifi,enabled:false}});
+ const photo={url:"/api/assets/business-assets/"+business+"/gallery-"+randomUUID()+".webp",alt:"Sala principal"};
+ const galleryDoc={...doc,wifi:{...doc.wifi,enabled:false},gallery:[photo]};
+ await deny(()=>save(5,{...galleryDoc,gallery:[{...photo,url:"/api/assets/business-assets/"+stranger+"/gallery-"+randomUUID()+".webp"}]}));
+ await deny(()=>save(5,{...galleryDoc,gallery:[{...photo,url:photo.url+"?extra=1"}]}));
+ await deny(()=>save(5,{...galleryDoc,gallery:Array.from({length:13},()=>photo)}));
+ assert.equal((await save(5,galleryDoc)).version,6);
+ await actor(null);assert.equal(await access(),null);
+ const galleryProfile=await value("SELECT public.profile_extras_public($1) AS v",[slug]);
+ assert.deepEqual(galleryProfile.gallery,[photo]);assert.ok(!JSON.stringify(galleryProfile).includes(secret));
+ await actor(stranger);await deny(()=>save(6,galleryDoc));await actor(owner);
+ assert.equal((await save(6,{...galleryDoc,gallery:[]})).version,7);
+ await actor(null);assert.deepEqual((await value("SELECT public.profile_extras_public($1) AS v",[slug])).gallery,[]);await q("ROLLBACK");console.log("OK: public links, WiFi access modes, isolation and anonymous totals");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
