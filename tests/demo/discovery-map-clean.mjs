@@ -45,3 +45,22 @@ assert.match(discover,/allCardsOwned/);
 assert.match(discover,/¡Ya tienes todas las tarjetas disponibles!/);
 assert.match(discover,/No encontramos negocios con estos filtros/);
 assert.match(discover,/!loading&&!directoryFailed&&newBusinesses.length>0/);
+
+const demo=read("components/CityDemo.tsx"),catalog=read("lib/demo-city-venues.ts");
+const rows=JSON.parse(catalog.slice(catalog.indexOf("[]=")+3).trim().replace(/;$/,""));
+assert.equal(rows.length,100);
+for(const city of ["Tijuana","Caracas"]){
+ const venues=rows.filter(v=>v.city===city);
+ assert.equal(venues.length,50,city+" has exactly fifty showcase venues");
+ assert.equal(new Set(venues.map(v=>v.name)).size,50);
+ assert.ok(venues.every(v=>v.source.startsWith("https://")));
+}
+assert.match(discover,/Tijuana · 50/);assert.match(discover,/Caracas · 50/);
+assert.match(discover,/<CityDemo key=\{mode\} initialCity=\{mode\}/);
+assert.match(demo,/venues\.map\(v=>/);
+assert.match(demo,/ubicación exacta pendiente/);
+assert.match(demo,/groupCount:count/);
+assert.match(demo,/public_listing:false/);
+assert.doesNotMatch(demo,/db\(\)|join_program|loyalty_memberships/);
+assert.match(read("app/admin/demo/page.tsx"),/area="admin"/);
+console.log("OK: 100 isolated showcase venues, visible city choices and honest neighborhood grouping.");
