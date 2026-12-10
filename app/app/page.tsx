@@ -123,11 +123,16 @@ function CustomerHome({account}:{account:Account}){
  return <div className="customer-first-layout">
   <div className="customer-home-top">
   <div className="customer-home-greeting customer-list-heading customer-home-compact">
-   <div><h2>Hola{firstName?", "+firstName:""}<span className="customer-greeting-dot">.</span></h2></div>
-   <div className="customer-home-actions"><Link href="/app/descubrir"><Plus size={16}/> Explorar</Link></div>
+   <div className="customer-wallet-title">{firstName&&<p>Hola, {firstName}</p>}<h2>Mis tarjetas</h2></div>
+   <details className="customer-add-menu" onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget as Node))e.currentTarget.open=false}} onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}}>
+    <summary aria-label="Añadir tarjeta"><Plus size={24}/></summary>
+    <div className="customer-add-options">
+     <Link href="/app/descubrir" onClick={e=>e.currentTarget.closest("details")?.removeAttribute("open")}><Compass size={19}/><span>Descubrir negocios</span></Link>
+     <button type="button" className="external-add-link" aria-label="Añadir tarjeta de fidelidad externa" disabled={!personalReady} onClick={e=>{e.currentTarget.closest("details")?.removeAttribute("open");setAddingExternal(true)}}><CreditCard size={19}/><span>Añadir tarjeta externa</span></button>
+    </div>
+   </details>
   </div>
   <div className="customer-home-shortcuts"><RewardsShortcut {...rewardState}/>{hiddenCards.length>0&&<button className="customer-hidden-compact" type="button" aria-label={"Tarjetas retiradas ("+hiddenCards.length+")"} onClick={()=>setHiddenOpen("list")}><EyeOff size={16}/><span>{hiddenCards.length}</span></button>}<CustomerProfileReminder account={account}/></div>
-  <button type="button" className="external-add-link" aria-label="Añadir tarjeta de fidelidad externa" disabled={!personalReady} onClick={()=>setAddingExternal(true)}><CreditCard size={17}/> Añadir tarjeta externa</button>
   </div>
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
