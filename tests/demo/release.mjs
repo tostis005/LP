@@ -4,7 +4,7 @@ const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const shell=read("components/AppFrame.tsx"),nav=read("components/AppBottomNav.tsx");
 const business=read("components/BusinessWorkspace.tsx"),preview=read("app/negocio/vista-previa/page.tsx");
 const join=read("app/unirse/[slug]/page.tsx"),map=read("components/DirectoryMap.tsx");
-const mapList=read("app/app/descubrir/page.tsx"),icons=read("lib/stamp-drawings.ts");
+const mapList=read("components/DiscoverDirectory.tsx"),icons=read("lib/stamp-drawings.ts");
 const rich=read("components/RichMessageEditor.tsx"),richServer=read("lib/marketing-rich.ts");
 const wallet=read("components/LoyaltyCard.tsx"),walletServer=read("lib/server/wallet.ts");
 const sender=read("app/api/local/marketing/send/route.ts");
