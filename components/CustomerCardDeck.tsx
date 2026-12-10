@@ -4,6 +4,8 @@ import {ChevronDown,ChevronUp,Gift,ArrowUpRight,Star} from "lucide-react";
 import {ExternalCardDetail,ExternalCardFace} from "@/components/ExternalCardModal";
 import {externalFormats,type ExternalCard} from "@/lib/external-card-types";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
+import {useRouter} from "next/navigation";
+import {showcaseById} from "@/lib/showcase-directory";
 import {cardTitleFont} from "@/lib/card-fonts";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {logoImageUrl} from "@/lib/asset-images";
@@ -19,6 +21,7 @@ type Card=Membership&{businesses:Business};
 type WalletItem={id:string;customer_favorite?:boolean;created_at:string;native?:Card;personal?:ExternalCard};
 type Drag={capture:HTMLElement;id:number;y:number;x:number;start:number;last:number;time:number;velocity:number;moved:boolean};
 export function CustomerCardDeck({cards,programs,milestones,offerCounts,external=[],user="",externalSelected,onExternalOpened,onExternalChanged}:{cards:Card[];programs:Program[];milestones:Record<string,MilestoneDetails>;offerCounts:Record<string,number>;external?:ExternalCard[];user?:string;externalSelected?:string|null;onExternalOpened?:()=>void;onExternalChanged?:(cards:ExternalCard[])=>void}){
+ const router=useRouter();
  const items:WalletItem[]=[...cards.map(c=>({id:c.id,customer_favorite:c.customer_favorite,created_at:c.created_at,native:c})),...external.map(c=>({id:c.id,customer_favorite:c.customer_favorite,created_at:c.created_at,personal:c}))].sort((a,b)=>Number(!!b.customer_favorite)-Number(!!a.customer_favorite)||b.created_at.localeCompare(a.created_at)||a.id.localeCompare(b.id));
  const [position,setPosition]=useState(0),[openId,setOpenId]=useState<string|null>(null),[dragging,setDragging]=useState(false);
  const [transitionFrom,setTransitionFrom]=useState<DOMRect|undefined>();
@@ -118,7 +121,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   try{if(d.capture.hasPointerCapture(e.pointerId))d.capture.releasePointerCapture(e.pointerId);}catch{/* Already released by the browser. */}
   if(d.moved){suppress.current=Date.now()+350;const velocity=cancelled||performance.now()-d.time>110?0:d.velocity;settle(wheelDestination(pos.current,velocity));}
  }
- function open(card:WalletItem,element:HTMLButtonElement){cancel();setTransitionFrom(element.getBoundingClientRect());update(items.findIndex(c=>c.id===card.id));setOpenId(card.id);}
+ function open(card:WalletItem,element:HTMLButtonElement){if(card.native&&showcaseById.has(card.native.business_id)){router.push("/unirse/"+encodeURIComponent(card.native.businesses.slug));return;}cancel();setTransitionFrom(element.getBoundingClientRect());update(items.findIndex(c=>c.id===card.id));setOpenId(card.id);}
  function transitionTarget(id:string){return Array.from(stage.current?.querySelectorAll<HTMLButtonElement>("[data-wallet-card]")||[]).find(el=>el.dataset.walletCard===id)||null;}
  const orderKey=items.map(c=>c.id).join(",");
  useLayoutEffect(()=>{cancel();if(count>0){const index=items.findIndex(c=>c.id===openId);update(index>=0?index:0);}else update(0);},[orderKey]);
@@ -133,6 +136,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   check();return()=>observer.disconnect();
  },[desktop,orderKey,initialArtworkReady]);
  const selected=cards.find(c=>c.id===openId),selectedExternal=external.find(c=>c.id===openId);
+ useEffect(()=>{if(selected&&showcaseById.has(selected.business_id)){setOpenId(null);router.push("/unirse/"+encodeURIComponent(selected.businesses.slug));}},[selected,router]);
  return <section className={"customer-wallet-deck"+(!initialArtworkReady?" is-preparing-artwork":"")} aria-busy={!initialArtworkReady} aria-label={desktop?"Mis tarjetas":"Mis tarjetas: rueda vertical"}>
   <div className="customer-wallet-controls"><span aria-live={dragging?"off":"polite"}>{current+1} de {count}</span><div><button type="button" aria-label="Tarjeta anterior" onClick={()=>move(-1)} disabled={count<2}><ChevronUp size={21}/></button><button type="button" aria-label="Siguiente tarjeta" onClick={()=>move(1)} disabled={count<2}><ChevronDown size={21}/></button></div></div>
   <div ref={stage} className={"customer-wallet-stack"+(desktop?" is-desktop-grid":"")+(dragging?" is-dragging":"")+(count===1?" is-single":"")} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>pointerEnd(e)} onPointerCancel={e=>pointerEnd(e,true)} onLostPointerCapture={e=>{if(drag.current?.capture===e.target)pointerEnd(e,true);}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(e.detail!==0&&Date.now()<suppress.current){e.preventDefault();e.stopPropagation();}}} onKeyDown={e=>{if(!desktop&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();move(e.key==="ArrowDown"?1:-1);}}}>
@@ -153,6 +157,6 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   </div>
   {!initialArtworkReady&&<div className="customer-wallet-artwork-loader"><KreyviLoading compact label="Preparando el diseño de tus tarjetas"/></div>}
   {selectedExternal&&<ExternalCardDetail key={selectedExternal.id} card={selectedExternal} user={user} onClose={()=>setOpenId(null)} onChanged={onExternalChanged} transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selectedExternal.id)}/>}
-  {selected&&<LoyaltyCard key={selected.id} membership={selected} business={selected.businesses} program={program(selected)} offersCount={offerCounts[selected.business_id]||0} milestones={details(selected)} modalOnly autoOpen transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selected.id)} onClose={()=>setOpenId(null)}/>}
+  {selected&&!showcaseById.has(selected.business_id)&&<LoyaltyCard key={selected.id} membership={selected} business={selected.businesses} program={program(selected)} offersCount={offerCounts[selected.business_id]||0} milestones={details(selected)} modalOnly autoOpen transitionFrom={transitionFrom} transitionTarget={()=>transitionTarget(selected.id)} onClose={()=>setOpenId(null)}/>}
  </section>;
 }
