@@ -7,15 +7,14 @@ import {showcaseById,showcasePrograms} from "@/lib/showcase-directory";
 import type {Business} from "@/lib/types";
 import dynamic from "next/dynamic";
 const Map=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false});
-export function ShowcaseCardDetail({business,saved,onToggle,onClose}:{business:Business;saved:boolean;onToggle:()=>void;onClose:()=>void}){
+export function ShowcaseCardDetail({business,saved=false,onToggle,onClose,readOnly=false}:{business:Business;saved?:boolean;onToggle?:()=>void;onClose:()=>void;readOnly?:boolean}){
  const ref=useRef<HTMLDialogElement>(null);const v=showcaseById.get(business.id);const program=showcasePrograms.find(p=>p.business_id===business.id);
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[]);
  if(!v)return null;
  const located=v.lat!==null&&v.lng!==null;
  const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(located?v.lat+","+v.lng:[v.name,v.address,v.zone,v.city,v.country].filter(Boolean).join(", "));
  return <dialog ref={ref} className="showcase-card-dialog" aria-label={v.name} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="showcase-card-content"><header><div><h2>{v.name}</h2><p>{business.category} · {v.zone}, {v.city}</p></div><button type="button" className="modal-close" aria-label="Cerrar ficha" onClick={onClose}><X size={21}/></button></header>
- <MerchantCard business={business} program={program} balance={0}/>
- <button type="button" className="button button-dark button-full" onClick={onToggle}>{saved?<><Check size={18}/> Tarjeta añadida · retirar</>:"Añadir tarjeta"}</button>
+ {!readOnly&&<><MerchantCard business={business} program={program} balance={0}/><button type="button" className="button button-dark button-full" onClick={onToggle}>{saved?<><Check size={18}/> Tarjeta añadida · retirar</>:"Añadir tarjeta"}</button></>}
  {!!v.photos?.length&&<VenueGallery key={business.id} photos={v.photos}/>}
  {v.hours&&<details className="customer-card-accordion"><summary><span className="panel-icon"><Clock3 size={21}/></span><span className="customer-card-accordion-title">Horario</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><p>{v.hours}</p></div></details>}
  {(v.dishes?.length||v.menuUrl)&&<details className="customer-card-accordion"><summary><span className="panel-icon"><Menu size={21}/></span><span className="customer-card-accordion-title">Carta y menú</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">{v.dishes?.map(d=><div className="showcase-menu-item" key={d}>{d}</div>)}<a href={v.menuUrl||v.source} target="_blank" rel="noopener noreferrer">Consultar carta original <ArrowUpRight size={14}/></a></div></details>}
