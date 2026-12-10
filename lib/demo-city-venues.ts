@@ -278,10 +278,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": null,
-    "hours": null,
+    "hours": "Diario 14:00–02:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "source": "https://localmexico.net/negocio/taberna-dijhon-pizza-tijuana",
     "dishes": [
       "Pizza",
       "Cerveza artesanal"
@@ -315,10 +315,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": null,
-    "hours": null,
+    "hours": "Lun–jue 13:00–21:00; vie/dom 13:00–21:30; sáb 12:30–21:30",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "source": "https://es.restaurantguru.com/Jintori-Tijuana",
     "dishes": [
       "Pho"
     ]
@@ -339,6 +339,11 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://quecomer.com/wp-content/uploads/2026/11/mizuchi-sushi-house-hipodromo-1-1024x768.webp",
         "alt": "Rollos de Mizuchi Sushi House · vía Qué Comer"
       }
+    ],
+    "dishes": [
+      "Ramen",
+      "Pollo teriyaki",
+      "Limonada"
     ]
   },
   {
@@ -348,10 +353,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": null,
-    "hours": null,
+    "hours": "Lun–vie 07:00–21:30; sáb–dom 07:30–21:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/",
+    "source": "https://www.waze.com/live-map/directions/mx/b.c./tijuana/saint-coco-coffee-bar-hipodromo?to=place.ChIJkbXG289J2YARfuHb7z98fE4",
     "dishes": [
       "Latte"
     ]
@@ -363,10 +368,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": "Av. Zitácuaro 40B",
-    "hours": null,
+    "hours": "Diario 07:00–22:45",
     "lat": 32.5041,
     "lng": -116.99918,
-    "source": "https://mapcarta.com/es/N8477412717"
+    "source": "https://es.restaurantguru.com/Leccero-Cafe-Social-Tijuana"
   },
   {
     "name": "Sabor a Mí Hipódromo",
@@ -375,10 +380,27 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": "Av. Hipódromo 12 B",
-    "hours": "Lun–vie 08:00–14:00; fin de semana 08:00–15:00",
+    "hours": "Diario 08:00–16:00",
     "lat": null,
     "lng": null,
-    "source": "https://ggara.com/sabor-a-mi-hipodromo/"
+    "source": "https://ggara.com/sabor-a-mi-hipodromo/",
+    "dishes": [
+      "Lengua de res",
+      "Cabeza de res",
+      "Tacos de costilla",
+      "Huevos tatemados",
+      "Machaca",
+      "Chilaquiles",
+      "Café de olla",
+      "Tacos de carne asada",
+      "Tacos de adobada"
+    ],
+    "photos": [
+      {
+        "url": "https://ggara.com/wp-content/uploads/2023/07/ggara-sabor-a-mi-restaurante-tijuana-3.jpg",
+        "alt": "Platos de Sabor a Mí · web oficial Grupo Ara"
+      }
+    ]
   },
   {
     "name": "Mantequilla Cacho",
@@ -550,7 +572,73 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 07:00–22:30",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "menuPriceNote": "Precios de pedido a domicilio; pueden diferir en el local.",
+    "menuSections": [
+      {
+        "name": "Desayunos",
+        "items": [
+          {
+            "name": "Chilaquiles",
+            "priceCents": 19500
+          },
+          {
+            "name": "Omelette del Patrón",
+            "priceCents": 22500
+          },
+          {
+            "name": "Omelette de chilaquiles",
+            "priceCents": 22500
+          },
+          {
+            "name": "Montecristo",
+            "priceCents": 21000
+          }
+        ]
+      },
+      {
+        "name": "Comidas",
+        "items": [
+          {
+            "name": "Papa Heavy",
+            "priceCents": 15000
+          },
+          {
+            "name": "Torta Heavy",
+            "priceCents": 12500
+          },
+          {
+            "name": "Club sándwich",
+            "priceCents": 20000
+          },
+          {
+            "name": "Sopa de tortilla",
+            "priceCents": 9500
+          },
+          {
+            "name": "Torta de cochinita",
+            "priceCents": 18500
+          }
+        ]
+      },
+      {
+        "name": "Bebidas",
+        "items": [
+          {
+            "name": "Vainilla chai latte",
+            "priceCents": 9500
+          },
+          {
+            "name": "Mocka mexicano",
+            "priceCents": 9000
+          },
+          {
+            "name": "Refresco",
+            "priceCents": 4500
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Cervecería Madero",
@@ -845,10 +933,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Guanajuato 2589",
-    "hours": null,
+    "hours": "Lun–sáb 08:30–15:30; dom 08:30–15:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "source": "https://es.restaurantguru.com/Amora-Restaurante-Tijuana",
     "photos": [
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/amora-restaurante-madero-cacho-1-1024x768.webp",
@@ -905,10 +993,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Brasil 8971, Col. Madero (Cacho)",
-    "hours": null,
+    "hours": "Lun–sáb 13:00–23:00; dom 13:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://es.restaurantguru.com/Tijuana-TapHouse-Tijuana"
   },
   {
     "name": "Mondo",
@@ -1148,6 +1236,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/7bf8fe12-302e-472e-842b-576b8f117071/hero-97ee7933-w640.jpg",
         "alt": "Tés de Motatán · Café Motatán (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/7bf8fe12-302e-472e-842b-576b8f117071/hero-a34713bc-w640.jpg",
+        "alt": "Tarjeta de fidelidad publicada por @cafemotatan · vía Hango"
       }
     ],
     "menuSections": [
@@ -1991,6 +2083,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e34aad86-7661-423d-bcc5-0cb03a89e9e6/hero-21e34eac-w640.jpg",
         "alt": "Tostador de Quadro Café · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e34aad86-7661-423d-bcc5-0cb03a89e9e6/hero-1d605405-w640.jpg",
+        "alt": "Taza de Quadro Café · @quadro.cafe vía Hango"
       }
     ],
     "menuSections": [
@@ -2160,6 +2256,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/0adc1060-a8d4-4ca4-bb57-2855c1144978/hero-1f58db4a-w640.jpg",
         "alt": "Croissants de Zaituna · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/0adc1060-a8d4-4ca4-bb57-2855c1144978/hero-e2341ac9-w640.jpg",
+        "alt": "Malteada Oreo · @zaitunacafe vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/0adc1060-a8d4-4ca4-bb57-2855c1144978/hero-7429338c-v2o1500.jpg",
+        "alt": "Cheesecake de fresa · @zaitunacafe vía Hango"
       }
     ],
     "menuSections": [
@@ -2412,7 +2516,112 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.501329,
     "lng": -66.851012,
     "source": "https://hango.live/venue/kiraku",
-    "galleryUrl": "https://hango.live/venue/kiraku"
+    "galleryUrl": "https://hango.live/venue/kiraku",
+    "menuSections": [
+      {
+        "name": "Entradas",
+        "items": [
+          {
+            "name": "Edamame asado con ajo",
+            "priceCents": 800
+          },
+          {
+            "name": "Ensalada Neptuno",
+            "priceCents": 1200
+          },
+          {
+            "name": "Tartar de atún rojo",
+            "priceCents": 1400
+          },
+          {
+            "name": "Gyozas de cerdo ibérico",
+            "priceCents": 1000
+          },
+          {
+            "name": "Pulpo a la robata",
+            "priceCents": 2400
+          }
+        ]
+      },
+      {
+        "name": "Robata",
+        "items": [
+          {
+            "name": "Presa ibérica",
+            "priceCents": 1800
+          },
+          {
+            "name": "Lomito con salsa teriyaki",
+            "priceCents": 2000
+          },
+          {
+            "name": "Salmón teriyaki",
+            "priceCents": 2000
+          }
+        ]
+      },
+      {
+        "name": "Makis",
+        "items": [
+          {
+            "name": "Spicy tuna",
+            "priceCents": 1300
+          },
+          {
+            "name": "Kiraku especial",
+            "priceCents": 1500
+          },
+          {
+            "name": "Fuji",
+            "priceCents": 1800
+          }
+        ]
+      },
+      {
+        "name": "Fideos",
+        "items": [
+          {
+            "name": "Yakisoba con cerdo ibérico",
+            "priceCents": 1600
+          },
+          {
+            "name": "Yakisoba de lomito",
+            "priceCents": 1500
+          },
+          {
+            "name": "Udon a la carbonara",
+            "priceCents": 1200
+          }
+        ]
+      },
+      {
+        "name": "Postres",
+        "items": [
+          {
+            "name": "Tarta clásica",
+            "priceCents": 1200
+          },
+          {
+            "name": "Flan de coco",
+            "priceCents": 1000
+          }
+        ]
+      }
+    ],
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/4ebc1dc2-5c2f-4044-ab49-e6f4dbd6529d/hero-fd636dfd-1280.jpg",
+        "alt": "Salón de Kiraku · @kirakucaracas vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/4ebc1dc2-5c2f-4044-ab49-e6f4dbd6529d/g1-d291f295-r.jpg",
+        "alt": "Comedor · @kirakucaracas vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/4ebc1dc2-5c2f-4044-ab49-e6f4dbd6529d/g1-a10450c4-r.jpg",
+        "alt": "Decoración del salón · @kirakucaracas vía Hango"
+      }
+    ]
   },
   {
     "name": "Quiero1Café Los Palos Grandes",
@@ -2646,6 +2855,10 @@ export const demoVenues:DemoVenue[]=[
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/735d32c1-8349-45f4-a8f0-2b2a5a0a6f64/hero-koko-chacao-letrero.jpg",
         "alt": "Letrero del local · @kokosushiccs, vía Hango"
       }
+    ],
+    "dishes": [
+      "Sushi",
+      "Rolls flambeados"
     ]
   },
   {
