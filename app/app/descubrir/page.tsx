@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {KreyviLoading} from "@/components/KreyviLoading";
+import {CityDemo} from "@/components/CityDemo";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "leaflet/dist/leaflet.css";
@@ -86,7 +87,6 @@ function Discover({account}:{account:Account}){
  return <>
   {error&&<div className="alert error" role="alert">{error}</div>}
   <div className="customer-discover-tools">
-   {account.admin||account.user.email?.toLowerCase()==="cliente@kreyvi.com"?<Link className="button button-outline button-sm" href="/app/descubrir/demo">Demo de Tijuana y Caracas <ArrowUpRight size={15}/></Link>:null}
    <div className="customer-map-search">
     <Search size={19}/><input aria-label="Buscar negocios" placeholder="Busca cafés, panaderías, restaurantes..." value={filter} onChange={e=>setFilter(e.target.value)}/>
     {filter&&<button type="button" onClick={()=>setFilter("")} aria-label="Borrar búsqueda"><X size={18}/></button>}
@@ -154,4 +154,10 @@ function Discover({account}:{account:Account}){
   {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly onClose={()=>setOpenCardId(null)}/>}
  </>;
 }
-export default function DiscoverPage(){return <AppFrame area="customer" title="Descubrir negocios" subtitle="">{a=><Discover account={a}/>}</AppFrame>}
+function DiscoverExperience({account}:{account:Account}){
+ const [mode,setMode]=useState<"real"|"Tijuana"|"Caracas">("real");
+ useEffect(()=>{const q=new URLSearchParams(window.location.search).get("demo");if(q==="Tijuana"||q==="Caracas")setMode(q);},[]);
+ function choose(next:"real"|"Tijuana"|"Caracas"){setMode(next);const url=new URL(window.location.href);if(next==="real")url.searchParams.delete("demo");else url.searchParams.set("demo",next);window.history.replaceState(window.history.state,"",url.pathname+url.search);}
+ return <><section className="discover-city-switch" aria-label="Explorar ciudades de demostración"><div><strong>Descubre negocios</strong><small>Explora negocios afiliados o prueba una ciudad de demostración.</small></div><div className="discover-city-options" role="group" aria-label="Vista de descubrimiento"><button type="button" aria-pressed={mode==="real"} onClick={()=>choose("real")}>Negocios afiliados</button><button type="button" aria-pressed={mode==="Tijuana"} onClick={()=>choose("Tijuana")}>Tijuana · 50</button><button type="button" aria-pressed={mode==="Caracas"} onClick={()=>choose("Caracas")}>Caracas · 50</button></div></section>{mode==="real"?<Discover account={account}/>:<CityDemo key={mode} initialCity={mode}/>}</>;
+}
+export default function DiscoverPage(){return <AppFrame area="customer" title="Descubrir negocios" subtitle="">{a=><DiscoverExperience account={a}/>}</AppFrame>}
