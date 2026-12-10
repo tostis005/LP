@@ -21,7 +21,7 @@ assert.match(react,/KREYV_ICON_BOXES\[name\]/);
 assert.match(react,/fill="currentColor"/);
 assert.match(marks,/resolveStampIcon\(kind\)/,"Stamp cards must use the new icons");
 const map=read("components/DirectoryMap.tsx");
-const discover=read("app/app/descubrir/page.tsx");
+const discover=read("components/DiscoverDirectory.tsx");
 assert.match(map,/hasCard\?:boolean/);
 assert.match(map,/hasCard\?'currentColor':'none'/);
 assert.match(discover,/hasCard:Boolean\(myCards\[e\.business_id\]\)/);
