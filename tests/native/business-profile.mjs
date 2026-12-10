@@ -39,5 +39,17 @@ try{await q("BEGIN");
  assert.deepEqual(galleryProfile.gallery,[photo]);assert.ok(!JSON.stringify(galleryProfile).includes(secret));
  await actor(stranger);await deny(()=>save(6,galleryDoc));await actor(owner);
  assert.equal((await save(6,{...galleryDoc,gallery:[]})).version,7);
- await actor(null);assert.deepEqual((await value("SELECT public.profile_extras_public($1) AS v",[slug])).gallery,[]);await q("ROLLBACK");console.log("OK: public links, WiFi access modes, isolation and anonymous totals");
+ await actor(null);assert.deepEqual((await value("SELECT public.profile_extras_public($1) AS v",[slug])).gallery,[]);
+ // Catalogue cards are saved per customer, without financial membership or rewards.
+ const catalog="showcase-tijuana-cafe-test";
+ await deny(()=>q("SELECT * FROM public.customer_catalog_cards"));
+ await actor(customer);
+ await q("INSERT INTO public.customer_catalog_cards(customer_id,catalog_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[customer,catalog]);
+ await q("INSERT INTO public.customer_catalog_cards(customer_id,catalog_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[customer,catalog]);
+ assert.equal((await q("SELECT catalog_id FROM public.customer_catalog_cards")).rows.length,1);
+ await deny(()=>q("INSERT INTO public.customer_catalog_cards(customer_id,catalog_id) VALUES($1,$2)",[stranger,catalog]));
+ await actor(stranger);assert.equal((await q("SELECT * FROM public.customer_catalog_cards")).rows.length,0);
+ assert.equal((await q("DELETE FROM public.customer_catalog_cards WHERE customer_id=$1",[customer])).rowCount,0);
+ await actor(customer);assert.equal((await q("DELETE FROM public.customer_catalog_cards WHERE catalog_id=$1",[catalog])).rowCount,1);
+ await q("ROLLBACK");console.log("OK: public links, WiFi access modes, isolation and anonymous totals");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
