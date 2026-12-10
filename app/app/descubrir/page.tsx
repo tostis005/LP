@@ -86,6 +86,7 @@ function Discover({account}:{account:Account}){
  return <>
   {error&&<div className="alert error" role="alert">{error}</div>}
   <div className="customer-discover-tools">
+   {account.admin||account.user.email?.toLowerCase()==="cliente@kreyvi.com"?<Link className="button button-outline button-sm" href="/app/descubrir/demo">Demo de Tijuana y Caracas <ArrowUpRight size={15}/></Link>:null}
    <div className="customer-map-search">
     <Search size={19}/><input aria-label="Buscar negocios" placeholder="Busca cafés, panaderías, restaurantes..." value={filter} onChange={e=>setFilter(e.target.value)}/>
     {filter&&<button type="button" onClick={()=>setFilter("")} aria-label="Borrar búsqueda"><X size={18}/></button>}
