@@ -30,7 +30,7 @@ const card=read("components/LoyaltyCard.tsx"),owner=read("components/BusinessWor
 assert.doesNotMatch(card,/Así funciona su programa|join-reward-large/);
 assert.ok(card.indexOf("<CustomerBusinessInfo key=")<card.indexOf("Historial de movimientos"));
 assert.ok(card.indexOf("Gestionar notificaciones de esta tarjeta")>card.indexOf("customer-card-visibility"));
-assert.match(pub,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\} publicLocations=\{locations\}/);
+assert.match(pub,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\|\|undefined\} publicLocations=\{locations\}/);
 const section=card.slice(card.indexOf("integrated-address-card"));
 assert.ok(section.indexOf("join-mini-map")>=0&&section.indexOf('className="join-address"')>=0&&section.indexOf("join-mini-map")<section.indexOf('className="join-address"'));
 assert.match(owner,/<AddressPicker mapFirst/);assert.match(picker,/\{mapFirst&&mapPanel\}/);
