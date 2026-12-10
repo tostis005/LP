@@ -34,7 +34,7 @@ export function getShowcaseCards(user:string): (Membership&{businesses:Business}
  if(typeof window==="undefined")return [];
  try{const ids:unknown=JSON.parse(localStorage.getItem(storageKey(user))||"[]");if(!Array.isArray(ids))return [];return [...new Set(ids)].flatMap(id=>{const e=showcaseEntries.find(x=>x.id===id);return e?[{id:e.id,business_id:e.business_id,customer_id:user,card_token:"",balance:0,total_earned:0,created_at:"2026-12-10T00:00:00Z",businesses:e.businesses}]:[]});}catch{return [];}
 }
-export function replaceShowcaseCards(user:string,ids:string[]){
+export function replaceShowcaseCards(user:string,ids:string[]): (Membership&{businesses:Business})[]{
  const valid=[...new Set(ids)].filter(id=>showcaseById.has(id));
  try{localStorage.setItem(storageKey(user),JSON.stringify(valid));}catch{}
  // Return from canonical records even when browser storage is disabled.
