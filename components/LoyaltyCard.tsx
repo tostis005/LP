@@ -5,6 +5,8 @@ import {BusinessMenu} from "@/components/BusinessMenu";
 import {PublicBusinessProfile} from "@/components/PublicBusinessProfile";
 import {trackProfile} from "@/lib/business-profile";
 import {PublicBusinessHours} from "@/components/PublicBusinessHours";
+import type {DemoVenue} from "@/lib/demo-city-venues";
+import type {PublicMenu} from "@/lib/business-menu";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
@@ -27,11 +29,11 @@ import {StampMilestoneIcon} from "@/components/StampMilestoneIcon";
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa"/></div>});
 
 /** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
-export function CustomerBusinessInfo({business,program,publicLocations,hasCard=true}:{business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;publicLocations?:Location[];hasCard?:boolean}){
+export function CustomerBusinessInfo({business,program,publicLocations,hasCard=true,catalogVenue}:{business:Business;catalogVenue?:DemoVenue;program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;publicLocations?:Location[];hasCard?:boolean}){
  const [locations,setLocations]=useState<Location[]|null>(null);
  const [locationOpen,setLocationOpen]=useState(false);
  useEffect(()=>{
-  if(publicLocations!==undefined)return;
+  if(publicLocations!==undefined||catalogVenue)return;
   let live=true;setLocations(null);
   db().rpc("public_business_details",{p_slug:business.slug}).then(({data,error})=>{
    if(!live)return;
@@ -40,21 +42,22 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
    setLocations(Array.isArray(rows)?rows.filter((l:Location)=>l.business_id===business.id):[]);
   }).catch(()=>{});
   return()=>{live=false};
- },[business.id,business.slug,publicLocations]);
+ },[business.id,business.slug,publicLocations,catalogVenue]);
  const visibleLocations=publicLocations??locations;
+ const catalogMenu:PublicMenu|null=catalogVenue?.dishes?.length?{currency:business.currency||"USD",languages:["es"],default_language:"es",categories:[{id:"especialidades",translations:{es:{name:"Especialidades"}},items:catalogVenue.dishes.map((name,index)=>({id:"plato-"+index,translations:{es:{name}},price_cents:null,image_url:null}))}]}:null;
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   {business.description?.trim()&&<p className="customer-business-description">{business.description}</p>}
-  {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>{setLocationOpen(e.currentTarget.open);if(e.currentTarget.open)trackProfile(business.slug,"location")}}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
+  {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>{setLocationOpen(e.currentTarget.open);if(e.currentTarget.open&&!catalogVenue)trackProfile(business.slug,"location")}}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
   {locationOpen&&pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
    {visibleLocations.map(l=><div className="join-address" key={l.id}>
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
   </div></details>}
-  <PublicBusinessHours slug={business.slug} embedded/>
-  <BusinessMenu slug={business.slug}/>
-  <PublicBusinessProfile key={business.slug} slug={business.slug}/>
+  <PublicBusinessHours slug={business.slug} embedded publishedText={catalogVenue?catalogVenue.hours:undefined}/>
+  <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined} menuUrl={catalogVenue?.menuUrl}/>
+  <PublicBusinessProfile key={business.slug} slug={business.slug} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined} sourceUrl={catalogVenue?.source} galleryUrl={catalogVenue?.galleryUrl}/>
  </>;
 }
 /** Shared customer/public detail sections. Only the real membership supplies claimable rewards. */
