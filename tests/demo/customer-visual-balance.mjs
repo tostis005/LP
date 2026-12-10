@@ -204,9 +204,9 @@ assert.match(deckCss,/container-type:size/);
 assert.match(deckCss,/100cqh - 8px/);
 assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);
 
-assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\} embedded\/>\s*<BusinessMenu/,"Hours have their own collapsed section before the menu");
+assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\} embedded publishedText=\{catalogVenue\?catalogVenue.hours:undefined\}\/>\s*<BusinessMenu/,"Hours have their own collapsed section before the menu");
 const publicProfile=read("app/unirse/[slug]/page.tsx");
-assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\} publicLocations=\{locations\}/);
+assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\|\|undefined\} publicLocations=\{locations\}/);
 assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerBusinessInfo"));
 assert.doesNotMatch(publicProfile,/<CustomerRewardsSection/);
 assert.doesNotMatch(publicProfile,/Cada visita tiene algo bueno|Descubre negocios, elige tus favoritos|Esta ficha es para tus clientes|Estás dentro con una cuenta de negocio/);
