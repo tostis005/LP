@@ -40,7 +40,7 @@ function ContactPopup({point,onSendMessage,sendResult}:{point:Point;onSendMessag
  {onSendMessage&&sendResult&&<p role={sendResult.state==="error"?"alert":"status"} className={sendResult.state==="error"?"crm-map-contact-warning":"muted"}>{sendResult.message}</p>}
  <CrmOsmDetails data={contact.source_data} blocked={blocked}/>
  {contact.notes&&<div className="crm-map-contact-notes"><strong>Notas comerciales</strong><p>{contact.notes}</p></div>}
- {onSendMessage&&<><button type="button" className="button button-outline button-sm" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><Mail size={15}/> {historyOpen?"Ocultar historial":"Historial de correo"}</button>{historyOpen&&<CrmContactHistory key={contact.id} id={contact.id} revision={sendResult?.state==="queued"?1:0}/>}</>}
+ {onSendMessage&&<><button type="button" className="button button-outline button-sm" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><Mail size={15}/> {historyOpen?"Ocultar historial":"Historial de correo"}</button>{historyOpen&&<CrmContactHistory key={contact.id} id={contact.id} revision={sendResult?.state==="queued"?1:0} blocked={blocked}/>}</>}
  </>}</div>;
 }
 export default function CrmMap({query,allowSendMessage=false}:{query:string;allowSendMessage?:boolean}){

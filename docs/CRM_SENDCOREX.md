@@ -14,3 +14,7 @@ El CRM no es un cliente de correo. La pestaña Sincronización de correo configu
 - No se importan borradores, spam, papelera ni otras carpetas personalizadas; no se recupera lo eliminado por el proveedor. Guardar estado y notas mantiene la ficha abierta y actualiza la fila con el estado confirmado por el servidor.
 
 - Al abrir una ficha se consultan directamente los 25 mensajes más recientes por dirección y correo registrado en el buzón, y se repite aproximadamente cada minuto mientras está visible. El botón Actualizar fuerza esa lectura sin esperar a la importación general; el historial guardado se mantiene disponible aunque Sendcorex no responda.
+
+## Bandeja de entrada y respuestas desde el CRM
+- El contador de correos sin leer se actualiza cada 15 segundos con el CRM visible. La bandeja incluye mensajes entrantes del buzón comercial conectado; cada administrador conserva su propio estado de lectura en PostgreSQL. Los correos importados antes de activar la función aparecerán sin leer hasta revisarlos o marcar todos como leídos.
+- Se puede responder desde la ficha o la bandeja de entrada con el comando reply de Sendcorex. Requiere token con escritura y mensaje original disponible; se verifican destinatario y exclusiones antes del envío. No hay respuestas automáticas. Los envíos confirmados en cola no se presentan como entregados.

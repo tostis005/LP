@@ -101,7 +101,7 @@ async function sync(actor:Actor,source:Source){
    page=await callMailbox(actor,{command:"list_messages",args:{...args,folder}});
    if(!Array.isArray(page?.messages))throw new ApiError("Respuesta de entrada no válida.",503);
    const ids=page.messages.map((m:any)=>str(m.message_uid,300)).filter(Boolean);
-   const saved=ids.length?await asActor(actor,async c=>(await c.query("SELECT DISTINCT external_id FROM public.crm_mail_history WHERE mailbox=$1 AND source IN ('inbox','sent') AND external_id=ANY($2::text[])",[job.email,ids])).rows.map(r=>r.external_id)):[]; 
+   const saved=ids.length?await asActor(actor,async c=>(await c.query("SELECT DISTINCT external_id FROM public.crm_mail_history WHERE mailbox=$1 AND source IN ('inbox','sent') AND delivery_status<>'queued' AND external_id=ANY($2::text[])",[job.email,ids])).rows.map(r=>r.external_id)):[]; 
    const fresh=ids.filter((id:string)=>!saved.includes(id));
    const details=fresh.length?await callMailbox(actor,{command:"get_messages",args:{ids:fresh,include:["body"]}}):{messages:[]};
    if(!Array.isArray(details?.messages))throw new ApiError("Respuesta de mensajes no válida.",503);
@@ -170,7 +170,9 @@ export async function GET(request:Request){
       AND (s.external_id=l.external_id OR (s.body_text<>'' AND l.body_text<>'' AND btrim(regexp_replace(s.body_text,'[[:space:]]+',' ','g'))=btrim(regexp_replace(l.body_text,'[[:space:]]+',' ','g')) AND abs(extract(epoch FROM s.occurred_at-l.occurred_at))<=120))
     ), matched AS (SELECT * FROM pairs WHERE sent_matches=1 AND log_matches=1)
     SELECT h.mailbox,h.source,h.external_id,h.correspondent,h.direction,h.occurred_at,h.subject,
-    COALESCE(NULLIF(h.body_text,''),s.body_text,'') AS body_text,h.delivery_status
+    COALESCE(NULLIF(h.body_text,''),s.body_text,'') AS body_text,h.delivery_status,
+    EXISTS(SELECT 1 FROM public.crm_mail_read r WHERE r.user_id=auth.uid() AND r.mailbox=h.mailbox AND r.external_id=h.external_id AND r.correspondent=h.correspondent) AS is_read,
+    (h.direction='inbound' AND h.mailbox=(SELECT email FROM public.crm_mailbox WHERE id=true)) AS can_reply
     FROM contact_messages h LEFT JOIN matched m ON h.source='logs' AND m.mailbox=h.mailbox AND m.log_id=h.external_id AND m.correspondent=h.correspondent
     LEFT JOIN contact_messages s ON s.source='sent' AND s.mailbox=m.mailbox AND s.external_id=m.sent_id AND s.correspondent=m.correspondent
     WHERE NOT EXISTS (SELECT 1 FROM matched m WHERE h.source='sent' AND m.mailbox=h.mailbox AND m.sent_id=h.external_id AND m.correspondent=h.correspondent)

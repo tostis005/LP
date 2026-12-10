@@ -60,11 +60,12 @@ async function renew(c:Credentials):Promise<Credentials>{
  if(!response.ok||typeof j?.data?.token!=="string"||typeof j?.data?.refresh_token!=="string")throw new MailboxError("No se pudo renovar el token. Reconecta el buzón.",400,"REFRESH_FAILED");
  return {token:j.data.token,refresh:j.data.refresh_token,expiresAt:j.data.expires_at};
 }
-async function credentials(actor:Actor,expiredToken?:string){
+async function credentials(actor:Actor,expiredToken?:string,expectedMailbox?:string){
  return asActor(actor,async c=>{
   await c.query("SELECT pg_advisory_xact_lock(hashtext('crm-sendcorex-mailbox'))");
-  const row=(await c.query("SELECT secret FROM public.crm_mailbox WHERE id=true")).rows[0];
+  const row=(await c.query("SELECT email,secret FROM public.crm_mailbox WHERE id=true")).rows[0];
   if(!row)throw new ApiError("Conecta primero el buzón de Sendcorex.",400);
+  if(expectedMailbox&&row.email!==expectedMailbox)throw new ApiError("El buzón cambió. Actualiza la ficha.",409);
   let value=unseal(row.secret);
   if(expiredToken===value.token||(value.refresh&&value.expiresAt&&Date.parse(value.expiresAt)<Date.now()+60000)){
    value=await renew(value);
@@ -73,11 +74,11 @@ async function credentials(actor:Actor,expiredToken?:string){
   return value;
  });
 }
-export async function callMailbox(actor:Actor,command:Command){
- const value=await credentials(actor);
+export async function callMailbox(actor:Actor,command:Command,expectedMailbox?:string){
+ const value=await credentials(actor,undefined,expectedMailbox);
  try{return await mailboxCall(value.token,command);}
  catch(e){if(!(e instanceof ApiError)||e.message!=="TOKEN_EXPIRED")throw e;}
  // The rotated credential is committed before the next external call.
- const next=await credentials(actor,value.token);
+ const next=await credentials(actor,value.token,expectedMailbox);
  return mailboxCall(next.token,command);
 }
