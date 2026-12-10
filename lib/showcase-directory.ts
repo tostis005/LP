@@ -1,13 +1,16 @@
 import {demoVenues,type DemoVenue} from "@/lib/demo-city-venues";
 import {categoryStampKind} from "@/lib/business-categories";
 import type {Business,Location,Membership,Program} from "@/lib/types";
+// Exact historical fixture slugs; do not hide unrelated merchants.
+const legacyFixtureSlugs=new Set(["interno-cafe-noma","interno-brunch-club","interno-barba-norte","interno-studio-verde","interno-taco-lumbre","interno-pan-mar","interno-dulce-frontera","interno-punto-fit","interno-lavanda-spa","interno-marea-pets"]);
+export const isLegacyFixture=(slug?:string|null)=>!!slug&&legacyFixtureSlugs.has(slug);
 export const isShowcaseCustomer=(email?:string|null)=>email?.toLowerCase()==="cliente@kreyvi.com";
 const key=(v:DemoVenue)=>"showcase-"+v.city.toLowerCase()+"-"+v.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
 export const showcaseById=new Map(demoVenues.map(v=>[key(v),v]));
 const themes:Record<string,[string,string,string]>={"café":["Cafetería","#6c3e32","/brand/card-photos/cafe-noma-latte.webp"],"panadería":["Panadería","#795331","/brand/card-photos/pan-mar.webp"],"tacos":["Taquería","#964a2c","/brand/card-photos/taco-lumbre.webp"],"postres":["Heladería y postres","#9a5069","/brand/card-photos/dulce-frontera.webp"],"brunch":["Restaurante","#9c503a","/brand/card-photos/brunch-club.webp"]};
 function business(v:DemoVenue):Business{
- const [category,color,art]=themes[v.kind]||["Restaurante","#385b4d","/brand/card-photos/brunch-club.webp"];
- return {id:key(v),slug:key(v),name:v.name,category,accent_color:color,logo_url:null,description:null,card_background:v.photos?.[0]?.url||art,card_text:"GRACIAS POR VOLVER",card_text_color:"#ffffff",stamp_icon:categoryStampKind(category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
+ const [category,color]=themes[v.kind]||["Restaurante","#385b4d","/brand/card-photos/brunch-club.webp"];
+ return {id:key(v),slug:key(v),name:v.name,category,accent_color:color,logo_url:null,description:null,card_background:v.photos?.[0]?.url||null,card_text:"GRACIAS POR VOLVER",card_text_color:"#ffffff",stamp_icon:categoryStampKind(category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
 }
 export const showcaseEntries: (Location&{businesses:Business})[]=demoVenues.map(v=>({id:key(v),business_id:key(v),name:v.name,address:v.address||v.zone,city:v.city,country:v.country,lat:v.lat??Number.NaN,lng:v.lng??Number.NaN,businesses:business(v)}));
 // Design proposals only: these are never registered, earned or redeemed programs.
@@ -20,7 +23,7 @@ export const showcasePrograms:Program[]=demoVenues.map((v,index)=>{
 export const proposedProgramByBusiness=new Map(showcasePrograms.map(p=>[p.business_id,p]));
 export function proposedCardBusiness(business:Business):Business{
  const venue=showcaseById.get(business.id);
- return {...business,card_background:venue?.photos?.[0]?.url||null,card_text:"PROPUESTA · NO ACTIVA"};
+ return {...business,card_background:venue?.photos?.[0]?.url||null,card_text:"GRACIAS POR VOLVER"};
 }
 const storageKey=(user:string)=>"kreyvi-showcase-wallet-v1:"+user;
 export function getShowcaseCards(user:string): (Membership&{businesses:Business})[]{
