@@ -1,6 +1,6 @@
 // Public directory research. Names and listed addresses are not evidence of Kreyvi membership.
 // Hours are directory-listed, not independently guaranteed. Missing data stays null.
-export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
+export type DemoVenue={name:string;kind:string;city:string;country:string;zone:string;address:string|null;hours:string|null;lat:number|null;lng:number|null;source:string;dishes?:string[];menuPrices?:Record<string,number>;menuUrl?:string;galleryUrl?:string;coordinateSource?:string;photos?:{url:string;alt:string}[]};
 export const demoVenues:DemoVenue[]=[
   {
     "name": "Tijuanazo Hipódromo",
@@ -319,7 +319,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–vie 07:30–21:00; sáb 08:00–21:00; dom 10:00–18:00",
     "lat": null,
     "lng": null,
-    "source": "https://cafestijuana.com/cafe/impuntual-social-coffee/"
+    "source": "https://cafestijuana.com/cafe/impuntual-social-coffee/",
+    "galleryUrl": "https://www.facebook.com/impuntual"
   },
   {
     "name": "Golden Espresso Coffee Bar",
@@ -451,7 +452,8 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Lun–jue 12:00–21:00; vie–sáb 12:00–22:00; dom 12:00–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://eatoutmap.com/en/mexico/tijuana/almanara-cacho"
+    "source": "https://quecomer.com/places/almanara-cacho/",
+    "galleryUrl": "https://quecomer.com/places/almanara-cacho/"
   },
   {
     "name": "DIM SUM",
@@ -499,9 +501,11 @@ export const demoVenues:DemoVenue[]=[
     "zone": "La Cacho",
     "address": "Querétaro 2371",
     "hours": "Lun–sáb 07:00–19:00; dom 09:30–16:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://eatoutmap.com/en/mexico/tijuana/panaderia-boh"
+    "lat": 32.52144,
+    "lng": -117.02496,
+    "source": "https://quecomer.com/places/boh/",
+    "coordinateSource": "https://mapcarta.com/es/N10698746513",
+    "galleryUrl": "https://quecomer.com/places/boh/"
   },
   {
     "name": "Tijuanazo Cacho",
@@ -513,7 +517,15 @@ export const demoVenues:DemoVenue[]=[
     "hours": null,
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/places/tijuanazo-cacho/",
+    "menuUrl": "https://taconazo.ps.me/",
+    "dishes": [
+      "Tacos de adobada",
+      "Burros",
+      "Tacos de buche",
+      "Birria"
+    ],
+    "galleryUrl": "https://quecomer.com/places/tijuanazo-cacho/"
   },
   {
     "name": "Takunoya Ramen & Gyoza",
@@ -1046,11 +1058,26 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Edif. Cristal Palace, local 7, 2da Transversal, Los Palos Grandes",
+    "hours": "Lun cerrado; mar–vie 07:30–15:00; sáb–dom 08:30–14:00",
+    "lat": 10.499583,
+    "lng": -66.845144,
+    "source": "https://hango.live/venue/arepa-factory",
+    "galleryUrl": "https://hango.live/venue/arepa-factory",
+    "dishes": [
+      "Capresa",
+      "Asado Negro"
+    ],
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b5f647d3-0def-4ce7-8563-2b5c22b28222/hero-68b63d3f-w640.jpg",
+        "alt": "Arepa de Arepa Factory · @arepafactory, vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b5f647d3-0def-4ce7-8563-2b5c22b28222/hero-71b9269f-w640.jpg",
+        "alt": "Empanadas · @arepafactory, vía Hango"
+      }
+    ]
   },
   {
     "name": "Granier Las Mercedes",
@@ -1098,9 +1125,14 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Baruta",
     "address": "Calle Comercio, Prados del Este",
     "hours": "Diario 06:00–22:00",
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "lat": 10.45072,
+    "lng": -66.8792,
+    "source": "https://mapcarta.com/es/W322924605",
+    "coordinateSource": "https://mapcarta.com/es/W322924605",
+    "dishes": [
+      "Cachito de jamón, queso manchego y pimientos morrones"
+    ],
+    "menuUrl": "https://elestimulo.com/bienmesabe/el-cachito-de-caracas/2025-10-03/cachitos-ganadores-2025/"
   },
   {
     "name": "Casa Canela",
@@ -1108,11 +1140,66 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": "Calle Cali, La Grand Plaz, Las Mercedes",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://casacanelacafe.com/"
+    "address": "La Grand Plaz, Av. Río de Janeiro, Las Mercedes",
+    "hours": "Diario 08:00–21:00",
+    "lat": 10.48317,
+    "lng": -66.85806,
+    "source": "https://casacanelacafe.com/casa-canela",
+    "coordinateSource": "https://mapcarta.com/es/W1057782056",
+    "menuUrl": "https://casacanelacafe.com/casa-canela",
+    "galleryUrl": "https://casacanelacafe.com/casa-canela",
+    "dishes": [
+      "Salmón Premium",
+      "2 huevos",
+      "Ketolicious",
+      "Roast Beef",
+      "César · Pan proteico",
+      "Tunacado · Pan proteico",
+      "Salmón Grill CasaCanela",
+      "Lomito Café de París",
+      "Paillard de Pollo",
+      "Pasta Hecha en Casa",
+      "Shrimp Sandwich",
+      "Espresso / Doble",
+      "Latte",
+      "Latte Macchiato Canela",
+      "Latte Caramel",
+      "Cappuccino",
+      "Mocaccino",
+      "Mousse de Parchita",
+      "Pie de Limón",
+      "Tiramisú",
+      "Quesillo",
+      "Torta de Zanahoria",
+      "Cheese Tart · Entera",
+      "Helado de pistacho"
+    ],
+    "menuPrices": {
+      "Salmón Premium": 1450,
+      "2 huevos": 180,
+      "Ketolicious": 950,
+      "Roast Beef": 1300,
+      "César · Pan proteico": 1100,
+      "Tunacado · Pan proteico": 1250,
+      "Salmón Grill CasaCanela": 1950,
+      "Lomito Café de París": 1990,
+      "Paillard de Pollo": 1400,
+      "Pasta Hecha en Casa": 1200,
+      "Shrimp Sandwich": 1200,
+      "Espresso / Doble": 280,
+      "Latte": 380,
+      "Latte Macchiato Canela": 450,
+      "Latte Caramel": 450,
+      "Cappuccino": 250,
+      "Mocaccino": 450,
+      "Mousse de Parchita": 1050,
+      "Pie de Limón": 1050,
+      "Tiramisú": 1050,
+      "Quesillo": 900,
+      "Torta de Zanahoria": 5000,
+      "Cheese Tart · Entera": 5000,
+      "Helado de pistacho": 550
+    }
   },
   {
     "name": "Balconata Romana",
@@ -1431,11 +1518,59 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "address": "Avenida Jalisco, Las Mercedes",
+    "hours": "Lun–mié y dom 12:00–22:00; jue–sáb 12:00–00:00",
+    "lat": 10.484398,
+    "lng": -66.865491,
+    "source": "https://hango.live/venue/taqueria-tres-amigos-las-mercedes",
+    "galleryUrl": "https://hango.live/venue/taqueria-tres-amigos-las-mercedes",
+    "menuUrl": "https://hango.live/venue/taqueria-tres-amigos-las-mercedes",
+    "dishes": [
+      "Taco al pastor",
+      "Taco de carnitas",
+      "Taco de pollo asado",
+      "Taco de choriqueso",
+      "Tacos de birria (2 uds.)",
+      "Quesadillas",
+      "Totopos guacamole",
+      "Totopos choriqueso",
+      "Combo Pa' Uno",
+      "Combo Pa' Uno Premium",
+      "Combo Pa' Dos Premium",
+      "Pal' Combo (grupal)",
+      "Agua",
+      "Jugos naturales",
+      "Jugo de tamarindo",
+      "Jugo de parchita",
+      "Lipton",
+      "Refrescos"
+    ],
+    "menuPrices": {
+      "Taco al pastor": 319,
+      "Taco de carnitas": 348,
+      "Taco de pollo asado": 232,
+      "Taco de choriqueso": 348,
+      "Tacos de birria (2 uds.)": 754,
+      "Quesadillas": 348,
+      "Totopos guacamole": 406,
+      "Totopos choriqueso": 580,
+      "Combo Pa' Uno": 899,
+      "Combo Pa' Uno Premium": 1276,
+      "Combo Pa' Dos Premium": 2494,
+      "Pal' Combo (grupal)": 6960,
+      "Agua": 116,
+      "Jugos naturales": 290,
+      "Jugo de tamarindo": 290,
+      "Jugo de parchita": 290,
+      "Lipton": 348,
+      "Refrescos": 232
+    },
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/6941a86c-4174-4030-8825-b0bdcc7cfbbf/hero-adc34463-w640.jpg",
+        "alt": "Mesa en Taquería Tres Amigos · @taqueriatresamigos, vía Hango"
+      }
+    ]
   },
   {
     "name": "Fior di Latte",
