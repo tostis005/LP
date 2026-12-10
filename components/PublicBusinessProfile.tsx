@@ -1,11 +1,15 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {ChevronDown,Link2,Star,MapPin,Instagram,Facebook,Music2,MessageCircle,Globe,CalendarDays,ShoppingBag,Wifi,ExternalLink,Copy,Eye,EyeOff} from "lucide-react";
+import {ChevronDown,Link2,Star,MapPin,Instagram,Facebook,Music2,MessageCircle,Globe,CalendarDays,ShoppingBag,Wifi,ExternalLink,Copy,Eye,EyeOff,Images} from "lucide-react";
 import Link from "next/link";
 import {VenueGallery,type VenuePhoto} from "@/components/VenueGallery";
 import {ACCESS_LABELS,PROFILE_API,profileRequest,profilePost,safeProfileUrl,trackProfile,type PublicProfile,type LinkType} from "@/lib/business-profile";
 import "./business-profile.css";
 const icons={review:Star,maps:MapPin,instagram:Instagram,facebook:Facebook,tiktok:Music2,whatsapp:MessageCircle,web:Globe,booking:CalendarDays,orders:ShoppingBag,custom:Link2};
+function PhotoSection({photos,showCaptions=false}:{photos:VenuePhoto[];showCaptions?:boolean}){
+ if(!photos.length)return null;
+ return <details className="customer-card-accordion customer-card-photos" aria-label="Fotografías"><summary><span className="panel-icon"><Images size={21}/></span><span className="customer-card-accordion-title">Fotografías</span><span className="customer-photo-count">{photos.length}</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><VenueGallery photos={photos} showCaptions={showCaptions} embedded/></div></details>;
+}
 export function PublicBusinessProfile({slug,publishedGallery}:{slug:string;publishedGallery?:VenuePhoto[]}){
  const [profile,setProfile]=useState<PublicProfile|null>(null),[wifi,setWifi]=useState<{ssid:string;password:string}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[show,setShow]=useState(false),[copied,setCopied]=useState(false);
  const tracked=useRef("");
@@ -19,11 +23,11 @@ export function PublicBusinessProfile({slug,publishedGallery}:{slug:string;publi
   const result=await profilePost<{ssid:string;password:string}>({action:"wifi",slug,...coordinates});setWifi(result);
  }catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function copy(){if(!wifi)return;try{await navigator.clipboard.writeText(wifi.password);setCopied(true);trackProfile(slug,"wifi_copy")}catch{setShow(true);setError("Copia la contraseña manualmente.")}}
- if(publishedGallery!==undefined)return publishedGallery.length>0?<VenueGallery key={slug} photos={publishedGallery} showCaptions/>:null;
+ if(publishedGallery!==undefined)return publishedGallery.length>0?<PhotoSection key={slug} photos={publishedGallery} showCaptions/>:null;
  if(!profile)return null;
  const links=profile.links.filter(l=>l.visible&&safeProfileUrl(l.url));
  return <>
- {!!profile.gallery?.length&&<VenueGallery key={slug} photos={profile.gallery}/>}
+ {!!profile.gallery?.length&&<PhotoSection key={slug} photos={profile.gallery}/>}
  {links.length>0&&<details className="customer-card-accordion customer-card-profile"><summary><span className="panel-icon"><Link2 size={21}/></span><span className="customer-card-accordion-title">Enlaces de interés</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content profile-links">{links.map(l=>{const Icon=icons[l.type as LinkType]||Link2;return <a key={l.id} className="profile-link" href={safeProfileUrl(l.url)!} target="_blank" rel="noopener noreferrer" onClick={()=>trackProfile(slug,"link:"+l.id)}><span className="profile-link-icon"><Icon size={18}/></span><span className="profile-link-label">{l.label}</span><ExternalLink size={16}/></a>})}</div></details>}
  {profile.wifi&&<details className="customer-card-accordion customer-card-profile" onToggle={e=>{if(e.currentTarget.open)trackProfile(slug,"wifi");else{setWifi(null);setShow(false);setCopied(false)}}}><summary><span className="panel-icon"><Wifi size={21}/></span><span className="customer-card-accordion-title">WiFi para clientes</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content profile-wifi">
  <div className="profile-wifi-network"><small>Nombre de la red</small><strong>{profile.wifi.ssid}</strong></div><small>{ACCESS_LABELS[profile.wifi.access]}</small>
