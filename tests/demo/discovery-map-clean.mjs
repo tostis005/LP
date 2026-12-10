@@ -93,7 +93,7 @@ assert.match(info,/catalogVenue\?\.menuSections/);
 assert.match(info,/price_cents:dish.priceCents\?\?null/);
 const menu=read("components/BusinessMenu.tsx"),profile=read("components/PublicBusinessProfile.tsx");
 assert.doesNotMatch(menu,/Consultar carta publicada|href=\{menuUrl\}/);
-assert.match(profile,/publishedGallery.length>0\?<VenueGallery/);
+assert.match(profile,/publishedGallery.length>0\?<PhotoSection/);assert.match(profile,/customer-card-accordion customer-card-photos/);assert.match(profile,/<VenueGallery photos=\{photos\} showCaptions=\{showCaptions\} embedded/);
 assert.doesNotMatch(profile,/href=\{galleryUrl\}/);
 console.log("OK: 100 individualized card designs, integrated menu and gallery, seven-day opening hours.");
 
@@ -109,4 +109,4 @@ assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.
 console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
 
 const wallet=read("app/app/page.tsx"),api=read("app/api/local/catalog-cards/route.ts");
-assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/refreshCatalogCards\(account.user.id\)/);assert.match(api,/actorFromRequest\(request\)/);assert.match(api,/checkOrigin\(request\)/);assert.match(api,/ON CONFLICT DO NOTHING/);assert.match(api,/WHERE customer_id=\$1::uuid/);assert.match(join,/await setCatalogCard\(catalogUser,business.id,false\)/);assert.match(join,/No canjeable en el establecimiento/);assert.match(join,/await setCatalogFavorite\(catalogUser,business.id,!favorite\)/);assert.match(join,/aria-label="Cerrar"/);assert.match(api,/customer_favorite=EXCLUDED.customer_favorite/);assert.doesNotMatch(discover,/Condiciones por confirmar|Condiciones de recompensa por confirmar/);
+assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/refreshCatalogCards\(account.user.id\)/);assert.match(api,/actorFromRequest\(request\)/);assert.match(api,/checkOrigin\(request\)/);assert.match(api,/ON CONFLICT DO NOTHING/);assert.match(api,/WHERE customer_id=\$1::uuid/);assert.match(join,/await setCatalogCard\(catalogUser,business.id,false\)/);assert.match(join,/no es una oferta del establecimiento/);assert.doesNotMatch(join,/No canjeable/);assert.ok(join.indexOf("catalog-card-management")<join.indexOf("<CustomerBusinessInfo key="));assert.match(join,/await setCatalogFavorite\(catalogUser,business.id,!favorite\)/);assert.match(join,/aria-label="Cerrar"/);assert.match(api,/customer_favorite=EXCLUDED.customer_favorite/);assert.doesNotMatch(discover,/Condiciones por confirmar|Condiciones de recompensa por confirmar/);
