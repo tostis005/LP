@@ -24,7 +24,7 @@ export async function setCatalogCard(user:string,id:string,add:boolean){
  if(!showcaseById.has(id))throw Error("Tarjeta no disponible.");
  if(!migrated(user))await refreshCatalogCards(user);
  const result=await request(user,{action:add?"add":"remove",id});
- return replaceShowcaseCards(user,ids);
+ return replaceShowcaseCards(user,result.ids,result.favorites);
 }
 
 export async function setCatalogFavorite(user:string,id:string,favorite:boolean){if(!showcaseById.has(id))throw Error("Tarjeta no disponible.");if(!migrated(user))await refreshCatalogCards(user);const result=await request(user,{action:"favorite",id,favorite});return replaceShowcaseCards(user,result.ids,result.favorites);}
