@@ -3,7 +3,7 @@ import {useEffect,useRef} from "react";
 import {ArrowUpRight,Clock3,MapPin,Menu,Images,ChevronDown,X,Check} from "lucide-react";
 import {MerchantCard} from "@/components/StampCard";
 import {VenueGallery} from "@/components/VenueGallery";
-import {showcaseById,showcasePrograms} from "@/lib/showcase-directory";
+import {showcaseById,showcasePrograms,proposedCardBusiness} from "@/lib/showcase-directory";
 import type {Business} from "@/lib/types";
 import dynamic from "next/dynamic";
 const Map=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false});
@@ -14,6 +14,7 @@ export function ShowcaseCardDetail({business,saved=false,onToggle,onClose,readOn
  const located=v.lat!==null&&v.lng!==null;
  const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(located?v.lat+","+v.lng:[v.name,v.address,v.zone,v.city,v.country].filter(Boolean).join(", "));
  return <dialog ref={ref} className="showcase-card-dialog" aria-label={v.name} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="showcase-card-content"><header><div><h2>{v.name}</h2><p>{business.category} · {v.zone}, {v.city}</p></div><button type="button" className="modal-close" aria-label="Cerrar ficha" onClick={onClose}><X size={21}/></button></header>
+ {readOnly&&<><p className="directory-proposal-label">Programa propuesto · no disponible para acumular ni canjear</p><MerchantCard business={proposedCardBusiness(business)} program={program} balance={0}/></>}
  {!readOnly&&<><MerchantCard business={business} program={program} balance={0}/><button type="button" className="button button-dark button-full" onClick={onToggle}>{saved?<><Check size={18}/> Tarjeta añadida · retirar</>:"Añadir tarjeta"}</button></>}
  {!!v.photos?.length&&<VenueGallery key={business.id} photos={v.photos}/>}
  {v.hours&&<details className="customer-card-accordion"><summary><span className="panel-icon"><Clock3 size={21}/></span><span className="customer-card-accordion-title">Horario</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><p>{v.hours}</p></div></details>}
