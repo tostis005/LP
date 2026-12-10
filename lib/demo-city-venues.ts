@@ -41,8 +41,8 @@ export const demoVenues:DemoVenue[]=[
     "zone": "Hipódromo",
     "address": "Av. Tapachula 3",
     "hours": "Dom–jue 08:00–22:00; vie–sáb 08:00–23:00",
-    "lat": null,
-    "lng": null,
+    "lat": 32.50908,
+    "lng": -116.99802,
     "source": "https://quecomer.com/places/merlot-bistro/",
     "dishes": [
       "Pasta",
@@ -50,7 +50,8 @@ export const demoVenues:DemoVenue[]=[
       "Lasaña"
     ],
     "menuUrl": "https://www.merlotbistro.com/menu/",
-    "galleryUrl": "https://www.merlotbistro.com/galeria/"
+    "galleryUrl": "https://www.merlotbistro.com/galeria/",
+    "coordinateSource": "https://cafestijuana.com/cafe/merlot-bistro/"
   },
   {
     "name": "Taquería Hipódromo",
@@ -957,11 +958,12 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Chacao",
-    "address": null,
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/chacao"
+    "address": "Calle Páez, Chacao",
+    "hours": "Diario 11:30–01:00",
+    "lat": 10.494878,
+    "lng": -66.852716,
+    "source": "https://hango.live/venue/koko-sushi-chacao",
+    "galleryUrl": "https://hango.live/venue/koko-sushi-chacao"
   },
   {
     "name": "Nola Gourmet Bakery",
@@ -1317,11 +1319,20 @@ export const demoVenues:DemoVenue[]=[
     "city": "Caracas",
     "country": "Venezuela",
     "zone": "Baruta",
-    "address": "C.C. Tolón",
-    "hours": null,
-    "lat": null,
-    "lng": null,
-    "source": "https://hango.live/zona/las-mercedes"
+    "address": "C.C. El Tolón, PB, locales 23-24, Av. Principal de Las Mercedes",
+    "hours": "Diario 12:00–23:59",
+    "lat": 10.480326,
+    "lng": -66.860789,
+    "source": "https://hango.live/venue/restaurante-babel",
+    "menuUrl": "https://hango.live/venue/restaurante-babel",
+    "galleryUrl": "https://hango.live/venue/restaurante-babel",
+    "dishes": [
+      "Hummus",
+      "Bandeja Babel",
+      "Mashawi Babel",
+      "Kibbe labaniye",
+      "Knafeh"
+    ]
   },
   {
     "name": "Salón Cantón Las Mercedes",
