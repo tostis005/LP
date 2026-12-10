@@ -15,7 +15,7 @@ const key=(v:DemoVenue)=>v.city+"-"+v.name;
 const maps=(v:DemoVenue)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([v.name,v.address,v.zone,v.city,v.country].filter(Boolean).join(", "));
 function business(v:DemoVenue):Business{const [color,icon]=design(v);return {id:key(v),name:v.name,slug:"demo",description:null,logo_url:null,category:v.kind,accent_color:color,card_text_color:"#ffffff",stamp_color:"#ffffff",card_background:design(v)[2],card_text:"Tarjeta de demostración",stamp_icon:icon,public_listing:false,active:true};}
 function program(v:DemoVenue){return {type:"stamps" as const,reward_label:v.kind==="café"?"Café de cortesía":v.kind==="postres"?"Postre de cortesía":"Recompensa de la casa",reward_cost:8};}
-export function CityDemo({initialCity="Tijuana"}:{initialCity?:"Tijuana"|"Caracas"}){
+export function CityDemo({initialCity="Tijuana",showCitySwitch=true}:{initialCity?:"Tijuana"|"Caracas";showCitySwitch?:boolean}){
  const [city,setCity]=useState<string>(initialCity),[zone,setZone]=useState("Todas"),[query,setQuery]=useState(""),[selected,setSelected]=useState<DemoVenue|null>(null),[saved,setSaved]=useState<string[]>([]);
  const venues=useMemo(()=>demoVenues.filter(v=>v.city===city&&(zone==="Todas"||v.zone===zone)&&[v.name,v.kind,v.zone].join(" ").toLocaleLowerCase().includes(query.toLocaleLowerCase())),[city,zone,query]);
  const pins:DirectoryPin[]=venues.flatMap(v=>v.lat===null||v.lng===null?[]:[{id:key(v),business_id:key(v),name:v.name,address:v.address||v.zone,city:v.city,country:v.country,lat:v.lat,lng:v.lng,businesses:{name:v.name,slug:"demo",category:v.kind},hasCard:saved.includes(key(v))}]);
@@ -24,7 +24,7 @@ export function CityDemo({initialCity="Tijuana"}:{initialCity?:"Tijuana"|"Caraca
  function reset(){setSelected(null);setQuery("");}
  return <div className="city-demo">
  <div className="city-demo-intro"><span>DEMO · No son comercios afiliados</span><h2>Descubre tu ciudad</h2><p>Negocios reales, tarjetas y recompensas simuladas. Los datos no confirmados se indican en la ficha.</p></div>
- <div className="city-demo-tabs">{["Tijuana","Caracas"].map(c=><button type="button" aria-pressed={city===c} key={c} onClick={()=>{setCity(c);setZone("Todas");reset()}}>{c}</button>)}</div>
+ {showCitySwitch&&<div className="city-demo-tabs">{["Tijuana","Caracas"].map(c=><button type="button" aria-pressed={city===c} key={c} onClick={()=>{setCity(c);setZone("Todas");reset()}}>{c}</button>)}</div>}
  <div className="city-demo-zones">{["Todas",...zones].map(z=><button type="button" aria-pressed={zone===z} key={z} onClick={()=>{setZone(z);reset()}}>{z}</button>)}</div>
  <label className="customer-map-search"><Search size={18}/><input aria-label="Buscar negocio" placeholder="Buscar por nombre o categoría" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}}/></label>
  <div className="city-demo-map"><Map key={city+"-"+zone} locations={pins} center={center} zoom={zone==="Todas"?13:15} selectedId={selected?key(selected):null} onSelect={p=>setSelected(venues.find(v=>key(v)===p.id)||null)} onDismiss={()=>setSelected(null)}/></div>
