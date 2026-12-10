@@ -1608,11 +1608,167 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "4ta Av., Los Palos Grandes",
-    "hours": null,
+    "hours": "Lun–sáb 08:00–19:00; dom 11:00–19:00",
     "lat": 10.500588,
     "lng": -66.842908,
     "source": "https://hango.live/venue/quadro-cafe",
-    "galleryUrl": "https://hango.live/venue/quadro-cafe"
+    "galleryUrl": "https://hango.live/venue/quadro-cafe",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e34aad86-7661-423d-bcc5-0cb03a89e9e6/hero-21e34eac-w640.jpg",
+        "alt": "Tostador de Quadro Café · Hango"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Café",
+        "items": [
+          {
+            "name": "Espresso",
+            "priceCents": 300
+          },
+          {
+            "name": "Americano",
+            "priceCents": 300
+          },
+          {
+            "name": "Macchiato",
+            "priceCents": 300
+          },
+          {
+            "name": "Cortado",
+            "priceCents": 350
+          },
+          {
+            "name": "Latte",
+            "priceCents": 350
+          },
+          {
+            "name": "Cappuccino",
+            "priceCents": 350
+          },
+          {
+            "name": "Flat white",
+            "priceCents": 450
+          }
+        ]
+      },
+      {
+        "name": "Bebidas frías",
+        "items": [
+          {
+            "name": "Frappuccino clásico",
+            "priceCents": 500
+          },
+          {
+            "name": "Frappuccino Oreo",
+            "priceCents": 500
+          },
+          {
+            "name": "Frappuccino caramelo",
+            "priceCents": 500
+          },
+          {
+            "name": "Frappuccino Nutella",
+            "priceCents": 500
+          },
+          {
+            "name": "Cold brew",
+            "priceCents": 500
+          },
+          {
+            "name": "Iced latte",
+            "priceCents": 450
+          },
+          {
+            "name": "Matcha latte",
+            "priceCents": 400
+          }
+        ]
+      },
+      {
+        "name": "Panadería",
+        "items": [
+          {
+            "name": "Croissant clásico",
+            "priceCents": 400
+          },
+          {
+            "name": "Croissant tradicional",
+            "priceCents": 700
+          },
+          {
+            "name": "Croissant mediterráneo",
+            "priceCents": 900
+          },
+          {
+            "name": "Campestre Cherry",
+            "priceCents": 700
+          },
+          {
+            "name": "Pica Croiss",
+            "priceCents": 700
+          },
+          {
+            "name": "Cachito de jamón",
+            "priceCents": 400
+          },
+          {
+            "name": "Media luna simple",
+            "priceCents": 250
+          },
+          {
+            "name": "Media luna dulce",
+            "priceCents": 400
+          },
+          {
+            "name": "Empanada horneada",
+            "priceCents": 350
+          }
+        ]
+      },
+      {
+        "name": "Postres",
+        "items": [
+          {
+            "name": "Brownie",
+            "priceCents": 400
+          },
+          {
+            "name": "Brownie con helado",
+            "priceCents": 500
+          },
+          {
+            "name": "Marquesa",
+            "priceCents": 550
+          },
+          {
+            "name": "Tiramisú",
+            "priceCents": 550
+          },
+          {
+            "name": "Cheesecake",
+            "priceCents": 550
+          },
+          {
+            "name": "Torta de zanahoria",
+            "priceCents": 750
+          },
+          {
+            "name": "Torta ChocoPistacho",
+            "priceCents": 750
+          },
+          {
+            "name": "Torta de manzana",
+            "priceCents": 750
+          },
+          {
+            "name": "Red velvet",
+            "priceCents": 750
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Zaituna Café",
@@ -1625,7 +1781,84 @@ export const demoVenues:DemoVenue[]=[
     "lat": 10.498764,
     "lng": -66.842861,
     "source": "https://hango.live/venue/zaituna-cafe-los-palos-grandes",
-    "galleryUrl": "https://hango.live/venue/zaituna-cafe-los-palos-grandes"
+    "galleryUrl": "https://hango.live/venue/zaituna-cafe-los-palos-grandes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/0adc1060-a8d4-4ca4-bb57-2855c1144978/hero-1f58db4a-w640.jpg",
+        "alt": "Croissants de Zaituna · Hango"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Bollería",
+        "items": [
+          {
+            "name": "Croissant caprese",
+            "priceCents": 699
+          },
+          {
+            "name": "Croissant de fresa",
+            "priceCents": 396
+          },
+          {
+            "name": "Croissant de pavo",
+            "priceCents": 750
+          },
+          {
+            "name": "Croissant de pavo ahumado",
+            "priceCents": 750
+          },
+          {
+            "name": "Croissant dulce sweet",
+            "priceCents": 599
+          },
+          {
+            "name": "Croissant simple",
+            "priceCents": 299
+          },
+          {
+            "name": "Croissant tipo sándwich",
+            "priceCents": 999
+          },
+          {
+            "name": "Cachito de jamón de pavo",
+            "priceCents": 396
+          },
+          {
+            "name": "Cachito de jamón y queso",
+            "priceCents": 396
+          },
+          {
+            "name": "Cachito de tapara",
+            "priceCents": 396
+          },
+          {
+            "name": "Croissant de almendras",
+            "priceCents": 396
+          },
+          {
+            "name": "Croissant de chocolate",
+            "priceCents": 446
+          },
+          {
+            "name": "Croissant de pistacho",
+            "priceCents": 545
+          },
+          {
+            "name": "Pastel de manzana",
+            "priceCents": 396
+          },
+          {
+            "name": "Pastelito de carne",
+            "priceCents": 396
+          },
+          {
+            "name": "Pastelito de pollo",
+            "priceCents": 396
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Antonino's Pizza Napoletana",
@@ -1634,11 +1867,69 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Altamira Village, Av. Luis Roche",
-    "hours": null,
+    "hours": "Diario 12:30–23:00",
     "lat": 10.502378,
     "lng": -66.848584,
     "source": "https://hango.live/venue/antoninos-pizza-napoletana",
-    "galleryUrl": "https://hango.live/venue/antoninos-pizza-napoletana"
+    "galleryUrl": "https://hango.live/venue/antoninos-pizza-napoletana",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/b8dbdeb4-2b24-44e8-b480-cbe1964d9913/g1-b6559d2a.jpg",
+        "alt": "Entradas de Antonino's · Hango"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Entradas",
+        "items": [
+          {
+            "name": "Insalata di rucola",
+            "priceCents": 1300
+          },
+          {
+            "name": "Insalata caprese",
+            "priceCents": 1100
+          },
+          {
+            "name": "Parmigiana di melanzane",
+            "priceCents": 1400
+          },
+          {
+            "name": "Arancino di riso",
+            "priceCents": 600
+          },
+          {
+            "name": "Montanarine",
+            "priceCents": 1600
+          },
+          {
+            "name": "Crocchè di patate",
+            "priceCents": 600
+          },
+          {
+            "name": "Frittatina napoletana",
+            "priceCents": 600
+          }
+        ]
+      },
+      {
+        "name": "Pizza y postres",
+        "items": [
+          {
+            "name": "Margherita"
+          },
+          {
+            "name": "Napoli"
+          },
+          {
+            "name": "Calzone de Nutella"
+          },
+          {
+            "name": "Gelato artesanal"
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Aprile",
@@ -1647,11 +1938,22 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "4ta Av., Altamira",
-    "hours": null,
+    "hours": "Lun–sáb 12:00–23:00; dom 12:00–21:30",
     "lat": 10.502227,
     "lng": -66.851046,
     "source": "https://hango.live/venue/aprile",
-    "galleryUrl": "https://hango.live/venue/aprile"
+    "galleryUrl": "https://hango.live/venue/aprile",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/11003c5e-3c0a-49a4-876d-011827843410/hero-c817c71a-w640.jpg",
+        "alt": "Salón y barra de Aprile · Hango"
+      }
+    ],
+    "dishes": [
+      "Carpaccio de pulpo",
+      "Ravioli de hongos con mantequilla de trufa",
+      "Risotto negro con calamares"
+    ]
   },
   {
     "name": "Burger Shack Altamira",
@@ -1660,11 +1962,57 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "3ra transversal 0904",
-    "hours": null,
+    "hours": "Diario 24 horas",
     "lat": 10.500446,
     "lng": -66.848509,
     "source": "https://hango.live/venue/burger-shack-altamira",
-    "galleryUrl": "https://hango.live/venue/burger-shack-altamira"
+    "galleryUrl": "https://hango.live/venue/burger-shack-altamira",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1e8fb216-967f-4f40-9451-bb023aa350ee/hero-b72f9410-w640.jpg",
+        "alt": "Hamburguesas y papas de Burger Shack · Hango"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Combos",
+        "items": [
+          {
+            "name": "Combo Chicken Sandwich",
+            "priceCents": 1119
+          },
+          {
+            "name": "Combo Chicken Slo New",
+            "priceCents": 1119
+          },
+          {
+            "name": "Combo Doble Smash",
+            "priceCents": 1175
+          },
+          {
+            "name": "Combo Holy Cheese & Bacon",
+            "priceCents": 1344
+          }
+        ]
+      },
+      {
+        "name": "Acompañamientos",
+        "items": [
+          {
+            "name": "Papas fritas"
+          },
+          {
+            "name": "Aros de cebolla"
+          },
+          {
+            "name": "Tenders"
+          },
+          {
+            "name": "Malteadas"
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Cachapas del Este",
@@ -1699,11 +2047,21 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "3ra Av., Los Palos Grandes",
-    "hours": null,
+    "hours": "Lun–mar 08:00–19:00; mié–sáb 08:00–21:00; dom 08:00–19:00",
     "lat": 10.498955,
     "lng": -66.843496,
     "source": "https://hango.live/venue/quiero-1-cafe-los-palos-grandes",
-    "galleryUrl": "https://hango.live/venue/quiero-1-cafe-los-palos-grandes"
+    "galleryUrl": "https://hango.live/venue/quiero-1-cafe-los-palos-grandes",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/4500f375-9e6e-4138-93d5-42e791d1d0b4/hero-e8bbe273-w640.jpg",
+        "alt": "Café Greca Blend de Quiero1Café · Hango"
+      }
+    ],
+    "dishes": [
+      "Mocaccino de origen",
+      "Café Greca Blend"
+    ]
   },
   {
     "name": "Foam Café",
@@ -1722,7 +2080,67 @@ export const demoVenues:DemoVenue[]=[
       "Cappuccino"
     ],
     "galleryUrl": "https://hango.live/venue/foam-cafe",
-    "menuUrl": "https://hango.live/venue/foam-cafe"
+    "menuUrl": "https://hango.live/venue/foam-cafe",
+    "photos": [
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/86ec64da-f643-4653-bee7-a5bbc8d3f6f6/hero-8574f0f5-w640.jpg",
+        "alt": "Fachada de Foam Café · Hango"
+      }
+    ],
+    "menuSections": [
+      {
+        "name": "Café y bebidas",
+        "items": [
+          {
+            "name": "Espresso"
+          },
+          {
+            "name": "Macchiato"
+          },
+          {
+            "name": "Flat white",
+            "priceCents": 350
+          },
+          {
+            "name": "Cappuccino",
+            "priceCents": 350
+          },
+          {
+            "name": "Moccacino",
+            "priceCents": 400
+          },
+          {
+            "name": "Filtrado (2 tazas)"
+          },
+          {
+            "name": "Latte"
+          },
+          {
+            "name": "Latte vainilla"
+          },
+          {
+            "name": "Iced vanilla latte",
+            "priceCents": 450
+          },
+          {
+            "name": "Iced caramel latte",
+            "priceCents": 450
+          },
+          {
+            "name": "Matcha latte",
+            "priceCents": 500
+          },
+          {
+            "name": "Iced matcha latte",
+            "priceCents": 650
+          },
+          {
+            "name": "Strawberry matcha latte",
+            "priceCents": 700
+          }
+        ]
+      }
+    ]
   },
   {
     "name": "Mingus Café Bar",
