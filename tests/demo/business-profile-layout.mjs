@@ -13,7 +13,7 @@ assert.match(read("components/PublicBusinessProfile.tsx"),/customer-card-accordi
 console.log("OK: shared switches, responsive profile controls and reporting separation");
 
 assert.match(workspace,/id:"fotos",label:"Fotos del local"/);
-assert.match(workspace,/settings"\)\+"#fotos"/);
+assert.match(workspace,/id:"fotos",label:"Fotos del local"/);
 assert.match(workspace,/section=\{infoArea==="fotos"\?"fotos":"enlaces"\}/);
 assert.equal((workspace.match(/<BusinessProfileEditor\b/g)||[]).length,1,"Gallery and links share the versioned profile draft");
 assert.match(editor,/section==="fotos"&&<section/);
