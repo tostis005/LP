@@ -57,7 +57,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
    </div>)}
   </div></details>}
   <PublicBusinessHours slug={business.slug} embedded publishedText={catalogVenue?catalogVenue.hours:undefined}/>
-  <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined}/>
+  <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined} priceNote={catalogVenue?.menuPriceNote}/>
   <PublicBusinessProfile key={business.slug} slug={business.slug} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined}/>
  </>;
 }
