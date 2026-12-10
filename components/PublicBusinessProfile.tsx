@@ -6,7 +6,7 @@ import {VenueGallery,type VenuePhoto} from "@/components/VenueGallery";
 import {ACCESS_LABELS,PROFILE_API,profileRequest,profilePost,safeProfileUrl,trackProfile,type PublicProfile,type LinkType} from "@/lib/business-profile";
 import "./business-profile.css";
 const icons={review:Star,maps:MapPin,instagram:Instagram,facebook:Facebook,tiktok:Music2,whatsapp:MessageCircle,web:Globe,booking:CalendarDays,orders:ShoppingBag,custom:Link2};
-export function PublicBusinessProfile({slug,publishedGallery,sourceUrl,galleryUrl}:{slug:string;publishedGallery?:VenuePhoto[];sourceUrl?:string;galleryUrl?:string}){
+export function PublicBusinessProfile({slug,publishedGallery}:{slug:string;publishedGallery?:VenuePhoto[]}){
  const [profile,setProfile]=useState<PublicProfile|null>(null),[wifi,setWifi]=useState<{ssid:string;password:string}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[show,setShow]=useState(false),[copied,setCopied]=useState(false);
  const tracked=useRef("");
  useEffect(()=>{if(publishedGallery!==undefined)return;let active=true;setProfile(null);setWifi(null);setError("");setShow(false);setCopied(false);setBusy(false);
@@ -19,7 +19,7 @@ export function PublicBusinessProfile({slug,publishedGallery,sourceUrl,galleryUr
   const result=await profilePost<{ssid:string;password:string}>({action:"wifi",slug,...coordinates});setWifi(result);
  }catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function copy(){if(!wifi)return;try{await navigator.clipboard.writeText(wifi.password);setCopied(true);trackProfile(slug,"wifi_copy")}catch{setShow(true);setError("Copia la contraseña manualmente.")}}
- if(publishedGallery!==undefined)return <>{publishedGallery.length>0&&<VenueGallery key={slug} photos={publishedGallery}/>} {(sourceUrl||galleryUrl)&&<details className="customer-card-accordion customer-card-profile"><summary><span className="panel-icon"><Link2 size={21}/></span><span className="customer-card-accordion-title">Enlaces de interés</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content profile-links">{galleryUrl&&<a className="profile-link" href={galleryUrl} target="_blank" rel="noopener noreferrer"><span className="profile-link-icon"><Globe size={18}/></span><span className="profile-link-label">Fotografías del establecimiento</span><ExternalLink size={16}/></a>}{sourceUrl&&sourceUrl!==galleryUrl&&<a className="profile-link" href={sourceUrl} target="_blank" rel="noopener noreferrer"><span className="profile-link-icon"><Globe size={18}/></span><span className="profile-link-label">Información del establecimiento</span><ExternalLink size={16}/></a>}</div></details>}</>;
+ if(publishedGallery!==undefined)return publishedGallery.length>0?<VenueGallery key={slug} photos={publishedGallery}/>:null;
  if(!profile)return null;
  const links=profile.links.filter(l=>l.visible&&safeProfileUrl(l.url));
  return <>
