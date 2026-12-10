@@ -11,7 +11,7 @@ export const showcaseById=new Map(demoVenues.map(v=>[key(v),v]));
 // Original Kreyvi artwork, not photographs or official merchant logos.
 function business(v:DemoVenue):Business{
  const design=catalogCardDesign(v);
- return {id:key(v),slug:key(v),name:v.name,category:design.category,accent_color:design.color,logo_url:null,description:null,card_background:design.artwork,card_text:design.message,card_text_color:"#ffffff",card_title_font:design.font,stamp_icon:categoryStampKind(design.category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
+ return {id:key(v),slug:key(v),name:v.name,category:design.category,accent_color:design.color,logo_url:null,description:null,card_background:design.artwork,card_photo_url:v.photos?.[0]?.url,card_text:design.message,card_text_color:"#ffffff",card_title_font:design.font,stamp_icon:categoryStampKind(design.category),stamp_color:"#ffffff",currency:v.city==="Tijuana"?"MXN":"USD",public_listing:true,active:true};
 }
 export const showcaseEntries: (Location&{businesses:Business})[]=demoVenues.map(v=>({id:key(v),business_id:key(v),name:v.name,address:v.address||v.zone,city:v.city,country:v.country,lat:v.lat??Number.NaN,lng:v.lng??Number.NaN,businesses:business(v)}));
 // Design proposals only: these are never registered, earned or redeemed programs.
