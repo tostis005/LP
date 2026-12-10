@@ -13,11 +13,11 @@ import type {Business,Program} from "@/lib/types";
 
 type StampCardProps={
  name:string;color:string;reward:string;total:number;earned:number;
- balanceLabel?:string;milestones?:MilestoneRule[];animateEarned?:boolean;
+ informational?:boolean;balanceLabel?:string;milestones?:MilestoneRule[];animateEarned?:boolean;
  icon?:string|null;imageUrl?:string|null;logoUrl?:string|null;logoScale?:number;logoX?:number;logoY?:number;
  backgroundUrl?:string|null;showcasePhoto?:string;message?:string|null;qrValue?:string;expandableQr?:boolean;textColor?:string|null;titleFont?:string|null;stampColor?:string|null;locale?:"es"|"en";
 };
-export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,logoScale=100,logoX=0,logoY=0,backgroundUrl,showcasePhoto,message,qrValue,expandableQr=false,textColor,titleFont,stampColor,balanceLabel,locale="es",milestones,animateEarned=false}:StampCardProps){
+export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,logoScale=100,logoX=0,logoY=0,backgroundUrl,showcasePhoto,message,qrValue,expandableQr=false,textColor,titleFont,stampColor,balanceLabel,locale="es",milestones,animateEarned=false,informational=false}:StampCardProps){
  const complete=earned>=total;
  const photo=showcasePhoto||backgroundUrl||undefined;
  const shade=showcasePhoto?"linear-gradient(90deg,#0009,transparent)":backgroundUrl&&/^\/brand\/card-designs\/gallery-(food|vivid)-/.test(backgroundUrl)?"linear-gradient(0deg,transparent,transparent)":backgroundUrl&&/^\/brand\/card-designs\/(showcase|gallery)-/.test(backgroundUrl)?"linear-gradient(120deg,rgba(0,0,0,.12),rgba(0,0,0,.06))":"linear-gradient(120deg,rgba(0,0,0,.44),rgba(0,0,0,.20))";
@@ -27,12 +27,12 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
   <div className="stamp-visual-main">
    <span className="stamp-business-logo">{logoUrl?<img src={logoImageUrl(logoUrl,192)} alt="" decoding="async" style={{transform:`translate(${logoX}%, ${logoY}%) scale(${logoScale/100})`,transformOrigin:"center"}}/>:name.slice(0,1).toUpperCase()}</span>
    <strong className="stamp-visual-name" style={{fontFamily:cardTitleFont(titleFont)}}>{name}</strong>
-   {balanceLabel===undefined?<StampGrid total={total} earned={earned} kind={icon} imageUrl={imageUrl} color={stampColor} locale={locale} milestones={milestones} animateEarned={animateEarned}/>:<strong className="merchant-balance"><LiveBalanceValue balance={earned} animate={animateEarned}>{balanceLabel}</LiveBalanceValue></strong>}
+   {informational?null:balanceLabel===undefined?<StampGrid total={total} earned={earned} kind={icon} imageUrl={imageUrl} color={stampColor} locale={locale} milestones={milestones} animateEarned={animateEarned}/>:<strong className="merchant-balance"><LiveBalanceValue balance={earned} animate={animateEarned}>{balanceLabel}</LiveBalanceValue></strong>}
    <span className="stamp-visual-message">{message||(locale==="en"?"GREAT TO SEE YOU AGAIN":"QUÉ BIEN QUE HAS VUELTO")}</span>
-   <div className="stamp-visual-footer">
+   {!informational&&<div className="stamp-visual-footer">
     <strong>{balanceLabel!==undefined?(locale==="en"?"Your rewards":"Tus recompensas"):complete?(locale==="en"?"Reward ready!":"¡Premio disponible!"):(locale==="en"?Math.min(earned,total)+" of "+total+" stamps":Math.min(earned,total)+" de "+total+" sellos")}</strong>
     <small className="stamp-reward-name">{reward}</small>
-   </div>
+   </div>}
   </div>
   <div className="stamp-visual-side">
    <span className="stamp-visual-pill stamp-visual-brand" style={{backgroundColor:"rgba(255,255,255,.88)",border:"1px solid rgba(255,255,255,.64)",boxShadow:"0 1px 3px rgba(0,0,0,.06)",display:"inline-flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",maxWidth:"100%",padding:"3px 6px"}}>
@@ -45,9 +45,9 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
 }
 
 /** All business-facing and customer-facing cards use the same saved appearance. */
-export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false}:{business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
+export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false,informational=false}:{business:Business;informational?:boolean;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
  const isStamps=program?.type==="stamps";
- return <StampCard name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
+ return <StampCard informational={informational} name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
   balanceLabel={isStamps?undefined:units(balance,program?.type,business.currency)} icon={business.stamp_icon} imageUrl={business.stamp_image_url} logoUrl={business.logo_url} logoScale={business.card_logo_scale} logoX={business.card_logo_x} logoY={business.card_logo_y}
   backgroundUrl={business.card_background} showcasePhoto={showcaseCardPhoto(business.slug,business.card_background)} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} expandableQr={expandableQr} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
 }
