@@ -38,7 +38,9 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
    const nav=document.querySelector<HTMLElement>(".loyalty-nav-customer"),rect=nav?.getBoundingClientRect();
    const visibleNav=rect&&rect.height>0&&rect.top>0&&rect.top<viewBottom;
    const bottom=visibleNav?rect.top:viewBottom-(window.innerWidth<=700?76:16);
-   const available=Math.floor(bottom-top-10);
+   const action=node.closest(".customer-first-layout")?.querySelector<HTMLElement>(".customer-wallet-add");
+   const actionReserve=action?Math.ceil(action.getBoundingClientRect().height)+12:0;
+   const available=Math.floor(bottom-top-10-actionReserve);
    // Short landscape/zoomed views can scroll rather than clipping the active card.
    const height=Math.max(220,card.offsetHeight+24,available);
    node.style.setProperty("--wallet-available-height",height+"px");
@@ -47,7 +49,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
   resize();
   const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;
   observer?.observe(node);const first=node.querySelector<HTMLElement>(".customer-wallet-tab");if(first)observer?.observe(first);
-  const layout=node.closest(".customer-first-layout");if(layout)observer?.observe(layout);
+  const layout=node.closest(".customer-first-layout");if(layout){observer?.observe(layout);const action=layout.querySelector(".customer-wallet-add");if(action)observer?.observe(action);}
   const header=document.querySelector(".customer-native-header");if(header)observer?.observe(header);
   const navObserver=typeof MutationObserver!=="undefined"?new MutationObserver(resize):null;
   navObserver?.observe(document.body,{childList:true});const nav=document.querySelector(".loyalty-nav-customer");if(nav)observer?.observe(nav);
