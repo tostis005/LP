@@ -199,10 +199,17 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": null,
-    "hours": null,
+    "hours": "Lun–mié/dom 12:00–00:00; jue 12:00–01:00; vie–sáb 12:00–02:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/hipodromo/"
+    "source": "https://es.restaurantguru.com/Cerveceria-Chapultepec-Tijuana",
+    "dishes": [
+      "Tacos",
+      "Hamburguesas",
+      "Cochinita",
+      "Cerveza artesanal",
+      "Mojitos"
+    ]
   },
   {
     "name": "TACO-N-TODO Sonora",
@@ -320,10 +327,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "Hipódromo",
     "address": "Calle Alba Roja 13038-2",
-    "hours": null,
+    "hours": "Diario 11:30–20:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/places/restaurant-bella-cristal/",
+    "source": "https://es.restaurantguru.com/Restaurant-Bello-Cristal-Tijuana",
     "dishes": [
       "Pollo a la naranja",
       "Camarones",
@@ -457,7 +464,13 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Diario 07:00–22:45",
     "lat": 32.5041,
     "lng": -116.99918,
-    "source": "https://es.restaurantguru.com/Leccero-Cafe-Social-Tijuana"
+    "source": "https://es.restaurantguru.com/Leccero-Cafe-Social-Tijuana",
+    "dishes": [
+      "Espresso",
+      "Latte",
+      "Galletas"
+    ],
+    "menuUrl": "https://es.restaurantguru.com/Leccero-Cafe-Social-Tijuana/menu"
   },
   {
     "name": "Sabor a Mí Hipódromo",
@@ -736,7 +749,12 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Mié/jue/dom 16:00–23:00; vie/sáb 16:00–01:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/"
+    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "dishes": [
+      "Cerveza artesanal",
+      "Tacos"
+    ],
+    "menuUrl": "https://es.restaurantguru.com/Cerveceria-Madero-Tijuana/menu"
   },
   {
     "name": "Regenerativo Coffee & Wellness Bar",
@@ -940,7 +958,7 @@ export const demoVenues:DemoVenue[]=[
     "country": "México",
     "zone": "La Cacho",
     "address": "Guanajuato 2416",
-    "hours": null,
+    "hours": "Dom–jue 09:00–00:00; vie–sáb 09:00–02:00",
     "lat": null,
     "lng": null,
     "source": "https://quecomer.com/places/tijuanazo-cacho/",
@@ -1365,7 +1383,12 @@ export const demoVenues:DemoVenue[]=[
     "hours": "Dom–vie 08:00–20:00; sáb con reserva",
     "lat": null,
     "lng": null,
-    "source": "https://dascortez.com/pages/ubicaciones"
+    "source": "https://dascortez.com/pages/baristas-bravos",
+    "dishes": [
+      "Café de especialidad preparado al momento",
+      "Degustación de temporada (con reserva; menú no publicado)"
+    ],
+    "menuUrl": "https://dascortez.com/pages/baristas-bravos"
   },
   {
     "name": "Ziba Mediterráneo",
@@ -1373,11 +1396,11 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
-    "hours": null,
+    "address": "Av. Colima 2292, Col. Madero (Cacho), 22040 Tijuana",
+    "hours": "Lun–jue 13:15–22:00; vie 13:15–23:00; sáb 14:15–23:00; dom 14:15–22:00",
     "lat": null,
     "lng": null,
-    "source": "https://quecomer.com/tijuana/colonia/madero-cacho/",
+    "source": "https://www.zonacomercial.com.mx/tijuana/ziba-mediterraneo/",
     "dishes": [
       "Hummus"
     ]
@@ -2195,6 +2218,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/d1a261d9-47c4-4c30-9f1d-49910d939101/hero-ae4e3220-w640.jpg",
         "alt": "Terraza del establecimiento · Aida (Hango)"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/d1a261d9-47c4-4c30-9f1d-49910d939101/hero-ca8deeb8-w640.jpg",
+        "alt": "Vitrina de bollería de Aida · vía Hango"
       }
     ],
     "dishes": [
@@ -2734,6 +2761,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/11003c5e-3c0a-49a4-876d-011827843410/hero-c817c71a-w640.jpg",
         "alt": "Salón y barra de Aprile · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/11003c5e-3c0a-49a4-876d-011827843410/hero-91e556de-v2o0.jpg",
+        "alt": "Plato del restaurante de Aprile · vía Hango"
       }
     ],
     "dishes": [
@@ -2808,10 +2839,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Chacao",
     "address": "Ed. Dumas, Plaza Altamira Sur",
-    "hours": null,
+    "hours": "Diario 09:00–19:00",
     "lat": 10.494706,
     "lng": -66.849436,
-    "source": "https://hango.live/venue/cachapas-del-este-altamira",
+    "source": "https://cachapasdelesteccs.winktienda.com/contacto",
     "galleryUrl": "https://hango.live/venue/cachapas-del-este-altamira",
     "menuSections": [
       {
@@ -3035,6 +3066,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/86ec64da-f643-4653-bee7-a5bbc8d3f6f6/hero-8574f0f5-w640.jpg",
         "alt": "Fachada de Foam Café · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/86ec64da-f643-4653-bee7-a5bbc8d3f6f6/hero-8a8d05bd-w640.jpg",
+        "alt": "Fachada nocturna de Foam Café · vía Hango"
       }
     ],
     "menuSections": [
@@ -3282,6 +3317,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1e354f09-7f36-4d9b-b68a-54b57271949a/salon-mesas.jpg",
         "alt": "Mesas del restaurante Catar · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1e354f09-7f36-4d9b-b68a-54b57271949a/hero-906410f9-v2o0.jpg",
+        "alt": "Iluminación del comedor de Catar · vía Hango"
       }
     ]
   },
@@ -3524,10 +3563,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "Torre Nakatomi",
-    "hours": null,
+    "hours": "Lun–mié/dom 12:00–23:00; jue–sáb 11:00–21:00",
     "lat": 10.481682,
     "lng": -66.856017,
-    "source": "https://hango.live/venue/bone-restaurante",
+    "source": "https://guiapana.com/restaurantes/bone-restaurante/",
     "dishes": [
       "T-Bone",
       "Stracciatella trufada",
@@ -3539,6 +3578,18 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/3abce495-0770-4c58-8587-c749f6455115/g2-e7c7fd10.jpg",
         "alt": "Decoración interior de Bone Restaurante · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/3abce495-0770-4c58-8587-c749f6455115/g1-8e0c6d3f.jpg",
+        "alt": "Iluminación del salón de Bone Restaurante · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/3abce495-0770-4c58-8587-c749f6455115/g3-cd07691e-r.jpg",
+        "alt": "Vinoteca de Bone Restaurante · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/3abce495-0770-4c58-8587-c749f6455115/g4-e78eb08c.jpg",
+        "alt": "Interior de Bone Restaurante · vía Hango"
       }
     ]
   },
@@ -3730,6 +3781,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/d554fd24-3682-4b18-b3ff-1f5a889637cf/hero-385a9b04-w640.jpg",
         "alt": "Fachada de Maute Grill · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/d554fd24-3682-4b18-b3ff-1f5a889637cf/hero-368be857-w640.jpg",
+        "alt": "Arroz con mariscos de Maute Grill · vía Hango"
       }
     ]
   },
@@ -4049,10 +4104,10 @@ export const demoVenues:DemoVenue[]=[
     "country": "Venezuela",
     "zone": "Baruta",
     "address": "PB CCCT, Chuao",
-    "hours": null,
+    "hours": "Lun–jue 12:00–21:00; vie–sáb 12:00–22:00; dom 12:00–20:00",
     "lat": 10.485354,
     "lng": -66.855039,
-    "source": "https://hango.live/venue/el-tizon-ccct",
+    "source": "https://guiapana.com/restaurantes/el-tizon/",
     "dishes": [
       "Causas",
       "Flautas",
