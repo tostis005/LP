@@ -136,7 +136,7 @@ export function DiscoverDirectory({account}:{account:Account}){
      <div className="customer-map-business-name"><h2>{selected.businesses.name}</h2><span>{selected.businesses.category||"Negocio local"} · {hasLocation&&Number.isFinite(distance(selected))?distance(selected)+" km aprox.":selected.city}</span></div>
      {!isPublicListing(selected.business_id)&&<span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>}
     </div>
-    {selectedProgram&&<p className="customer-map-business-reward">{isPublicListing(selected.business_id)?"Objetivo no canjeable: "+selectedProgram.reward_label:programPromise(selectedProgram)}</p>}
+    {selectedProgram&&<p className="customer-map-business-reward">{isPublicListing(selected.business_id)?"Objetivo personal: "+selectedProgram.reward_label:programPromise(selectedProgram)}</p>}
     <div className="customer-map-business-actions">
      {isPublicListing(selected.business_id)?<Link href={"/unirse/"+encodeURIComponent(selected.businesses.slug)} className="customer-map-primary-action">{selectedCard?"Ver tarjeta":"Añadir tarjeta"}</Link>:selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>setOpenCardId(selectedCard)}>Ver tarjeta</button>:
@@ -155,7 +155,7 @@ export function DiscoverDirectory({account}:{account:Account}){
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
-     {(!listing||catalogProgram)&&<div className="directory-reward-highlight"><span><Gift size={16}/> {listing?"Objetivo no canjeable":"Recompensa"}</span><strong>{listing?catalogProgram?.reward_label:programPromise(program)}</strong></div>}
+     {(!listing||catalogProgram)&&<div className="directory-reward-highlight"><span><Gift size={16}/> {listing?"Objetivo personal":"Recompensa"}</span><strong>{listing?catalogProgram?.reward_label:programPromise(program)}</strong></div>}
      <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}</span></p>
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
