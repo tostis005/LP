@@ -6,6 +6,7 @@ import {CrmLoading,CrmLoadError,CrmMapFrame} from "./CrmLoading";
 import "leaflet/dist/leaflet.css";
 import {socialLink} from "@/lib/crm-social";
 import {CrmOsmDetails} from "./CrmOsmDetails";
+import {CrmContactHistory} from "./CrmContactHistory";
 const contactChannels=[{key:"email",label:"Con correo",icon:Mail},{key:"phone",label:"Con teléfono",icon:Phone},{key:"website",label:"Con web",icon:Globe},{key:"instagram",label:"Con Instagram",icon:Instagram},{key:"facebook",label:"Con Facebook",icon:Globe},{key:"whatsapp",label:"Con WhatsApp",icon:Phone}] as const;
 type Channel=typeof contactChannels[number]["key"];
 type ChannelCounts=Record<Channel|"any",number>;
@@ -28,6 +29,7 @@ type SendResult={state:"sending"|"queued"|"error";message:string};
 function ContactPopup({point,onSendMessage,sendResult}:{point:Point;onSendMessage?:(contact:Contact,email:string)=>void;sendResult?:SendResult}){
  const [contact,setContact]=useState<Contact|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[retry,setRetry]=useState(0);
  useEffect(()=>{const c=new AbortController();setLoading(true);setError("");setContact(null);fetch("/api/local/admin/crm?view=contact&id="+encodeURIComponent(point.id),{signal:c.signal,cache:"no-store"}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error||"No se pudo cargar el contacto.");if(!c.signal.aborted)setContact(j.contact);}).catch(e=>{if(!c.signal.aborted)setError(e.message);}).finally(()=>{if(!c.signal.aborted)setLoading(false);});return()=>c.abort();},[point.id,retry]);
+ const [historyOpen,setHistoryOpen]=useState(false);
  const blocked=!!contact?.closed_at||contact?.status==="do_not_contact",email=contact?.public_email||contact?.email||null,second=contact?.public_email&&contact.email&&contact.email.toLowerCase()!==contact.public_email.toLowerCase()?contact.email:null;
  const fields=contact?[{label:"Teléfono",value:contact.phone,href:blocked?undefined:phoneLink(contact.phone),icon:Phone},{label:"Correo",value:email,href:blocked?undefined:emailLink(email),icon:Mail},{label:"Otro correo",value:second,href:blocked?undefined:emailLink(second),icon:Mail},{label:"Web",value:contact.website,href:websiteLink(contact.website),icon:Globe},{label:"Instagram",value:contact.instagram,href:blocked?undefined:instagramLink(contact.instagram),icon:Instagram},{label:"Facebook",value:contact.facebook,href:blocked?undefined:socialLink("facebook",contact.facebook),icon:Globe},{label:"WhatsApp",value:contact.whatsapp,href:blocked?undefined:socialLink("whatsapp",contact.whatsapp),icon:Phone},{label:"Fuente",value:contact.source_url,href:websiteLink(contact.source_url),icon:Globe},{label:"Dirección",value:[contact.address,contact.neighborhood,contact.city,contact.municipality!==contact.city?contact.municipality:null,contact.state,contact.postal_code].filter(Boolean).join(" · "),href:undefined,icon:MapPin}].filter(f=>f.value):[];
  return <div className="crm-map-contact"><div className="crm-map-contact-head"><div className="crm-map-contact-icon"><Building2 size={20}/></div><div><h3>{point.name}</h3><p>{contact?.category||point.category}</p>{contact&&<span className="crm-map-stage" data-stage={contact.status}>{contact.closed_at?"Cerrado definitivamente":stages[contact.status]||contact.status}</span>}</div></div>
@@ -38,6 +40,7 @@ function ContactPopup({point,onSendMessage,sendResult}:{point:Point;onSendMessag
  {onSendMessage&&sendResult&&<p role={sendResult.state==="error"?"alert":"status"} className={sendResult.state==="error"?"crm-map-contact-warning":"muted"}>{sendResult.message}</p>}
  <CrmOsmDetails data={contact.source_data} blocked={blocked}/>
  {contact.notes&&<div className="crm-map-contact-notes"><strong>Notas comerciales</strong><p>{contact.notes}</p></div>}
+ {onSendMessage&&<><button type="button" className="button button-outline button-sm" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><Mail size={15}/> {historyOpen?"Ocultar historial":"Historial de correo"}</button>{historyOpen&&<CrmContactHistory key={contact.id} id={contact.id} revision={sendResult?.state==="queued"?1:0}/>}</>}
  </>}</div>;
 }
 export default function CrmMap({query,allowSendMessage=false}:{query:string;allowSendMessage?:boolean}){

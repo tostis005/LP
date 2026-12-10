@@ -207,8 +207,8 @@ export async function PATCH(request:Request){
   const raw=await request.text();if(raw.length>5000)throw new ApiError("Solicitud demasiado larga.",413);
   const v=JSON.parse(raw) as {id?:string;status?:string;notes?:string;public_email?:string;public_email_source?:string;contact_review?:string;contact_review_url?:string};
   if(typeof v.id!=="string"||!/^[0-9a-f-]{36}$/i.test(v.id)||typeof v.status!=="string"||!statuses.includes(v.status)||typeof v.notes!=="string"||v.notes.length>2000)throw new ApiError("Datos no válidos.");
-  await crmReader(request,async (c,restricted)=>{
-   if(restricted){await c.query("SELECT public.crm_marketing_save_contact($1::uuid,$2,$3)",[v.id,v.status,v.notes]);return;}
+  const contact=await crmReader(request,async (c,restricted)=>{
+   if(restricted){await c.query("SELECT public.crm_marketing_save_contact($1::uuid,$2,$3)",[v.id,v.status,v.notes]);return (await c.query("SELECT status,notes FROM public.crm_prospects WHERE id=$1::uuid",[v.id])).rows[0];}
    const hasEvidence=v.public_email!==undefined||v.public_email_source!==undefined;
    let email:string|null=null,source:string|null=null;
    if(hasEvidence){
@@ -239,8 +239,9 @@ export async function PATCH(request:Request){
     // Global exclusion is applied by the shared update below.
    }
    await c.query("UPDATE public.crm_prospects p SET status='do_not_contact',updated_at=now() WHERE p.status<>'do_not_contact' AND EXISTS (SELECT 1 FROM public.crm_email_exclusions e WHERE e.email IN (lower(p.email),lower(p.public_email)))");
+   return (await c.query("SELECT status,notes FROM public.crm_prospects WHERE id=$1::uuid",[v.id])).rows[0];
   });
   clearCounts();
-  return Response.json({ok:true},{headers});
+  return Response.json({ok:true,contact},{headers});
  }catch(e){return responseError(e);}
 }

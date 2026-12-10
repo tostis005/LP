@@ -43,7 +43,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
  useEffect(()=>{if(data&&!loading&&!optionsLoading&&!optionsError)setInitialReady(true);},[data,loading,optionsLoading,optionsError]);
  useEffect(()=>{if(tab!=="directory")return;const wrap=tableScroll.current,top=topScroll.current;if(!wrap||!top)return;const update=()=>{setScrollWidth(wrap.scrollWidth);top.scrollLeft=wrap.scrollLeft;};const observer=new ResizeObserver(update);observer.observe(wrap);const table=wrap.querySelector("table");if(table)observer.observe(table);update();return()=>observer.disconnect();},[tab,data,initialReady]);
  const requestVersion=useRef(0),lastRevision=useRef(-1),lastText=useRef("");
- const [optionsRevision,setOptionsRevision]=useState(0),[historyOpen,setHistoryOpen]=useState(false);
+ const [optionsRevision,setOptionsRevision]=useState(0),[historyOpen,setHistoryOpen]=useState(true);
  const [messageResult,setMessageResult]=useState<{id:string;text:string;error:boolean}|null>(null);
  const sendingMessage=useRef(false);
  const [leonFile,setLeonFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[revision,setRevision]=useState(0),[focus,setFocus]=useState<Prospect|null>(null);
@@ -111,10 +111,10 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
   finally{sendingMessage.current=false;setBusy(false);}
  }
  async function save(){
-  if(!focus)return;setBusy(true);setError("");setNotice("");
+  if(!focus||busy)return;setBusy(true);setError("");setNotice("");
   try{
    const r=await fetch("/api/local/admin/crm",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:focus.id,status:focus.status,notes:focus.notes||""})});
-   const j=await r.json();if(!r.ok)throw new Error(j.error);setFocus(null);setRevision(x=>x+1);setNotice("Ficha actualizada.");
+   const j=await r.json();if(!r.ok)throw new Error(j.error);const saved={...focus,...j.contact};setFocus(saved);setData(old=>old?{...old,prospects:old.prospects.map(p=>p.id===saved.id?{...p,status:saved.status,notes:saved.notes}:p)}:old);setRevision(x=>x+1);setNotice("Ficha actualizada.");
   }catch(e){setError(e instanceof Error?e.message:"Error al guardar.");}finally{setBusy(false);}
  }
  const localities=[...new Map(countryRegions.filter(r=>(!state||r.state_code===state)&&(!municipality||r.municipality_code===municipality)&&r.locality_code&&r.city).map(r=>[r.locality_code,r.city])).entries()];
@@ -286,7 +286,7 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
     <td><strong>{p.name}</strong>{p.closed_at&&<small>Cerrado definitivamente</small>}</td><td>{p.origin||"Kreyvi"}</td><td>{p.state}</td><td>{p.municipality}</td><td>{p.city||"—"}</td><td>{p.neighborhood||"—"}</td><td>{p.category}</td><td>{p.activity||"—"}</td>
     <td>{p.public_email||p.email||"Sin correo"}{p.public_email&&<small>Fuente externa</small>}</td><td>{p.phone||"—"}</td><td>{p.address||"—"}</td><td>{p.website||"—"}{p.instagram&&<small>Instagram: {p.instagram}</small>}{p.facebook&&<small>Facebook: {p.facebook}</small>}{p.whatsapp&&<small>WhatsApp: {p.whatsapp}</small>}</td><td><span className="crm-stage" data-stage={p.status}>{p.closed_at?"Cerrado definitivamente":stages[p.status]||p.status}</span></td><td>{reviewStages[p.contact_review]||p.contact_review||"—"}</td>
     <td><div className="crm-activity">{p.last_sent_at?<><strong>{p.sent_count||0} enviado(s)</strong><small>Último: {new Date(p.last_sent_at).toLocaleDateString("es-MX")}</small></>:p.last_attempt_at?<small>Intento de envío: {new Date(p.last_attempt_at).toLocaleDateString("es-MX")}</small>:<small>Sin envíos registrados</small>}{p.last_received_at&&<small className="crm-inbound">Recibido: {new Date(p.last_received_at).toLocaleDateString("es-MX")}</small>}</div></td>
-    <td><button type="button" className="inline-table-button" disabled={loading} onClick={()=>{setHistoryOpen(false);setError("");setFocus({...p});}}>Abrir</button></td>
+    <td><button type="button" className="inline-table-button" disabled={loading} onClick={()=>{setHistoryOpen(true);setError("");setFocus({...p});}}>Abrir</button></td>
    </tr>)}</tbody></table></div>
 
    {!loading&&data&&!data.prospects.length&&<p className="muted" role="status">No hay prospectos con estos filtros. {hasFilters&&<button type="button" className="inline-table-button" onClick={clearFilters}>Limpiar filtros</button>}</p>}
@@ -335,11 +335,11 @@ export function AdminCrm({marketingOnly=false}:{marketingOnly?:boolean}={}){
    <form className="crm-contact-section form-stack" onSubmit={e=>{e.preventDefault();void save();}}><h3>Seguimiento comercial</h3>
     <label>Estado<select disabled={busy||!!focus.closed_at||data?.prospects.find(p=>p.id===focus.id)?.status==="do_not_contact"} value={focus.status} onChange={e=>setFocus({...focus,status:e.target.value})}>{Object.entries(stages).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
     <label>Notas<textarea disabled={busy} maxLength={2000} value={focus.notes||""} placeholder="Resultado de la llamada, próximos pasos, persona de contacto…" onChange={e=>setFocus({...focus,notes:e.target.value})}/></label>
-    {error&&<p role="alert" className="alert error">{error}</p>}
+    {error&&<p role="alert" className="alert error">{error}</p>}{notice==="Ficha actualizada."&&<p role="status" className="muted">{notice}</p>}
     <button type="submit" className="button button-dark crm-contact-save" disabled={busy||!!focus.closed_at}><CheckCircle2 size={18}/>{busy?"Guardando…":"Guardar cambios"}</button>
     {!focus.closed_at&&<button type="button" className="button button-outline" disabled={busy} onClick={()=>void closeContact()}>Marcar como cerrado definitivamente</button>}{focus.closed_at&&<p className="muted">Cerrado definitivamente. La ficha y el historial se conservan.</p>}
    </form>
-   {!marketingOnly&&<section className="crm-contact-section"><button type="button" className="button button-outline button-sm" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><MessageSquare size={16}/>{historyOpen?"Ocultar historial":"Ver historial de correo"}</button>{historyOpen&&<CrmContactHistory id={focus.id} revision={revision}/>}</section>}
+   {!marketingOnly&&<section className="crm-contact-section"><button type="button" className="button button-outline button-sm" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}><MessageSquare size={16}/>{historyOpen?"Ocultar historial":"Ver historial de correo"}</button>{historyOpen&&<CrmContactHistory key={focus.id} id={focus.id} revision={revision}/>}</section>}
   </div></div>}
   </>}
  </div>;

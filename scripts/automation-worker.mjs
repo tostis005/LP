@@ -28,7 +28,7 @@ async function cycle(){
 }
 async function mailCycle(){
  // Use the private Docker network; never send the database password itself.
- const results=await Promise.allSettled(["inbox","logs"].map(async source=>{
+ const results=await Promise.allSettled(["inbox","sent","archive","logs"].map(async source=>{
   const body=JSON.stringify({action:"sync",source}),time=String(Date.now());
   const signature=createHmac("sha256",process.env.PGPASSWORD).update("crm-mail-sync-v1:"+time+":"+body).digest("hex");
   const response=await fetch("http://web:3000/api/local/admin/crm/history",{method:"POST",headers:{"Content-Type":"application/json","x-crm-worker-time":time,"x-crm-worker-signature":signature},body,redirect:"error",signal:AbortSignal.timeout(70000)});

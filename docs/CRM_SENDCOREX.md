@@ -8,3 +8,7 @@ El CRM no es un cliente de correo. La pestaña Sincronización de correo configu
 - El estado comercial pasa de pendiente/revisado a contactado cuando Sendcorex confirma aceptación por el servidor del destinatario; no se alteran estados posteriores ni bajas. No equivale a lectura. Los rebotes o envíos fallidos aparecen como intentos, no entregas.
 - La entrada se obtiene de INBOX; no se garantiza recuperar mensajes eliminados o archivados antes de sincronizarlos. Los envíos aparecen al obtener un estado final en los logs; no se recuperan cuerpos que el proveedor no conserve. La primera sincronización debe comprobarse con una cuenta real y correo de prueba legítimo.
 - No se envía ningún correo ni se activan campañas automáticas con esta integración.
+
+## Historial unificado
+- El trabajador importa también Sent y Archive desde el principio de cada carpeta, en páginas de hasta 50, y reconsulta aproximadamente cada minuto. El historial visible consulta PostgreSQL cada 15 segundos sin cerrar la ficha. Las copias del buzón no confirman entrega: los logs mantienen ese estado. Se fusionan únicamente coincidencias inequívocas de destinatario, asunto e identificador o cuerpo y fecha cercana; si no se puede demostrar la correspondencia, se conservan ambas entradas.
+- No se importan borradores, spam, papelera ni otras carpetas personalizadas; no se recupera lo eliminado por el proveedor. Guardar estado y notas mantiene la ficha abierta y actualiza la fila con el estado confirmado por el servidor.

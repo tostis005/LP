@@ -5,8 +5,10 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store"};
 const json=(data:unknown)=>Response.json(data,{headers});
-type Source="inbox"|"logs";
-type Row={id:string;address:string;direction:"inbound"|"outbound";date:string;subject:string;body:string;status:string};
+type Source="inbox"|"sent"|"archive"|"logs";
+const sources:Source[]=["inbox","sent","archive","logs"];
+type Row={id:string;address:string;direction:"inbound"|"outbound";date:string;subject:string;body:string;status:string;source?:"inbox"|"sent"|"logs"};
+function recipients(m:any):string[]{return [...new Set<string>([m.to,m.cc,m.bcc].flatMap(v=>Array.isArray(v)?v:[]).map(v=>addr(typeof v==="string"?v:v?.email)).filter(Boolean))];}
 async function admin(request:Request){
  const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);
  await asActor(actor,async c=>{if(!(await c.query("SELECT public.is_platform_admin() AS allowed")).rows[0]?.allowed)throw new ApiError("Solo administración.",403);});
@@ -42,7 +44,7 @@ async function sync(actor:Actor,source:Source){
   const s=(await c.query("SELECT * FROM public.crm_mail_sync WHERE mailbox=$1 AND source=$2 FOR UPDATE",[m.email,source])).rows[0];
   if(s.lease&&s.started_at&&Date.now()-new Date(s.started_at).getTime()<120000)return null;
   if(s.started_at&&Date.now()-new Date(s.started_at).getTime()<15000)return null;
-  if(!s.window_end&&s.last_finished&&Date.now()-new Date(s.last_finished).getTime()<300000)return null;
+  if(!s.window_end&&s.last_finished&&Date.now()-new Date(s.last_finished).getTime()<60000)return null;
   const end=s.window_end?new Date(s.window_end).toISOString():new Date().toISOString();
   const start=s.window_start?new Date(s.window_start).toISOString():s.last_finished?new Date(new Date(s.last_finished).getTime()-(source==="logs"?7:2)*86400000).toISOString():source==="logs"?new Date(Date.now()-59*86400000).toISOString():null;
   await c.query("UPDATE public.crm_mail_sync SET lease=$3,started_at=now(),window_start=$4,window_end=$5 WHERE mailbox=$1 AND source=$2",[m.email,source,lease,start,end]);
@@ -50,21 +52,23 @@ async function sync(actor:Actor,source:Source){
  });
  if(!job)return {skipped:true};
  try{
-  const args={limit:source==="logs"?10:25,before:job.end,...(job.start?{after:job.start}:{}),...(job.cursor?{cursor:job.cursor}:{})};
+  const args={limit:50,before:job.end,...(job.start?{after:job.start}:{}),...(job.cursor?{cursor:job.cursor}:{})};
   let page:any,rows:Row[]=[];
-  if(source==="inbox"){
-   page=await callMailbox(actor,{command:"list_messages",args:{...args,folder:"INBOX"}});
+  if(source!=="logs"){
+   const folder=source==="inbox"?"INBOX":source==="sent"?"Sent":"Archive";
+   page=await callMailbox(actor,{command:"list_messages",args:{...args,folder}});
    if(!Array.isArray(page?.messages))throw new ApiError("Respuesta de entrada no válida.",503);
    const ids=page.messages.map((m:any)=>str(m.message_uid,300)).filter(Boolean);
-   const saved=ids.length?await asActor(actor,async c=>(await c.query("SELECT DISTINCT external_id FROM public.crm_mail_history WHERE mailbox=$1 AND source='inbox' AND external_id=ANY($2::text[])",[job.email,ids])).rows.map(r=>r.external_id)):[]; 
+   const saved=ids.length?await asActor(actor,async c=>(await c.query("SELECT DISTINCT external_id FROM public.crm_mail_history WHERE mailbox=$1 AND source IN ('inbox','sent') AND external_id=ANY($2::text[])",[job.email,ids])).rows.map(r=>r.external_id)):[]; 
    const fresh=ids.filter((id:string)=>!saved.includes(id));
    const details=fresh.length?await callMailbox(actor,{command:"get_messages",args:{ids:fresh,include:["body"]}}):{messages:[]};
    if(!Array.isArray(details?.messages))throw new ApiError("Respuesta de mensajes no válida.",503);
    const listed=new Map<string,any>(page.messages.map((m:any)=>[m.message_uid,m]));
    for(const m of details.messages){
-    const id=str(m.message_uid,300),address=addr(m.from_email),when=date(m.received_at);
-    if(!id||!address||!when||address===job.email)continue;
-    rows.push({id,address,direction:"inbound",date:when,subject:str(m.subject,1000),body:str(m.body?.text,50000)||plain(m.body?.html)||str(listed.get(id)?.preview,50000),status:"received"});
+    const id=str(m.message_uid,300),sender=addr(m.from_email),outbound=sender===job.email||m.direction==="outbound",when=date(outbound?(m.sent_at||m.received_at):m.received_at);
+    if(!id||!sender||!when)continue;
+    const addresses=outbound?recipients(m).filter(a=>a!==job.email):[sender];
+    for(const address of addresses)rows.push({id,address,direction:outbound?"outbound":"inbound",source:outbound?"sent":"inbox",date:when,subject:str(m.subject,1000),body:str(m.body?.text,50000)||plain(m.body?.html)||str(listed.get(id)?.preview,50000),status:outbound?"sent_unconfirmed":"received"});
    }
    if(fresh.some((id:string)=>!details.messages.some((m:any)=>m.message_uid===id)&&!(details.not_found||[]).includes(id)))throw new ApiError("Importación incompleta de mensajes.",503);
   }else{
@@ -80,7 +84,7 @@ async function sync(actor:Actor,source:Source){
    for(const m of page.logs){
     const id=str(m.id,300),address=addr(m.to),when=date(m.sent_at);
     if(!id||!address||!when||addr(m.from)!==job.email)continue;
-    rows.push({id,address,direction:"outbound",date:when,subject:str(m.subject,1000),body:plain(content.get(id)?.html),status:str(m.status,40)||"unknown"});
+    rows.push({id,address,direction:"outbound",date:when,subject:str(m.subject,1000),body:str(content.get(id)?.text,50000)||plain(content.get(id)?.html),status:str(m.status,40)||"unknown"});
    }
   }
   const next=page.has_more?str(page.next_cursor,8000):null;
@@ -91,7 +95,7 @@ async function sync(actor:Actor,source:Source){
    const current=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
    if(current?.email!==job.email){await c.query("UPDATE public.crm_mail_sync SET lease=NULL WHERE mailbox=$1 AND source=$2",[job.email,source]);return {skipped:true};}
    if(rows.length){
-    await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,subject,body_text,delivery_status) SELECT $1,$2,id,address,direction,date::timestamptz,subject,body,status FROM jsonb_to_recordset($3::jsonb) AS x(id text,address text,direction text,date text,subject text,body text,status text) ON CONFLICT(mailbox,source,external_id,correspondent) DO UPDATE SET subject=EXCLUDED.subject,body_text=COALESCE(NULLIF(EXCLUDED.body_text,''),crm_mail_history.body_text),delivery_status=EXCLUDED.delivery_status,occurred_at=EXCLUDED.occurred_at",[job.email,source,JSON.stringify(rows)]);
+    await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,subject,body_text,delivery_status) SELECT $1,COALESCE(source,$2),id,address,direction,date::timestamptz,subject,body,status FROM jsonb_to_recordset($3::jsonb) AS x(id text,address text,direction text,date text,subject text,body text,status text,source text) ON CONFLICT(mailbox,source,external_id,correspondent) DO UPDATE SET subject=EXCLUDED.subject,body_text=COALESCE(NULLIF(EXCLUDED.body_text,''),crm_mail_history.body_text),delivery_status=EXCLUDED.delivery_status,occurred_at=EXCLUDED.occurred_at",[job.email,source,JSON.stringify(rows)]);
     // The database trigger records delivered addresses and updates all matching businesses.
    }
    await c.query("UPDATE public.crm_mail_sync SET cursor=$3,window_start=CASE WHEN $3::text IS NULL THEN NULL ELSE window_start END,window_end=CASE WHEN $3::text IS NULL THEN NULL ELSE window_end END,last_finished=CASE WHEN $3::text IS NULL THEN window_end ELSE last_finished END,lease=NULL,last_error=NULL WHERE mailbox=$1 AND source=$2 AND lease=$4",[job.email,source,next,lease]);
@@ -110,8 +114,26 @@ export async function GET(request:Request){
    if(id){
     if(!/^[0-9a-f-]{36}$/i.test(id))throw new ApiError("Contacto inválido.");
     const offset=Math.max(0,Math.min(100000,Math.floor(Number(p.get("offset"))||0)));
-    const messages=(await c.query("SELECT h.source,h.external_id,h.correspondent,h.direction,h.occurred_at,h.subject,h.body_text,h.delivery_status FROM public.crm_prospects p JOIN public.crm_mail_history h ON (h.correspondent=lower(p.email) OR h.correspondent=lower(p.public_email)) WHERE p.id=$1::uuid ORDER BY h.occurred_at DESC,h.external_id DESC,h.correspondent LIMIT 26 OFFSET $2",[id,offset])).rows;
-    return {messages:messages.slice(0,25),more:messages.length>25};
+    const limit=Math.max(25,Math.min(1000,Math.floor(Number(p.get("limit"))||25)));
+    const direction=p.get("direction")||"all";
+    if(!["all","inbound","outbound"].includes(direction))throw new ApiError("Filtro inválido.");
+    const messages=(await c.query(`WITH contact_messages AS MATERIALIZED (
+      SELECT h.* FROM public.crm_prospects p JOIN public.crm_mail_history h ON h.correspondent IN (lower(btrim(p.email)),lower(btrim(p.public_email))) WHERE p.id=$1::uuid
+      AND ($3='all' OR h.direction=$3)
+    ), pairs AS (
+      SELECT s.mailbox,s.external_id AS sent_id,s.correspondent,l.external_id AS log_id,
+      count(*) OVER (PARTITION BY s.mailbox,s.external_id,s.correspondent) AS sent_matches,
+      count(*) OVER (PARTITION BY l.mailbox,l.external_id,l.correspondent) AS log_matches
+      FROM contact_messages s JOIN contact_messages l ON l.source='logs' AND s.source='sent' AND s.mailbox=l.mailbox AND s.correspondent=l.correspondent AND s.subject=l.subject
+      AND (s.external_id=l.external_id OR (s.body_text<>'' AND l.body_text<>'' AND btrim(regexp_replace(s.body_text,'[[:space:]]+',' ','g'))=btrim(regexp_replace(l.body_text,'[[:space:]]+',' ','g')) AND abs(extract(epoch FROM s.occurred_at-l.occurred_at))<=120))
+    ), matched AS (SELECT * FROM pairs WHERE sent_matches=1 AND log_matches=1)
+    SELECT h.mailbox,h.source,h.external_id,h.correspondent,h.direction,h.occurred_at,h.subject,
+    COALESCE(NULLIF(h.body_text,''),s.body_text,'') AS body_text,h.delivery_status
+    FROM contact_messages h LEFT JOIN matched m ON h.source='logs' AND m.mailbox=h.mailbox AND m.log_id=h.external_id AND m.correspondent=h.correspondent
+    LEFT JOIN contact_messages s ON s.source='sent' AND s.mailbox=m.mailbox AND s.external_id=m.sent_id AND s.correspondent=m.correspondent
+    WHERE NOT EXISTS (SELECT 1 FROM matched m WHERE h.source='sent' AND m.mailbox=h.mailbox AND m.sent_id=h.external_id AND m.correspondent=h.correspondent)
+    ORDER BY h.occurred_at DESC,h.mailbox,h.source,h.external_id DESC,h.correspondent LIMIT $2 OFFSET $4`,[id,limit+1,direction,offset])).rows;
+    return {messages:messages.slice(0,limit),more:messages.length>limit};
    }
    const m=(await c.query("SELECT email,logs_secret IS NOT NULL AS logs_connected FROM public.crm_mailbox WHERE id=true")).rows[0];
    const states=m?(await c.query("SELECT source,last_finished,window_end,last_error,started_at FROM public.crm_mail_sync WHERE mailbox=$1 ORDER BY source",[m.email])).rows:[];
@@ -123,13 +145,13 @@ export async function POST(request:Request){
  try{
   const raw=await request.text();if(raw.length>10000)throw new ApiError("Solicitud demasiado larga.",413);const v=JSON.parse(raw);
   if(request.headers.has("x-crm-worker-signature")){
-   if(v.action!=="sync"||(v.source!=="inbox"&&v.source!=="logs"))throw new ApiError("Acción no permitida.",403);
+   if(v.action!=="sync"||(!sources.includes(v.source)))throw new ApiError("Acción no permitida.",403);
    const actor=await workerActor(request,raw);
    return json(actor?await sync(actor,v.source):{skipped:true});
   }
   checkOrigin(request);const actor=await admin(request);
   if(v.action==="sync"){
-   if(v.source!=="inbox"&&v.source!=="logs")throw new ApiError("Origen inválido.");
+   if(!sources.includes(v.source))throw new ApiError("Origen inválido.");
    await asActor(actor,async c=>{await c.query("UPDATE public.crm_mailbox SET sync_actor=$1::uuid WHERE id=true AND sync_actor IS NULL",[actor.id]);});
    return json(await sync(actor,v.source));
   }
