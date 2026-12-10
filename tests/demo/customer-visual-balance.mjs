@@ -210,7 +210,7 @@ assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\
 assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerBusinessInfo"));
 assert.doesNotMatch(publicProfile,/<CustomerRewardsSection/);
 assert.doesNotMatch(publicProfile,/Cada visita tiene algo bueno|Descubre negocios, elige tus favoritos|Esta ficha es para tus clientes|Estás dentro con una cuenta de negocio/);
-assert.match(publicProfile,/!isBusinessAccount&&<section className="join-action-panel"/);
+assert.match(publicProfile,/!isBusinessAccount&&\(!catalogVenue\|\|!!previewUser\)&&<section className="join-action-panel"/);
 assert.match(publicProfile,/if\(isBusinessAccount\)/);
 assert.match(publicProfile,/balance=\{isBusinessAccount\?0:existingBalance\}/);
 assert.doesNotMatch(cardMenu,/Aún no hay premios disponibles/);
