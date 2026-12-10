@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {ShowcaseCardDetail} from "@/components/ShowcaseCardDetail";
-import {isShowcaseCustomer,showcaseEntries,showcasePrograms,getShowcaseCards,changeShowcaseCard} from "@/lib/showcase-directory";
+import {showcaseEntries,showcaseById} from "@/lib/showcase-directory";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "leaflet/dist/leaflet.css";
@@ -24,21 +24,17 @@ type Entry=Location&{businesses:Business;visible?:boolean};
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa de negocios"/></div>});
 const TIJUANA:[number,number]=[32.5234,-117.0382];
 
-export function DiscoverDirectory({account,showcaseMode=false}:{account:Account;showcaseMode?:boolean}){
- const locked=showcaseMode||isShowcaseCustomer(account.user.email);
- const [preview,setPreview]=useState(false);
- const showcase=locked||preview;
- return <>
-  <div className="customer-demo-access">
-   {showcase?<div><strong>Modo demostración · 100 negocios</strong><small>50 en Tijuana y 50 en Caracas. Tarjetas y recompensas de ejemplo, no programas comerciales activos.</small></div>:<div><strong>Explora Kreyvi</strong><small>Descubre 100 negocios de México y Venezuela en la demostración.</small></div>}
-   {!locked&&<button type="button" className="button button-outline button-sm" aria-pressed={preview} onClick={()=>setPreview(value=>!value)}>{preview?"Volver a negocios reales":"Ver demo"}</button>}
-  </div>
-  <DirectoryContent key={showcase?"demo":"live"} account={account} showcase={showcase}/>
- </>;
+// Merge researched public places into the ordinary directory. A registered
+// establishment always takes precedence over its public listing.
+const listingKey=(e:Entry)=>[e.businesses?.name,e.city].map(v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")).join("|");
+function mergeDirectory(live:Entry[]):Entry[]{
+ const registered=new Set(live.map(listingKey));
+ return [...live,...showcaseEntries.filter(e=>!registered.has(listingKey(e)))];
 }
-function DirectoryContent({account,showcase}:{account:Account;showcase:boolean}){
+const isPublicListing=(id:string)=>showcaseById.has(id);
+export function DiscoverDirectory({account}:{account:Account}){
  const [showcaseDetail,setShowcaseDetail]=useState<Business|null>(null);
- const [entries,setEntries]=useState<Entry[]>([]);
+ const [entries,setEntries]=useState<Entry[]>(()=>mergeDirectory([]));
  const [programs,setPrograms]=useState<Program[]>([]);
  const [myCards,setMyCards]=useState<Record<string,string>>({});
  const [membersById,setMembersById]=useState<Record<string,Membership>>({});
@@ -47,7 +43,6 @@ function DirectoryContent({account,showcase}:{account:Account;showcase:boolean})
  const [center,setCenter]=useState<[number,number]>(TIJUANA),[hasLocation,setHasLocation]=useState(false);
  const [error,setError]=useState(""),[loading,setLoading]=useState(true),[directoryFailed,setDirectoryFailed]=useState(false);
  useEffect(()=>{let active=true;setLoading(true);setDirectoryFailed(false);
-  if(showcase){const refresh=()=>{const cards=getShowcaseCards(account.user.id);setMembersById(Object.fromEntries(cards.map(c=>[c.id,c])));setMyCards(Object.fromEntries(cards.map(c=>[c.business_id,c.id])));};setEntries(showcaseEntries);setPrograms(showcasePrograms);refresh();setLoading(false);window.addEventListener("kreyvi:showcase-wallet",refresh);return()=>window.removeEventListener("kreyvi:showcase-wallet",refresh);}
   async function load(){
   try{
   const [loc,members,p]=await Promise.all([
@@ -58,16 +53,16 @@ function DirectoryContent({account,showcase}:{account:Account;showcase:boolean})
   if(!active)return;
   if(loc.error||members.error||p.error)setDirectoryFailed(true);
   if(members.error)setError(members.error.message);
-  if(loc.error)setError(loc.error.message);else setEntries((loc.data||[]) as Entry[]);
+  if(loc.error)setError(loc.error.message);else setEntries(mergeDirectory((loc.data||[]) as Entry[]));
   if(p.error)setError(p.error.message);else setPrograms((p.data||[]) as Program[]);
   const owned=(members.data||[]) as Membership[];
   setMyCards(Object.fromEntries(owned.filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id])));
   setMembersById(Object.fromEntries(owned.map(x=>[x.id,x])));
   }catch(e){if(active){setDirectoryFailed(true);setError((e as Error).message);}}finally{if(active)setLoading(false);}
- }void load();return()=>{active=false};},[account.user.id,showcase]);
+ }void load();return()=>{active=false};},[account.user.id]);
  useEffect(()=>{const listener=(event:Event)=>{const {id,...patch}=(event as CustomEvent<{id:string;customer_favorite?:boolean;customer_hidden?:boolean}>).detail;setMembersById(prev=>{const m=prev[id];return m?{...prev,[id]:{...m,...patch}}:prev;});};window.addEventListener("kreyvi:card-display-changed",listener);return()=>window.removeEventListener("kreyvi:card-display-changed",listener);},[]);
  useEffect(()=>{setMyCards(Object.fromEntries(Object.values(membersById).filter(x=>!x.customer_hidden).map(x=>[x.business_id,x.id])));},[membersById]);
- useLiveCardBalances(account.user.id,!showcase&&!!openCardId,rows=>{if(!cardStateChanged(Object.values(membersById),rows))return;const byId=new Map(rows.map(r=>[r.id,r]));setMembersById(prev=>Object.fromEntries(Object.entries(prev).map(([id,m])=>[id,{...m,...byId.get(id)}])));});
+ useLiveCardBalances(account.user.id,!!openCardId,rows=>{if(!cardStateChanged(Object.values(membersById),rows))return;const byId=new Map(rows.map(r=>[r.id,r]));setMembersById(prev=>Object.fromEntries(Object.entries(prev).map(([id,m])=>[id,{...m,...byId.get(id)}])));});
  const hiddenBusinesses=new Set(Object.values(membersById).filter(x=>x.customer_hidden).map(x=>x.business_id));
  function locate(){
   if(!navigator.geolocation){setError("Tu navegador no puede consultar la ubicación.");return}
@@ -91,18 +86,18 @@ function DirectoryContent({account,showcase}:{account:Account;showcase:boolean})
  const matchingCardsOwned=filtered.length>0&&newBusinesses.length===0;
  const hasFilters=!!filter.trim()||category!=="Todos"||rewardType!=="Todos";
  function clearFilters(){setFilter("");setCategory("Todos");setRewardType("Todos");}
- const pins:DirectoryPin[]=filtered.filter(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng)).map(e=>({...e,hasCard:Boolean(myCards[e.business_id]),cardId:myCards[e.business_id],offerText:programPromise(programByBusiness.get(e.business_id))}));
+ const pins:DirectoryPin[]=filtered.filter(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng)).map(e=>({...e,hasCard:Boolean(myCards[e.business_id]),cardId:myCards[e.business_id],offerText:isPublicListing(e.business_id)?undefined:programPromise(programByBusiness.get(e.business_id))}));
  // Una pulsación en un marcador no debe recentrar el mapa y perder la posición del usuario.
  const firstLocated=filtered.find(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng));
- const searchAcross=showcase&&!hasLocation&&!filter.trim()&&category==="Todos"&&rewardType==="Todos";
+ const searchAcross=!hasLocation&&!filter.trim()&&category==="Todos"&&rewardType==="Todos";
  const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:searchAcross?[21.8,-92]:firstLocated?[firstLocated.lat,firstLocated.lng]:TIJUANA,[hasLocation,center,searchAcross,firstLocated?.lat,firstLocated?.lng]);
  const selected=selectedId?filtered.find(entry=>entry.id===selectedId)||null:null;
- const selectedPhoto=selected?(showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background)):undefined;
+ const selectedPhoto=selected?(isPublicListing(selected.business_id)?showcaseById.get(selected.business_id)?.photos?.[0]?.url:(showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background))):undefined;
  const selectedCard=selected?myCards[selected.business_id]:null;
  const selectedProgram=selected?programByBusiness.get(selected.business_id):undefined;
  const viewingMembership=openCardId?membersById[openCardId]:undefined;
  const viewingBusiness=viewingMembership?entries.find(e=>e.business_id===viewingMembership.business_id)?.businesses:undefined;
- const listEntries=showcase?filtered:newBusinesses;
+ const listEntries=newBusinesses;
  return <>
   {error&&<div className="alert error" role="alert">{error}</div>}
   <div className="customer-discover-tools">
@@ -130,7 +125,7 @@ function DirectoryContent({account,showcase}:{account:Account;showcase:boolean})
    </div>
   </div>
   <section className="customer-map-stage" aria-label="Explorar negocios en el mapa">
-   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter} zoom={showcase&&searchAcross?3:undefined}/>}</div>
+   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter} zoom={searchAcross?3:undefined}/>}</div>
    <button type="button" className="customer-map-locate" onClick={locate} aria-label={hasLocation?"Actualizar mi ubicación":"Encontrar negocios cerca de mí"} title="Mi ubicación"><Navigation size={20}/></button>
    {selected&&<article className="customer-map-business-card" aria-label={"Negocio seleccionado: "+selected.businesses.name}>
     <button type="button" className="customer-map-card-close" onClick={()=>setSelectedId(null)} aria-label="Cerrar ficha del negocio"><X size={18}/></button>
@@ -139,38 +134,38 @@ function DirectoryContent({account,showcase}:{account:Account;showcase:boolean})
       {!selectedPhoto&&(selected.businesses.logo_url?<img src={logoImageUrl(selected.businesses.logo_url,96)} alt="" loading="lazy" decoding="async"/>:<StampMark kind={selected.businesses.stamp_icon||categoryStampKind(selected.businesses.category)} size={29} color={selected.businesses.stamp_color||"#fff"}/>)}
      </div>
      <div className="customer-map-business-name"><h2>{selected.businesses.name}</h2><span>{selected.businesses.category||"Negocio local"} · {hasLocation&&Number.isFinite(distance(selected))?distance(selected)+" km aprox.":selected.city}</span></div>
-     <span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>
+     {!isPublicListing(selected.business_id)&&<span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>}
     </div>
-    <p className="customer-map-business-reward">{programPromise(selectedProgram)}</p>
+    {!isPublicListing(selected.business_id)&&<p className="customer-map-business-reward">{programPromise(selectedProgram)}</p>}
     <div className="customer-map-business-actions">
-     {showcase?<button type="button" className="customer-map-primary-action" onClick={()=>setShowcaseDetail(selected.businesses)}>Ver tarjeta</button>:selectedCard?
+     {isPublicListing(selected.business_id)?<button type="button" className="customer-map-primary-action" onClick={()=>setShowcaseDetail(selected.businesses)}>Ver ficha</button>:selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>setOpenCardId(selectedCard)}>Ver tarjeta</button>:
       <Link href={"/unirse/"+encodeURIComponent(selected.businesses.slug)} className="customer-map-primary-action">{hiddenBusinesses.has(selected.business_id)?"Recuperar tarjeta":"Añadir tarjeta"}</Link>}
      <a className="customer-map-secondary-action" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(selected.lat+","+selected.lng)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Cómo llegar</a>
     </div>
    </article>}
   </section>
-  {!loading&&!directoryFailed&&listEntries.length>0&&<div className="customer-discover-results-heading"><h2>Descubre nuevas tarjetas</h2><span>{listEntries.length} {listEntries.length===1?"lugar disponible":"lugares disponibles"}</span></div>}
+  {!loading&&!directoryFailed&&listEntries.length>0&&<div className="customer-discover-results-heading"><h2>Descubre negocios</h2><span>{listEntries.length} {listEntries.length===1?"lugar disponible":"lugares disponibles"}</span></div>}
   <div className="directory-results-grid">
-   {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0?<div className="customer-discover-empty" role="status">
+   {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed&&listEntries.length===0?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0?<div className="customer-discover-empty" role="status">
     {allCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>¡Ya tienes todas las tarjetas disponibles!</h3><p>Mientras llegan nuevos negocios, puedes consultar tus tarjetas y explorar sus ubicaciones en el mapa.</p></div><Link className="button button-outline button-sm" href="/app">Mis tarjetas <ArrowUpRight size={15}/></Link></>:matchingCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>Ya tienes las tarjetas de esta selección</h3><p>Prueba otras categorías para descubrir nuevos negocios.</p></div><button className="button button-outline button-sm" type="button" onClick={clearFilters}>Ver todos</button></>:<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>{hasFilters?"No encontramos negocios con estos filtros":"Pronto podrás descubrir nuevos negocios"}</h3><p>{hasFilters?"Cambia la búsqueda o elimina los filtros.":"Los nuevos establecimientos aparecerán aquí cuando estén disponibles."}</p></div>{hasFilters&&<button className="button button-outline button-sm" type="button" onClick={clearFilters}>Quitar filtros</button>}</>}
    </div>:
-   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
-    <div className="directory-merchant-card"><MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr={!showcase} qrValue={showcase?undefined:cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
+   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId,listing=isPublicListing(e.business_id),photo=listing?showcaseById.get(e.business_id)?.photos?.[0]?.url:undefined;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
+    <div className="directory-merchant-card">{listing?<button type="button" className="directory-public-face" onClick={()=>setShowcaseDetail(e.businesses)} aria-label={"Ver ficha de "+e.businesses.name} style={{backgroundColor:e.businesses.accent_color}}>{photo&&<img src={photo} alt="" loading="lazy" decoding="async"/>}<span><StampMark kind={e.businesses.stamp_icon||categoryStampKind(e.businesses.category)} size={24}/><strong>{e.businesses.name}</strong></span></button>:<MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} expandableQr qrValue={cardId&&membersById[cardId]?.card_token?"https://kreyvi.com/t/"+membersById[cardId].card_token:publicJoinUrl(e.businesses.slug)}/>}{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
-     <div className="directory-reward-highlight"><span><Gift size={16}/> Recompensa</span><strong>{programPromise(program)}</strong></div>
+     {!listing&&<div className="directory-reward-highlight"><span><Gift size={16}/> Recompensa</span><strong>{programPromise(program)}</strong></div>}
      <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}</span></p>
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
-      {showcase?<button type="button" onClick={()=>setShowcaseDetail(e.businesses)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:already?<button type="button" onClick={()=>setOpenCardId(cardId)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
+      {listing?<button type="button" onClick={()=>setShowcaseDetail(e.businesses)} className="button button-dark button-sm">Ver ficha <ArrowUpRight size={16}/></button>:already?<button type="button" onClick={()=>setOpenCardId(cardId)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
         <Link href={"/unirse/"+encodeURIComponent(e.businesses.slug)} className="button button-dark button-sm">{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></Link>}
      </div>
     </div>
    </article>})}
   </div>
-  {showcase&&showcaseDetail&&<ShowcaseCardDetail key={showcaseDetail.id} business={showcaseDetail} saved={!!myCards[showcaseDetail.id]} onToggle={()=>changeShowcaseCard(account.user.id,showcaseDetail.id,!myCards[showcaseDetail.id])} onClose={()=>setShowcaseDetail(null)}/>}
-  {!showcase&&viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly onClose={()=>setOpenCardId(null)}/>}
+  {showcaseDetail&&<ShowcaseCardDetail key={showcaseDetail.id} business={showcaseDetail} readOnly onClose={()=>setShowcaseDetail(null)}/>}
+  {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly onClose={()=>setOpenCardId(null)}/>}
  </>;
 }
