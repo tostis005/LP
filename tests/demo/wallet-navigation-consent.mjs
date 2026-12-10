@@ -18,14 +18,14 @@ assert.match(wallet,/downloadUrl/);
 assert.doesNotMatch(wallet,/filledCount|STAMP_DRAWINGS|stampCount|\.svg";/,"Downloaded card must be a static QR identification card, no filled stamps");
 assert.match(wallet,/qrUrl/);
 const nav=shell.match(/business:\[[\s\S]*?\],\s*staff:/)?.[0]||"";
-for(const path of ["/negocio","/negocio/tarjeta","/negocio/team","/negocio/marketing","/negocio/reports"]){
+for(const path of ["/negocio/tarjeta","/negocio/settings","/negocio/team","/negocio/marketing","/negocio/poster","/negocio/reports"]){
  assert.ok(nav.includes(path),"Missing own menu entry: "+path);
 }
-assert.doesNotMatch(nav,/Más opciones|\/negocio\/designer|\/negocio\/program|\/negocio\/facturacion|\/negocio\/locations|\/negocio\/settings/);
+assert.doesNotMatch(nav,/Más opciones|\/negocio\/designer|\/negocio\/program|\/negocio\/facturacion|\/negocio\/locations/);
 assert.match(shell,/business-account-menu/);
 assert.match(shell,/\/negocio\/facturacion/);
 assert.doesNotMatch(shell,/business-mobile-all-sections/,"Use the main mobile bottom bar without duplicating the menu above Tarjeta");
-assert.match(mobile,/label:"Tarjeta",icon:"mi-tarjeta"/,"Business nav uses the same card icon as Inicio and sidebar");
+assert.match(mobile,/label:"Tu tarjeta",icon:"mi-tarjeta"/,"Business nav uses the same card icon as Inicio and sidebar");
 assert.match(mobile,/\/negocio\/team/);
 assert.doesNotMatch(mobile,/label:"Más"/);
 assert.doesNotMatch(business,/business-settings-hub/);
