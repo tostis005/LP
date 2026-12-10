@@ -144,6 +144,8 @@ jobs:
         run: npm run db:migrate
       - name: Comprobar aislamiento de datos
         run: node tests/native/smoke.mjs
+      - name: Verificar enlaces, estadísticas y permisos WiFi
+        run: node tests/native/business-profile.mjs
       - name: Verificar permisos geográficos de marketing
         run: node tests/native/crm-marketing-scopes.mjs
       - name: Validar modo offline y premios intermedios

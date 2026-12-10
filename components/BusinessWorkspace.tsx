@@ -25,6 +25,7 @@ import {adminBusinessHref,adminBusinessSections,managedBusinessHref,type AdminBu
 import {publicJoinUrl} from "@/lib/public-url";
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
+import {BusinessProfileEditor} from "@/components/BusinessProfileEditor";
 import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
 import {BusinessActivityHeatmap} from "@/components/BusinessActivityHeatmap";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
@@ -41,7 +42,7 @@ import {BusinessMenuEditor} from "@/components/BusinessMenuEditor";
 import {BusinessOffersPanel} from "@/components/BusinessOffersPanel";
 type Tab="poster"|"overview"|"card"|"settings"|"designer"|"program"|"team"|"customers"|"locations"|"reports"|"marketing";
 type CardArea="design"|"rules"|"rewards";
-type InfoArea="datos-comerciales"|"ubicacion"|"menu"|"horarios"|"promocion-instalacion";
+type InfoArea="datos-comerciales"|"ubicacion"|"menu"|"horarios"|"enlaces"|"promocion-instalacion";
 const tabs:{id:Tab;label:string;icon:React.ReactNode}[]=[
  {id:"overview",label:"Mi negocio",icon:<House size={17}/>},
  {id:"poster",label:"QR para mostrador",icon:<FileText size={17}/>},
@@ -92,7 +93,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const informationTab=tab==="settings"||tab==="locations";
  const canEditMenu=adminMode||account.businesses.some(m=>m.business_id===selected&&m.active&&m.role==="owner");
  const inBusinessHome=tab==="overview"||informationTab||tab==="poster";
- const infoTabs:{id:InfoArea;label:string;icon:React.ReactNode}[]=[{id:"datos-comerciales",label:"Datos comerciales",icon:<Store size={18}/>},{id:"ubicacion",label:"Ubicación",icon:<MapPin size={18}/>},...(canEditMenu?[{id:"menu" as const,label:"Carta y menú",icon:<Menu size={18}/>}]:[]),{id:"horarios",label:"Horario",icon:<Clock3 size={18}/>},...(adminMode?[{id:"promocion-instalacion" as const,label:"Promoción",icon:<Gift size={18}/>}]:[])];
+ const infoTabs:{id:InfoArea;label:string;icon:React.ReactNode}[]=[{id:"datos-comerciales",label:"Datos comerciales",icon:<Store size={18}/>},{id:"ubicacion",label:"Ubicación",icon:<MapPin size={18}/>},...(canEditMenu?[{id:"menu" as const,label:"Carta y menú",icon:<Menu size={18}/>}]:[]),{id:"horarios",label:"Horario",icon:<Clock3 size={18}/>},{id:"enlaces",label:"Enlaces y WiFi",icon:<ArrowUpRight size={18}/>},...(adminMode?[{id:"promocion-instalacion" as const,label:"Promoción",icon:<Gift size={18}/>}]:[])];
  const [infoArea,setInfoArea]=useState<InfoArea>("datos-comerciales");
  const [visitedInfo,setVisitedInfo]=useState<InfoArea[]>(["datos-comerciales"]);
  function chooseInfo(id:InfoArea){setInfoArea(id);setVisitedInfo(old=>old.includes(id)?old:[...old,id]);if(typeof window!=="undefined")window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search+(id==="datos-comerciales"?"":"#"+id));}
@@ -411,6 +412,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    </div>}</div>
     {canEditMenu&&<div className="info-tab-panel" role="tabpanel" id="info-panel-menu" aria-labelledby="info-tab-menu" hidden={infoArea!=="menu"}>{visitedInfo.includes("menu")&&<BusinessMenuEditor key={selected} business={selected} slug={biz.slug} adminMode={adminMode} businessName={biz.name}/>}</div>}
     <div className="info-tab-panel" role="tabpanel" id="info-panel-horarios" aria-labelledby="info-tab-horarios" hidden={infoArea!=="horarios"}>{visitedInfo.includes("horarios")&&<BusinessHoursEditor key={selected} business={selected}/>}</div>
+    <div className="info-tab-panel" role="tabpanel" id="info-panel-enlaces" aria-labelledby="info-tab-enlaces" hidden={infoArea!=="enlaces"}>{visitedInfo.includes("enlaces")&&<BusinessProfileEditor key={selected} business={selected}/>}</div>
     {adminMode&&<div className="info-tab-panel" role="tabpanel" id="info-panel-promocion-instalacion" aria-labelledby="info-tab-promocion-instalacion" hidden={infoArea!=="promocion-instalacion"}>{visitedInfo.includes("promocion-instalacion")&&<InstallPromotionSetting key={selected} business={selected}/>}</div>}
    </div>}
    {tab==="card"&&cardArea==="design"&&<div className="designer-grid lp-new-designer">

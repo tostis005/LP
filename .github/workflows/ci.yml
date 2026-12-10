@@ -249,6 +249,7 @@ jobs:
           node tests/native/stamp-games.mjs
           node tests/native/business-menu.mjs
           node tests/native/business-hours.mjs
+          node tests/native/business-profile.mjs
           node tests/native/automation-external.mjs
       - name: Probar catálogo completo de disparadores en PostgreSQL
         run: node tests/native/automation-trigger-catalog.mjs

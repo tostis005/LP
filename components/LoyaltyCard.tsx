@@ -2,6 +2,8 @@
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {BusinessMenu} from "@/components/BusinessMenu";
+import {PublicBusinessProfile} from "@/components/PublicBusinessProfile";
+import {trackProfile} from "@/lib/business-profile";
 import {PublicBusinessHours} from "@/components/PublicBusinessHours";
 import {GrowthCustomer} from "@/components/GrowthCampaigns";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
@@ -43,7 +45,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
   {business.description?.trim()&&<p className="customer-business-description">{business.description}</p>}
-  {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>setLocationOpen(e.currentTarget.open)}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
+  {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>{setLocationOpen(e.currentTarget.open);if(e.currentTarget.open)trackProfile(business.slug,"location")}}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
   {locationOpen&&pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
    {visibleLocations.map(l=><div className="join-address" key={l.id}>
     <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
@@ -52,6 +54,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
   </div></details>}
   <PublicBusinessHours slug={business.slug} embedded/>
   <BusinessMenu slug={business.slug}/>
+  <PublicBusinessProfile key={business.slug} slug={business.slug}/>
  </>;
 }
 /** Shared customer/public detail sections. Only the real membership supplies claimable rewards. */
