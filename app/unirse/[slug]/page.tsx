@@ -7,7 +7,7 @@ import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
 import Link from "next/link";
 import {useParams,useRouter} from "next/navigation";
-import {ArrowUpRight,Check,ArrowLeft,Star,X,Gift} from "lucide-react";
+import {ArrowUpRight,Check,ArrowLeft,Star,X,Gift,EyeOff} from "lucide-react";
 import {Brand} from "@/components/Brand";
 import {MerchantCard} from "@/components/StampCard";
 import {publicJoinUrl} from "@/lib/public-url";
@@ -22,7 +22,7 @@ type Offer={business_id:string;business_name:string;description:string|null;acce
 export default function JoinPage(){
  const params=useParams<{slug:string}>(),router=useRouter();
  const catalogVenue=showcaseById.get(params.slug);
- const [catalogUser,setCatalogUser]=useState<string|null>(null),[favorite,setFavorite]=useState(false);
+ const [catalogUser,setCatalogUser]=useState<string|null>(null),[favorite,setFavorite]=useState(false),[confirmRemove,setConfirmRemove]=useState(false);
  const [offer,setOffer]=useState<Offer|null>(null),[business,setBusiness]=useState<Business|null>(null);
  const [milestones,setMilestones]=useState<MilestoneRule[]>([]);
  const [program,setProgram]=useState<PublicProgram|null>(null),[locations,setLocations]=useState<Location[]>([]);
@@ -65,7 +65,7 @@ export default function JoinPage(){
    if(alive){setJoined(!!m.data&&!m.data.customer_hidden);setMembershipId(m.data?.id||"");setExistingHidden(!!m.data?.customer_hidden);setExistingBalance(Number(m.data?.balance||0));setIsBusinessAccount(!!admin.data||!!roles.data?.length);}
   }
   if(alive)setLoading(false);
- }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setCatalogUser(null);setFavorite(false);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug]);
+ }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setCatalogUser(null);setFavorite(false);setConfirmRemove(false);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug]);
  async function join(){
   if(catalogVenue){
    if(!business||busy||isBusinessAccount)return;
@@ -123,12 +123,13 @@ export default function JoinPage(){
        <button disabled={busy} onClick={()=>void join()} className="button button-dark button-full">{busy?"Preparando tu tarjeta...":existingHidden?"Recuperar tarjeta":signed?"Añadir tarjeta":"Conseguir mi tarjeta gratis"} <ArrowUpRight size={17}/></button>
       </div>}
      </section>}
-     {catalogVenue&&program&&<section className="catalog-reward-detail"><Gift size={22}/><div><small>Objetivo de fidelización</small><strong>{program.reward_label}</strong><p>{program.type==="stamps"?program.reward_cost+" sellos":program.type==="points"?program.reward_cost+" puntos":"Cashback" } · No canjeable en el establecimiento.</p></div></section>}{catalogVenue&&joined&&error&&<p role="alert" className="alert error">{error}</p>}
+     {catalogVenue&&joined&&catalogUser&&<div className="catalog-card-management">{confirmRemove?<div className="customer-card-hide-confirm" role="group" aria-label="Confirmar retirada"><strong>¿Quitar esta tarjeta de Mis tarjetas?</strong><p>Podrás volver a añadirla desde Descubrir.</p><div><button type="button" className="button button-outline" disabled={busy} onClick={()=>setConfirmRemove(false)}>Cancelar</button><button type="button" className="button button-dark" disabled={busy} onClick={async()=>{if(!business)return;setBusy(true);setError("");try{await setCatalogCard(catalogUser,business.id,false);setJoined(false);setFavorite(false);setConfirmRemove(false);router.replace("/app");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Quitar tarjeta</button></div></div>:<button type="button" className="customer-card-hide-action" disabled={busy} onClick={()=>setConfirmRemove(true)}><EyeOff size={17}/> Quitar de Mis tarjetas</button>}</div>}
+     {catalogVenue&&program&&<section className="catalog-reward-detail"><Gift size={22}/><div><small>Objetivo personal de fidelización</small><strong>{program.reward_label}</strong><p>{program.type==="stamps"?program.reward_cost+" sellos":program.type==="points"?program.reward_cost+" puntos":"Cashback" }</p><p className="catalog-reward-origin">Configurado por Kreyvi, no es una oferta del establecimiento.</p></div></section>}{catalogVenue&&joined&&error&&<p role="alert" className="alert error">{error}</p>}
      <CustomerStampRewards program={catalogVenue?undefined:program||undefined} rules={milestones}/>
      </div>
      <div className="public-card-secondary">
      <CustomerBusinessInfo key={business.id} business={business} program={program||undefined} publicLocations={locations} hasCard={!isBusinessAccount&&joined} catalogVenue={catalogVenue}/>
-     {catalogVenue&&joined&&catalogUser&&<button type="button" className="button button-outline button-sm" disabled={busy} onClick={async()=>{if(!business)return;setBusy(true);setError("");try{await setCatalogCard(catalogUser,business.id,false);setJoined(false);setFavorite(false);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Quitar de Mis tarjetas</button>}
+     
      {!isBusinessAccount&&!catalogVenue&&<section className="public-profile-share" aria-label="Compartir ficha pública"><ExpandableQr value={publicJoinUrl(params.slug)} title={business.name} heading="COMPARTIR FICHA" hint="Compartir ficha pública" help="Escanea este código para abrir la ficha pública del negocio."/></section>}
      </div>
     </div>
