@@ -11,7 +11,7 @@ export type PublicProgram={
 export function programPromise(p?:PublicProgram|null):string{
  if(!p)return "Descubre las recompensas de este negocio";
  const rawReward=(p.reward_label||"una recompensa especial").trim();
- const sample=/^(?:Demostración:|Muestra ·)\s*/.test(rawReward),reward=rawReward.replace(/^(?:Demostración:|Muestra ·)\s*/,""),prefix=sample?"Muestra · ":"";
+ const sample=/^(?:Demostración:|Muestra ·|Ejemplo ·)\s*/.test(rawReward),reward=rawReward.replace(/^(?:Demostración:|Muestra ·|Ejemplo ·)\s*/,""),prefix=sample?"Ejemplo · ":"";
  const cost=Number(p.reward_cost)>0?Math.max(1,Math.floor(Number(p.reward_cost))):null;
  if(p.type==="stamps")return prefix+(cost?"Cada "+cost+" sellos, "+reward:"Acumula sellos para conseguir: "+reward);
  if(p.type==="points")return prefix+(cost?"Canjea "+cost+" puntos por "+reward:"Acumula puntos para conseguir: "+reward);
