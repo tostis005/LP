@@ -11,7 +11,7 @@ assert.doesNotMatch(owner,/className="owner-start-actions"/,"Inicio must not dup
 assert.match(owner,/className="owner-start-card-preview"/,"Inicio displays the merchant's actual card instead");
 assert.match(owner,/merchant-subnavigation/);
 assert.match(owner,/business-card-tabs/,"Card configuration remains integrated");
-assert.match(read("components/AppFrame.tsx"),/href:"\/negocio\/settings",label:"Información"/);
+assert.match(read("components/AppFrame.tsx"),/href:"\/negocio\/settings",label:"Negocio"/);
 assert.match(owner,/workspaceHref\("\/negocio\/customers"\)/,"Clientes is still available as a top tab");
 assert.match(owner,/title="Datos comerciales"/);
 

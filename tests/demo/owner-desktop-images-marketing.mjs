@@ -17,7 +17,7 @@ assert.match(css,/\.workspace-business \.workspace-section-body \.program-form\{
 assert.match(css,/\.workspace-business \.program-form \.form-stack\{[^}]*max-width:none/,"All limits fields should extend into the available space");
 const panels=read("components/OwnerDataPanels.tsx");
 const nav=read("components/AppFrame.tsx");
-assert.match(nav,/label:"Tu tarjeta"/);assert.match(nav,/label:"Material para el local"/);
+assert.match(nav,/label:"Tarjeta"/);assert.match(owner,/className="merchant-material-tab" href=\{workspaceHref\("\/negocio\/poster"\)\}>Material<\/Link>/);
 assert.doesNotMatch(owner,/className="owner-start-links /,"No duplicate owner navigation");
 assert.match(owner,/lp-designer-live owner-start-card/,"Live preview is part of the editor");
 assert.match(owner,/id:"ubicacion"/,"Address is now inside Information, not a parallel main tab");
