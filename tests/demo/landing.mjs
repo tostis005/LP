@@ -140,7 +140,7 @@ assert.match(landingCss,/\.loi-site \.loi-showcase-phone\{\s*display:flex;flex-d
 
 const posterUi=readFileSync(new URL("../../components/CounterPoster.tsx",import.meta.url),"utf8");
 const ownerUi=readFileSync(new URL("../../components/BusinessWorkspace.tsx",import.meta.url),"utf8");
-assert.match(ownerUi,/className="merchant-material-tab" href=\{workspaceHref\("\/negocio\/poster"\)\}>Material<\/Link>/,"Material remains directly accessible inside Tarjeta");
+assert.match(ownerUi,/className=\{"merchant-material-tab"\+\(tab==="poster"\?" active":""\)\}[^>]*href=\{workspaceHref\("\/negocio\/poster"\)\}>Material<\/Link>/,"Material remains directly accessible inside Tarjeta");
 assert.match(posterUi,/width="60" height="60" viewBox="0 0 360 360"/,"Large QR for print");
 assert.match(posterUi,/marginSize=\{4\}/,"QR quiet zone");
 assert.doesNotMatch(posterUi,/business\.card_background|business\.stamp_image_url|program\.reward_label|business\.logo_url/,"Universal poster is independent of the business design");

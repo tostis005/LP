@@ -169,6 +169,7 @@ try{
   const detail=page.locator(".customer-card-detail-panel");
   await detail.waitFor({state:"visible"});
   await detail.locator(".wallet-card-static").waitFor({state:"visible"});
+  const about=detail.getByRole("region",{name:"Sobre el negocio"});await about.waitFor({state:"visible"});assert.equal(await about.locator(".customer-business-description").innerText(),businesses[0].description);assert.equal(await about.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
   const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
   assert.equal(buttons.length,3,"Share, favorite and close");
   assert.ok(buttons.every(r=>Math.abs(r.y-buttons[0].y)<1&&Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1),"Card actions aligned: "+JSON.stringify(buttons));
@@ -273,15 +274,17 @@ try{
  // Actual administrative merchant routes must not paint an extra canvas.
  const adminContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
  const adminUser={...user,id:uuid(601),email:"admin@example.test"};
+ let ownerMode=false;
  await adminContext.route("**/api/local/**",async route=>{
   const path=new URL(route.request().url()).pathname;let input={};try{input=route.request().postDataJSON()||{}}catch{}
   let data=[],response={data},status=200;
   if(path.endsWith("/auth"))response={data:{user:adminUser}};
   else if(path.endsWith("/admin/marketing-users"))response={marketing:false};
   else if(path.endsWith("/query")){
-   if(input.table==="platform_admins")data={user_id:adminUser.id};
+   if(input.table==="platform_admins")data=ownerMode?null:{user_id:adminUser.id};
+   if(input.table==="business_members"&&ownerMode)data=[{business_id:businesses[0].id,role:"owner",active:true,businesses:businesses[0]}];
    if(input.table==="businesses")data={...businesses[0],name:"El Pollo Loco"};
-   if(input.table==="loyalty_programs")data={...programs[0],max_stamps_per_action:1};
+   if(input.table==="loyalty_programs")data={...programs[0],max_stamps_per_action:1,max_ticket_cents:100000,min_seconds_between_awards:300,max_daily_awards_per_employee:100,require_ticket_reference:false,require_purchase_amount:false};
    if(input.table==="business_locations")data=[locations[0]];
    response={data,count:Array.isArray(data)?data.length:1};
   }else if(path.endsWith("/rpc"))response={data:[]};
@@ -295,6 +298,8 @@ try{
  for(const section of ["reports","team"]){
   await adminPage.goto(origin+"/admin/negocios/"+businesses[0].id+"/"+section,{waitUntil:"domcontentloaded",timeout:90000});
   await adminPage.locator(section==="reports"?".owner-kpi-grid":".team-list-panel").first().waitFor({state:"visible",timeout:45000});
+  assert.equal(await adminPage.locator(".sidebar-caption").count(),0,"No redundant navigation title");
+  if(section==="reports"){const campaigns=adminPage.locator(".panel-card").filter({has:adminPage.getByRole("heading",{name:"Rendimiento de campañas",exact:true})});await campaigns.getByText("No hay campañas en este periodo.",{exact:true}).waitFor();assert.equal(await campaigns.locator("p").count(),1,"Empty campaign report contains only its short empty message");}
   for(const width of [1440,390]){
    await adminPage.setViewportSize({width,height:900});
    const paint=await adminPage.evaluate(()=>{
@@ -309,6 +314,26 @@ try{
    await adminPage.screenshot({path:"artifacts/customer-responsive/admin-"+section+"-"+width+".png",fullPage:true});
   }
  }
+ // Owner's Material page keeps the same card tabs and opens the selected editor.
+ ownerMode=true;
+ await adminPage.setViewportSize({width:1440,height:900});
+ await adminPage.goto(origin+"/negocio/poster",{waitUntil:"domcontentloaded",timeout:90000});
+ const cardNav=adminPage.getByRole("navigation",{name:"Secciones de tu tarjeta"});
+ await cardNav.waitFor({state:"visible",timeout:45000});
+ assert.equal(await cardNav.getByRole("link",{name:"Material",exact:true}).getAttribute("aria-current"),"page");
+ await cardNav.getByRole("button",{name:"Reglas",exact:true}).click();
+ await adminPage.locator(".award-interval-controls").waitFor({state:"visible",timeout:45000});
+ for(const width of [1440,390]){
+  await adminPage.setViewportSize({width,height:900});
+  const fields=await adminPage.locator(".award-limit-row").evaluate(el=>{const amount=el.querySelector("#award-interval-value").getBoundingClientRect(),unit=el.querySelector("select").getBoundingClientRect(),parent=el.getBoundingClientRect();return {delta:Math.abs(amount.y-unit.y),heightDelta:Math.abs(amount.height-unit.height),inside:unit.right<=parent.right+1&&amount.left>=parent.left-1,scroll:document.documentElement.scrollWidth,width:innerWidth}});
+  assert.ok(fields.delta<=1&&fields.heightDelta<=1&&fields.inside&&fields.scroll<=width+2,"Aligned purchase wait controls: "+JSON.stringify(fields));
+  await adminPage.screenshot({path:"artifacts/customer-responsive/owner-rules-"+width+".png",fullPage:true});
+ }
+ await cardNav.getByRole("link",{name:"Material",exact:true}).click();
+ await adminPage.locator(".material-hub").waitFor({state:"visible",timeout:45000});
+ await cardNav.waitFor({state:"visible"});
+ await cardNav.getByRole("button",{name:"Diseño",exact:true}).click();
+ await adminPage.locator(".owner-start-card-preview").first().waitFor({state:"visible",timeout:45000});
  await adminContext.close();
  console.log("OK: actual admin report and team screens share the page canvas on desktop and mobile.");
  assert.deepEqual(errors,[],"Unhandled page errors");

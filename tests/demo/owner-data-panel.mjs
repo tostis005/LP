@@ -56,3 +56,5 @@ assert.match(read("lib/admin-sections.ts"),/reports:"Reportes"/);
 
 assert.match(owner,/Crear cuenta activa/);assert.match(owner,/Acceso global al negocio/);assert.match(owner,/api\/local\/staff-accounts/);assert.doesNotMatch(owner,/Crear invitación|Pendiente de aceptación/);
 const staffApi=read("app/api/local/staff-accounts/route.ts");assert.match(staffApi,/hashPassword/);assert.match(staffApi,/provision_business_staff/);assert.doesNotMatch(staffApi,/sendMail|emailToken/);
+
+assert.doesNotMatch(frame,/sidebar-caption">NAVEGACIÓN/);assert.match(data,/!rows.length\?<p className="muted">No hay campañas en este periodo\.<\/p>:\s*<>/);assert.doesNotMatch(data,/Coincidencia temporal, no ventas causadas/);assert.match(read("components/AwardIntervalInput.tsx"),/className="award-interval-controls"/);

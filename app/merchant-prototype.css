@@ -243,3 +243,13 @@
  .workspace.workspace-admin .admin-merchant-support .admin-merchant-tabs{gap:4px}
  .workspace.workspace-admin .admin-merchant-support .admin-merchant-context{margin-bottom:16px}
 }
+
+/* Align the compound purchase interval with the neighboring numeric limit. */
+.workspace-business .program-form .award-limit-row{align-items:start;gap:16px}
+.workspace-business .program-form .award-interval-field{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0;align-content:start}
+.workspace-business .program-form .award-interval-controls{display:grid;grid-template-columns:minmax(72px,1fr) minmax(110px,1.15fr);align-items:center;gap:8px;min-width:0}
+.workspace-business .program-form .award-interval-unit{position:relative;min-width:0;display:flex;align-items:center}
+.workspace-business .program-form .award-limit-row input,.workspace-business .program-form .award-interval-unit select{height:46px;min-height:46px;width:100%;margin:0;box-sizing:border-box}
+.workspace-business .program-form .award-interval-unit select{appearance:none;background-image:none;padding-right:32px}
+.workspace-business .program-form .award-interval-unit>svg{position:absolute;right:11px;pointer-events:none;color:var(--color-text-2)}
+.workspace-business .program-form .award-interval-field>small{font-size:11px;line-height:1.4;margin:0;color:var(--color-text-2)}

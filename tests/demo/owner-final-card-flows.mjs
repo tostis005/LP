@@ -8,7 +8,7 @@ const route=read("app/api/local/automations/route.ts");
 const migration=read("db/migrations/390_automation_triggers.sql");
 const css=read("app/role-app.css");
 assert.match(owner,/section==="tarjeta"\|\|section==="designer"\|\|section==="program"\?"card"/,"The public Tarjeta route must not render Inicio");
-assert.match(owner,/\{tab==="card"&&<div className="merchant-subnavigation merchant-card-navigation"/,"Card design, rules and rewards must be accessible");
+assert.match(owner,/\{\(tab==="card"\|\|!adminMode&&tab==="poster"\)&&<div className="merchant-subnavigation merchant-card-navigation"/,"Card design, rules and rewards must be accessible");
 assert.match(owner,/<nav className="business-card-tabs"/);
 for(const name of ['cardArea==="design"','cardArea==="rules"','cardArea==="rewards"'])assert.ok(owner.includes(name),name);
 assert.match(owner,/upload\(e\.target\.files\?\.\[0\]\|\|null,"logo_url"\)/,"Logo should be in the same Card section");
