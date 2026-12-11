@@ -5,6 +5,7 @@ import {Plus,Minus,Maximize2} from "lucide-react";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import type {Location} from "@/lib/types";
+import type {MapViewport} from "@/lib/directory-viewport";
 
 export type DirectoryPin=Omit<Location,"businesses">&{
  businesses?:{name:string;category:string|null;slug:string;accent_color?:string;description?:string|null;stamp_icon?:string|null;stamp_color?:string|null};
@@ -48,6 +49,14 @@ function DismissOnMapClick({onDismiss}:{onDismiss?:()=>void}){
  useMapEvents({click:()=>onDismiss?.()});
  return null;
 }
+function ViewportReporter({onViewportChange}:{onViewportChange?:(bounds:MapViewport)=>void}){
+ const map=useMap();
+ const last=useRef("");
+ function report(){if(!onViewportChange)return;const b=map.getBounds();const next={south:b.getSouth(),north:b.getNorth(),west:b.getWest(),east:b.getEast()};const signature=JSON.stringify(next);if(signature!==last.current){last.current=signature;onViewportChange(next);}}
+ useMapEvents({moveend:report,zoomend:report,resize:report});
+ useEffect(()=>{report()},[map,onViewportChange]);
+ return null;
+}
 function MapTools({locations,center,zoom}:{locations:DirectoryPin[];center:[number,number];zoom:number}){
  const map=useMap();
  const [level,setLevel]=useState(map.getZoom());
@@ -55,7 +64,7 @@ function MapTools({locations,center,zoom}:{locations:DirectoryPin[];center:[numb
  function fit(){if(locations.length>1)map.fitBounds(latLngBounds(locations.map(p=>[p.lat,p.lng] as [number,number])),{padding:[35,35],maxZoom:16,animate:false});else map.setView(locations.length?[locations[0].lat,locations[0].lng]:center,zoom,{animate:false});}
  return <div className="directory-map-tools" role="group" aria-label="Controles del mapa" onClick={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()}><button type="button" aria-label="Acercar mapa" title="Acercar mapa" disabled={level>=map.getMaxZoom()} onClick={()=>map.zoomIn()}><Plus size={21}/></button><button type="button" aria-label="Alejar mapa" title="Alejar mapa" disabled={level<=map.getMinZoom()} onClick={()=>map.zoomOut()}><Minus size={21}/></button><button type="button" aria-label="Ver todos los negocios en el mapa" title="Ver todos los negocios" onClick={fit}><Maximize2 size={18}/></button></div>;
 }
-export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss,zoom}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void;zoom?:number}){
+export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss,zoom,onViewportChange}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void;zoom?:number;onViewportChange?:(bounds:MapViewport)=>void}){
  const initialZoom=zoom??(locations.length===1?16:13);
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const [attempt,setAttempt]=useState(0);
@@ -78,6 +87,7 @@ export default function DirectoryMap({locations,center,onSelect,selectedId,onDis
   <MapTools locations={locations} center={center} zoom={initialZoom}/>
   <Recenter center={center} zoom={initialZoom}/>
   <DismissOnMapClick onDismiss={onDismiss}/>
+  <ViewportReporter onViewportChange={onViewportChange}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>
  </MapContainer>{status!=="ready"&&<div className="kreyvi-map-placeholder kreyvi-map-overlay">{status==="loading"?<KreyviLoading compact label="Cargando mapa y ubicaciones"/>:<div className="kreyvi-map-error" role="status"><p>No se ha podido cargar el mapa.</p><button type="button" className="button button-outline" onClick={retry}>Reintentar</button></div>}</div>}</div>;
 }

@@ -927,3 +927,5 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 .external-scanner-actions button:active,.external-scanner-retry:active,.external-scanner-tools button:active{opacity:.8}
 .external-scanner-privacy{text-align:center;margin:0;font-size:11px;line-height:1.45;color:var(--color-text-2)}
 @media(max-width:360px){.external-scanner-actions button{font-size:12px;gap:6px}.external-scanner-actions button svg{width:20px;height:20px}.external-scanner-tools button{padding:6px 9px}}
+
+.customer-discover-results-heading .directory-area-toggle{border:0;background:transparent;color:var(--color-brand);font:inherit;font-size:13px;font-weight:650;cursor:pointer;padding:8px 0 8px 10px;white-space:nowrap}.directory-area-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}

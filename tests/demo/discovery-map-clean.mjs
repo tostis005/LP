@@ -44,7 +44,7 @@ console.log("OK: clean greyscale map, no duplicate popups, one dismissible card 
 assert.match(discover,/allCardsOwned/);
 assert.match(discover,/¡Ya tienes todas las tarjetas disponibles!/);
 assert.match(discover,/No encontramos negocios con estos filtros/);
-assert.match(discover,/!loading&&!directoryFailed&&listEntries.length>0/);
+assert.match(discover,/!loading&&!directoryFailed&&eligibleEntries.length>0/);
 
 const catalog=read("lib/demo-city-venues.ts"),adapter=read("lib/showcase-directory.ts");
 const rows=JSON.parse(catalog.slice(catalog.indexOf("[]=")+3).trim().replace(/;$/,""));
@@ -57,7 +57,7 @@ for(const city of ["Tijuana","Caracas"]){
 assert.match(discover,/mergeDirectory\(\(loc.data\|\|\[\]\) as Entry\[\]\)/);
 assert.match(discover,/showcaseEntries\.filter\(e=>!registered\.has\(listingKey\(e\)\)\)/);
 assert.match(discover,/listEntries\.map\(e=>/);
-assert.match(discover,/const listEntries=filtered.filter\(e=>isPublicListing\(e.business_id\)\|\|!myCards\[e.business_id\]\)/);
+assert.match(discover,/const eligibleEntries=filtered.filter\(e=>isPublicListing\(e.business_id\)\|\|!myCards\[e.business_id\]\)/);
 assert.match(discover,/Number\.isFinite\(e\.lat\)/);
 assert.doesNotMatch(discover,/Ver demo|Modo demostración|Programa propuesto|Propuesta de recompensa|ShowcaseCardDetail/);
 assert.match(discover,/isLegacyFixture\(e.businesses\?\.slug\)/);
@@ -118,3 +118,14 @@ const profileCss=read("app/kreyvi-visual-refresh.css");
 assert.match(profileCss,/body:has\(\.public-customer-profile\):has\(\.loyalty-nav-customer\) \.join-page\.join-page-rich\.public-customer-profile\{[^}]*padding-bottom:calc\(112px \+ env\(safe-area-inset-bottom,0px\)/);
 assert.ok(rows.every(v=>new Set((v.photos||[]).map(p=>p.url)).size===(v.photos||[]).length),"No duplicate URLs to inflate photo counts");
 assert.ok(rows.filter(v=>v.photos?.length>=2).length>=37,"Preserve expanded venue galleries");
+
+assert.doesNotMatch(discover,/customer-map-result-count|lugares disponibles|lugar disponible/);
+assert.match(discover,/onViewportChange=\{onViewportChange\}/);
+assert.match(discover,/eligibleEntries\.filter\(e=>inMapViewport\(e,viewport\)\)/);
+assert.match(map,/useMapEvents\(\{moveend:report,zoomend:report,resize:report\}\)/);
+const {inMapViewport}=await import("../../lib/directory-viewport.ts");
+assert.equal(inMapViewport({lat:32.52,lng:-117.03},{south:32,north:33,west:-118,east:-116}),true);
+assert.equal(inMapViewport({lat:10.49,lng:-66.86},{south:32,north:33,west:-118,east:-116}),false);
+assert.equal(inMapViewport({lat:NaN,lng:NaN},{south:0,north:40,west:-130,east:-60}),false);
+assert.equal(inMapViewport({lat:10,lng:-179},{south:0,north:20,west:170,east:190}),true);
+console.log("OK: discovery list follows map bounds and supports an explicit all-business view.");
