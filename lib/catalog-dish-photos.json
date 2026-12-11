@@ -58,7 +58,6 @@
   "chilaquiles rojos": "/catalog/menu/chilaquiles.webp",
   "gyozas": "/catalog/menu/gyozas.webp",
   "hamburguesa tradicional": "/catalog/menu/hamburguesa.webp",
-  "pizza margarita de zanahoria": "/catalog/menu/pizza-margarita.webp",
   "cachapa": "/catalog/menu/cachapa.webp",
   "cachapa con queso": "/catalog/menu/cachapa.webp",
   "cachapa con queso de mano": "/catalog/menu/cachapa.webp",
@@ -66,5 +65,17 @@
   "sushi": "/catalog/menu/sushi-roll.webp",
   "arepas": "/catalog/menu/arepa.webp",
   "cachapas": "/catalog/menu/cachapa.webp",
-  "tacos de birria (2 uds.)": "/catalog/menu/birria.webp"
+  "tacos de birria (2 uds.)": "/catalog/menu/birria.webp",
+  "hamburguesa artesanal": "/catalog/menu/hamburguesa.webp",
+  "hamburguesa de la casa": "/catalog/menu/hamburguesa.webp",
+  "gyoza clasica": "/catalog/menu/gyozas.webp",
+  "gelato artesanal": "/catalog/menu/helado.webp",
+  "hotcakes con fruta": "/catalog/menu/pancakes.webp",
+  "rolls de sushi": "/catalog/menu/sushi-roll.webp",
+  "alaska roll": "/catalog/menu/sushi-roll.webp",
+  "orden de ceviche de pescado": "/catalog/menu/ceviche.webp",
+  "empanadas argentinas": "/catalog/menu/empanadas.webp",
+  "empanadas de cazon": "/catalog/menu/empanadas.webp",
+  "arepa la llanera": "/catalog/menu/arepa.webp",
+  "ramen shoyu": "/catalog/menu/ramen.webp"
 }

@@ -551,6 +551,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://tb-static.uber.com/prod/image-proc/processed_images/3cc396e70e0df439b1280e5819048813/fb86662148be855d931b37d6c1e5fcbe.jpeg",
         "alt": "Pizzas y especialidades de Taberna DiJhon · Uber Eats"
+      },
+      {
+        "url": "https://backend.bestsportsbars.net/uploads/general/2026/04/d4a2146d-c870-436f-b437-ac5e52fa9732.webp",
+        "alt": "Pizza de Taberna Dijhon · Best Sports Bars"
       }
     ]
   },
@@ -641,6 +645,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://tb-static.uber.com/prod/image-proc/processed_images/19cb49e25bc66270f43c2c320e350825/58f691da9eaef86b0b51f9b2c483fe63.jpeg",
         "alt": "Bebida fría de Saint Cocó Hipódromo · carta publicada"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/afbfbc8110c5e43d090c6cd687f10e72/bc9c318a9c96996e2d990faf2b0c65f6.jpeg",
+        "alt": "Affogato de Saint Cocó · carta de la marca, sede The Landmark"
       }
     ],
     "links": [
@@ -700,6 +708,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://ggara.com/wp-content/uploads/2023/07/ggara-sabor-a-mi-restaurante-tijuana-3.jpg",
         "alt": "Platos de Sabor a Mí · web oficial Grupo Ara"
+      },
+      {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/6f/0a/aa/recien-salido-de-cocina.jpg?h=500&s=1&w=900",
+        "alt": "Plato recién salido de cocina en Sabor a Mí Hipódromo · Tripadvisor"
       }
     ]
   },
@@ -979,6 +991,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://cdn.res-menu.net/cerveceria-madero/3.jpg",
         "alt": "Mesa de Cervecería Madero · galería pública"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/1489fda8393803da180c7a9ce17eff8f/6ea4f72e303000fbf403bbb36f971f85.jpeg",
+        "alt": "Platos de Cervecería Madero · Uber Eats"
       }
     ]
   },
@@ -1411,6 +1427,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://www.bccalmedia.com/images/stories/general/2020/Agosto_2020/2_de_agosto_de_2020/unnamed-3.jpg",
         "alt": "Pizza de Tony’s Pizza · BC Cal Media"
+      },
+      {
+        "url": "https://www.bccalmedia.com/images/stories/general/2020/Agosto_2020/2_de_agosto_de_2020/IMG_1633.jpeg",
+        "alt": "Fachada de Tony's Original New York Pizza · BC Cal Media"
       }
     ]
   },
@@ -3708,6 +3728,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/6885c133-a714-4a8d-87e2-019229b06554/hero-a22aec47-w640.jpg",
         "alt": "Pizza de Nola Gourmet Bakery · vía Hango"
+      },
+      {
+        "url": "https://degusta-pic-sq.b-cdn.net/pix_5_103099_29046_64294483d5643.jpg",
+        "alt": "Bollería de pistacho de Nola Gourmet Bakery · Degusta"
       }
     ],
     "dishes": [
@@ -4236,6 +4260,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/a148a1df-eda0-42b7-a5d8-1b9d17dca42f/hero-ac5a3f46-w640.jpg",
         "alt": "Hamburguesa de Marguerite · vía Hango"
+      },
+      {
+        "url": "https://mmedia.misrevistas.com/XTC/19881/marguerite-restaurant-xity-00090jpg-47282.jpg",
+        "alt": "Equipo de Marguerite Las Mercedes · Xityclub"
       }
     ]
   },
@@ -4546,6 +4574,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b9c0c15e-7e40-4274-8331-10b29d4bba82/hero-c036d5ae-w640.jpg",
         "alt": "Bebidas de Fior di Latte · @fiordilattevzla, vía Hango"
+      },
+      {
+        "url": "https://www.fior-dilatte.com/_next/image?q=75&url=%2Fimages%2Fmenu%2Fgelato.webp&w=3840",
+        "alt": "Gelato artesanal de Fior di Latte · web oficial de la marca"
       }
     ]
   },
@@ -4633,6 +4665,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b1404c59-fbf9-4f56-b6ca-a7421b8c8f2e/hero-b82d4663-w640.jpg",
         "alt": "Flautas con salsa de El Tizón Restaurant (CCCT) · vía Hango"
+      },
+      {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/0c/df/5f/renovado-con-una-excelente.jpg?h=-1&s=1&w=1100",
+        "alt": "Letrero de El Tizón · Tripadvisor"
       }
     ]
   }
