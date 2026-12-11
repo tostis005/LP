@@ -361,6 +361,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/taco-n-todo-sonora-hipodromo-1-1024x1024.webp",
         "alt": "Taco de TACO-N-TODO · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/f49b2b6710f6e3bbfbdb92d42b65f9a1/4218ca1d09174218364162cd0b1a8cc1.jpeg",
+        "alt": "Caramelo de TACO-N-TODO Hipódromo · carta publicada"
+      },
+      {
+        "url": "https://cl2.buscafs.com/www.sandiegored.com/public/uploads/images/303694/303694_735x390.jpg",
+        "alt": "Exterior de TACO-N-TODO Sonora · San Diego Red"
       }
     ]
   },
@@ -597,6 +605,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://img-sandiegored.buscafs.com/321818/321818.png",
         "alt": "Ramen de Jintori · San Diego Red"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/cec4-Restaurant-Jintori-gyoza.jpg",
+        "alt": "Galería de gyozas de Jintori · Restaurant Guru"
       }
     ]
   },
@@ -876,6 +888,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/das-cortez-la-cacho-madero-cacho-1-1024x656.webp",
         "alt": "Bebida de Das Cortez · vía Qué Comer"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c808-Cafe-Das-Cortez-La-Cacho-facade.jpg",
+        "alt": "Galería de Das Cortez La Cacho · Restaurant Guru"
       }
     ]
   },
@@ -1016,6 +1032,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/regenerativo-coffee-wellness-bar-madero-cacho-1-768x1024.webp",
         "alt": "Bebida de Regenerativo · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/ffb3df75abe74e6111c19dbd298378b2/5283d81c664b43c5f57a3a186d273063.jpeg",
+        "alt": "Smoothies de Regenerativo · carta de la marca, sede Las Américas"
       }
     ]
   },
@@ -1188,6 +1208,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/la-postal-cacho-madero-cacho-1-1024x576.webp",
         "alt": "Sushi de La Postal Cacho · vía Qué Comer"
+      },
+      {
+        "url": "https://img3.restaurantguru.com/c9d2-La-postal-sushi-y-teriyaki-Sucursal-Cacho-meals.jpg",
+        "alt": "Sushi y teriyaki de La Postal Cacho · Restaurant Guru"
       }
     ]
   },
@@ -1208,6 +1232,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/12/boh-madero-cacho-1-1024x576.webp",
         "alt": "Vitrina de bollería de boh · vía Qué Comer"
+      },
+      {
+        "url": "https://img0.didiglobal.com/static/soda_public/do1_BVgn21sHiuS8TB3TTJYb",
+        "alt": "Chocolate y croissant de Boh Panadería · DiDi Food"
       }
     ],
     "dishes": [
@@ -1240,6 +1268,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/tijuanazo-cacho-madero-cacho-1-768x1024.webp",
         "alt": "Fachada de Tijuanazo Cacho · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/33ffc79f90f42090ceff466d23a136fc/bc9c318a9c96996e2d990faf2b0c65f6.jpeg",
+        "alt": "Taco de adobada de Tijuanazo · carta de la marca, sede Hipódromo"
       }
     ]
   },
@@ -3675,6 +3707,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/a0799419-8ae3-4f55-adc2-7ebdcad39048/hero-bde9f158-w640.jpg",
         "alt": "Pizza de Laco Café · vía Hango"
+      },
+      {
+        "url": "https://degusta-thumb-sq.b-cdn.net/pix_5_102753_86018_6444b701d263b.jpg",
+        "alt": "Pasta boloñesa de Laco Café Chacao · Degusta"
+      },
+      {
+        "url": "https://degusta-thumb-sq.b-cdn.net/pix_5_102753_86018_6444b6df79e2b.jpg",
+        "alt": "Pasta al pesto de Laco Café Chacao · Degusta"
       }
     ],
     "dishes": [
