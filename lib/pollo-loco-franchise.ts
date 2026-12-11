@@ -11,17 +11,26 @@ export const polloLocoMenu:NonNullable<DemoVenue["menuSections"]>=[
       {
         "name": "Un Pollo Loco",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/pl-polloentero.png",
-        "description": "8 piezas"
+        "description": "8 piezas",
+        "priceCents": 34300
       },
       {
         "name": "Medio Pollo Loco",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/pl-mediopollo.png",
-        "description": "4 piezas"
+        "description": "4 piezas",
+        "priceCents": 17700
       },
       {
         "name": "Cuarto de Pollo Loco",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/pl-cuartopollo.png",
-        "description": "2 piezas"
+        "description": "2 piezas",
+        "priceCents": 11000
+      },
+      {
+        "name": "Pechuga",
+        "description": "Una pieza de pollo con tortillas, totopos y salsas",
+        "priceCents": 8200,
+        "photo": "https://images.rappi.com.mx/products/7a8b5759-7c1d-43cd-ad3a-b954359bac25.png?d=300x300&e=webp&q=10"
       }
     ]
   },
@@ -31,27 +40,32 @@ export const polloLocoMenu:NonNullable<DemoVenue["menuSections"]>=[
       {
         "name": "Combo individual de 2 piezas",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/2.png",
-        "description": "2 complementos"
+        "description": "2 complementos",
+        "priceCents": 25600
       },
       {
         "name": "Combo individual de 3 piezas",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/3.png",
-        "description": "2 complementos"
+        "description": "2 complementos",
+        "priceCents": 31600
       },
       {
         "name": "Combo familiar de 8 piezas",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/8.png",
-        "description": "2 complementos"
+        "description": "2 complementos",
+        "priceCents": 40400
       },
       {
         "name": "Combo familiar de 12 piezas",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2022/03/12.png",
-        "description": "4 complementos"
+        "description": "4 complementos",
+        "priceCents": 63100
       },
       {
         "name": "Combo familiar de 16 piezas",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2022/03/16-1.png",
-        "description": "6 complementos"
+        "description": "6 complementos",
+        "priceCents": 85300
       }
     ]
   },
@@ -60,27 +74,57 @@ export const polloLocoMenu:NonNullable<DemoVenue["menuSections"]>=[
     "items": [
       {
         "name": "Quesadilla",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/quesadilla2.png"
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/quesadilla2.png",
+        "priceCents": 5000
       },
       {
         "name": "Ensalada de col",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/col.png"
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/col.png",
+        "priceCents": 5000
       },
       {
         "name": "Ensalada de codito",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/coditoss.png"
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/coditoss.png",
+        "priceCents": 5000
       },
       {
         "name": "Papas a la francesa",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2025/04/papas2.png"
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2025/04/papas2.png",
+        "priceCents": 5000
       },
       {
         "name": "Frijoles charros",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/frijoles.png"
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/frijoles.png",
+        "priceCents": 5000
       },
       {
         "name": "Arroz",
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/arroz.png",
+        "priceCents": 5000
+      },
+      {
+        "name": "Arroz familiar",
+        "description": "Porción para compartir",
+        "priceCents": 9800,
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/arroz.png"
+      },
+      {
+        "name": "Frijoles charros familiar",
+        "description": "Porción para compartir",
+        "priceCents": 9800,
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/frijoles.png"
+      },
+      {
+        "name": "Ensalada de col familiar",
+        "description": "Porción para compartir",
+        "priceCents": 9800,
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/col.png"
+      },
+      {
+        "name": "Ensalada de codito familiar",
+        "description": "Porción para compartir",
+        "priceCents": 9800,
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/08/coditoss.png"
       }
     ]
   },
@@ -90,7 +134,8 @@ export const polloLocoMenu:NonNullable<DemoVenue["menuSections"]>=[
       {
         "name": "Burrito",
         "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/06/pl-burrito.png",
-        "description": "Pollo, frijoles y arroz"
+        "description": "Pollo, frijoles y arroz",
+        "priceCents": 13800
       }
     ]
   },
@@ -99,7 +144,8 @@ export const polloLocoMenu:NonNullable<DemoVenue["menuSections"]>=[
     "items": [
       {
         "name": "Pay de fresa",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/07/pay-fresa.png"
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2021/07/pay-fresa.png",
+        "priceCents": 5000
       }
     ]
   },
@@ -107,12 +153,29 @@ export const polloLocoMenu:NonNullable<DemoVenue["menuSections"]>=[
     "name": "Bebidas",
     "items": [
       {
-        "name": "Refresco de fuente",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2025/04/PL-fuente-sodas-3.png"
+        "name": "Jamaica 600 ml",
+        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2025/04/PL-jamaica-3.png",
+        "priceCents": 4600
       },
       {
-        "name": "Jamaica",
-        "photo": "https://www.elpolloloco.com.mx/wp-content/uploads/2025/04/PL-jamaica-3.png"
+        "name": "Sprite 600 ml",
+        "priceCents": 4600,
+        "photo": "https://images.rappi.com.mx/products/fcd949d0-af03-4671-91ec-bee147598dea.png?d=300x300&e=webp&q=10"
+      },
+      {
+        "name": "Coca-Cola original 600 ml",
+        "priceCents": 4600,
+        "photo": "https://images.rappi.com.mx/products/acf17573-a5a8-4334-a337-ac52610ce4ff.png?d=300x300&e=webp&q=10"
+      },
+      {
+        "name": "Agua Ciel natural 600 ml",
+        "priceCents": 3400,
+        "photo": "https://images.rappi.com.mx/products/9f8fde1c-469d-43d6-ae3b-653baefc6b3c.png?d=300x300&e=webp&q=10"
+      },
+      {
+        "name": "Coca-Cola Light 600 ml",
+        "priceCents": 4600,
+        "photo": "https://images.rappi.com.mx/products/6d3dfbfd-9280-431e-be15-32ec9b3bda74.png?d=300x300&e=webp&q=10"
       }
     ]
   }

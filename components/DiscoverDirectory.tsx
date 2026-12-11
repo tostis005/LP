@@ -22,7 +22,6 @@ import type {DirectoryPin} from "@/components/DirectoryMap";
 import {inMapViewport,type MapViewport} from "@/lib/directory-viewport";
 type Entry=Location&{businesses:Business;visible?:boolean};
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa de negocios"/></div>});
-const TIJUANA:[number,number]=[32.5234,-117.0382];
 
 function mergeDirectory(live:Entry[]):Entry[]{return live.filter(e=>!!e.businesses&&!isLegacyFixture(e.businesses?.slug));}
 const monterreyMetro=new Set(["Monterrey","Apodaca","Cadereyta Jiménez","Ciénega de Flores","General Escobedo","García","Guadalupe","Juárez","San Nicolás de los Garza","San Pedro Garza García","Santa Catarina","Santiago"]);

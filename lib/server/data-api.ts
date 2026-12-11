@@ -124,6 +124,7 @@ export async function queryData(client:PoolClient,input:QueryInput) {
 type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
+ business_location_report:{args:[["p_business","uuid"],["p_days","integer"],["p_locations","jsonb"]],returns:"scalar"},
  resolve_business_slug:{args:[["p_slug","text"]],returns:"scalar"},
  public_business_photo:{args:[["p_slug","text"]],returns:"scalar"},
  import_legacy_saved_cards:{args:[["p_cards","jsonb"]],returns:"scalar"},

@@ -13,6 +13,8 @@ export async function POST(request:Request){
   if(input.name==="claim_invitations"&&actor?.email_verified===false)throw new ApiError("Verifica tu correo antes de aceptar invitaciones de personal.",403);
   if(input.name==="staff_sync_award"&&!actor)throw new ApiError("Vuelve a iniciar sesión para sincronizar las compras pendientes.",401);
   const args={...(input.args||{})};
+  const location=args.p_location;delete args.p_location;
+  if(location!=null&&(!actor||typeof location!=="string"||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(location)))throw new ApiError("Ubicación inválida.");
   const rawToken=typeof args.p_token==="string"?args.p_token:"";
   const award=input.name==="staff_award_card"||input.name==="staff_sync_award";
   const redemption=["staff_redeem_card","staff_redeem_card_choice","staff_redeem_voucher","staff_redeem_voucher_choice","staff_claim_stamp_milestone"].includes(input.name);
@@ -24,6 +26,7 @@ export async function POST(request:Request){
   const {result,eventId}=await asActor(actor,async c=>{
    if(actor&&(await c.query("SELECT public.crm_is_marketing() AS marketing")).rows[0]?.marketing)throw Object.assign(new Error("No autorizado"),{code:"42501"});
    if((award||redemption)&&args.p_token!==rawToken)await c.query("SELECT set_config('kreyvi.card_device_qr',$1,true)",[rawToken]);
+   if(location&&(award||redemption))await c.query("SELECT set_config('kreyvi.operation_location',$1,true)",[location]);
    const result=await callRpc(c,input.name,args);
    const eventId=(award||redemption)?(await c.query<{id:string|null}>("SELECT nullif(current_setting('kreyvi.transaction_push_id',true),'') AS id")).rows[0]?.id:null;
    return {result,eventId};

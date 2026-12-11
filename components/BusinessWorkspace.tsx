@@ -25,6 +25,7 @@ import {adminBusinessHref,adminBusinessSections,managedBusinessHref,type AdminBu
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessProfileEditor} from "@/components/BusinessProfileEditor";
+import {FranchiseReports} from "@/components/FranchiseReports";
 import {BusinessProfileReports} from "@/components/BusinessProfileReports";
 import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
 import {BusinessActivityHeatmap} from "@/components/BusinessActivityHeatmap";
@@ -113,6 +114,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const [biz,setBiz]=useState<Business|null>(null),[prog,setProg]=useState<Program|null>(null),[customers,setCustomers]=useState<Customer[]>([]),[staff,setStaff]=useState<Employee[]>([]),[invites,setInvites]=useState<{id:string;email:string;role:string;created_at:string}[]>([]),[locations,setLocations]=useState<Location[]>([]),[drafts,setDrafts]=useState<Draft[]>([]);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const [defaultRewardCost,setDefaultRewardCost]=useState("");
+  const [reportLocations,setReportLocations]=useState<string[]|null>(null);
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
@@ -139,7 +141,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   // cuando se abre Reportes y separa los errores de marketing de los informes.
   const empty=Promise.resolve({data:[],error:null});
   const forReport=tab==="reports"&&dataArea==="summary",forTeam=tab==="team",forCard=tab==="card";
-  const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab;
+  const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab||forReport;
   const [b,p,c,s,i,l,t,d,a,m,r,o,g,gs,rc,mr]=await Promise.all([
    db().from("businesses").select("*").eq("id",selected).maybeSingle(),
    db().from("loyalty_programs").select("*").eq("business_id",selected).maybeSingle(),
@@ -187,6 +189,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setLoading(false);
  },[selected,periodDays,marketingChannel,tab,dataArea,adminMode]);
  useEffect(()=>{reload()},[reload]);
+ useEffect(()=>{setReportLocations(null)},[selected]);
 
  function success(s:string){setNotice(s);setError("");showActionToast(s)}
  async function saveBusiness(fields:Partial<Business>){
@@ -517,12 +520,15 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
      </nav>
      {dataArea==="summary"&&<>
+      {locations.length>1&&<FranchiseReports business={selected} locations={locations} days={periodDays} onDays={setPeriodDays} chosen={reportLocations} onChosen={setReportLocations} currency={currency}/>}
+      {(locations.length<=1||reportLocations===null)&&<>
       <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
        <BusinessProfileReports key={selected} business={selected} days={periodDays}/>
        <BusinessActivityHeatmap key={selected} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount}/>
        <GrowthReports business={selected} days={periodDays}/>
        <AutomaticExternalReport business={selected} days={periodDays}/>
       <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
+      </>}
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
      {dataArea==="customers"&&<CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}

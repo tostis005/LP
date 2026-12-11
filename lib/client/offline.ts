@@ -6,7 +6,7 @@ import type {Business,Membership,Program} from "@/lib/types";
 export type OfflineCard=Membership&{businesses:Business};
 export type OfflineAccount={id:string;area:"customer"|"staff";at:number;name?:string;businesses:{id:string;name:string;program?:Program;currency?:string;revision?:string}[]};
 export type Snapshot={id:string;at:number;cards:OfflineCard[];programs:Program[];milestones?:Record<string,MilestoneDetails>;movements?:{id:string;business_id:string;kind:string;amount_delta:number;created_at:string}[]};
-export type Award={id:string;actor:string;business:string;token:string;at:number;amount:number;stamps:number;ticket:string|null;revision:string;error?:string};
+export type Award={id:string;actor:string;business:string;location?:string;token:string;at:number;amount:number;stamps:number;ticket:string|null;revision:string;error?:string};
 const prefix="kreyvi-offline-v1:", accountKey=prefix+"account",snapshotKey=prefix+"cards",queuePrefix=prefix+"award:",confirmedPrefix=prefix+"confirmed:";
 export function read<T>(key:string):T|null{try{return JSON.parse(localStorage.getItem(key)||"null") as T|null}catch{return null}}
 export function offlineAccount(){const a=read<OfflineAccount>(accountKey);return a||null}
@@ -35,7 +35,7 @@ let unavailableUntil=0;
 export function markServerUnavailable(){unavailableUntil=Date.now()+15000;}
 export function serverTemporarilyUnavailable(){return Date.now()<unavailableUntil;}
 export async function submitAward(a:Award):Promise<{state:"confirmed"|"pending"|"rejected";balance?:number;message?:string}>{
- try{const response=await fetch("/api/local/rpc",{signal:AbortSignal.timeout(8000),method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"staff_sync_award",args:{p_operation:a.id,p_actor:a.actor,p_business:a.business,p_token:a.token,p_purchase_cents:a.amount,p_stamps:a.stamps,p_ticket_ref:a.ticket,p_captured_at:new Date(a.at).toISOString(),p_revision:a.revision}})});
+ try{const response=await fetch("/api/local/rpc",{signal:AbortSignal.timeout(8000),method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"staff_sync_award",args:{p_operation:a.id,p_actor:a.actor,p_business:a.business,p_token:a.token,p_purchase_cents:a.amount,p_stamps:a.stamps,p_ticket_ref:a.ticket,p_captured_at:new Date(a.at).toISOString(),p_revision:a.revision,p_location:a.location||null}})});
  if(response.status>=500){markServerUnavailable();return {state:"pending"};}if(response.status===401||response.status===429)return {state:"pending"};
  const result=await response.json();unavailableUntil=0;
  if(!response.ok||result.error){const message=String(result.error||"Operación rechazada");localStorage.setItem(queuePrefix+a.id,JSON.stringify({...a,error:message}));return {state:"rejected",message}}
