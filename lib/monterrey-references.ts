@@ -1,11 +1,64 @@
-// Informational directory: names and reference addresses only. No affiliation, prices or reward claims.
-// The private merchant configurations remain untouched.
-export type MonterreyReference={id:string;name:string;category:string;locations:{id:string;name:string;address:string;city:string;country:string;lat:number|null;lng:number|null}[]};
+// Informational merchant profiles; not an activated loyalty program.
+// Published price excerpts are dated references, not guaranteed in-store prices.
+// Unverified menus contain examples without fabricated prices. All food photos are illustrative.
+export type MonterreyReference={id:string;name:string;category:string;color:string;icon:string;programType:"stamps"|"points"|"cashback";photos:{url:string;alt:string}[];menu:{name:string;price:number|null;image:string|null}[];menuSource:{url:string;label:string}|null;website:string|null;locations:{id:string;name:string;address:string;city:string;country:string;lat:number|null;lng:number|null;hours:string|null}[]};
 export const MONTERREY_REFERENCES:MonterreyReference[]=[
   {
     "id": "mty-demo-lomma-limma",
     "name": "Lomma & Limma",
     "category": "Cafetería",
+    "color": "#9c7156",
+    "icon": "cafeteria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/latte.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/chilaquiles.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Espresso",
+        "price": null,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Flat white",
+        "price": null,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Vanilla latte",
+        "price": null,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Matcha latte",
+        "price": null,
+        "image": "/catalog/menu/matcha-latte.webp"
+      },
+      {
+        "name": "Matcha de pistacho",
+        "price": null,
+        "image": "/catalog/menu/matcha-latte.webp"
+      },
+      {
+        "name": "Pan dulce",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Té de la casa",
+        "price": null,
+        "image": "/catalog/menu/te.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://lommalimmacafe.com/",
     "locations": [
       {
         "id": "mty-demo-lomma-limma-1",
@@ -14,7 +67,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–vie 09:00–19:00; sáb–dom 10:00–19:00"
       },
       {
         "id": "mty-demo-lomma-limma-2",
@@ -23,7 +77,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 08:00–20:00; vie–dom 09:00–21:00"
       }
     ]
   },
@@ -31,6 +86,51 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-taqueria-orinoco",
     "name": "Taquería Orinoco",
     "category": "Taquería",
+    "color": "#a72930",
+    "icon": "taqueria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Taco trompo maíz",
+        "price": 3500,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Taco res harina",
+        "price": 6400,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Taco chicharrón harina",
+        "price": 6300,
+        "image": null
+      },
+      {
+        "name": "Pirata",
+        "price": 16200,
+        "image": null
+      },
+      {
+        "name": "Orden de tortillas de harina",
+        "price": 2300,
+        "image": null
+      }
+    ],
+    "menuSource": {
+      "url": "https://mx.pricelisto.com/menu-prices/taqueria-orinoco-mx",
+      "label": "PriceListo · febrero de 2026; precios de referencia de la cadena"
+    },
+    "website": "https://www.tacosorinoco.com.mx/",
     "locations": [
       {
         "id": "mty-demo-taqueria-orinoco-1",
@@ -39,7 +139,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 13:00–02:00; vie–sáb 13:00–04:00; dom 13:00–02:00"
       }
     ]
   },
@@ -47,6 +148,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-tacos-atarantados",
     "name": "Tacos Atarantados",
     "category": "Taquería",
+    "color": "#71332b",
+    "icon": "taqueria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Taco de trompo",
+        "price": null,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Taco de cordero",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Cachetada",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Quesadilla",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Taco de res",
+        "price": null,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Agua fresca",
+        "price": null,
+        "image": "/catalog/menu/limonada.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://es.restaurantguru.com/Tacos-Atarantados-San-Pedro-Garza-Garcia/menu",
     "locations": [
       {
         "id": "mty-demo-tacos-atarantados-1",
@@ -55,7 +203,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–mié 18:00–00:00; jue 18:00–01:00; vie–sáb 18:00–03:00; dom 18:00–00:00"
       },
       {
         "id": "mty-demo-tacos-atarantados-2",
@@ -64,7 +213,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–mié 13:00–00:00; jue 13:00–01:00; vie–sáb 13:00–02:00; dom 13:00–00:00"
       }
     ]
   },
@@ -72,6 +222,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-tacos-los-capri",
     "name": "Tacos Los Capri",
     "category": "Taquería",
+    "color": "#bc5424",
+    "icon": "taqueria",
+    "programType": "points",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Taco de trompo",
+        "price": null,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Taco de barbacoa",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Taco de arrachera",
+        "price": null,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Costra",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Papas con chile piquín",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Agua fresca",
+        "price": null,
+        "image": "/catalog/menu/limonada.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://es.restaurantguru.com/Tacos-Los-Capri-San-Pedro-San-Pedro-Garza-Garcia/menu",
     "locations": [
       {
         "id": "mty-demo-tacos-los-capri-1",
@@ -80,7 +277,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 18:00–00:00; vie–sáb 18:00–01:00; dom 18:00–00:00"
       }
     ]
   },
@@ -88,6 +286,71 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-el-papalote-taco-grill",
     "name": "El Papalote Taco & Grill",
     "category": "Taquería",
+    "color": "#824236",
+    "icon": "taqueria",
+    "programType": "cashback",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Tacos Monterrey",
+        "price": 23100,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Tacos Establo",
+        "price": 26800,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Tacos Santa Fe",
+        "price": 25100,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Tacos Norteño",
+        "price": 23900,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Tacos Papalote",
+        "price": 25100,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Parrillada Papalote (4 personas)",
+        "price": 145500,
+        "image": null
+      },
+      {
+        "name": "Old Fashioned Cheeseburger",
+        "price": 28000,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Beef Quesadillas",
+        "price": 21900,
+        "image": null
+      },
+      {
+        "name": "Tacos Baja",
+        "price": 25600,
+        "image": null
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/el-papalote-taco-%26-grill-san-agustin/telWJDFFRouOybLMVieawA",
+      "label": "Uber Eats · San Agustín"
+    },
+    "website": "https://elpapalote.com/",
     "locations": [
       {
         "id": "mty-demo-el-papalote-taco-grill-1",
@@ -96,7 +359,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 12:00–23:00; vie–sáb 12:00–23:30; dom 12:00–23:00"
       },
       {
         "id": "mty-demo-el-papalote-taco-grill-2",
@@ -105,7 +369,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 12:00–23:30; vie–sáb 12:00–00:30; dom 12:00–23:30"
       }
     ]
   },
@@ -113,6 +378,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-los-picosos-de-puebla",
     "name": "Los Picosos de Puebla",
     "category": "Taquería",
+    "color": "#b63e28",
+    "icon": "taqueria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Taco al pastor",
+        "price": null,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Taco de bistec",
+        "price": null,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Gringa",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Quesadilla",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Orden de tacos",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Agua fresca",
+        "price": null,
+        "image": "/catalog/menu/limonada.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://es.restaurantguru.com/Los-picosos-de-puebla-San-Pedro-Garza-Garcia",
     "locations": [
       {
         "id": "mty-demo-los-picosos-de-puebla-1",
@@ -121,7 +433,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 19:00–02:00; vie–sáb 19:00–04:00; dom 19:00–02:00"
       }
     ]
   },
@@ -129,6 +442,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-ak-b",
     "name": "AK-B",
     "category": "Taquería",
+    "color": "#393730",
+    "icon": "taqueria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Taco de carne asada",
+        "price": null,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Taco de trompo",
+        "price": null,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Quesadilla",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Campechana",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Papa asada",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Agua fresca",
+        "price": null,
+        "image": "/catalog/menu/limonada.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": null,
     "locations": [
       {
         "id": "mty-demo-ak-b-1",
@@ -137,7 +497,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 18:30–23:00; vie–sáb 18:30–23:59; dom 18:30–23:00"
       }
     ]
   },
@@ -145,6 +506,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-taquis-taco",
     "name": "TAQUIS TACO",
     "category": "Taquería",
+    "color": "#c57931",
+    "icon": "taqueria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/tacos-asada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/tacos-pastor.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Taco de asada",
+        "price": null,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Taco de trompo",
+        "price": null,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Quesadilla",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Gringa",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Orden de tacos",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Agua fresca",
+        "price": null,
+        "image": "/catalog/menu/limonada.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://es.restaurantguru.com/Taquistaco-San-Pedro-Garza-Garcia/menu",
     "locations": [
       {
         "id": "mty-demo-taquis-taco-1",
@@ -153,7 +561,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": null
       }
     ]
   },
@@ -161,6 +570,66 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-joker-tortas-burgers",
     "name": "Joker Tortas & Burgers",
     "category": "Restaurante",
+    "color": "#593351",
+    "icon": "restaurante",
+    "programType": "points",
+    "photos": [
+      {
+        "url": "/catalog/menu/hamburguesa.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/papas-fritas.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Torta de pollo chica",
+        "price": 13200,
+        "image": null
+      },
+      {
+        "name": "Torta arrachera chica",
+        "price": 20300,
+        "image": null
+      },
+      {
+        "name": "Tres quesos chica",
+        "price": 14100,
+        "image": null
+      },
+      {
+        "name": "Milanesa norteña chica",
+        "price": 13800,
+        "image": null
+      },
+      {
+        "name": "Mata hambre chica",
+        "price": 9700,
+        "image": null
+      },
+      {
+        "name": "Torta loca chica",
+        "price": 13000,
+        "image": null
+      },
+      {
+        "name": "Super torta Joker chica",
+        "price": 17200,
+        "image": null
+      },
+      {
+        "name": "Café",
+        "price": 2600,
+        "image": "/catalog/menu/cafe-filtrado.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://residente.mx/restaurantes/joker",
+      "label": "Residente · carta publicada"
+    },
+    "website": null,
     "locations": [
       {
         "id": "mty-demo-joker-tortas-burgers-1",
@@ -169,7 +638,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–mié 08:00–23:00; jue–sáb 08:00–00:00; dom 09:00–23:00"
       }
     ]
   },
@@ -177,6 +647,76 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-the-food-box",
     "name": "The Food Box",
     "category": "Restaurante",
+    "color": "#36554a",
+    "icon": "restaurante",
+    "programType": "cashback",
+    "photos": [
+      {
+        "url": "/catalog/menu/hamburguesa.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/papas-fritas.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Billy Cheese Smash",
+        "price": 24900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Smash Lewis",
+        "price": 25900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Oklahoma Smash Burger",
+        "price": 24900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Calvin",
+        "price": 28900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Spurgeon",
+        "price": 29900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Whitefield Burger",
+        "price": 27400,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Chicken Tenders",
+        "price": 28900,
+        "image": null
+      },
+      {
+        "name": "Crazy Fries",
+        "price": 16700,
+        "image": "/catalog/menu/papas-fritas.webp"
+      },
+      {
+        "name": "Combo Foodbox",
+        "price": 29400,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Chicken Ranch Salad",
+        "price": 22900,
+        "image": "/catalog/menu/ensalada.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/the-foodbox-nativa/wL78gwa1XWqH7e1gVMqt4g",
+      "label": "Uber Eats · Nativa"
+    },
+    "website": "https://www.rappi.com.mx/restaurantes/990003972-the-food-box",
     "locations": [
       {
         "id": "mty-demo-the-food-box-1",
@@ -185,7 +725,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–sáb 12:00–22:00; dom 13:00–21:00"
       }
     ]
   },
@@ -193,6 +734,51 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-burgers-perronas",
     "name": "Burgers Perronas",
     "category": "Restaurante",
+    "color": "#7f462c",
+    "icon": "restaurante",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/hamburguesa.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/papas-fritas.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Cheeseburger",
+        "price": 19900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Perrona Original",
+        "price": 22900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Perrifornia",
+        "price": 25900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Del Oeste",
+        "price": 26900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "La Perrústica",
+        "price": 25900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/burgers-perronas/YWjxkifQS7KnupQZmLQqow",
+      "label": "Uber Eats · Los Sauces"
+    },
+    "website": null,
     "locations": [
       {
         "id": "mty-demo-burgers-perronas-1",
@@ -201,7 +787,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun cerrado; mar–vie 18:00–22:45; sáb 13:00–22:45; dom 13:00–21:45"
       }
     ]
   },
@@ -209,6 +796,66 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-valo-smash-burgers",
     "name": "Valo Smash Burgers",
     "category": "Restaurante",
+    "color": "#293b4e",
+    "icon": "restaurante",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/hamburguesa.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/papas-fritas.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Cheese Burger",
+        "price": 24900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Bacon Burger",
+        "price": 25900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Mushroom Burger",
+        "price": 25900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Fiery Jalapeño Burger",
+        "price": 25900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Classic Fries",
+        "price": 12500,
+        "image": "/catalog/menu/papas-fritas.webp"
+      },
+      {
+        "name": "Loaded Fries",
+        "price": 26900,
+        "image": "/catalog/menu/papas-fritas.webp"
+      },
+      {
+        "name": "Combo Cheese Burger",
+        "price": 33900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Combo Bacon Burger",
+        "price": 35900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/valo-smash-burgers-san-pedro/OZWhhFBnXh2uOkT-pcNR6w",
+      "label": "Uber Eats · San Pedro"
+    },
+    "website": "https://www.rappi.com.mx/restaurantes/1930487092-valo-smash-burgers",
     "locations": [
       {
         "id": "mty-demo-valo-smash-burgers-1",
@@ -217,7 +864,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–mié 12:00–22:00; jue 12:00–23:00; vie–sáb 12:00–03:00; dom 12:00–23:00"
       }
     ]
   },
@@ -225,6 +873,36 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-pound",
     "name": "Pound",
     "category": "Restaurante",
+    "color": "#292929",
+    "icon": "restaurante",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/hamburguesa.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/papas-fritas.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Pound Original",
+        "price": 24000,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Combo Pound Original",
+        "price": 38000,
+        "image": "/catalog/menu/hamburguesa.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/pound-gomez-morin/THQ9EgFwSKCClYMVfJ6zbg",
+      "label": "Uber Eats · Gómez Morín"
+    },
+    "website": null,
     "locations": [
       {
         "id": "mty-demo-pound-1",
@@ -233,7 +911,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 12:00–22:00; vie–dom 12:00–23:00"
       }
     ]
   },
@@ -241,6 +920,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-busta-s-bbq",
     "name": "Busta's BBQ",
     "category": "Restaurante",
+    "color": "#833e24",
+    "icon": "restaurante",
+    "programType": "points",
+    "photos": [
+      {
+        "url": "/catalog/menu/hamburguesa.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/papas-fritas.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Wagyu burger",
+        "price": null,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "La Regia",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "PB&J burger",
+        "price": null,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Coleslaw",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Mac and cheese",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Agua fresca",
+        "price": null,
+        "image": "/catalog/menu/limonada.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://es.restaurantguru.com/Bustas-BBQ-San-Jose-del-Cabo",
     "locations": [
       {
         "id": "mty-demo-busta-s-bbq-1",
@@ -249,7 +975,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–mar cerrado; mié–jue 13:00–21:30; vie–sáb 13:00–22:00; dom 13:00–19:00"
       }
     ]
   },
@@ -257,6 +984,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-bread-arboleda",
     "name": "BreAd Arboleda",
     "category": "Panadería",
+    "color": "#815c3b",
+    "icon": "panaderia",
+    "programType": "cashback",
+    "photos": [
+      {
+        "url": "/catalog/menu/latte.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/chilaquiles.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Concha de vainilla",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Danish de chocolate y almendra",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Pan artesanal",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Latte",
+        "price": null,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Café filtrado",
+        "price": null,
+        "image": "/catalog/menu/cafe-filtrado.webp"
+      },
+      {
+        "name": "Té de la casa",
+        "price": null,
+        "image": "/catalog/menu/te.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://breadpanaderos.com/pages/arboleda",
     "locations": [
       {
         "id": "mty-demo-bread-arboleda-1",
@@ -265,7 +1039,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": 25.64937,
-        "lng": -100.35576
+        "lng": -100.35576,
+        "hours": "lun–sáb 07:00–23:00; dom 08:30–22:00"
       }
     ]
   },
@@ -273,6 +1048,56 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-nonstophouse",
     "name": "NonStopHouse",
     "category": "Cafetería",
+    "color": "#65714b",
+    "icon": "cafeteria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/latte.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/chilaquiles.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Rack",
+        "price": 69500,
+        "image": null
+      },
+      {
+        "name": "Top Sandwich",
+        "price": 37500,
+        "image": null
+      },
+      {
+        "name": "Nonstop Burger",
+        "price": 29500,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Pesto Pasta",
+        "price": 26500,
+        "image": "/catalog/menu/pasta.webp"
+      },
+      {
+        "name": "The Classic",
+        "price": 22500,
+        "image": "/catalog/menu/pizza-margarita.webp"
+      },
+      {
+        "name": "The Cheese",
+        "price": 22500,
+        "image": "/catalog/menu/pizza-margarita.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.opentable.com/r/nonstophouse-san-pedro-garza-garcia?lang=es",
+      "label": "OpenTable · carta publicada"
+    },
+    "website": null,
     "locations": [
       {
         "id": "mty-demo-nonstophouse-1",
@@ -281,7 +1106,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–mié 07:00–22:00; jue 07:00–23:00; vie 07:30–23:30; sáb 07:00–23:30; dom 07:00–21:00"
       }
     ]
   },
@@ -289,6 +1115,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-cafe-laurel",
     "name": "Café Laurel",
     "category": "Cafetería",
+    "color": "#45604b",
+    "icon": "cafeteria",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/latte.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/chilaquiles.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Chilaquiles",
+        "price": null,
+        "image": "/catalog/menu/chilaquiles.webp"
+      },
+      {
+        "name": "Shakshuka",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Tostada de aguacate",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Latte",
+        "price": null,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Café americano",
+        "price": null,
+        "image": "/catalog/menu/cafe-filtrado.webp"
+      },
+      {
+        "name": "Té de la casa",
+        "price": null,
+        "image": "/catalog/menu/te.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://cafelaurel.net/",
     "locations": [
       {
         "id": "mty-demo-cafe-laurel-1",
@@ -297,7 +1170,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–sáb 08:00–23:00; dom 08:00–22:00"
       }
     ]
   },
@@ -305,6 +1179,41 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-kifo-mesa-libanesa",
     "name": "KIFO Mesa Libanesa",
     "category": "Restaurante",
+    "color": "#655b38",
+    "icon": "restaurante",
+    "programType": "stamps",
+    "photos": [
+      {
+        "url": "/catalog/menu/hummus.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/ensalada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Fattoush",
+        "price": 22000,
+        "image": "/catalog/menu/ensalada.webp"
+      },
+      {
+        "name": "Tabbouleh",
+        "price": 20500,
+        "image": "/catalog/menu/ensalada.webp"
+      },
+      {
+        "name": "Betabel",
+        "price": 27500,
+        "image": "/catalog/menu/ensalada.webp"
+      }
+    ],
+    "menuSource": {
+      "url": "https://www.opentable.com/r/kifo-san-pedro-garza-garcia?lang=es",
+      "label": "OpenTable · carta del 17/11/2026"
+    },
+    "website": null,
     "locations": [
       {
         "id": "mty-demo-kifo-mesa-libanesa-1",
@@ -313,7 +1222,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun cerrado; mar–sáb 13:00–23:00; dom 13:00–18:00"
       }
     ]
   },
@@ -321,6 +1231,76 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-los-gyros",
     "name": "Los Gyros",
     "category": "Restaurante",
+    "color": "#254c75",
+    "icon": "restaurante",
+    "programType": "points",
+    "photos": [
+      {
+        "url": "/catalog/menu/hummus.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/ensalada.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Gyro tradicional",
+        "price": 34000,
+        "image": null
+      },
+      {
+        "name": "Gyro gratinado",
+        "price": 36900,
+        "image": null
+      },
+      {
+        "name": "Gyro sirloin",
+        "price": 30500,
+        "image": null
+      },
+      {
+        "name": "Gyro de pollo",
+        "price": 34900,
+        "image": null
+      },
+      {
+        "name": "Taco de carne asada",
+        "price": 12500,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Papa asada especial",
+        "price": 34000,
+        "image": null
+      },
+      {
+        "name": "Gyro's Smash Burger",
+        "price": 38000,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Orden de trompo rojo (5 piezas)",
+        "price": 28500,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Ensalada griega",
+        "price": 22500,
+        "image": "/catalog/menu/ensalada.webp"
+      },
+      {
+        "name": "Pita rib eye",
+        "price": 32500,
+        "image": null
+      }
+    ],
+    "menuSource": {
+      "url": "https://guava.failover.uber.com/mx/store/los-gyros/zVytmtf8SJKrmTVS-QsFcA",
+      "label": "Uber Eats · Río Orinoco"
+    },
+    "website": "https://www.losgyros.mx/",
     "locations": [
       {
         "id": "mty-demo-los-gyros-1",
@@ -329,7 +1309,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun–jue 13:00–01:00; vie–sáb 13:00–02:00; dom 13:00–01:00"
       }
     ]
   },
@@ -337,6 +1318,53 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     "id": "mty-demo-emma-food-cafe",
     "name": "Emma Food Café",
     "category": "Cafetería",
+    "color": "#b26975",
+    "icon": "cafeteria",
+    "programType": "cashback",
+    "photos": [
+      {
+        "url": "/catalog/menu/latte.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      },
+      {
+        "url": "/catalog/menu/chilaquiles.webp",
+        "alt": "Referencia gastronómica ilustrativa"
+      }
+    ],
+    "menu": [
+      {
+        "name": "Chilaquiles",
+        "price": null,
+        "image": "/catalog/menu/chilaquiles.webp"
+      },
+      {
+        "name": "Croissant de pollo crispy",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Matcha latte",
+        "price": null,
+        "image": "/catalog/menu/matcha-latte.webp"
+      },
+      {
+        "name": "Latte",
+        "price": null,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Tostada de aguacate",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Té de la casa",
+        "price": null,
+        "image": "/catalog/menu/te.webp"
+      }
+    ],
+    "menuSource": null,
+    "website": "https://emmafoodcafe.com/",
     "locations": [
       {
         "id": "mty-demo-emma-food-cafe-1",
@@ -345,7 +1373,8 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "city": "San Pedro Garza García",
         "country": "México",
         "lat": null,
-        "lng": null
+        "lng": null,
+        "hours": "lun cerrado; mar–vie 08:00–21:00; sáb–dom 08:00–20:00"
       }
     ]
   }

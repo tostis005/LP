@@ -238,3 +238,28 @@ input[type=datetime-local]::-webkit-date-and-time-value{
 .directory-reference-location>div{display:grid;gap:7px;min-width:0}
 .directory-reference-location a{display:inline-flex;align-items:center;gap:5px;color:var(--color-brand);font-weight:650;font-size:13px}
 .directory-reference-pin{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#5e6069;color:white;box-shadow:0 2px 6px #0004}
+
+/* Monterrey reference profiles use the same photo-first language as the wallet. */
+.directory-reference-card.mty-rich-card{display:grid;gap:12px;padding:12px;align-items:stretch}
+.mty-card-info{display:flex;align-items:center;gap:10px;padding:0 3px 4px;min-width:0}
+.mty-card-info>svg{flex:none;color:var(--color-brand)}
+.mty-card-preview{display:grid;align-content:space-between;gap:8px;aspect-ratio:1.586;min-height:145px;border-radius:16px;padding:16px;overflow:hidden;background-position:center;background-size:cover;color:white;text-align:left}
+.mty-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mty-card-mark{display:grid;place-items:center;width:47px;height:47px;border-radius:13px;background:#fff;color:#302328}
+.mty-card-type{border-radius:99px;background:#0006;padding:6px 10px;font-size:12px;font-weight:650}
+.mty-card-preview>strong{font-size:clamp(17px,4.2vw,24px);line-height:1.15;overflow-wrap:anywhere}
+.mty-card-preview>span{font-size:11px;font-weight:600}
+.directory-reference-dialog.mty-reference-dialog{width:min(600px,calc(100% - 24px))}
+.mty-detail-section{display:grid;gap:12px;min-width:0;padding:16px 0;border-top:1px solid var(--color-bg-2)}
+.mty-detail-section h3{display:flex;align-items:center;gap:8px;font-size:15px}
+.mty-detail-section h3 svg{color:var(--color-brand);flex:none}
+.mty-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mty-menu-item{border:1px solid var(--color-bg-2);border-radius:13px;overflow:hidden;min-width:0;background:var(--color-surface)}
+.mty-menu-item>img,.mty-menu-placeholder{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--color-bg)}
+.mty-menu-placeholder{display:grid;place-items:center;color:var(--color-text-2)}
+.mty-menu-item>div{display:grid;gap:7px;padding:11px}
+.mty-menu-item strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.mty-menu-item>div>span{font-size:13px;font-weight:700;color:var(--color-brand)}
+.mty-source-link{display:inline-flex;align-items:center;gap:5px;color:var(--color-brand);font-weight:650;font-size:12px;overflow-wrap:anywhere}
+.mty-hours{display:flex;align-items:flex-start;gap:5px}.mty-hours svg{flex:none}
+@media(max-width:360px){.mty-menu-grid{grid-template-columns:1fr}.mty-card-preview{padding:12px}}
