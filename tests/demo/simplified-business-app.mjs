@@ -4,7 +4,7 @@ const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 const frame=read("components/AppFrame.tsx");
 const nav=read("components/AppBottomNav.tsx");
 const workspace=read("components/BusinessWorkspace.tsx");
-const join=read("app/unirse/[slug]/page.tsx");
+const join=read("components/PublicJoinCard.tsx");
 const loginFinish=read("app/entrar/page.tsx");
 const toast=read("components/ActionToast.tsx");
 const client=read("lib/supabase.ts");
