@@ -558,6 +558,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://es.restaurantguru.com/Jintori-Tijuana",
     "dishes": [
       "Pho"
+    ],
+    "photos": [
+      {
+        "url": "https://img-sandiegored.buscafs.com/321818/321818.png",
+        "alt": "Ramen de Jintori · San Diego Red"
+      }
     ]
   },
   {
@@ -903,6 +909,16 @@ export const demoVenues:DemoVenue[]=[
     "links": [
       "https://www.elpannuestro.mx/",
       "https://wa.me/526646341632"
+    ],
+    "photos": [
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/ee9a3960a80c7cd9e7b1e0c616146ecb/9e31c708e4cf73b6e3ea1bd4a9b6e16b.jpeg",
+        "alt": "Desayunos de El Pan Nuestro Express Cacho · Uber Eats"
+      },
+      {
+        "url": "https://www.elpannuestro.mx/cdn/shop/files/Pan-Nuestro--JunioArtboard-3.png?v=1757703372&width=3840",
+        "alt": "Platos de El Pan Nuestro · web oficial de la marca"
+      }
     ]
   },
   {
@@ -1080,6 +1096,16 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Empanadas",
       "Pasteles"
+    ],
+    "photos": [
+      {
+        "url": "https://tjgram.com/sites/tjgram.com/files/styles/wide/public/2025-12/vent6.jpg?itok=q67iZy7A",
+        "alt": "Exterior de La Ventanita del Pan · TJgram"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/854f354485bfeee3723778fe703a0f92/3ac2b39ad528f8c8c5dc77c59abb683d.jpeg",
+        "alt": "Pastelería de La Ventanita del Pan Cacho · Uber Eats"
+      }
     ]
   },
   {
@@ -1299,6 +1325,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://es.restaurantguru.com/Giuseppis-Tijuana",
     "dishes": [
       "Sangría"
+    ],
+    "photos": [
+      {
+        "url": "https://www.grupoplascencia.com/img/giuseppis/giuseppis-b-7.jpg",
+        "alt": "Interior de Giuseppis · web de Grupo Plascencia"
+      }
     ]
   },
   {
@@ -1314,6 +1346,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://localmexico.net/negocio/tonys-pizza-tijuana",
     "dishes": [
       "Pizza"
+    ],
+    "photos": [
+      {
+        "url": "https://www.bccalmedia.com/images/stories/general/2020/Agosto_2020/2_de_agosto_de_2020/unnamed-3.jpg",
+        "alt": "Pizza de Tony’s Pizza · BC Cal Media"
+      }
     ]
   },
   {
@@ -1589,7 +1627,17 @@ export const demoVenues:DemoVenue[]=[
       "Café de especialidad preparado al momento",
       "Degustación de temporada (con reserva; menú no publicado)"
     ],
-    "menuUrl": "https://dascortez.com/pages/baristas-bravos"
+    "menuUrl": "https://dascortez.com/pages/baristas-bravos",
+    "photos": [
+      {
+        "url": "https://cdn.myportfolio.com/03795767-22cd-45c0-a2d1-2560f5ec7e50/4954fdf8-676b-444b-bcd4-eded123a8277_rw_1920.png?h=b90a72dd7d3a1a83bdd7aec532547df1",
+        "alt": "Fachada de Baristas Bravos · Brandea Studio"
+      },
+      {
+        "url": "https://cdn.myportfolio.com/03795767-22cd-45c0-a2d1-2560f5ec7e50/fa70e896-0474-4108-b750-601fcf400509_rw_1920.png?h=6a2b7641b6e73ee15d3a4de7aa157079",
+        "alt": "Preparación de café de Baristas Bravos · Brandea Studio"
+      }
+    ]
   },
   {
     "name": "Ziba Mediterráneo",
@@ -1604,6 +1652,12 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://www.zonacomercial.com.mx/tijuana/ziba-mediterraneo/",
     "dishes": [
       "Hummus"
+    ],
+    "photos": [
+      {
+        "url": "https://resizer.otstatic.com/v2/photos/xlarge/3/48702622.webp",
+        "alt": "Fachada de Ziba Cacho · OpenTable"
+      }
     ]
   },
   {

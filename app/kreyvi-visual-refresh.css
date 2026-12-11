@@ -800,3 +800,10 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 
 /* Shared customer information accordion for galleries and wallet management. */
 .customer-card-photos .customer-card-accordion-content{padding-top:8px}.customer-photo-count{font-size:11px;font-weight:650;color:var(--color-text-2);margin-left:auto;white-space:nowrap}.customer-card-photos .venue-gallery.is-embedded{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;width:100%;min-width:0}.venue-gallery.is-embedded .venue-gallery-heading{justify-content:flex-end;margin-bottom:6px}.catalog-card-management{display:flex;flex-direction:column;align-items:stretch;gap:8px}.catalog-card-management>.customer-card-hide-action{align-self:flex-end;margin:0;font-size:12px}.catalog-reward-origin{font-size:11px!important;line-height:1.4}
+
+/* Public card details scroll beneath the fixed customer navigation only when enough end space is reserved. */
+@media(max-width:700px){
+ body:has(.public-customer-profile):has(.loyalty-nav-customer) .join-page.join-page-rich.public-customer-profile{box-sizing:border-box;min-height:100dvh;height:auto;overflow:visible;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px) + var(--kreyvi-viewport-bottom,0px));}
+ body:has(.public-customer-profile):has(.loyalty-nav-customer) .public-customer-detail{margin-bottom:0;scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
+ body:has(.public-customer-profile):has(.loyalty-nav-customer) .public-customer-detail .customer-card-accordion{scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
+}
