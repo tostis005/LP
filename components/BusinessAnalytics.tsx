@@ -6,7 +6,7 @@ export type MetricRow={metric:string;current_value:number;previous_value:number}
 export type RankingRow={reward_label:string;redemptions:number;retail_cents:number;cost_cents:number;unpriced:number};
 export type GrowthRow={bucket_start:string;new_customers:number;habitual_customers:number;awarded_units:number;average_units:number;verified_visits:number};
 type Props={businessId:string;currency:string;showMoney:boolean;metrics:MetricRow[];summary:MetricRow[];growth:GrowthRow[];ranking:RankingRow[];days:number;
- onDays:(days:number)=>void;repeatCustomers:number;totalCustomers:number;programType?:string;maxStampsPerAction?:number};
+ onDays:(days:number)=>void;repeatCustomers:number;totalCustomers:number;programType?:string;maxStampsPerAction?:number;hideHeading?:boolean;branchScoped?:boolean};
 const integer=(n:number)=>n.toLocaleString("es-MX");
 function Change({value,previous}:{value:number;previous:number}){
  if(previous===0)return <small className="owner-kpi-delta neutral">{value===0?"Sin variación":"Sin periodo anterior"}</small>;
@@ -49,7 +49,7 @@ function MiniChart({title,description,rows,field}:{title:string;description:stri
   {!rows.length&&<p className="muted">Todavía no hay datos disponibles.</p>}
  </section>;
 }
-export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary,growth,ranking,days,onDays,repeatCustomers,totalCustomers,programType,maxStampsPerAction}:Props){
+export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary,growth,ranking,days,onDays,repeatCustomers,totalCustomers,programType,maxStampsPerAction,hideHeading=false,branchScoped=false}:Props){
  const lookup=(key:string,previous=false)=>Number(summary.find(x=>x.metric===key)?.[previous?"previous_value":"current_value"]||0);
  const legacy=(key:string)=>Number(metrics.find(x=>x.metric===key)?.current_value||0);
  const unit=programType==="stamps"?"sellos":programType==="points"?"puntos":"saldo";
@@ -70,10 +70,10 @@ export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary
   {key:"avg_visits_habitual",label:"Ventas por habitual",value:lookup("avg_visits_habitual").toFixed(2),helper:"Compras medias registradas por cliente habitual"}
  ].filter(card=>!singleStamp||card.key!=="avg_visits_habitual");
  return <section className="owner-data-dashboard">
-  <div className="owner-data-heading">
+  {!hideHeading&&<div className="owner-data-heading">
    <div><span className="page-eyebrow">INFORMES</span><h2>Evolución del negocio</h2></div>
    <label className="owner-period-control">Periodo <select value={days} onChange={e=>onDays(Number(e.target.value))}><option value={7}>7 días</option><option value={30}>30 días</option><option value={90}>90 días</option></select></label>
-  </div>
+  </div>}
   <div className="owner-kpi-grid">{kpis.map(card=><article key={card.key} className="owner-kpi">
    <span>{card.label}</span><strong>{card.value}</strong>
    <Change value={["visits","redemptions","awarded_units"].includes(card.key)?legacy(card.key):lookup(card.key)} previous={["visits","redemptions","awarded_units"].includes(card.key)?Number(metrics.find(m=>m.metric===card.key)?.previous_value||0):lookup(card.key,true)}/>
@@ -87,13 +87,13 @@ export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary
    <article className="owner-kpi"><span>Ventas por cada {currency} invertido en premios</span><strong>{complete&&cost>0?(sales/cost).toFixed(2)+"×":"—"}</strong><small>Ratio descriptivo, no ROI incremental</small></article>
    </div>{(missingSales>0||missingCosts>0)&&<p className="muted merchant-missing-data">Histórico incompleto: {integer(missingSales)} compras sin importe y {integer(missingCosts)} premios sin coste. No se estiman valores desconocidos.</p>}
    <p className="muted">No representa facturación total, beneficio ni retorno causal: faltan margen comercial, otros costes y ventas que habrían ocurrido sin el programa.</p></section>}
-  <CampaignPerformance businessId={businessId} days={days} currency={currency} showMoney={showMoney}/>
+  <CampaignPerformance businessId={businessId} days={days} currency={currency} showMoney={showMoney} globalScope={branchScoped}/>
   <div className="owner-growth-grid">
    <MiniChart title="Nuevos clientes" description="Altas por periodo" rows={growth} field="new_customers"/>
    <MiniChart title="Clientes habituales activos" description="Con compras recurrentes" rows={growth} field="habitual_customers"/>
   </div>
   <div className="owner-data-secondary" aria-label="Indicadores históricos de clientes">
-   <div className="owner-data-stat"><Users size={22}/><div><strong>{integer(totalCustomers)}</strong><span>Clientes registrados</span><small>Total histórico de tarjetas</small></div></div>
+   <div className="owner-data-stat"><Users size={22}/><div><strong>{integer(totalCustomers)}</strong><span>Clientes registrados</span><small>{branchScoped?"Altas o compras en las sucursales seleccionadas":"Total histórico de tarjetas"}</small></div></div>
    <div className="owner-data-stat"><UserRoundCheck size={22}/><div><strong>{integer(repeatCustomers)}</strong><span>Clientes recurrentes</span><small>2 o más visitas · Histórico</small></div></div>
    <div className="owner-data-stat"><Percent size={22}/><div><strong>{totalCustomers?new Intl.NumberFormat("es-ES",{style:"percent",maximumFractionDigits:1}).format(repeatCustomers/totalCustomers):"—"}</strong><span>Tasa de recurrencia</span><small>Clientes recurrentes / registrados</small></div></div>
   </div>
@@ -106,13 +106,13 @@ export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary
 }
 
 type CampaignRow={id:string;title:string;delivered:number;seen:number;returned:number;purchases:number;sales_cents:number;priced:number};
-function CampaignPerformance({businessId,days,currency,showMoney}:{businessId:string;days:number;currency:string;showMoney:boolean}){
+function CampaignPerformance({businessId,days,currency,showMoney,globalScope=false}:{businessId:string;days:number;currency:string;showMoney:boolean;globalScope?:boolean}){
  const [rows,setRows]=useState<CampaignRow[]|null>(null),[error,setError]=useState(false);
  useEffect(()=>{let live=true;const controller=new AbortController();setRows(null);setError(false);
   fetch("/api/local/reports/campaigns?business="+encodeURIComponent(businessId)+"&days="+days,{cache:"no-store",credentials:"same-origin",signal:controller.signal}).then(async r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{if(live)setRows(r.rows||[])}).catch(()=>{if(live)setError(true)});
   return()=>{live=false;controller.abort()};
  },[businessId,days]);
- return <section className="panel-card"><h3>Rendimiento de campañas</h3><p className="muted">Avisos recibidos en los últimos {days} días. Visitas posteriores durante los 7 días siguientes a la recepción.</p>
+ return <section className="panel-card"><h3>Rendimiento de campañas</h3>{globalScope&&<p className="report-global-scope">Toda la franquicia · las comunicaciones se gestionan para el programa común.</p>}<p className="muted">Avisos recibidos en los últimos {days} días. Visitas posteriores durante los 7 días siguientes a la recepción.</p>
  {error?<p role="alert">No se han podido cargar los resultados.</p>:!rows?<p>Cargando resultados…</p>:!rows.length?<p className="muted">Todavía no hay campañas con avisos recibidos en este periodo.</p>:<div className="table-wrap"><table className="data-table"><thead><tr><th>Campaña</th><th>Recibidos</th><th>Vistos</th><th>Clientes que volvieron</th><th>Tasa de retorno</th><th>Compras posteriores</th>{showMoney&&<th>Importe registrado</th>}</tr></thead><tbody>{rows.map(r=><tr key={r.id}><td data-merchant-label="Campaña">{r.title}</td><td data-merchant-label="Recibidos">{integer(Number(r.delivered))}</td><td data-merchant-label="Vistos">{integer(Number(r.seen))}</td><td data-merchant-label="Clientes que volvieron">{integer(Number(r.returned))}</td><td data-merchant-label="Tasa de retorno">{Number(r.delivered)?(100*Number(r.returned)/Number(r.delivered)).toFixed(1)+" %":"—"}</td><td data-merchant-label="Compras posteriores">{integer(Number(r.purchases))}</td>{showMoney&&<td data-merchant-label="Importe registrado">{Number(r.priced)?new Intl.NumberFormat("es-MX",{style:"currency",currency}).format(Number(r.sales_cents)/100)+(Number(r.priced)<Number(r.purchases)?" (parcial)":""):"—"}</td>}</tr>)}</tbody></table></div>}
  <p className="muted">Coincidencia temporal, no ventas causadas por la campaña. Una compra puede coincidir con varias campañas; no sumes sus importes. Las campañas recientes aún pueden recibir visitas.</p></section>
 }
