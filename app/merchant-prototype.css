@@ -45,13 +45,19 @@
 .workspace-business .business-workspace .merchant-subnav-caption>span{display:block;color:#22201F;font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.25}
 .workspace-business .business-workspace .merchant-subnav-caption>span :is(svg,span,strong){display:none}
 .workspace-business .business-workspace .merchant-subnav-link{color:#5E1A2B;font-size:13px;font-weight:600}
-.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.owner-data-tabs,.owner-campaign-switch,.owner-metric-switch){display:flex;align-items:stretch;flex-wrap:nowrap;gap:4px;padding:4px;border:0;border-radius:12px;background:#F1EEEA;box-shadow:none;margin:0;min-width:0;width:100%}
-.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.owner-data-tabs,.owner-campaign-switch,.owner-metric-switch)>:is(button,a){display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:40px;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6E655B;font-size:13px;font-weight:500;box-shadow:none;white-space:normal;text-align:center;line-height:1.25}
-.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.owner-data-tabs,.owner-campaign-switch,.owner-metric-switch)>:is(.active,[aria-pressed=true]){background:white;color:#22201F;border-color:#ECE7E0;font-weight:600}
-.workspace-business .business-workspace :is(.business-card-tabs,.business-info-tabs)>:is(a,button)>svg{display:none}
-.workspace-business .business-workspace .merchant-subnavigation .business-info-tabs{display:flex;align-items:stretch;flex-wrap:nowrap;gap:0;padding:0;border:0;border-bottom:1px solid #ECE7E0;background:none;border-radius:0;overflow-x:auto;scrollbar-width:thin}
-.workspace-business .business-workspace .merchant-subnavigation .business-info-tabs button{flex:1 0 auto;min-height:44px;padding:9px 10px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#6E655B;font-size:13px;font-weight:500;box-shadow:none;white-space:nowrap}
-.workspace-business .business-workspace .merchant-subnavigation .business-info-tabs button[aria-selected=true]{color:#5E1A2B;background:transparent;border-bottom-color:#5E1A2B;font-weight:600}
+/* Shared top navigation: card, business, campaigns and reports. */
+.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch){display:flex;align-items:stretch;flex-wrap:nowrap;gap:4px;padding:4px;border:0;border-radius:12px;background:#F1EEEA;box-shadow:none;margin:0;min-width:0;width:100%;max-width:none;box-sizing:border-box;overflow-x:auto;scrollbar-width:thin}
+.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch)>:is(button,a){display:flex;align-items:center;justify-content:center;flex-direction:row;gap:0;flex:1 0 0;min-width:max-content;min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6E655B;font-size:13px;font-weight:500;box-shadow:none;white-space:nowrap;text-align:center;line-height:1.25;text-decoration:none;box-sizing:border-box}
+.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch)>:is(button,a):hover{background:#FAF8F5;color:#5E1A2B}
+.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch)>:is(.active,[aria-pressed=true],[aria-selected=true],[aria-current=page]){background:white;color:#22201F;border-color:#ECE7E0;font-weight:600;box-shadow:none}
+.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch)>:is(button,a):focus-visible{outline-offset:-2px}
+.workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch)>:is(button,a)>svg{display:none}
+@media(max-width:600px){
+ .workspace-business .business-workspace :is(.merchant-subnavigation .business-card-tabs,.merchant-subnavigation .business-info-tabs,.owner-data-tabs,.owner-campaign-switch)>:is(button,a){font-size:12px;padding-inline:8px}
+}
+.workspace-business .business-workspace .owner-metric-switch{display:flex;align-items:stretch;flex-wrap:nowrap;gap:4px;padding:4px;border:0;border-radius:12px;background:#F1EEEA;box-shadow:none;margin:0;min-width:0;width:100%}
+.workspace-business .business-workspace .owner-metric-switch>:is(button,a){display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:40px;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6E655B;font-size:13px;font-weight:500;box-shadow:none;white-space:normal;text-align:center;line-height:1.25}
+.workspace-business .business-workspace .owner-metric-switch>:is(.active,[aria-pressed=true]){background:white;color:#22201F;border-color:#ECE7E0;font-weight:600}
 .workspace-business .merchant-material-return{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:10px 12px;border:1px solid #ECE7E0;border-radius:8px;background:#fff;color:#5E1A2B;font-size:13px}
 .workspace-business .business-workspace .owner-business-info .form-stack>.button{width:100%;justify-self:stretch}
 .workspace-business .business-workspace .owner-business-info .form-stack>.kreyvi-setting-row{padding-top:14px;border-top:1px solid #ECE7E0}
@@ -155,9 +161,6 @@
 .workspace-business .owner-reports-stack .report-toolbar-heading .page-eyebrow{display:none}
 .workspace-business .owner-reports-stack .report-toolbar{padding:4px 0 6px}
 .workspace-business .owner-reports-stack .report-toolbar-heading h2{font-size:20px;letter-spacing:-.03em}
-.workspace-business .owner-reports-stack .owner-data-tabs{background:transparent;border:0;gap:8px;padding:0;border-bottom:1px solid #ECE7E0;border-radius:0}
-.workspace-business .owner-reports-stack .owner-data-tabs>a{border:0;border-radius:0;border-bottom:2px solid transparent;box-shadow:none;background:transparent;min-height:44px}
-.workspace-business .owner-reports-stack .owner-data-tabs>a.active{background:transparent;border:0;border-bottom:2px solid #5E1A2B;color:#5E1A2B}
 .workspace-business .owner-reports-stack .report-period select{background:transparent!important;border:0!important;min-width:100px;padding:0 23px 0 0!important;min-height:25px!important;appearance:none!important}
 @media(max-width:600px){.workspace-business .owner-reports-stack .owner-data-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-business .owner-reports-stack .owner-data-secondary .owner-data-stat:last-child{grid-column:1/-1}.workspace-business .owner-reports-stack .report-toolbar-heading h2{font-size:18px}}
 
@@ -219,17 +222,6 @@
  border-radius:0;box-shadow:none;min-height:44px;
 }
 .workspace.workspace-admin .admin-merchant-support .admin-merchant-tabs>a.active{
- background:none;color:var(--color-brand);border-bottom-color:var(--color-brand);
-}
-.workspace-business .business-workspace .owner-reports-stack .owner-data-tabs{
- background:none;border:0;border-bottom:1px solid var(--color-bg-2);
- box-shadow:none;border-radius:0;padding:0;gap:8px;
-}
-.workspace-business .business-workspace .owner-reports-stack .owner-data-tabs>a{
- background:none;border:0;border-bottom:2px solid transparent;
- border-radius:0;box-shadow:none;min-height:44px;
-}
-.workspace-business .business-workspace .owner-reports-stack .owner-data-tabs>a.active{
  background:none;color:var(--color-brand);border-bottom-color:var(--color-brand);
 }
 .workspace.workspace-admin .admin-merchant-support .business-workspace,
