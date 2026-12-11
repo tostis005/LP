@@ -807,3 +807,13 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
  body:has(.public-customer-profile):has(.loyalty-nav-customer) .public-customer-detail{margin-bottom:0;scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
  body:has(.public-customer-profile):has(.loyalty-nav-customer) .public-customer-detail .customer-card-accordion{scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 }
+
+/* Administrative merchant navigation is one continuous surface, not two stacked cards. */
+.admin-merchant-context:has(>.merchant-subnavigation){padding-bottom:0}
+.admin-merchant-context>.merchant-subnavigation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:0;border:0;border-top:1px solid var(--color-bg-2);border-radius:0;background:transparent;overflow:visible;padding:6px 0 8px}
+.admin-merchant-context>.merchant-subnavigation>.merchant-subnav-caption{order:2;flex:0 0 auto;padding:5px 0;border:0}
+.admin-merchant-context>.merchant-subnavigation>.merchant-subnav-caption>span{display:none}
+.admin-merchant-context>.merchant-subnavigation>.business-card-tabs,.admin-merchant-context>.merchant-subnavigation>.business-info-tabs{order:1;flex:1 1 0;min-width:0;padding:0;gap:4px;margin:0;border:0;background:transparent;overflow:visible;flex-wrap:wrap}
+.admin-merchant-context>.merchant-subnavigation>.business-card-tabs button,.admin-merchant-context>.merchant-subnavigation>.business-info-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 1 auto;min-height:40px;padding:9px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--color-text-2);font-size:13px;font-weight:650;box-shadow:none}
+.admin-merchant-context>.merchant-subnavigation>.business-card-tabs button[aria-pressed=true],.admin-merchant-context>.merchant-subnavigation>.business-info-tabs button[aria-selected=true]{background:var(--color-brand-100);color:var(--color-brand);border-color:var(--color-bg-2);font-weight:750}
+@media(max-width:700px){.admin-merchant-context>.merchant-subnavigation>.business-card-tabs,.admin-merchant-context>.merchant-subnavigation>.business-info-tabs{flex:1 1 100%;gap:3px}.admin-merchant-context>.merchant-subnavigation>.business-card-tabs button,.admin-merchant-context>.merchant-subnavigation>.business-info-tabs button{min-height:38px;font-size:12px;padding:8px 9px}.admin-merchant-context>.merchant-subnavigation>.merchant-subnav-caption{margin-left:auto}}

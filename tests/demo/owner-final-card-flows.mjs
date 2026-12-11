@@ -64,3 +64,9 @@ assert.match(read("components/CustomerCardDeck.tsx"),/cardTitleFont\(b.card_titl
 
 assert.equal(backgrounds.filter(url=>url.includes("/gallery-vivid-")).length,9);
 for(const group of ["Fitness y deporte","Bienestar y spa","Cuidado personal","Mascotas"])assert.ok(catalog.includes(group));
+
+assert.match(owner,/<\/nav>\{cardNavigation\}\{informationNavigation\}<\/section>/,"Admin navigation and subnavigation share a single surface");
+assert.match(owner,/\{!adminMode&&cardNavigation\}/,"Owner navigation remains accessible without duplication");
+assert.match(owner,/\{!adminMode&&informationNavigation\}/);
+const unified=read("app/kreyvi-visual-refresh.css");
+assert.match(unified,/\.admin-merchant-context>\.merchant-subnavigation\{[^}]*margin:0;border:0/);
