@@ -1,5 +1,6 @@
 "use client";
 import {QRCodeSVG} from "qrcode.react";
+import {WalletCardPreview} from "@/components/WalletCardFace";
 import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {StampGrid,LiveBalanceValue} from "@/components/StampMarks";
 import {cardTitleFont} from "@/lib/card-fonts";
@@ -50,6 +51,7 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
 
 /** All business-facing and customer-facing cards use the same saved appearance. */
 export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false,informational=false}:{business:Business;informational?:boolean;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
+ if(!qrValue&&!informational)return <WalletCardPreview business={business} program={program} balance={balance} milestones={milestones} animate={animateEarned}/>;
  const isStamps=program?.type==="stamps";
  return <StampCard informational={informational} programType={program?.type||business.card_preview_type} unconfirmed={!!business.card_preview_type} name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
   balanceLabel={isStamps?undefined:units(balance,program?.type,business.currency)} icon={business.stamp_icon} imageUrl={business.stamp_image_url} logoUrl={business.logo_url} logoScale={business.card_logo_scale} logoX={business.card_logo_x} logoY={business.card_logo_y}

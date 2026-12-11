@@ -27,7 +27,7 @@ assert.match(css,/\.stamp-visual-card\.stamp-visual-rebalanced[\s\S]*?aspect-rat
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-business-logo[\s\S]*?14\.5cqw/);
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-grid[\s\S]*?10cqw/);
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-qr-white[\s\S]*?max-width:195px/);
-assert.match(customer,/<MerchantCard business=\{business\} program=\{program\} balance=\{membership.balance\} qrValue=\{qrUrl\}/);
+assert.match(customer,/<MerchantCard business=\{business\} program=\{program\} balance=\{membership.balance\} milestones=/);
 assert.match(customer,/merchant-card-detail">\{detailVisual\}/,"The expanded card uses the same merchant design without repeating the QR");
 assert.match(customer,/const detailVisual=<MerchantCard business=\{business\} program=\{program\} balance=\{membership.balance\} milestones=\{currentMilestones.rules\} animateEarned/);
 assert.match(customer,/className="customer-card-qr-section"[\s\S]*?<QRCodeSVG value=\{qrUrl\}/,"The personal QR remains visible in its own scan section");

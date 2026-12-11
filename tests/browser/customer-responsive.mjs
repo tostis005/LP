@@ -8,7 +8,7 @@ const user={id:customer,email:"cliente@example.test",email_verified:true,created
 const businesses=Array.from({length:5},(_,i)=>({id:uuid(10+i),name:["Cafetería de especialidad con un nombre largo","Panadería artesanal","Restaurante de barrio","Heladería","Negocio disponible"][i],slug:"fixture-"+i,description:"Información del negocio y sus recompensas.",logo_url:null,category:"Cafetería",accent_color:"#762344",card_background:null,card_text:null,currency:"MXN",public_listing:true,active:true}));
 const programs=businesses.map((b,i)=>({id:uuid(20+i),business_id:b.id,type:"stamps",reward_cost:10,reward_label:"Una recompensa especial por tus compras",cashback_bps:0,points_per_euro:1}));
 const memberships=businesses.slice(0,4).map((b,i)=>({id:uuid(30+i),business_id:b.id,customer_id:customer,card_token:uuid(40+i),balance:4,total_earned:4,created_at:now,businesses:b,customer_favorite:i===0,customer_hidden:false}));
-const locations=businesses.map((b,i)=>({id:uuid(50+i),business_id:b.id,name:b.name,address:"Avenida de prueba número 123",city:"Ciudad de prueba",country:"México",lat:32.52+i*.01,lng:-117.04+i*.01,businesses:b,visible:true}));
+const locations=businesses.map((b,i)=>({id:uuid(50+i),business_id:b.id,name:b.name,address:"Avenida de prueba número 123",city:"Monterrey",country:"México",lat:25.6866+i*.004,lng:-100.3161+i*.004,businesses:b,visible:true}));
 const offers=Array.from({length:4},(_,i)=>({id:i===0?offerId:uuid(92+i),business_id:businesses[0].id,business_name:businesses[0].name,title:"Promoción de prueba "+(i+1),preview:"Una promoción para nuestros clientes.",details:"Detalle de la promoción. ".repeat(12),terms:"Consulta las condiciones de la promoción.",kind:"offer",image_url:null,valid_from:null,valid_until:null,received_at:now,seen_at:null}));
 const rewards={prizes:businesses.slice(0,3).map((b,i)=>({id:uuid(70+i),membership:memberships[i].id,business:b.name,slug:b.slug,logo:null,kind:"coupon",label:"Premio de prueba",title:"Premio de prueba",source:"milestone",status:"available",issued_at:now,expires_at:null,redeemed_at:null})),experiences:[]};
 let walletResponse=rewards;
@@ -168,11 +168,11 @@ try{
   await page.locator(".customer-wallet-stack .customer-wallet-tab.is-front").first().click({timeout:45000});
   const detail=page.locator(".customer-card-detail-panel");
   await detail.waitFor({state:"visible"});
-  await detail.locator(".stamp-visual-card").waitFor({state:"visible"});
+  await detail.locator(".wallet-card-static").waitFor({state:"visible"});
   const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
   assert.equal(buttons.length,3,"Share, favorite and close");
   assert.ok(buttons.every(r=>Math.abs(r.y-buttons[0].y)<1&&Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1),"Card actions aligned: "+JSON.stringify(buttons));
-  const bounds=await detail.locator(".stamp-visual-card").boundingBox();
+  const bounds=await detail.locator(".wallet-card-static").boundingBox();
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
   for(const section of ["promotions","hours","location","history"])await detail.locator(".customer-card-"+section).waitFor({state:"visible"});
@@ -209,7 +209,7 @@ try{
  await emptyTab.click();
  await Promise.all(settled);
  const emptyDetail=page.locator(".customer-card-detail-panel");
- await emptyDetail.locator(".stamp-visual-card").waitFor({state:"visible"});
+ await emptyDetail.locator(".wallet-card-static").waitFor({state:"visible"});
  for(const section of ["promotions","hours","location","menu","history"]){
   assert.equal(await emptyDetail.locator(".customer-card-"+section).count(),0,section+" must be omitted for an empty card");
  }

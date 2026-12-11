@@ -1,0 +1,25 @@
+"use client";
+import {useEffect,useState} from "react";
+import {db} from "@/lib/supabase";
+import "@/app/franchise-reports.css";
+import type {Location} from "@/lib/types";
+type Totals={customers:number;visits:number;stamps:number;redemptions:number;sales_cents:number};
+type Report={totals:Totals;previous:Totals;stores:(Totals&{id:string;name:string;city:string})[];daily:{day:string;visits:number;stamps:number;redemptions:number}[];ranking:{reward_label:string;redemptions:number}[];unassigned:number;new_customers:number};
+const num=(n:number)=>Number(n||0).toLocaleString("es-MX");
+export function FranchiseReports({business,locations,days,onDays,chosen,onChosen,currency}:{business:string;locations:Location[];days:number;onDays:(n:number)=>void;chosen:string[]|null;onChosen:(ids:string[]|null)=>void;currency:string}){
+ const [report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[query,setQuery]=useState("");
+ const selected=chosen===null?locations.map(l=>l.id):chosen;
+ const selectionKey=chosen===null?"all":JSON.stringify(chosen);
+ useEffect(()=>{let active=true;setReport(null);setError("");void db().rpc("business_location_report",{p_business:business,p_days:days,p_locations:chosen===null?null:JSON.stringify(chosen)}).then(r=>{if(!active)return;if(r.error)setError(r.error.message);else setReport(r.data as Report)});return()=>{active=false};},[business,days,selectionKey]);
+ function toggle(id:string){const next=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];onChosen(next.length===locations.length?null:next);}
+ const money=(n:number)=>new Intl.NumberFormat("es-MX",{style:"currency",currency}).format(n/100);
+ const max=Math.max(1,...(report?.daily||[]).map(d=>Number(d.stamps)));
+ return <section className="panel-card franchise-reports"><div className="owner-data-heading"><div><span className="page-eyebrow">FRANQUICIA</span><h2>Resultados por sucursal</h2></div><label className="owner-period-control">Periodo <select value={days} onChange={e=>onDays(Number(e.target.value))}><option value={7}>7 días</option><option value={30}>30 días</option><option value={90}>90 días</option></select></label></div>
+ <details className="franchise-location-filter"><summary>Sucursales · {chosen===null?"Todas":selected.length+" de "+locations.length}</summary><div className="franchise-location-tools"><button type="button" className="button button-outline button-sm" onClick={()=>onChosen(null)}>Todas</button><button type="button" className="button button-outline button-sm" onClick={()=>onChosen([])}>Ninguna</button><input type="search" placeholder="Buscar sucursal" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="franchise-location-options">{locations.filter(l=>(l.name+" "+l.city).toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(l=><label key={l.id}><input type="checkbox" checked={selected.includes(l.id)} onChange={()=>toggle(l.id)}/><span>{l.name}<small>{l.city}</small></span></label>)}</div></details>
+ {error?<p role="alert" className="alert error">{error}</p>:!report?<p role="status">Cargando resultados…</p>:<><div className="owner-kpi-grid">{([["customers","Clientes activos"],["visits","Visitas"],["stamps","Sellos asignados"],["redemptions","Canjes"],["sales_cents","Ventas registradas"]] as const).map(([key,label])=><article className="owner-kpi" key={key}><span>{label}</span><strong>{key==="sales_cents"?money(report.totals[key]):num(report.totals[key])}</strong><small>Periodo anterior: {key==="sales_cents"?money(report.previous[key]):num(report.previous[key])}</small></article>)}<article className="owner-kpi"><span>Nuevas tarjetas</span><strong>{num(report.new_customers)}</strong></article></div>
+ <h3>Evolución diaria de sellos</h3><div className="franchise-daily-chart" role="img" aria-label="Sellos asignados por día">{report.daily.map(d=><div key={d.day} title={d.day+": "+num(d.stamps)+" sellos"}><span style={{height:Math.max(d.stamps?3:0,d.stamps/max*100)+"%"}}/></div>)}</div><div className="franchise-chart-dates"><small>{report.daily[0]?.day}</small><small>{report.daily.at(-1)?.day}</small></div>
+ <h3>Actividad por establecimiento</h3><div className="table-wrap"><table className="data-table"><thead><tr><th>Sucursal</th><th>Clientes</th><th>Visitas</th><th>Sellos</th><th>Canjes</th><th>Ventas</th></tr></thead><tbody>{report.stores.map(s=><tr key={s.id}><td>{s.name}<small>{s.city}</small></td><td>{num(s.customers)}</td><td>{num(s.visits)}</td><td>{num(s.stamps)}</td><td>{num(s.redemptions)}</td><td>{money(s.sales_cents)}</td></tr>)}</tbody></table></div>
+ {report.unassigned>0&&<p className="muted">{num(report.unassigned)} operaciones anteriores sin sucursal asignada, incluidas en el total general.</p>}
+ <h3>Recompensas canjeadas</h3>{report.ranking.length?<div className="table-wrap"><table className="data-table"><thead><tr><th>Recompensa</th><th>Canjes</th></tr></thead><tbody>{report.ranking.map(r=><tr key={r.reward_label}><td>{r.reward_label}</td><td>{num(r.redemptions)}</td></tr>)}</tbody></table></div>:<p className="muted">No hay canjes en el periodo.</p>}</>}
+ </section>;
+}

@@ -30,7 +30,7 @@ assert.ok(discover.indexOf('className="customer-discover-tools"')<discover.index
 assert.match(discover,/Ya tengo tarjeta/);
 assert.match(discover,/Aún no la tengo/);
 assert.match(discover,/customer-filter-toggle/,"Reward filter remains available but compact");
-assert.match(discover,/onClick=\{\(\)=>setOpenCardId\(selectedCard\)\}/,"Owned markers open an in-place card modal");
+assert.match(discover,/onClick=\{\(\)=>\{setOpenLocationId\(selected.id\);setOpenCardId\(selectedCard\)\}\}/,"Owned markers open an in-place card modal");
 assert.match(discover,/className="customer-map-locate"/,"Geolocation remains available");
 
 assert.match(css,/mapa editorial minimalista/);
@@ -105,7 +105,7 @@ assert.match(adapter,/card_preview_type:previewType\(index\)/);
 assert.match(adapter,/const type=previewType\(index\)/);
 assert.match(read("components/StampCard.tsx"),/programType=\{program\?\.type\|\|business.card_preview_type\}/);
 assert.match(read("components/StampCard.tsx"),/data-program-type=\{programType\}/);
-assert.match(read("components/CustomerCardDeck.tsx"),/cardProgramLabel\(p\?\.type\|\|b.card_preview_type\)/);
+assert.match(read("components/WalletCardFace.tsx"),/cardProgramLabel\(p\?\.type\|\|b.card_preview_type\)/);
 assert.ok(rows.filter(v=>v.photos?.length).length>=68,"Expanded venue photography");
 assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.alt)));
 console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
@@ -136,7 +136,8 @@ assert.equal(new Set(polloLocoBranches.map(b=>b.code)).size,46);
 assert.equal(new Set(polloLocoBranches.map(b=>b.address)).size,46);
 assert.ok(polloLocoBranches.every(b=>publishedWeek(b.hours).every(Boolean)));
 assert.ok(polloLocoBranches.filter(b=>Number.isFinite(b.lat)&&Number.isFinite(b.lng)).length>=28);
-assert.equal(polloLocoMenu.flatMap(s=>s.items).length,18);
+assert.equal(polloLocoMenu.flatMap(s=>s.items).length,27);
+assert.ok(polloLocoMenu.flatMap(s=>s.items).every(d=>d.priceCents>0));
 assert.ok(polloLocoVenue.photos.length>=3);
 assert.ok(polloLocoLogo.startsWith("https://"));
 assert.equal(polloLocoId,"showcase-el-pollo-loco");
