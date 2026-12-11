@@ -338,8 +338,8 @@ jobs:
                  EXISTS(SELECT 1 FROM public.local_schema_migrations WHERE name='999_zzzzz_card_notification_defaults.sql') AS avisos_migracion_aplicada;
           NOMA_SQL
 
-          # La producción no crea negocios ni usuarios ficticios. Los datos
-          # y permisos existentes permanecen intactos durante el despliegue.
+          # La población de datos de la instalación se realiza con migraciones controladas.
+          # Las comprobaciones posteriores solo publican totales, nunca contraseñas ni datos personales.
           for i in $(seq 1 40); do
             if curl -fsS --max-time 5 http://127.0.0.1:3100/api/health >/dev/null &&
                bash scripts/check-public-pages.sh "http://127.0.0.1:3100"; then
@@ -387,6 +387,19 @@ jobs:
                   fi
                 done <<< "$noma_rows"
               fi
+              "${COMPOSE[@]}" --env-file .env.production exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'POLLO_SQL'
+              WITH b AS (SELECT business_id AS id FROM public.business_slug_aliases WHERE alias='showcase-el-pollo-loco'),
+              daxa AS (SELECT u.id FROM auth.users u LEFT JOIN public.profiles p ON p.id=u.id WHERE lower(split_part(u.email,'@',1)) LIKE 'daxa%' OR lower(trim(p.full_name))='daxa'),
+              tosti AS (SELECT id FROM auth.users WHERE lower(email)='tostis005@gmail.com')
+              SELECT (SELECT count(*) FROM public.business_locations l JOIN b ON l.business_id=b.id) AS sucursales,
+              (SELECT count(*) FROM public.business_location_wifi w JOIN public.business_locations l ON l.id=w.location_id JOIN b ON l.business_id=b.id WHERE w.enabled) AS redes_wifi,
+              (SELECT count(*) FROM public.loyalty_memberships m JOIN b ON m.business_id=b.id) AS tarjetas,
+              (SELECT count(*) FROM public.loyalty_transactions t JOIN b ON t.business_id=b.id) AS operaciones,
+              (SELECT count(*) FROM public.stamp_milestone_rules r JOIN b ON r.business_id=b.id WHERE r.active AND r.position IN (4,6)) AS premios_intermedios,
+              (SELECT count(*) FROM daxa) AS daxa_coincidencias,
+              (SELECT count(*) FROM public.loyalty_memberships m JOIN daxa d ON m.customer_id=d.id JOIN b ON m.business_id=b.id WHERE m.balance>=3) AS daxa_tres_sellos,
+              (SELECT count(*) FROM public.loyalty_memberships m JOIN tosti d ON m.customer_id=d.id JOIN b ON m.business_id=b.id WHERE m.balance>=3) AS tostis_tres_sellos;
+          POLLO_SQL
               echo "Kreyv responde correctamente: home ES/EN, negocio, campañas, Wallet y Web Push HTTPS activo."
               exit 0
             fi
