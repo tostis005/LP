@@ -87,3 +87,8 @@ assert.match(discover,/event\.target\.closest\("a,button,input,select,textarea,\
 assert.match(discover,/querySelector<HTMLElement>\("\[data-directory-card-action\]"\)\?\.click\(\)/);
 assert.equal((discover.match(/data-directory-card-action aria-label=/g)||[]).length,2,"Both owned and unowned cards expose the same full-card action");
 assert.match(readFileSync(new URL("../../app/customer-entry.css",import.meta.url),"utf8"),/\.directory-card-clickable\{cursor:pointer\}/);
+
+assert.match(discover,/MONTERREY_REFERENCES/);
+assert.match(discover,/l\.lat!==null&&l\.lng!==null/,"Do not invent coordinates for informational listings");
+assert.match(discover,/referenceOnly:true/);
+assert.match(readFileSync(new URL("../../components/MonterreyReferenceCards.tsx",import.meta.url),"utf8"),/Programa de fidelización no confirmado/);
