@@ -1251,6 +1251,12 @@ export const demoVenues:DemoVenue[]=[
           }
         ]
       }
+    ],
+    "photos": [
+      {
+        "url": "https://images.squarespace-cdn.com/content/v1/6077889c3aa7e15cf4be56f7/1760658279093-1SYUZV6UG5AQOTFO85GA/504252225_1533540641324436_3102545526059551314_n.jpg",
+        "alt": "Platos de Takunoya Ramen · web del centro comercial Península"
+      }
     ]
   },
   {
@@ -1433,6 +1439,16 @@ export const demoVenues:DemoVenue[]=[
           }
         ]
       }
+    ],
+    "photos": [
+      {
+        "url": "https://img02.restaurantguru.com/cc87-The-Sushi-Tap-La-Cacho-Tijuana-food-1.jpg",
+        "alt": "Platos de Sushi Tap La Cacho · Restaurant Guru"
+      },
+      {
+        "url": "https://mx.habcdn.com/photos/business/medium/img-20200625-wa0045-667296.jpg",
+        "alt": "Interior de Sushi Tap La Cacho · Constructive, Habitissimo"
+      }
     ]
   },
   {
@@ -1490,6 +1506,16 @@ export const demoVenues:DemoVenue[]=[
     "source": "https://es.restaurantguru.com/Riochia-7-Cacho-Tijuana",
     "dishes": [
       "Tiramisú"
+    ],
+    "photos": [
+      {
+        "url": "https://invermovil10.mobi/sophia/assets/images/slideshows/01.jpg",
+        "alt": "Decoración de Sophia · sitio del establecimiento"
+      },
+      {
+        "url": "https://invermovil10.mobi/sophia/assets/images/slideshows/02.jpg",
+        "alt": "Pasta de Sophia · carta oficial"
+      }
     ]
   },
   {
@@ -1609,6 +1635,16 @@ export const demoVenues:DemoVenue[]=[
             "name": "Guacamole del patrón"
           }
         ]
+      }
+    ],
+    "photos": [
+      {
+        "url": "https://www.grupolacorriente.com/assets/demo/media-elements/cacho-30.jpg",
+        "alt": "Interior de La Corriente Nais Cacho · web oficial"
+      },
+      {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/f6/87/8b/photo0jpg.jpg?h=500&s=1&w=900",
+        "alt": "Comedor de La Corriente · Tripadvisor"
       }
     ]
   },
@@ -2973,6 +3009,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/b8dbdeb4-2b24-44e8-b480-cbe1964d9913/g1-b6559d2a.jpg",
         "alt": "Entradas de Antonino's · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b8dbdeb4-2b24-44e8-b480-cbe1964d9913/hero-b94a26b9-w640.jpg",
+        "alt": "Interior de Antonino's · Hango"
       }
     ],
     "menuSections": [
