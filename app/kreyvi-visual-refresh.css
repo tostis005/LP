@@ -821,3 +821,31 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 /* Card artwork is independent of the customer's personal QR. */
 .stamp-visual-card:not(.has-qr) .stamp-visual-main{min-width:0;flex:1}
 .location-editor-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.location-editor-controls>label{flex:1 1 220px}.location-editor-controls>button{flex:0 0 auto}
+
+/* Public card and saved card share the same detail canvas. No app chrome. */
+.join-page.join-page-rich.public-customer-profile.public-card-fullscreen{
+ min-height:100vh;min-height:100dvh;width:100%;box-sizing:border-box;
+ padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(36px + env(safe-area-inset-bottom,0px));
+ background:var(--color-bg);
+}
+.public-card-fullscreen .public-customer-detail{
+ width:min(100%,1040px);max-width:1040px;margin:0 auto;min-width:0;
+}
+.public-card-fullscreen .customer-card-detail-header{min-height:44px;background:transparent}
+.public-card-fullscreen .customer-card-detail-header h1{color:var(--color-brand-900);font-size:17px;margin:0;line-height:1.2}
+.public-card-fullscreen .customer-card-header-actions>button{
+ position:relative;inset:auto;display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;
+ flex:0 0 44px;align-self:center;margin:0;padding:0;box-sizing:border-box;transform:none;line-height:1
+}
+.public-card-fullscreen .customer-card-header-actions>button>svg{display:block;width:22px;height:22px;margin:0;flex:none}
+.public-card-fullscreen .join-box{margin:24px auto;max-width:100%;box-shadow:none}
+body:has(.public-card-fullscreen) .loyalty-global-bottom-nav{display:none!important}
+@media(max-width:700px){
+ .join-page.join-page-rich.public-customer-profile.public-card-fullscreen{
+ padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));
+ }
+}
+@media(min-width:850px){
+ .public-card-fullscreen .customer-card-detail-body{gap:24px}
+}

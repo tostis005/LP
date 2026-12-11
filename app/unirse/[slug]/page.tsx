@@ -6,8 +6,7 @@ import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
 import Link from "next/link";
 import {useParams,useRouter} from "next/navigation";
-import {ArrowUpRight,Check,ArrowLeft,Star,X,Gift,EyeOff} from "lucide-react";
-import {Brand} from "@/components/Brand";
+import {ArrowUpRight,Check,Star,X,EyeOff} from "lucide-react";
 import {MerchantCard} from "@/components/StampCard";
 import type {MilestoneRule} from "@/lib/milestones";
 import type {Business,Location,Program} from "@/lib/types";
@@ -94,11 +93,12 @@ export default function JoinPage(){
   window.localStorage.removeItem("lp_pending_join");
   void join();
  },[loading,offer,signed,isBusinessAccount,joined,busy]);
- return <div className="join-page join-page-rich public-customer-profile">
-  <div className="join-top"><Brand/>{!isBusinessAccount&&<Link href="/app/descubrir" className="text-link"><ArrowLeft size={16}/> Explorar negocios</Link>}</div>
-  {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:(!offer||!program)||!business?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
+ return <div className="join-page join-page-rich public-customer-profile public-card-fullscreen workspace-customer">
    <main className="public-customer-detail customer-card-detail-panel">
-    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1><div className="customer-card-header-actions"><ShareBusinessButton slug={business.slug} name={business.name}/>{joined&&membershipId&&!isBusinessAccount&&<button type="button" className={"customer-card-favorite"+(favorite?" is-favorite":"")} disabled={busy} aria-label={favorite?"Quitar de favoritos":"Añadir a favoritos"} aria-pressed={favorite} onClick={()=>void changeDisplay({favorite:!favorite})}><Star size={22} fill={favorite?"currentColor":"none"}/></button>}<button type="button" className="modal-close" aria-label="Cerrar" onClick={()=>router.push(joined?"/app":"/app/descubrir")}><X size={20}/></button></div></header>
+    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1><div className="customer-card-header-actions">{business&&<ShareBusinessButton slug={business.slug} name={business.name}/>}
+    {joined&&membershipId&&!isBusinessAccount&&<button type="button" className={"customer-card-favorite"+(favorite?" is-favorite":"")} disabled={busy} aria-label={favorite?"Quitar de favoritos":"Añadir a favoritos"} aria-pressed={favorite} onClick={()=>void changeDisplay({favorite:!favorite})}><Star size={22} fill={favorite?"currentColor":"none"}/></button>}
+    <button type="button" className="modal-close" aria-label="Cerrar" onClick={()=>router.push(joined?"/app":"/app/descubrir")}><X size={20}/></button></div></header>
+    {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:(!offer||!program)||!business?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
     <div className="customer-card-detail-body">
      <div className="public-card-primary">
     <div className="loyally-modal-card-preview merchant-card-detail">
@@ -123,7 +123,7 @@ export default function JoinPage(){
      
      </div>
     </div>
+    }
    </main>
-  }
  </div>;
 }

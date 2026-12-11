@@ -20,7 +20,8 @@ function roleFromRoute(path:string):Role|null{
  if(path.startsWith("/admin"))return "admin";
  if(path.startsWith("/negocio"))return "business";
  if(path.startsWith("/empleado")||path.startsWith("/t/")||path.startsWith("/p/"))return "staff";
- if(path.startsWith("/app")||path.startsWith("/unirse/"))return "customer";
+ // A public card is a dedicated detail screen, not an app navigation destination.
+ if(path.startsWith("/app"))return "customer";
  return null;
 }
 export function AppBottomNav(){

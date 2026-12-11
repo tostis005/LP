@@ -360,3 +360,11 @@ assert.match(home,/<RewardsShortcut \{\.\.\.rewardState\}\/>/);
 assert.match(refresh,/body:has\(\.loyalty-nav-customer\)\{padding-bottom:0\}/);
 assert.match(refresh,/padding-bottom:calc\(80px \+ env\(safe-area-inset-bottom,0px\)\)/);
 console.log("OK: stable initial wallet, wine-only loading dots and one bottom inset.");
+
+// The unowned public card is a full-screen detail, not a second branded landing page.
+assert.match(publicProfile,/public-card-fullscreen workspace-customer/);
+assert.doesNotMatch(publicProfile,/<Brand\b|className="join-top"|Explorar negocios/);
+assert.match(publicProfile,/className="modal-close" aria-label="Cerrar"/);
+assert.ok(publicProfile.indexOf('className="customer-card-detail-header"')<publicProfile.indexOf('{loading?<div className="join-box"'));
+assert.match(refresh,/body:has\(\.public-card-fullscreen\) \.loyalty-global-bottom-nav\{display:none!important\}/);
+assert.doesNotMatch(read("components/AppBottomNav.tsx"),/path\.startsWith\("\/unirse\/"\)/);

@@ -13,6 +13,7 @@ const offers=Array.from({length:4},(_,i)=>({id:i===0?offerId:uuid(92+i),business
 const rewards={prizes:businesses.slice(0,3).map((b,i)=>({id:uuid(70+i),membership:memberships[i].id,business:b.name,slug:b.slug,logo:null,kind:"coupon",label:"Premio de prueba",title:"Premio de prueba",source:"milestone",status:"available",issued_at:now,expires_at:null,redeemed_at:null})),experiences:[]};
 let walletResponse=rewards;
 let emptyCard=false;
+let publicCardTest=false;
 const browser=await chromium.launch({headless:true});
 await mkdir("artifacts/customer-responsive",{recursive:true});
 try{
@@ -25,7 +26,7 @@ try{
   else if(path.endsWith("/admin/marketing-users"))response={marketing:false};
   else if(path.endsWith("/query")){
    let data=[];
-   if(input.table==="loyalty_memberships")data=memberships;
+   if(input.table==="loyalty_memberships")data=publicCardTest?null:memberships;
    if(input.table==="loyalty_programs")data=programs;
    if(input.table==="business_locations")data=locations;
    if(input.table==="businesses")data=businesses;
@@ -39,7 +40,7 @@ try{
    if(input.name==="stamp_milestone_details")data={rules:[{position:2,label:"Café gratis"},{position:4,label:"Postre gratis"}],grants:[{id:uuid(71),position:2,label:"Café gratis",available:true,redeemed:false},{id:uuid(72),position:4,label:"Postre gratis",available:true,redeemed:false}]};
    if(emptyCard&&input.name==="stamp_milestone_details")data={rules:[],grants:[]};
    if(input.name==="customer_card_history"&&!emptyCard)data=[{id:uuid(83),kind:"earn",amount_delta:1,created_at:now}];
-   if(input.name==="public_business_details")data=[{business_id:businesses[0].id,locations_json:emptyCard?[]:[locations[0]]}];
+   if(input.name==="public_business_details")data=publicCardTest?[{business_id:businesses[4].id,business_name:businesses[4].name,description:businesses[4].description,accent_color:businesses[4].accent_color,reward_label:programs[4].reward_label,program_type:"stamps",reward_cost:10,cashback_bps:0,points_per_euro:1,category:businesses[4].category,currency:"MXN",public_listing:true,locations_json:[locations[4]]}]:[{business_id:businesses[0].id,locations_json:emptyCard?[]:[locations[0]]}];
    response={data};
   }else if(path.endsWith("/offers"))response=url.searchParams.has("id")?{offer:offers[0]}:{items:offers,unread:4};
   else if(path.endsWith("/business-hours"))response={hours:emptyCard?null:{timezone:"America/Mexico_City",weekly:Array.from({length:7},()=>[{start:540,end:1080}]),exceptions:{}}};
@@ -195,6 +196,27 @@ try{
   }
   await page.screenshot({path:"artifacts/customer-responsive/card-detail-"+width+".png",fullPage:true});
   await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
+ }
+ // Public, unowned cards have the same detail header without the global logo or navigation.
+ for(const width of [390,1440]){
+  publicCardTest=true;
+  await page.setViewportSize({width,height:900});
+  await page.goto(origin+"/unirse/fixture-4",{waitUntil:"domcontentloaded"});
+  const detail=page.locator(".public-card-fullscreen .customer-card-detail-panel");
+  await detail.locator(".wallet-card-static").waitFor({state:"visible",timeout:45000});
+  await detail.getByRole("button",{name:"Añadir tarjeta",exact:false}).waitFor({state:"visible"});
+  assert.equal(await page.locator(".join-top,.customer-native-header,.workspace-header").count(),0,"No global header in a public card");
+  assert.equal(await page.locator(".loyalty-global-bottom-nav").count(),0,"No global navigation in a public card");
+  const rect=await detail.locator(".customer-card-detail-header").boundingBox();
+  assert.ok(rect&&rect.y<32,"Detail starts at the top of the screen");
+  const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,y:r.y}}));
+  assert.equal(buttons.length,2,"Share and close");
+  assert.ok(buttons.every(r=>Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1&&Math.abs(r.y-buttons[0].y)<1));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"No public card horizontal overflow");
+  await page.screenshot({path:"artifacts/customer-responsive/public-card-"+width+".png",fullPage:true});
+  publicCardTest=false;
+  await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
+  await page.waitForURL(origin+"/app/descubrir");
  }
  // Empty optional sections disappear once the card data resolves.
  emptyCard=true;
