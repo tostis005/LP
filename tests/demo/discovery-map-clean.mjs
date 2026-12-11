@@ -111,7 +111,7 @@ assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.
 console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
 
 const wallet=read("app/app/page.tsx"),api=read("app/api/local/catalog-cards/route.ts");
-assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/refreshCatalogCards\(account.user.id\)/);assert.match(api,/actorFromRequest\(request\)/);assert.match(api,/checkOrigin\(request\)/);assert.match(api,/ON CONFLICT DO NOTHING/);assert.match(api,/WHERE customer_id=\$1::uuid/);assert.match(join,/await setCatalogCard\(catalogUser,business.id,false\)/);assert.match(join,/Objetivo personal, independiente del establecimiento/);assert.doesNotMatch(join,/Configurado por Kreyvi/);assert.doesNotMatch(join,/No canjeable/);assert.ok(join.indexOf("catalog-card-management")<join.indexOf("<CustomerBusinessInfo key="));assert.match(join,/await setCatalogFavorite\(catalogUser,business.id,!favorite\)/);assert.match(join,/aria-label="Cerrar"/);assert.match(api,/customer_favorite=EXCLUDED.customer_favorite/);assert.doesNotMatch(discover,/Condiciones por confirmar|Condiciones de recompensa por confirmar/);
+assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/refreshCatalogCards\(account.user.id\)/);assert.match(api,/actorFromRequest\(request\)/);assert.match(api,/checkOrigin\(request\)/);assert.match(api,/ON CONFLICT DO NOTHING/);assert.match(api,/WHERE customer_id=\$1::uuid/);assert.match(join,/await setCatalogCard\(catalogUser,business.id,false\)/);assert.doesNotMatch(join,/Objetivo personal|independiente del establecimiento/i);assert.match(join,/Canje no habilitado/);assert.doesNotMatch(discover,/Objetivo personal/i);assert.doesNotMatch(join,/Configurado por Kreyvi/);assert.doesNotMatch(join,/No canjeable/);assert.ok(join.indexOf("catalog-card-management")<join.indexOf("<CustomerBusinessInfo key="));assert.match(join,/await setCatalogFavorite\(catalogUser,business.id,!favorite\)/);assert.match(join,/aria-label="Cerrar"/);assert.match(api,/customer_favorite=EXCLUDED.customer_favorite/);assert.doesNotMatch(discover,/Condiciones por confirmar|Condiciones de recompensa por confirmar/);
 
 // Reserve space for the fixed customer navigation on public business details.
 const profileCss=read("app/kreyvi-visual-refresh.css");
@@ -159,3 +159,11 @@ assert.match(menu,/catalogDishReference\(text.name,/);
 assert.match(menu,/Las referencias de categoría no representan el plato exacto/);
 assert.match(menu,/menu-image-reference/);
 assert.ok(read("package.json").includes("prepare-catalog-reference-photos.mjs"));
+
+const catalogProfile=read("lib/catalog-profile.ts");
+assert.doesNotMatch(catalogProfile,/Enlace del negocio/);
+assert.match(catalogProfile,/classify\(url,"Página web"\)/);
+assert.match(catalogProfile,/"instagram","Instagram"/);
+assert.match(catalogProfile,/"custom","YouTube"/);
+assert.ok(polloLocoVenue.links.includes("https://www.instagram.com/elpollolocomx/"));
+assert.ok(polloLocoVenue.links.includes("https://www.elpolloloco.com.mx/"));
