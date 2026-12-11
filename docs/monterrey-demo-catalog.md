@@ -25,3 +25,6 @@
 
 ## Integración nativa
 Los registros de muestra utilizan las tablas nativas y las pantallas de tarjetas, recompensas, menú y ubicación. Los programas son demostraciones sin canje comercial. La migración no cambia negocios operativos ni registros con personal o tarjetas existentes. Los datos de horarios y precios son referencias; las fotos gastronómicas no representan locales verificados. Las coordenadas de la sucursal Arboleda se refieren al complejo de Av. del Roble 660; Orinoco se basa en https://pido.taqueriaorinoco.com/locales/akH9duH3SuLFEhjYY/centrito-valle. No se asignan coordenadas inventadas a sucursales sin ubicar.
+
+## Refinamiento de fichas
+Descripciones breves y enlaces con nombres de plataforma. Se incorpora la carta de TAQUIS TACO y el horario de https://quecomer.com/places/taquis-taco/. Fotografías externas enlazadas de Residente (Atarantados y Picosos) y de https://www.losgyros.mx/ (platos de la casa). No se garantiza disponibilidad permanente de enlaces externos; las demás imágenes siguen siendo ilustrativas. La indicación de muestra se conserva en las recompensas y las condiciones de la tarjeta.

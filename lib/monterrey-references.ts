@@ -557,38 +557,56 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Taco de asada",
-        "price": null,
+        "name": "Papa asada",
+        "price": 17500,
+        "image": null
+      },
+      {
+        "name": "Orden de bistec",
+        "price": 18500,
         "image": "/catalog/menu/tacos-asada.webp"
       },
       {
-        "name": "Taco de trompo",
-        "price": null,
+        "name": "Orden de trompo",
+        "price": 18000,
         "image": "/catalog/menu/tacos-pastor.webp"
       },
       {
-        "name": "Quesadilla",
-        "price": null,
+        "name": "Lorenza",
+        "price": 22800,
         "image": null
       },
       {
-        "name": "Gringa",
-        "price": null,
+        "name": "Hass",
+        "price": 22800,
         "image": null
       },
       {
-        "name": "Orden de tacos",
-        "price": null,
+        "name": "Gringas",
+        "price": 19200,
         "image": null
       },
       {
-        "name": "Agua fresca",
-        "price": null,
-        "image": "/catalog/menu/limonada.webp"
+        "name": "Hamburguesa Toña",
+        "price": 21500,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Hamburguesa especial",
+        "price": 19000,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Sahuaripa",
+        "price": 22800,
+        "image": null
       }
     ],
-    "menuSource": null,
-    "website": "https://es.restaurantguru.com/Taquistaco-San-Pedro-Garza-Garcia/menu",
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/taquis-taco/TDq6RjSsTUy3gMf4eiHE1Q",
+      "label": "Uber Eats · Casco Urbano"
+    },
+    "website": "https://taquistaco.com/",
     "locations": [
       {
         "id": "mty-demo-taquis-taco-1",
@@ -598,7 +616,7 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "country": "México",
         "lat": null,
         "lng": null,
-        "hours": null
+        "hours": "lun–dom 18:00–02:00"
       }
     ]
   },

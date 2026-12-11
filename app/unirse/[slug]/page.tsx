@@ -115,6 +115,7 @@ export default function JoinPage(){
       </div>}
      </section>}
      {joined&&membershipId&&!isBusinessAccount&&<div className="catalog-card-management">{confirmRemove?<div className="customer-card-hide-confirm"><strong>¿Quitar esta tarjeta de Mis tarjetas?</strong><p>Conservarás tu saldo e historial.</p><div><button type="button" className="button button-outline" disabled={busy} onClick={()=>setConfirmRemove(false)}>Cancelar</button><button type="button" className="button button-dark" disabled={busy} onClick={()=>void changeDisplay({hidden:true})}>Quitar tarjeta</button></div></div>:<button type="button" className="customer-card-hide-action" disabled={busy} onClick={()=>setConfirmRemove(true)}><EyeOff size={17}/> Quitar de Mis tarjetas</button>}</div>}{joined&&error&&<p role="alert" className="alert error">{error}</p>}
+     {business.slug.startsWith("mty-demo-")&&<p className="tiny-note">Programa de muestra de Kreyvi. No representa una oferta del comercio.</p>}
      <CustomerStampRewards program={program||undefined} rules={milestones}/>
      </div>
      <div className="public-card-secondary">
