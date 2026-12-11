@@ -160,12 +160,12 @@
     "label": "Aves"
   },
   "especialidades|lengua de res": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Sin foto específica"
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
   },
   "especialidades|cabeza de res": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Sin foto específica"
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
   },
   "especialidades|tacos de costilla": {
     "url": "/catalog/menu/tacos-asada.webp",
@@ -228,8 +228,8 @@
     "label": "Bocadillos"
   },
   "comidas|papa heavy": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Sin foto específica"
+    "url": "/catalog/menu/papas-fritas.webp",
+    "label": "Especialidades de papa"
   },
   "comidas|torta heavy": {
     "url": "/catalog/reference/sandwich.webp",
@@ -672,16 +672,16 @@
     "label": "Caprese"
   },
   "combos|combo individual": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/reference/pan.webp",
+    "label": "Panadería"
   },
   "combos|combo mixto": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/reference/pan.webp",
+    "label": "Panadería"
   },
   "combos|combo familiar": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/reference/pan.webp",
+    "label": "Panadería"
   },
   "pastas, hamburguesas y pizzas|pasta amatricciana": {
     "url": "/catalog/menu/pasta.webp",
@@ -916,8 +916,8 @@
     "label": "Limonadas"
   },
   "bebidas frias|green juice": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Bebidas"
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta y vegetales"
   },
   "bebidas frias|smoothie detox": {
     "url": "/catalog/reference/batido.webp",
@@ -1136,20 +1136,20 @@
     "label": "Arroz"
   },
   "combos|combo chicken sandwich": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Sándwiches"
   },
   "combos|combo chicken slo new": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Pollo"
   },
   "combos|combo doble smash": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/menu/hamburguesa.webp",
+    "label": "Hamburguesas"
   },
   "combos|combo holy cheese & bacon": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/menu/hamburguesa.webp",
+    "label": "Hamburguesas"
   },
   "acompanamientos|aros de cebolla": {
     "url": "/catalog/reference/entradas.webp",
@@ -1732,20 +1732,20 @@
     "label": "Antojitos mexicanos"
   },
   "especialidades|combo pa' uno": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Combos de tacos"
   },
   "especialidades|combo pa' uno premium": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Combos de tacos"
   },
   "especialidades|combo pa' dos premium": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Combos de tacos"
   },
   "especialidades|pal' combo (grupal)": {
-    "url": "/catalog/reference/menu-neutral.svg",
-    "label": "Selección del establecimiento"
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Combos de tacos"
   },
   "especialidades|agua": {
     "url": "/catalog/reference/menu-neutral.svg",
