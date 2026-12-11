@@ -1,0 +1,24 @@
+# Monterrey: catálogo de prueba interno
+
+20 negocios de San Pedro Garza García, 23 sucursales de referencia. Los registros nuevos aparecen en Administración → Negocios (inactivos/ocultos). No se modifica ningún negocio previo con el mismo nombre y ciudad. No son comercios afiliados a Kreyvi. Las cartas, precios, imágenes de platos y recompensas son ejemplos. Las galerías quedan vacías hasta conseguir fotografías verificadas de cada local. Las coordenadas desconocidas quedan nulas; los enlaces permiten localizar la dirección de referencia. Antes de activar/publicar un negocio deben comprobarse ubicación, horarios, carta y autorización del comercio.
+
+- Lomma & Limma: Av. Manuel Gómez Morín 801, Del Valle / Av. del Roble 660, local A2-113, Valle del Campestre
+- Taquería Orinoco: Río Orinoco 101, Del Valle
+- Tacos Atarantados: Av. José Vasconcelos 465, interior 7, Del Valle / Av. Frida Kahlo 303, Haciendas de la Sierra
+- Tacos Los Capri: Av. José Vasconcelos 222, Lomas del Valle
+- El Papalote Taco & Grill: Río Manzanares 313, Del Valle / Av. José Vasconcelos 202, Residencial San Agustín 2o Sector
+- Los Picosos de Puebla: Emilio Carranza 702, esquina Mariano Jiménez, Los Sauces 2o Sector
+- AK-B: Av. José Vasconcelos 633, Del Valle
+- TAQUIS TACO: Av. José Vasconcelos 108-B, Casco Urbano
+- Joker Tortas & Burgers: Río Orinoco 116 Oriente, Del Valle
+- The Food Box: Av. Alfonso Reyes 901, Plaza Nativa, locales 38 y 39, Valle Poniente
+- Burgers Perronas: José Mariano Jiménez 509, Los Sauces 1o Sector
+- Valo Smash Burgers: Ing. Alberto P. González 125, Carrizalejo
+- Pound: Av. Manuel Gómez Morín 900, Carrizalejo
+- Busta's BBQ: Av. Manuel Gómez Morín 918, Plaza Ellion, piso 2, Villas de Aragón
+- BreAd Arboleda: Av. del Roble 660, local E-101, Valle del Campestre
+- NonStopHouse: Río Colorado 415, local 1, Del Valle
+- Café Laurel: Av. del Roble 660, local A2-111, Valle del Campestre
+- KIFO Mesa Libanesa: Av. José Vasconcelos 1563, Valle del Mezquite
+- Los Gyros: Río Orinoco 171, Del Valle
+- Emma Food Café: Calzada del Valle 104, Del Valle
