@@ -22,7 +22,6 @@ import "@/app/card-designer.css";
 import type {MilestoneRule} from "@/lib/milestones";
 import {CounterPoster} from "@/components/CounterPoster";
 import {adminBusinessHref,adminBusinessSections,managedBusinessHref,type AdminBusinessSection} from "@/lib/admin-sections";
-import {publicJoinUrl} from "@/lib/public-url";
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessProfileEditor} from "@/components/BusinessProfileEditor";
@@ -118,6 +117,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
  const locationRef=useRef("");
+ const [creatingLocation,setCreatingLocation]=useState(false);
  const [locationId,setLocationId]=useState(""),[locationHours,setLocationHours]=useState(""),[locationVisible,setLocationVisible]=useState(true);
  const [locationName,setLocationName]=useState(""),[address,setAddress]=useState(""),[city,setCity]=useState("Tijuana"),[country,setCountry]=useState("México"),[lat,setLat]=useState(""),[lng,setLng]=useState("");
  const [mailSubject,setMailSubject]=useState(""),[mailBody,setMailBody]=useState(""),[quote,setQuote]=useState<MailQuote|null>(null);
@@ -256,18 +256,22 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const {error}=await db().rpc("set_staff_active",{p_business:selected,p_user:user_id,p_active:active});
   setBusy(false);if(error){setError(error.message);return}success("Acceso actualizado.");await reload()
  }
- function chooseLocation(location:Location){locationRef.current=location.id;setLocationId(location.id);setLocationName(location.name);setAddress(location.address);setCity(location.city);setCountry(location.country);setLat(location.lat==null?"":String(location.lat));setLng(location.lng==null?"":String(location.lng));setLocationHours(location.published_hours||"");setLocationVisible(location.visible!==false);}
+ function chooseLocation(location:Location){setCreatingLocation(false);locationRef.current=location.id;setLocationId(location.id);setLocationName(location.name);setAddress(location.address);setCity(location.city);setCountry(location.country);setLat(location.lat==null?"":String(location.lat));setLng(location.lng==null?"":String(location.lng));setLocationHours(location.published_hours||"");setLocationVisible(location.visible!==false);}
+ function beginLocation(){setCreatingLocation(true);locationRef.current="";setLocationId("");setLocationName(biz?.name||"");setAddress("");setCity(locations[0]?.city||"");setCountry(locations[0]?.country||"");setLat("");setLng("");setLocationHours("");setLocationVisible(true);}
  async function saveLocation(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
-  const location=locations.find(x=>x.id===locationId)||locations[0];
-  if((!lat||!lng)&&(!adminMode||!location)){setError("Marca la posición de tu local en el mapa.");return}
+  const location=creatingLocation?undefined:locations.find(x=>x.id===locationId)||locations[0];
+  if((!lat||!lng)&&(!adminMode||!location||creatingLocation)){setError("Marca la posición de tu local en el mapa.");return}
   if(!location&&!adminMode){setError("KREYVI tiene que activar primero la dirección de este establecimiento.");return;}
   setBusy(true);
   const fields={name:locationName,address,city,country,lat:lat?Number(lat):null,lng:lng?Number(lng):null,published_hours:locationHours.trim()||null,visible:locationVisible};
   try{
-   if(adminMode&&!location){
-    const {error}=await db().rpc("admin_set_business_location",{p_business:selected,p_name:fields.name,p_address:fields.address,p_city:fields.city,p_country:fields.country,p_lat:fields.lat,p_lng:fields.lng});
-    if(error){setError(error.message);return}
+   if(adminMode&&creatingLocation){
+    if(!biz?.shared_locations){const enabled=await db().from("businesses").update({shared_locations:true}).eq("id",selected);if(enabled.error){setError(enabled.error.message);return}}
+    const {error}=await db().from("business_locations").insert({business_id:selected,...fields});if(error){setError(error.message);return}
+    setCreatingLocation(false);
+   }else if(adminMode&&!location){
+    const {error}=await db().from("business_locations").insert({business_id:selected,...fields});if(error){setError(error.message);return}
    }else if(location){
     const {error,count}=await db().from("business_locations").update(fields).eq("id",location.id).eq("business_id",selected);
     if(error||count!==1){setError(error?.message||"No se ha guardado la dirección. Revisa tus permisos.");return}
@@ -385,12 +389,12 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     {(locations.length>0||adminMode)?<form className="panel-card integrated-address-card" onSubmit={saveLocation}>
      <BusinessSectionHeading icon={<MapPin size={22}/>} title="Ubicación del establecimiento" description="Ajusta la dirección y el punto del mapa de tu local."/>
      <div className="form-stack">
-      {locations.length>1&&<label>Establecimiento ({locations.length})<select value={locationId} onChange={e=>{const next=locations.find(x=>x.id===e.target.value);if(next)chooseLocation(next)}}>{locations.map(l=><option key={l.id} value={l.id}>{l.name} · {l.city}</option>)}</select></label>}
+      {locations.length>0&&<div className="location-editor-controls"><label>Establecimiento ({locations.length})<select value={creatingLocation?"new":locationId} onChange={e=>{if(e.target.value==="new"){beginLocation();return}const next=locations.find(x=>x.id===e.target.value);if(next)chooseLocation(next)}}>{creatingLocation&&<option value="new">Nueva ubicación</option>}{locations.map(l=><option key={l.id} value={l.id}>{l.name} · {l.city}</option>)}</select></label>{adminMode&&<button type="button" className="button button-outline button-sm" disabled={busy} onClick={()=>creatingLocation?chooseLocation(locations[0]):beginLocation()}>{creatingLocation?"Cancelar nueva ubicación":<><Plus size={16}/> Nueva ubicación</>}</button>}</div>}
       <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
       <label>Nombre del establecimiento<input required minLength={2} value={locationName} placeholder={biz.name} onChange={e=>setLocationName(e.target.value)}/></label>
       {<label>Horario de este local<input value={locationHours} maxLength={500} placeholder="Ej. Diario 10:00–22:00" onChange={e=>setLocationHours(e.target.value)}/></label>}
-      {locationId&&<label className="check-control"><input type="checkbox" checked={locationVisible} onChange={e=>setLocationVisible(e.target.checked)}/> Mostrar este establecimiento en el mapa</label>}
-      <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
+      {(locationId||creatingLocation)&&<label className="check-control"><input type="checkbox" checked={locationVisible} onChange={e=>setLocationVisible(e.target.checked)}/> Mostrar este establecimiento en el mapa</label>}
+      <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":creatingLocation?"Crear ubicación":"Guardar dirección"}</button>
      </div>
     </form>:<section className="panel-card integrated-address-card"><BusinessSectionHeading icon={<MapPin size={22}/>} title="Ubicación del establecimiento"/><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
     {!adminMode&&<section className="panel-card business-location-intro"><div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div></section>}
@@ -455,7 +459,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     <section className="panel-card designer-preview-wrap lp-designer-live owner-start-card">
      <span className="eyebrow">VISTA PREVIA EN DIRECTO</span><span className="merchant-program-kind">{prog.type==="stamps"?"Sellos":prog.type==="points"?"Puntos":"Saldo a favor"}</span>
      <div className="owner-start-card-preview">
-     <MerchantCard business={biz} program={prog} milestones={previewMilestones} balance={prog.type==="stamps"?Math.min(previewEarned,prog.reward_cost):prog.type==="points"?120:15000} qrValue={publicJoinUrl(biz.slug)}/></div>
+     <MerchantCard business={biz} program={prog} milestones={previewMilestones} balance={prog.type==="stamps"?Math.min(previewEarned,prog.reward_cost):prog.type==="points"?120:15000}/></div>
      {prog.type==="stamps"&&<label className="lp-preview-range">Sellos en la vista previa: <strong>{Math.min(previewEarned,prog.reward_cost)} de {prog.reward_cost}</strong><input type="range" min={0} max={prog.reward_cost} value={Math.min(previewEarned,prog.reward_cost)} onChange={e=>setPreviewEarned(Number(e.target.value))}/></label>}
      <p className="tiny-note">Comparte el enlace de inscripción. Cada cliente tendrá su propio QR para registrar visitas.</p>
      <a className="button button-outline button-full" href={adminMode?"/unirse/"+encodeURIComponent(biz.slug):workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Previsualizar mi tarjeta <ArrowUpRight size={17}/></a>
