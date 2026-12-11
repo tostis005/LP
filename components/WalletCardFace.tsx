@@ -5,7 +5,7 @@ import {cardTitleFont} from "@/lib/card-fonts";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {logoImageUrl} from "@/lib/asset-images";
 import {showcaseCardPhoto} from "@/lib/card-images";
-import {cardProgramLabel} from "@/lib/program-presentation";
+import {cardProgramLabel,displayRewardLabel,isPreviewReward} from "@/lib/program-presentation";
 import {CardArtwork} from "@/components/CardArtwork";
 import {StampGrid,LiveBalanceValue} from "@/components/StampMarks";
 import {units} from "@/lib/format";
@@ -23,7 +23,7 @@ export function WalletCardFace({business:b,program:p,balance,favorite=false,mile
      <span className="customer-wallet-card-head"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,96)} alt="" draggable={false} style={{transform:`translate(${b.card_logo_x??0}%, ${b.card_logo_y??0}%) scale(${(b.card_logo_scale??100)/100})`}}/>:<Gift size={22}/>}</span><span className="wallet-face-title"><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong>{b.card_text&&<small>{b.card_text}</small>}</span>{favorite&&<Star size={17} fill="#f2ca7e" color="#f2ca7e" aria-label="Destacada"/>}<ArrowUpRight size={19}/></span>
      {stamps&&p.reward_cost>0&&<span className="customer-wallet-progress"><strong><LiveBalanceValue balance={balance} animate={animate}>{Math.min(Math.max(0,balance),p.reward_cost)+" de "+p.reward_cost+" sellos"}</LiveBalanceValue></strong><small>{balance>=p.reward_cost?"¡Premio disponible!":"Faltan "+Math.max(0,p.reward_cost-balance)}</small></span>}
      <div className="customer-wallet-card-body" style={{"--wallet-stamp-paper":readableCardText(b.stamp_color||"#5e1a2b","#FFFFFF")} as CSSProperties}>{stamps&&(p.reward_cost<=12||(p.reward_cost<=30&&milestones.length>0))?<StampGrid className="wallet-fitted-stamps" total={p.reward_cost} earned={balance} kind={b.stamp_icon} imageUrl={b.stamp_image_url} color={b.stamp_color} milestones={milestones} animateEarned={animate}/>:<strong className="customer-wallet-balance"><LiveBalanceValue balance={balance} animate={animate}>{stamps?Math.min(balance,p.reward_cost)+" / "+p.reward_cost+" sellos":units(balance,p?.type,b.currency)}</LiveBalanceValue></strong>}</div>
-     <span className="customer-wallet-card-foot"><span><b className="wallet-program-label">{cardProgramLabel(p?.type||b.card_preview_type)}</b>{b.card_preview_type?"Objetivo: ":""}{p?.reward_label||"Tu próxima recompensa"}</span><img src="/brand/kreyv-pegada-vino-mostaza-claro.svg" alt="Kreyvi" draggable={false}/></span>
+     <span className="customer-wallet-card-foot"><span><b className="wallet-program-label">{cardProgramLabel(p?.type||b.card_preview_type)}{isPreviewReward(p?.reward_label)?" · Vista previa":""}</b>{b.card_preview_type?"Objetivo: ":""}{displayRewardLabel(p?.reward_label)}</span><img src="/brand/kreyv-pegada-vino-mostaza-claro.svg" alt="Kreyvi" draggable={false}/></span>
 
  </>;
 }

@@ -101,3 +101,13 @@ const nativeMonterrey=readFileSync(new URL("../../db/migrations/999_zzzzzzzzzzzz
 assert.match(nativeMonterrey,/active=true,public_listing=true/);
 assert.match(nativeMonterrey,/UPDATE public.business_locations SET visible=true/);
 assert.match(discover,/sanPedroInView/);
+
+// Preview provenance is separate from the actual reward title, without repeated sample prefixes.
+for(const prefix of ["Ejemplo · ","Muestra · ","Demostración: "]){
+ assert.equal(presentation.displayRewardLabel(prefix+"Un café gratis"),"Un café gratis");
+ assert.equal(presentation.isPreviewReward(prefix+"Un café gratis"),true);
+ assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Vista previa · Cada 8 sellos, Un café gratis");
+}
+assert.equal(presentation.displayRewardLabel("Un café gratis"),"Un café gratis");
+assert.equal(presentation.isPreviewReward("Un café gratis"),false);
+assert.doesNotMatch(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/Programa de ejemplo\. No representa una oferta del comercio/);

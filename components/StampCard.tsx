@@ -8,7 +8,7 @@ import {showcaseCardPhoto} from "@/lib/card-images";
 import {CardArtwork} from "@/components/CardArtwork";
 import {logoImageUrl} from "@/lib/asset-images";
 import {units} from "@/lib/format";
-import {cardProgramLabel} from "@/lib/program-presentation";
+import {cardProgramLabel,displayRewardLabel,isPreviewReward} from "@/lib/program-presentation";
 import {Stamp,Star,Wallet} from "lucide-react";
 import {BRAND_NAME,BRAND_THEME} from "@/lib/brand";
 import type {MilestoneRule} from "@/lib/milestones";
@@ -35,14 +35,14 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
    <span className="stamp-visual-message">{message||(locale==="en"?"GREAT TO SEE YOU AGAIN":"QUÉ BIEN QUE HAS VUELTO")}</span>
    {!informational&&<div className="stamp-visual-footer">
     <strong>{balanceLabel!==undefined?(locale==="en"?"Your rewards":"Tus recompensas"):complete?(locale==="en"?"Reward ready!":"¡Premio disponible!"):(locale==="en"?Math.min(earned,total)+" of "+total+" stamps":Math.min(earned,total)+" de "+total+" sellos")}</strong>
-    <small className="stamp-reward-name">{reward}</small>
+    <small className="stamp-reward-name">{displayRewardLabel(reward)}</small>
    </div>}
   </div>
   <div className="stamp-visual-side">
    <span className="stamp-visual-pill stamp-visual-brand" style={{backgroundColor:"rgba(255,255,255,.88)",border:"1px solid rgba(255,255,255,.64)",boxShadow:"0 1px 3px rgba(0,0,0,.06)",display:"inline-flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",maxWidth:"100%",padding:"3px 6px"}}>
     <img src={BRAND_THEME==="tinta-maiz"?"/brand/kreyv-pegada-tinta-maiz-claro.svg":"/brand/kreyv-pegada-vino-mostaza-claro.svg"} alt={BRAND_NAME} width={62} height={16} style={{display:"block",width:"62px",maxWidth:"100%",height:"auto",objectFit:"contain"}}/>
    </span>
-   {programType&&<span className="stamp-program-label" data-program-type={programType}><ProgramIcon size={12} aria-hidden="true"/><span>{cardProgramLabel(programType,locale)}{(informational||unconfirmed)&&<small>{locale==="en"?"Personal goal":"Objetivo personal"}</small>}</span></span>}
+   {programType&&<span className="stamp-program-label" data-program-type={programType}><ProgramIcon size={12} aria-hidden="true"/><span>{cardProgramLabel(programType,locale)}{isPreviewReward(reward)&&<small>{locale==="en"?"Preview":"Vista previa"}</small>}{(informational||unconfirmed)&&<small>{locale==="en"?"Personal goal":"Objetivo personal"}</small>}</span></span>}
    {/* Compact card preview; the dedicated customer scan view preserves the full four-module quiet zone. */}
    {qrValue&&(expandableQr?<ExpandableQr value={qrValue} title={name} compact size={240} margin={2}/>:<div className="stamp-qr-white" aria-label="Código QR de la tarjeta"><QRCodeSVG value={qrValue} size={240} marginSize={2} level="M"/></div>)}
   </div>

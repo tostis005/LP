@@ -17,7 +17,7 @@ import {ScanCodeDialog,PrizeQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
 import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History, Store} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
-import {programPromise} from "@/lib/program-presentation";
+import {programPromise,displayRewardLabel,isPreviewReward} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
 import {db} from "@/lib/supabase";
 import {emptyMilestones,type MilestoneDetails,type MilestoneRule} from "@/lib/milestones";
@@ -67,7 +67,8 @@ export function CustomerStampRewards({program,rules}:{program?:Pick<Program,"typ
  const visibleRules=rules.filter(r=>r.kind!=="review"&&r.kind!=="follow");
  if(!program||(program.type==="stamps"&&!visibleRules.length&&!(program.reward_cost>0)))return null;
  return <details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
- {program?.type==="stamps"?<div className="customer-stamp-reward-list">{visibleRules.sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{program.reward_label||"Tu recompensa final"}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
+ {program?.type==="stamps"?<div className="customer-stamp-reward-list">{visibleRules.sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{displayRewardLabel(program.reward_label,"Tu recompensa final")}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
+ {isPreviewReward(program.reward_label)&&<small className="catalog-card-terms">Vista previa del programa · recompensa no confirmada.</small>}
  </div></details>;
 }
 export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget,preferredLocation}:{membership:Membership;preferredLocation?:string;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
@@ -179,7 +180,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    ctx.fillStyle="#ffffff";ctx.font="bold 35px Arial,sans-serif";ctx.fillText("KREYVI",118,146);
    ctx.fillStyle="rgba(255,255,255,.80)";ctx.font="bold 20px Arial,sans-serif";ctx.fillText("MI TARJETA DE FIDELIZACIÓN",118,212);
    ctx.fillStyle="#ffffff";ctx.font="bold 59px Arial,sans-serif";ctx.fillText(business.name.slice(0,45),118,316,840);
-   ctx.font="29px Arial,sans-serif";ctx.fillText((program?.reward_label||"Mis próximos premios").slice(0,85),118,383,840);
+   ctx.font="29px Arial,sans-serif";ctx.fillText((displayRewardLabel(program?.reward_label,"Mis próximos premios")+(isPreviewReward(program?.reward_label)?" · Vista previa":"")).slice(0,85),118,383,840);
    ctx.fillStyle="#ffffff";rounded(249,438,582,582,5);ctx.fill();
    const svgXml=new XMLSerializer().serializeToString(qr);
    const url=URL.createObjectURL(new Blob([svgXml],{type:"image/svg+xml;charset=utf-8"}));

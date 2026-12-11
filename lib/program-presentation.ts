@@ -8,10 +8,14 @@ export type PublicProgram={
  cashback_bps?:number|null;
 };
 
+// The catalogue keeps its stored programme designation, separate from the reward title.
+const previewPrefix=/^(?:Demostración:|Muestra ·|Ejemplo ·)\s*/i;
+export function isPreviewReward(label?:string|null):boolean{return previewPrefix.test((label||"").trim());}
+export function displayRewardLabel(label?:string|null,fallback="Tu próxima recompensa"):string{return (label||"").trim().replace(previewPrefix,"").trim()||fallback;}
+
 export function programPromise(p?:PublicProgram|null):string{
  if(!p)return "Descubre las recompensas de este negocio";
- const rawReward=(p.reward_label||"una recompensa especial").trim();
- const sample=/^(?:Demostración:|Muestra ·|Ejemplo ·)\s*/.test(rawReward),reward=rawReward.replace(/^(?:Demostración:|Muestra ·|Ejemplo ·)\s*/,""),prefix=sample?"Ejemplo · ":"";
+ const reward=displayRewardLabel(p.reward_label,"una recompensa especial"),prefix=isPreviewReward(p.reward_label)?"Vista previa · ":"";
  const cost=Number(p.reward_cost)>0?Math.max(1,Math.floor(Number(p.reward_cost))):null;
  if(p.type==="stamps")return prefix+(cost?"Cada "+cost+" sellos, "+reward:"Acumula sellos para conseguir: "+reward);
  if(p.type==="points")return prefix+(cost?"Canjea "+cost+" puntos por "+reward:"Acumula puntos para conseguir: "+reward);
