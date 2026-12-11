@@ -225,7 +225,7 @@
  background:none;color:var(--color-brand);border-bottom-color:var(--color-brand);
 }
 .workspace.workspace-admin .admin-merchant-support .business-workspace,
-.workspace.workspace-admin .admin-merchant-support .business-workspace :is(.workspace-section-layout,.workspace-section-body,.owner-reports-stack,.owner-data-dashboard,.report-toolbar,.team-section,.business-information-hub,.merchant-subnavigation){
+.workspace.workspace-admin .admin-merchant-support .business-workspace :is(.workspace-section-layout,.workspace-section-body,.owner-reports-stack,.owner-data-dashboard,.owner-data-tabs,.report-toolbar,.team-section,.business-information-hub,.merchant-subnavigation){
  background:none!important;box-shadow:none!important;border:0!important;border-radius:0;
 }
 .workspace.workspace-admin .admin-merchant-support .business-workspace .merchant-subnavigation{
