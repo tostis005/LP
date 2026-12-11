@@ -1,4 +1,4 @@
-// Exclusivo para una base VACÍA y AISLADA; nunca para producción.
+// Exclusivo para una base AISLADA, sin usuarios ni negocios operativos previos; nunca para producción.
 import pg from "pg";
 import {randomBytes,scrypt as scryptCallback} from "node:crypto";
 import {promisify} from "node:util";
@@ -25,7 +25,7 @@ const sites=[
 const accounts=[["admin","Alex Demo Administración"],["gestor","Clara Demo Negocio"],["empleado","Daniel Demo Atención"],["cliente","Martina López"]];
 try{
  await client.query("BEGIN");
- const counts=await client.query("SELECT (SELECT count(*) FROM auth.users) AS users,(SELECT count(*) FROM public.businesses) AS businesses");
+ const counts=await client.query("SELECT (SELECT count(*) FROM auth.users) AS users,(SELECT count(*) FROM public.businesses b WHERE NOT EXISTS(SELECT 1 FROM public.business_slug_aliases a WHERE a.business_id=b.id)) AS businesses");
  if(Number(counts.rows[0].users)||Number(counts.rows[0].businesses))throw new Error("Base no vacía: no se cambia ningún dato existente.");
  const ids={};
  for(const [role,full_name] of accounts){

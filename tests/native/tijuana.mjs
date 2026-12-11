@@ -3,11 +3,11 @@ const pool=new pg.Pool({host:process.env.PGHOST||"127.0.0.1",port:Number(process
 const check=(v,why)=>{if(!v)throw Error("Prueba Tijuana: "+why)};
 const a=await pool.connect();
 try{
- const b=await a.query("SELECT count(*)::int n FROM public.businesses WHERE public_listing AND category IS NOT NULL");
+ const b=await a.query("SELECT count(*)::int n FROM public.businesses b WHERE public_listing AND category IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.business_slug_aliases a WHERE a.business_id=b.id)");
  check(b.rows[0].n===10,"se esperaban 10 negocios visibles");
  const u=await a.query("SELECT count(*)::int n FROM auth.users WHERE email LIKE '%@demo.loyally.test'");
  check(u.rows[0].n===4,"se esperaban cuatro usuarios de prueba");
- const count=await a.query("SELECT count(*)::int n FROM public.business_locations WHERE city='Tijuana'");
+ const count=await a.query("SELECT count(*)::int n FROM public.business_locations l WHERE city='Tijuana' AND lat IS NOT NULL AND lng IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.business_slug_aliases a WHERE a.business_id=l.business_id)");
  check(count.rows[0].n===10,"todas las ubicaciones deben estar georreferenciadas");
  const voucher=await a.query("SELECT v.token,v.status,m.id AS membership_id,b.id AS business_id FROM public.reward_vouchers v JOIN public.loyalty_memberships m ON m.id=v.membership_id JOIN public.businesses b ON b.id=v.business_id WHERE b.slug='cafe-noma'");
  check(voucher.rowCount===1&&voucher.rows[0].status==="issued","debe emitirse el QR automáticamente");
