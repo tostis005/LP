@@ -310,6 +310,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/24/84/99/48/galerias-hipodromo-tijuana.jpg?h=-1&s=1&w=900",
         "alt": "Salón de Princess Tea Party, Galerías Hipódromo · TripAdvisor"
+      },
+      {
+        "url": "https://cdn.kpbs.org/dims4/default/132e36a/2147483647/strip/true/crop/731x450%2B35%2B0/resize/880x542%21/quality/90/?url=http%3A%2F%2Fkpbs-brightspot.s3.us-west-2.amazonaws.com%2Fimg%2Fphotos%2F2020%2F05%2F13%2FCS_906_Jorge_Tijuana_Princess_Tea_Party_Glamour.jpg",
+        "alt": "Malteada de Princess Tea Party Glamour · Crossing South, KPBS (2020)"
       }
     ]
   },
@@ -707,6 +711,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://img3.restaurantguru.com/w550/h367/r7a5-Leccero-Cafe-Social-interior-2025-10-1.jpg",
         "alt": "Interior de Leccero Café Social · Restaurant Guru"
+      },
+      {
+        "url": "https://mundobrg.com/wp-content/uploads/2023/06/1.jpeg",
+        "alt": "Entrada de Leccero Café Social · Mundo BRG"
       }
     ]
   },
