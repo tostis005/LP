@@ -3,12 +3,13 @@ import {useCallback,useEffect,useState} from "react";
 import Link from "next/link";
 import {BellRing,Mail,MessageCircle,Settings2,Store} from "lucide-react";
 import {db} from "@/lib/supabase";
+import {isLegacyFixture} from "@/lib/showcase-directory";
 import {showActionToast} from "@/lib/action-toast";
 import type {Account} from "@/components/AppFrame";
 
 type Channel="email"|"whatsapp"|"push";
 type Consent={business_id:string;opted_in:boolean;whatsapp_opted_in:boolean;push_opted_in:boolean};
-type MembershipRow={id:string;business_id:string;businesses:{id:string;name:string;accent_color:string}|null};
+type MembershipRow={id:string;business_id:string;businesses:{id:string;name:string;accent_color:string;slug:string;active:boolean}|null};
 type CardChoice={id:string;business_id:string;name:string;color:string;email:boolean;whatsapp:boolean;push:boolean};
 const controls:{id:Channel;label:string;description:string;Icon:typeof Mail}[]=[
  {id:"email",label:"Correo electrónico",description:"Ofertas, premios y novedades por email",Icon:Mail},
@@ -28,10 +29,10 @@ export function CustomerNotificationSettings({account}:{account:Account}){
   setLoading(true);setError("");
   try{
    const result=await db().from("loyalty_memberships")
-    .select("id,business_id,businesses(id,name,accent_color)").eq("customer_id",account.user.id)
+    .select("id,business_id,businesses(id,name,accent_color,slug,active)").eq("customer_id",account.user.id).eq("customer_hidden",false)
     .order("created_at",{ascending:false});
    if(result.error)throw result.error;
-   const memberships=(result.data||[]) as MembershipRow[];
+   const memberships=((result.data||[]) as MembershipRow[]).filter(m=>m.businesses?.active===true&&!isLegacyFixture(m.businesses.slug));
    if(!memberships.length){setCards([]);return;}
    const consent=await db().from("marketing_consents")
     .select("business_id,opted_in,whatsapp_opted_in,push_opted_in")
@@ -53,6 +54,10 @@ export function CustomerNotificationSettings({account}:{account:Account}){
  useEffect(()=>{
   const focused=new URLSearchParams(window.location.search).get("business")||"";
   setFocusBusiness(focused);setExpandedBusiness(focused||null);void load();
+  const refresh=()=>void load();
+  window.addEventListener("kreyvi:card-display-changed",refresh);
+  window.addEventListener("focus",refresh);
+  return()=>{window.removeEventListener("kreyvi:card-display-changed",refresh);window.removeEventListener("focus",refresh);};
  },[load]);
  useEffect(()=>{if(!loading&&focusBusiness){
   const target=document.getElementById("notification-"+focusBusiness);

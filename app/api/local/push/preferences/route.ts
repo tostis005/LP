@@ -9,7 +9,7 @@ export async function GET(request:Request){
   if(!actor)throw new ApiError("Necesitas iniciar sesión.",401);
   const data=await asActor(actor,async client=>{
    const [r,p]=await Promise.all([
-    client.query("SELECT * FROM public.customer_push_preferences()"),
+    client.query("SELECT p.* FROM public.customer_push_preferences() p JOIN public.businesses b ON b.id=p.business_id WHERE b.active AND b.slug NOT IN ('interno-cafe-noma','interno-brunch-club','interno-barba-norte','interno-studio-verde','interno-taco-lumbre','interno-pan-mar','interno-dulce-frontera','interno-punto-fit','interno-lavanda-spa','interno-marea-pets') AND EXISTS (SELECT 1 FROM public.loyalty_memberships m WHERE m.customer_id=$1::uuid AND m.business_id=p.business_id AND NOT m.customer_hidden)",[actor.id]),
     client.query("SELECT push_opted_in FROM public.marketing_consents WHERE customer_id=$1 AND business_id IS NULL",[actor.id])
    ]);
    return {businesses:r.rows,platform_opted_in:p.rows[0]?.push_opted_in===true};

@@ -48,7 +48,9 @@ export async function GET(request:Request){
     "(SELECT m.id FROM public.loyalty_memberships m WHERE m.business_id=o.business_id AND m.customer_id=r.customer_id LIMIT 1) AS membership_id "+
     "FROM public.offer_receipts r JOIN public.business_offers o ON o.id=r.offer_id "+
     "JOIN public.businesses b ON b.id=o.business_id "+
-    "WHERE r.customer_id=$1::uuid AND o.archived_at IS NULL "+(id?"AND o.id=$2::uuid ":"")+
+    "WHERE r.customer_id=$1::uuid AND o.archived_at IS NULL AND b.active "+
+    "AND b.slug NOT IN ('interno-cafe-noma','interno-brunch-club','interno-barba-norte','interno-studio-verde','interno-taco-lumbre','interno-pan-mar','interno-dulce-frontera','interno-punto-fit','interno-lavanda-spa','interno-marea-pets') "+
+    "AND EXISTS (SELECT 1 FROM public.loyalty_memberships m WHERE m.customer_id=r.customer_id AND m.business_id=o.business_id AND NOT m.customer_hidden) "+(id?"AND o.id=$2::uuid ":"")+
     "ORDER BY r.received_at DESC LIMIT 100",id?[actor.id,id]:[actor.id])).rows;
   });
   if(id&&!rows.length)throw new ApiError("Esta oferta no está disponible en tus novedades.",404);

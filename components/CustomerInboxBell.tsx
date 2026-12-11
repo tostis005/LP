@@ -20,11 +20,13 @@ function useUnread(){
   navigator.serviceWorker?.addEventListener("message",message);
   window.addEventListener("focus",focus);
   window.addEventListener("kreyv:inbox-read",focus);
+  window.addEventListener("kreyvi:card-display-changed",focus);
   document.addEventListener("visibilitychange",visible);
   return()=>{
    navigator.serviceWorker?.removeEventListener("message",message);
    window.removeEventListener("focus",focus);
    window.removeEventListener("kreyv:inbox-read",focus);
+   window.removeEventListener("kreyvi:card-display-changed",focus);
    document.removeEventListener("visibilitychange",visible);
   };
  },[update]);

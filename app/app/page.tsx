@@ -39,15 +39,17 @@ function CustomerHome({account}:{account:Account}){
  const [offerCounts,setOfferCounts]=useState<Record<string,number>>({}),[unreadOffers,setUnreadOffers]=useState(0);
  useEffect(()=>{
   let live=true;
-  fetch("/api/local/offers",{credentials:"same-origin",cache:"no-store"})
+  let version=0;
+  const refresh=()=>{const current=++version;fetch("/api/local/offers",{credentials:"same-origin",cache:"no-store"})
    .then(async r=>{if(!r.ok)throw Error("Novedades");return r.json()})
    .then((value:{items?:{business_id:string;seen_at:string|null}[]})=>{
-    if(!live)return;
+    if(!live||current!==version)return;
     const counts:Record<string,number>={};
     for(const item of value.items||[])counts[item.business_id]=(counts[item.business_id]||0)+1;
     setOfferCounts(counts);setUnreadOffers((value.items||[]).filter(item=>!item.seen_at).length);
-   }).catch(()=>{});
-  return()=>{live=false};
+   }).catch(()=>{});};
+  refresh();window.addEventListener("kreyvi:card-display-changed",refresh);window.addEventListener("focus",refresh);
+  return()=>{live=false;window.removeEventListener("kreyvi:card-display-changed",refresh);window.removeEventListener("focus",refresh);};
  },[account.user.id]);
  const loadingRef=useRef(false);
  const load=useCallback(async(quiet=false)=>{
@@ -115,7 +117,7 @@ function CustomerHome({account}:{account:Account}){
  useEffect(()=>{const id=new URLSearchParams(window.location.search).get("card");if(id&&cards.some(c=>c.id===id&&c.customer_hidden))setHiddenOpen(id);},[cards]);
  async function restore(id:string){
   if(restoring)return;setRestoring(id);setError("");setNotice("");
-  try{const r=await db().rpc("customer_set_card_display",{p_membership:id,p_favorite:null,p_hidden:false});if(r.error)throw r.error;updateDisplay(id,{customer_hidden:false});}
+  try{const r=await db().rpc("customer_set_card_display",{p_membership:id,p_favorite:null,p_hidden:false});if(r.error)throw r.error;window.dispatchEvent(new CustomEvent("kreyvi:card-display-changed",{detail:{id,customer_hidden:false}}));}
   catch(e){setError((e as Error).message);}finally{setRestoring(null);}
  }
  const prog=(id:string)=>programs.find(x=>x.business_id===id);

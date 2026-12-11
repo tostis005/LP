@@ -18,7 +18,7 @@ export default function NewsPage(){
    setOffers(result.items||[]);
   }catch(e){setError((e as Error).message)}finally{setLoading(false)}
  },[]);
- useEffect(()=>{setFilter(new URLSearchParams(window.location.search).get("business")||"");void load();const message=(event:MessageEvent)=>{if(event.data?.type==="KREYVI_INBOX_CHANGED")void load()};navigator.serviceWorker?.addEventListener("message",message);return()=>navigator.serviceWorker?.removeEventListener("message",message)},[load]);
+ useEffect(()=>{setFilter(new URLSearchParams(window.location.search).get("business")||"");void load();const message=(event:MessageEvent)=>{if(event.data?.type==="KREYVI_INBOX_CHANGED")void load()};navigator.serviceWorker?.addEventListener("message",message);const refresh=()=>void load();window.addEventListener("kreyvi:card-display-changed",refresh);window.addEventListener("focus",refresh);return()=>{navigator.serviceWorker?.removeEventListener("message",message);window.removeEventListener("kreyvi:card-display-changed",refresh);window.removeEventListener("focus",refresh)}},[load]);
  const now=new Date().toISOString().slice(0,10);
  const current=useMemo(()=>offers.filter(o=>(!filter||o.business_id===filter)&&
   (showExpired||!o.valid_until||o.valid_until>=now)),[offers,filter,showExpired,now]);
