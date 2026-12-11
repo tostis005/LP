@@ -245,3 +245,27 @@
 .workspace-business .program-form .award-interval-unit select{appearance:none;background-image:none;padding-right:32px}
 .workspace-business .program-form .award-interval-unit>svg{position:absolute;right:11px;pointer-events:none;color:var(--color-text-2)}
 .workspace-business .program-form .award-interval-field>small{font-size:11px;line-height:1.4;margin:0;color:var(--color-text-2)}
+
+/* Shared compact panel headings: keep the icon beside the title at every breakpoint. */
+.business-section-heading.business-section-heading--icon,
+.workspace-business .business-section-heading.business-section-heading--icon{
+ display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:10px;min-width:0;margin:0 0 14px;padding:0;border:0;
+}
+.business-section-heading.business-section-heading--icon>.panel-icon,
+.workspace-business .business-section-heading.business-section-heading--icon>.panel-icon{
+ display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;border-radius:10px;margin:0;align-self:flex-start;
+}
+.business-section-heading.business-section-heading--icon>div{flex:1;min-width:0;display:grid;align-content:center;gap:3px;min-height:36px}
+.business-section-heading.business-section-heading--icon h2,
+.workspace-business .business-section-heading.business-section-heading--icon h2{
+ font-size:clamp(17px,2vw,21px);line-height:1.25;margin:0;overflow-wrap:anywhere;
+}
+.business-section-heading.business-section-heading--icon p{font-size:13px;line-height:1.45;margin:0}
+.business-section-heading.business-section-heading--icon .panel-icon svg{width:20px;height:20px}
+@media(max-width:540px){
+ .business-section-heading.business-section-heading--icon,
+ .workspace-business .business-section-heading.business-section-heading--icon{gap:9px;margin-bottom:12px}
+ .business-section-heading.business-section-heading--icon>.panel-icon,
+ .workspace-business .business-section-heading.business-section-heading--icon>.panel-icon{flex-basis:32px;width:32px;height:32px;min-width:32px}
+ .business-section-heading.business-section-heading--icon>div{min-height:32px}
+}

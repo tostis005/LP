@@ -1,4 +1,5 @@
 "use client";
+import {BusinessSectionHeading} from "@/components/BusinessSectionHeading";
 import {useCallback,useEffect,useState} from "react";
 import {BellRing,Check,ShieldCheck} from "lucide-react";
 
@@ -80,9 +81,7 @@ export function PushCampaignPanel({businessId}:{businessId:string}){
   {!overview.enabled&&<div className="info-callout"><ShieldCheck size={18}/>El envío push estará disponible cuando configuremos HTTPS y las claves VAPID en el servidor.</div>}
   <div className="campaign-editor-grid">
    <form className="panel-card campaign-compose" onSubmit={create}>
-    <div className="panel-icon"><BellRing size={23}/></div>
-    <h2>Enviar notificación push</h2>
-    <p className="muted">Solo se enviará a los dispositivos de clientes que tienen tarjeta de este negocio y aceptaron sus promociones push.</p>
+    <BusinessSectionHeading icon={<BellRing size={23}/>} title="Enviar notificación push" description="Solo se enviará a los dispositivos de clientes que tienen tarjeta de este negocio y aceptaron sus promociones push."/>
     <div className="form-stack">
      <label>Título<input required minLength={3} maxLength={50} value={title}
       onChange={e=>setTitle(e.target.value)} placeholder="¡Hoy tienes una sorpresa!"/></label>

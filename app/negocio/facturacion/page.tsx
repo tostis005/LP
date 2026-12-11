@@ -1,4 +1,5 @@
 "use client";
+import {BusinessSectionHeading} from "@/components/BusinessSectionHeading";
 import {useEffect,useState} from "react";
 import {ArrowUpRight,Check,Clock3,CreditCard,ShieldCheck} from "lucide-react";
 import {AppFrame,type Account} from "@/components/AppFrame";
@@ -56,8 +57,7 @@ function OwnerBilling({account}:{account:Account}){
  return <><div className="business-selector"><span>Facturación de</span><select value={selected} onChange={e=>setSelected(e.target.value)}>{owners.map(o=><option value={o.business_id} key={o.business_id}>{o.businesses?.name||"Negocio"}</option>)}</select></div>
   {error&&<div className="alert error">{error}</div>}{notice&&<div className="alert success"><Check size={17}/>{notice}</div>}
   <div className="billing-grid">
-   <section className="panel-card billing-plan"><div className="panel-icon"><CreditCard size={23}/></div>
-    <div className="eyebrow">PLAN BUSINESS</div><h2>Una comunidad que vale mucho más.</h2>
+   <section className="panel-card billing-plan"><BusinessSectionHeading icon={<CreditCard size={23}/>} eyebrow="PLAN BUSINESS" title="Una comunidad que vale mucho más."/>
     <div className="billing-price">KREYVI Business</div>
     <p className="muted">Tus tarjetas, recompensas, clientes, resultados y personalización desde un mismo espacio.</p>
     {loading?<p className="muted">Cargando suscripción...</p>:billing&&<>
@@ -70,14 +70,12 @@ function OwnerBilling({account}:{account:Account}){
     </>}
    </section>
 
-   <section className="panel-card"><div className="panel-icon peach"><ShieldCheck size={23}/></div><h2>Facturación sin sorpresas</h2>
-    <p className="muted">Consulta el estado de tu plan y el consumo adicional de campañas con toda claridad.</p>
+   <section className="panel-card"><BusinessSectionHeading icon={<ShieldCheck size={23}/>} iconTone="peach" title="Facturación sin sorpresas" description="Consulta el estado de tu plan y el consumo adicional de campañas con toda claridad."/>
     <div className="privacy-item"><Check size={19}/> Solo el propietario puede gestionar los pagos y la suscripción.</div>
     <div className="privacy-item"><Check size={19}/> No almacenamos los números completos de las tarjetas bancarias.</div>
     <div className="privacy-item"><Check size={19}/> Los importes de campañas se registran por separado para facilitar su revisión.</div>
    </section>
-   <section className="panel-card billing-marketing-usage"><div className="panel-icon"><CreditCard size={23}/></div>
-    <h2>Consumo de campañas</h2><p className="muted">Las nuevas campañas unificadas conservan el importe cerrado que confirmaste al enviarlas. Las campañas anteriores mantienen su registro por mensajes aceptados.</p>
+   <section className="panel-card billing-marketing-usage"><BusinessSectionHeading icon={<CreditCard size={23}/>} title="Consumo de campañas" description="Las nuevas campañas unificadas conservan el importe cerrado que confirmaste al enviarlas. Las campañas anteriores mantienen su registro por mensajes aceptados."/>
     {loading?<p className="muted">Consultando uso...</p>:usage.length?usage.map(x=>
      <div key={x.channel+"-"+x.currency} className="billing-status">
       <span>{x.channel==="email"?"Correo electrónico":x.channel==="push"?"Notificación push":"WhatsApp"} · {x.messages} destinatarios</span>

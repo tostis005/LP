@@ -189,7 +189,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    }finally{URL.revokeObjectURL(url)}
    ctx.fillStyle="#ffffff";ctx.textAlign="center";
    ctx.font="bold 27px Arial,sans-serif";ctx.fillText("Enseña tu QR en el establecimiento",540,1091);
-   ctx.font="20px Arial,sans-serif";ctx.fillText(isPreviewReward(program?.reward_label)?"Recompensas sin validez comercial hasta su confirmación.":"El saldo y los sellos se consultan actualizados en KREYVI",540,1132);
+   ctx.font="20px Arial,sans-serif";ctx.fillText(isPreviewReward(program?.reward_label)?"Recompensa pendiente de confirmación":"El saldo y los sellos se consultan actualizados en KREYVI",540,1132);
    ctx.textAlign="start";
    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));
    if(!blob)throw new Error("No se pudo crear la imagen");
@@ -218,7 +218,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <div className="customer-card-detail-body">
  <div className="customer-card-primary-column">
  <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
- {isPreviewReward(program?.reward_label)&&<small className="tiny-note">Recompensas sin validez comercial hasta su confirmación.</small>}
+ {isPreviewReward(program?.reward_label)&&<small className="tiny-note">Pendiente de confirmación</small>}
  {!expandedQr&&feedback}
  <section className="customer-card-qr-section" aria-label="QR personal"><h3 className="customer-card-qr-title">QR de tu tarjeta</h3><p className="customer-card-qr-caption">{business.name} · Para registrar compras y acumular saldo</p>
   <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Mostrar QR en caja de "+business.name}>

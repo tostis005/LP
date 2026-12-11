@@ -34,7 +34,7 @@ for(const [key,dish] of pending.slice(0,limit)){
  if(!response.ok)throw Error("Image API returned "+response.status+" for "+dish.name+". Previous assets saved.");
  const result=await response.json();const bytes=result.data?.[0]?.b64_json;
  if(!bytes)throw Error("No image returned for "+dish.name);
- await sharp(Buffer.from(bytes,"base64")).resize(320,320,{fit:"cover"}).webp({quality:82}).toFile(dest+".tmp");
+ await sharp(Buffer.from(bytes,"base64")).resize(640,640,{fit:"cover",withoutEnlargement:true}).webp({quality:88}).toFile(dest+".tmp");
  await rename(dest+".tmp",dest);
  manifest[key]=relative;
  await writeFile(manifestPath+".tmp",JSON.stringify(manifest,null,2)+"\n");
