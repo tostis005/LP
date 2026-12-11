@@ -440,6 +440,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://ca-times.brightspotcdn.com/dims4/default/4e4e926/2147483647/strip/true/crop/2820x1562%2B0%2B0/resize/1200x665%21/quality/75/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Fb7%2F2d%2F3b8edd554534a50b7916f96ca6d2%2Ftacos-el-jockey.png",
         "alt": "Fachada de Tacos El Jockey · Los Angeles Times"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/da778b6f457364e92155c221f375bbe1/fb86662148be855d931b37d6c1e5fcbe.jpeg",
+        "alt": "Tacos El Jockey · Uber Eats"
       }
     ],
     "links": [
@@ -501,6 +505,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/restaurant-bella-cristal-hipodromo-1.webp",
         "alt": "Plato de Bella Cristal · vía Qué Comer"
+      },
+      {
+        "url": "https://img3.restaurantguru.com/c4/Restaurant-Bella-Crista-food.jpg",
+        "alt": "Galería de Bella Cristal · Restaurant Guru"
       }
     ]
   },
@@ -817,6 +825,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://notiportada.com/_image?f=webp&fit=cover&h=1600&href=https%3A%2F%2Fnotiportada.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01M6FNVWJFCJR66PBE256KB7J1.jpg&position=center&q=85&w=1600",
         "alt": "Bebidas en la barra de Golden Espresso · NotiPortada"
+      },
+      {
+        "url": "https://i0.wp.com/sandiegored.buscafs.com/2026/04/WhatsApp-Image-2026-04-24-at-17.09.41.jpeg?quality=75&strip=all",
+        "alt": "Interior de Golden Espresso Coffee Bar · San Diego Red"
+      },
+      {
+        "url": "https://i0.wp.com/sandiegored.buscafs.com/2026/04/WhatsApp-Image-2026-04-24-at-15.39.58.jpeg?quality=75&strip=all",
+        "alt": "Golden Espresso Coffee Bar · San Diego Red"
       }
     ]
   },
@@ -841,6 +857,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/pancake-place-madero-cacho-1-1024x769.webp",
         "alt": "Desayuno de Pancake Place · vía Qué Comer"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c605-Pancake-Place-meals-4.jpg",
+        "alt": "Platos de Pancake Place · Restaurant Guru"
       }
     ]
   },
@@ -1159,6 +1179,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://img02.restaurantguru.com/ca7d-Dim-sum-Tijuana-dumplings.jpg",
         "alt": "Especialidades de DIM SUM · Restaurant Guru"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/ca63-Restaurant-Dim-sum-soup.jpg",
+        "alt": "Platos de DIM SUM · Restaurant Guru"
       }
     ]
   },
@@ -3745,6 +3769,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/735d32c1-8349-45f4-a8f0-2b2a5a0a6f64/hero-koko-chacao-letrero.jpg",
         "alt": "Letrero del local · @kokosushiccs, vía Hango"
+      },
+      {
+        "url": "https://degusta-pic-sq.b-cdn.net/pix_5_103026_75074_6522231fd42ab.jpg",
+        "alt": "Plato de Kōkō Sushi, sede Prados del Este · Degusta"
       }
     ],
     "dishes": [
