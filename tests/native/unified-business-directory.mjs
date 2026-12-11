@@ -5,10 +5,14 @@ await db.connect();
 try{
  await db.query("BEGIN");
  const counts=(await db.query("SELECT count(DISTINCT b.id)::int AS businesses,count(DISTINCT l.id)::int AS locations FROM public.businesses b JOIN public.business_slug_aliases a ON a.business_id=b.id LEFT JOIN public.business_locations l ON l.business_id=b.id WHERE a.alias LIKE 'showcase-%'")).rows[0];
- assert.equal(counts.businesses,101);assert.equal(counts.locations,146);
+ assert.equal(counts.businesses,102);assert.equal(counts.locations,167);
  const chain=(await db.query("SELECT b.id,b.shared_locations,p.type,p.reward_cost,(SELECT count(*)::int FROM public.business_locations l WHERE l.business_id=b.id) locations FROM public.businesses b JOIN public.loyalty_programs p ON p.business_id=b.id WHERE b.slug='showcase-el-pollo-loco'")).rows[0];
  assert.equal(chain.shared_locations,true);assert.equal(chain.locations,46);assert.equal(chain.type,"stamps");assert.equal(chain.reward_cost,8);
  assert.equal((await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases WHERE business_id=$1",[chain.id])).rows[0].n,47);
+ const arturos=(await db.query("SELECT b.id,b.shared_locations,p.type,p.reward_cost,(SELECT count(*)::int FROM public.business_locations l WHERE l.business_id=b.id AND l.visible AND l.lat IS NOT NULL AND l.lng IS NOT NULL) locations FROM public.businesses b JOIN public.loyalty_programs p ON p.business_id=b.id WHERE b.slug='showcase-arturos'")).rows[0];
+ assert.equal(arturos.shared_locations,true);assert.equal(arturos.locations,21);assert.equal(arturos.type,"stamps");assert.equal(arturos.reward_cost,8);
+ assert.equal((await db.query("SELECT count(*)::int n FROM public.business_slug_aliases WHERE business_id=$1",[arturos.id])).rows[0].n,22);
+ assert.equal((await db.query("SELECT count(*)::int n FROM public.business_menus m CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') c CROSS JOIN LATERAL jsonb_array_elements(c->'items') i WHERE m.business_id=$1",[arturos.id])).rows[0].n,27);
  const missing=await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases a JOIN public.businesses b ON b.id=a.business_id WHERE NOT EXISTS(SELECT 1 FROM public.loyalty_programs p WHERE p.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_menus m WHERE m.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_profile_extras e WHERE e.business_id=b.id)");
  assert.equal(missing.rows[0].n,0);
  const user=(await db.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES('unify-test@example.invalid','test','{}',now()) RETURNING id")).rows[0].id;
@@ -19,6 +23,10 @@ try{
  assert.equal((await db.query("SELECT public.import_legacy_saved_cards($1::jsonb) n",[card])).rows[0].n,0);
  const member=(await db.query("SELECT business_id,customer_favorite,balance FROM public.loyalty_memberships WHERE customer_id=$1",[user])).rows;
  assert.equal(member.length,1);assert.equal(member[0].business_id,chain.id);assert.equal(member[0].customer_favorite,true);assert.equal(member[0].balance,0);
+ const arturoAlias=(await db.query("SELECT public.resolve_business_slug('showcase-arturos-sambil') AS slug")).rows[0].slug;assert.equal(arturoAlias,"showcase-arturos");
+ const arturoCards=JSON.stringify([{id:"showcase-arturos",favorite:true},{id:"showcase-arturos-sambil",favorite:true}]);
+ assert.equal((await db.query("SELECT public.import_legacy_saved_cards($1::jsonb) n",[arturoCards])).rows[0].n,1);
+ assert.equal((await db.query("SELECT public.import_legacy_saved_cards($1::jsonb) n",[arturoCards])).rows[0].n,0);
  await db.query("RESET ROLE");await db.query("ROLLBACK");
- console.log("OK: 101 PostgreSQL businesses, 146 locations, a shared franchise program, and idempotent wallet migration.");
+ console.log("OK: 102 PostgreSQL businesses, 167 locations, shared franchise programs, and idempotent wallet migration.");
 }finally{await db.end()}
