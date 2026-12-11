@@ -124,8 +124,9 @@ export const polloLocoBranches=[
     "municipality": "Allende",
     "address": "Carretera Nacional 702, Hacienda San Javier, Allende, Nuevo León, México",
     "hours": "Diario 10:00–20:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.2738844,
+    "lng": -100.0174468,
+    "coordinateSource": "https://mx.worldorgs.com/catalogar/cd-de-allende/restaurante/el-pollo-loco"
   },
   {
     "code": "NL040",
@@ -173,8 +174,9 @@ export const polloLocoBranches=[
     "municipality": "Cadereyta Jiménez",
     "address": "Zaragoza 104, Centro, Cadereyta Jiménez, Nuevo León, México",
     "hours": "Diario 10:00–20:30",
-    "lat": null,
-    "lng": null
+    "lat": 25.592785,
+    "lng": -100.001359,
+    "coordinateSource": "https://enmonterrey.com.mx/directorio/el-pollo-loco-zona-centro.html"
   },
   {
     "code": "NL085",
@@ -210,8 +212,9 @@ export const polloLocoBranches=[
     "municipality": "García",
     "address": "Av. Heberto Castillo Martínez 1360 local 14, Mirador de García, García, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.79305472,
+    "lng": -100.58336261,
+    "coordinateSource": "https://mxfirmas.com/El-Pollo-Loco-5411396"
   },
   {
     "code": "NL068",
@@ -324,8 +327,9 @@ export const polloLocoBranches=[
     "municipality": "Montemorelos",
     "address": "Cap. Alonso de León 101, Centro, Montemorelos, Nuevo León, México",
     "hours": "Diario 10:00–20:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.1891052,
+    "lng": -99.8423626,
+    "coordinateSource": "https://mx.worldorgs.com/catalogar/montemorelos/restaurante/el-pollo-loco"
   },
   {
     "code": "NL073",
@@ -392,8 +396,9 @@ export const polloLocoBranches=[
     "municipality": "Monterrey",
     "address": "Av. Francisco I. Madero 843 Poniente, Centro, Monterrey, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.684973,
+    "lng": -100.320483,
+    "coordinateSource": "https://mx.worldorgs.com/catalogar/monterrey/restaurante/el-pollo-loco"
   },
   {
     "code": "NL012",
@@ -557,8 +562,9 @@ export const polloLocoBranches=[
     "municipality": "Santiago",
     "address": "Carretera Nacional 209, Centro, Santiago, Nuevo León, México",
     "hours": "Diario 10:00–20:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.4241639,
+    "lng": -100.1479802,
+    "coordinateSource": "https://mx.worldorgs.com/catalogar/santiago/restaurante/el-pollo-loco"
   }
 ];
 const photos=[{url:polloLocoMenu[0].items[0].photo!,alt:"Pollo asado de El Pollo Loco"},{url:polloLocoMenu[1].items[2].photo!,alt:"Combo familiar de El Pollo Loco"},{url:polloLocoMenu[3].items[0].photo!,alt:"Burrito de El Pollo Loco"}];
