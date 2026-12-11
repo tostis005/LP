@@ -1,25 +1,61 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {MapPin,ChevronDown,Search,Check,X,Building2,SlidersHorizontal} from "lucide-react";
 import {db} from "@/lib/supabase";
-import "@/app/franchise-reports.css";
 import type {Location} from "@/lib/types";
+import type {MetricRow,GrowthRow,RankingRow} from "@/components/BusinessAnalytics";
+import type {EmployeeActivity} from "@/components/OwnerDataPanels";
+import "@/app/franchise-reports.css";
 type Totals={customers:number;visits:number;stamps:number;redemptions:number;sales_cents:number};
-type Report={totals:Totals;previous:Totals;stores:(Totals&{id:string;name:string;city:string})[];daily:{day:string;visits:number;stamps:number;redemptions:number}[];ranking:{reward_label:string;redemptions:number}[];unassigned:number;new_customers:number};
+type BranchReport={totals:Totals;previous:Totals;stores:(Totals&{id:string;name:string;city:string})[];unassigned:number};
+export type ScopedDashboard={branch:BranchReport;metrics:MetricRow[];summary:MetricRow[];growth:GrowthRow[];ranking:RankingRow[];activity:EmployeeActivity[];totalCustomers:number;repeatCustomers:number};
+export function useFranchiseDashboard(business:string,days:number,chosen:string[]|null,enabled:boolean){
+ const selection=chosen===null?null:JSON.stringify([...chosen].sort());
+ const key=JSON.stringify([business,days,selection]);
+ const [result,setResult]=useState<{key:string;data:ScopedDashboard|null;error:string}|null>(null);
+ const [revision,setRevision]=useState(0);
+ useEffect(()=>{if(!enabled||!business)return;let live=true;
+  db().rpc("business_franchise_dashboard",{p_business:business,p_days:days,p_locations:selection}).then(r=>{if(live)setResult({key,data:r.error?null:r.data as ScopedDashboard,error:r.error?.message||""})}).catch(e=>{if(live)setResult({key,data:null,error:String(e.message||e)})});
+  return()=>{live=false};
+ },[business,days,selection,key,enabled,revision]);
+ return {data:enabled&&result?.key===key?result.data:null,error:enabled&&result?.key===key?result.error:"",retry:()=>{setResult(null);setRevision(n=>n+1)}};
+}
+const normalized=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+export function ReportLocationFilter({locations,chosen,onChosen,days,onDays}:{locations:Location[];chosen:string[]|null;onChosen:(ids:string[]|null)=>void;days:number;onDays:(n:number)=>void}){
+ const dialog=useRef<HTMLDialogElement>(null),[draft,setDraft]=useState<string[]>([]),[query,setQuery]=useState("");
+ const ordered=useMemo(()=>[...locations].sort((a,b)=>a.city.localeCompare(b.city,"es")||a.name.localeCompare(b.name,"es")),[locations]);
+ const selected=chosen??ordered.map(l=>l.id);
+ const chosenNames=ordered.filter(l=>selected.includes(l.id)).map(l=>l.name);
+ const filtered=ordered.filter(l=>normalized(l.name+" "+l.city+" "+l.address).includes(normalized(query.trim())));
+ const groups=Array.from(new Set(filtered.map(l=>l.city))).map(city=>({city,items:filtered.filter(l=>l.city===city)}));
+ const allVisible=filtered.length>0&&filtered.every(l=>draft.includes(l.id));
+ function open(){setDraft([...selected]);setQuery("");dialog.current?.showModal()}
+ function toggle(id:string){setDraft(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}
+ function toggleVisible(){setDraft(prev=>allVisible?prev.filter(id=>!filtered.some(l=>l.id===id)):[...new Set([...prev,...filtered.map(l=>l.id)])])}
+ function apply(){const valid=ordered.filter(l=>draft.includes(l.id)).map(l=>l.id);if(!valid.length)return;onChosen(valid.length===ordered.length?null:valid);dialog.current?.close()}
+ return <section className="report-toolbar" aria-label="Filtros de informes"><div className="report-toolbar-heading"><span className="page-eyebrow">INFORMES</span><h2>Evolución del negocio</h2></div><div className="report-toolbar-actions">
+  <button type="button" className={"report-location-trigger"+(chosen!==null?" is-filtered":"")} onClick={open} aria-haspopup="dialog"><MapPin size={19}/><span><small>Sucursales</small><strong>{chosen===null?"Todas las sucursales":selected.length===1?chosenNames[0]:selected.length+" sucursales seleccionadas"}</strong></span><span className="report-location-count">{selected.length}/{locations.length}</span><ChevronDown size={16}/></button>
+  <label className="owner-period-control report-period"><span>Periodo</span><select value={days} onChange={e=>onDays(Number(e.target.value))}><option value={7}>7 días</option><option value={30}>30 días</option><option value={90}>90 días</option></select></label>
+ </div>{chosen!==null&&<div className="report-scope-line"><span>{chosenNames.slice(0,2).join(" · ")}{chosenNames.length>2?" +"+(chosenNames.length-2)+" más":""}</span><button type="button" onClick={()=>onChosen(null)}>Quitar filtro <X size={14}/></button></div>}
+ <dialog ref={dialog} className="report-location-dialog" aria-labelledby="report-location-title" onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close()}}}>
+ <div className="report-dialog-header"><span className="report-dialog-icon"><SlidersHorizontal size={21}/></span><div><h3 id="report-location-title">Seleccionar sucursales</h3><p>Elige las ubicaciones que quieres analizar.</p></div><button type="button" aria-label="Cerrar selector" className="report-dialog-close" onClick={()=>dialog.current?.close()}><X size={21}/></button></div>
+ <div className="report-dialog-tools"><label className="report-location-search"><Search size={18}/><input autoFocus type="search" placeholder="Buscar por nombre, ciudad o dirección" aria-label="Buscar sucursales" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+ <div className="report-select-tools"><label><input type="checkbox" checked={allVisible} onChange={toggleVisible} disabled={!filtered.length}/>{query?"Seleccionar resultados":"Seleccionar todas"}</label><button type="button" onClick={()=>setDraft([])}>Limpiar</button></div></div>
+ <div className="report-location-list">{groups.map(g=><div key={g.city}><h4>{g.city||"Sucursales"}</h4>{g.items.map(l=><label key={l.id} className={"report-location-option"+(draft.includes(l.id)?" selected":"")}><input type="checkbox" checked={draft.includes(l.id)} onChange={()=>toggle(l.id)}/><span className="report-location-option-icon"><Building2 size={17}/></span><span className="report-location-name"><strong>{l.name}</strong><small>{l.address||l.city}</small></span>{draft.includes(l.id)&&<Check className="report-location-check" size={18}/>}</label>)}</div>)}{!groups.length&&<p className="report-no-results">No se encontraron sucursales.</p>}</div>
+ <div className="report-dialog-footer"><span><strong>{draft.length}</strong> de {locations.length} seleccionadas</span><div><button type="button" className="button button-outline" onClick={()=>dialog.current?.close()}>Cancelar</button><button type="button" className="button button-dark" disabled={!draft.length} onClick={apply}>Aplicar filtros</button></div></div>
+ </dialog></section>;
+}
 const num=(n:number)=>Number(n||0).toLocaleString("es-MX");
-export function FranchiseReports({business,locations,days,onDays,chosen,onChosen,currency}:{business:string;locations:Location[];days:number;onDays:(n:number)=>void;chosen:string[]|null;onChosen:(ids:string[]|null)=>void;currency:string}){
- const [report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[query,setQuery]=useState("");
- const selected=chosen===null?locations.map(l=>l.id):chosen;
- const selectionKey=chosen===null?"all":JSON.stringify(chosen);
- useEffect(()=>{let active=true;setReport(null);setError("");void db().rpc("business_location_report",{p_business:business,p_days:days,p_locations:chosen===null?null:JSON.stringify(chosen)}).then(r=>{if(!active)return;if(r.error)setError(r.error.message);else setReport(r.data as Report)});return()=>{active=false};},[business,days,selectionKey]);
- function toggle(id:string){const next=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];onChosen(next.length===locations.length?null:next);}
+export function FranchiseReports({report,error,retry,currency,showMoney,programType}:{report:BranchReport|null;error:string;retry:()=>void;currency:string;showMoney:boolean;programType?:string}){
+ const [expanded,setExpanded]=useState(false);
+ useEffect(()=>{setExpanded(false)},[report]);
+ const shown=expanded?report?.stores:report?.stores.slice(0,8);
  const money=(n:number)=>new Intl.NumberFormat("es-MX",{style:"currency",currency}).format(n/100);
- const max=Math.max(1,...(report?.daily||[]).map(d=>Number(d.stamps)));
- return <section className="panel-card franchise-reports"><div className="owner-data-heading"><div><span className="page-eyebrow">FRANQUICIA</span><h2>Resultados por sucursal</h2></div><label className="owner-period-control">Periodo <select value={days} onChange={e=>onDays(Number(e.target.value))}><option value={7}>7 días</option><option value={30}>30 días</option><option value={90}>90 días</option></select></label></div>
- <details className="franchise-location-filter"><summary>Sucursales · {chosen===null?"Todas":selected.length+" de "+locations.length}</summary><div className="franchise-location-tools"><button type="button" className="button button-outline button-sm" onClick={()=>onChosen(null)}>Todas</button><button type="button" className="button button-outline button-sm" onClick={()=>onChosen([])}>Ninguna</button><input type="search" placeholder="Buscar sucursal" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="franchise-location-options">{locations.filter(l=>(l.name+" "+l.city).toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(l=><label key={l.id}><input type="checkbox" checked={selected.includes(l.id)} onChange={()=>toggle(l.id)}/><span>{l.name}<small>{l.city}</small></span></label>)}</div></details>
- {error?<p role="alert" className="alert error">{error}</p>:!report?<p role="status">Cargando resultados…</p>:<><div className="owner-kpi-grid">{([["customers","Clientes activos"],["visits","Visitas"],["stamps","Sellos asignados"],["redemptions","Canjes"],["sales_cents","Ventas registradas"]] as const).map(([key,label])=><article className="owner-kpi" key={key}><span>{label}</span><strong>{key==="sales_cents"?money(report.totals[key]):num(report.totals[key])}</strong><small>Periodo anterior: {key==="sales_cents"?money(report.previous[key]):num(report.previous[key])}</small></article>)}<article className="owner-kpi"><span>Nuevas tarjetas</span><strong>{num(report.new_customers)}</strong></article></div>
- <h3>Evolución diaria de sellos</h3><div className="franchise-daily-chart" role="img" aria-label="Sellos asignados por día">{report.daily.map(d=><div key={d.day} title={d.day+": "+num(d.stamps)+" sellos"}><span style={{height:Math.max(d.stamps?3:0,d.stamps/max*100)+"%"}}/></div>)}</div><div className="franchise-chart-dates"><small>{report.daily[0]?.day}</small><small>{report.daily.at(-1)?.day}</small></div>
- <h3>Actividad por establecimiento</h3><div className="table-wrap"><table className="data-table"><thead><tr><th>Sucursal</th><th>Clientes</th><th>Visitas</th><th>Sellos</th><th>Canjes</th><th>Ventas</th></tr></thead><tbody>{report.stores.map(s=><tr key={s.id}><td>{s.name}<small>{s.city}</small></td><td>{num(s.customers)}</td><td>{num(s.visits)}</td><td>{num(s.stamps)}</td><td>{num(s.redemptions)}</td><td>{money(s.sales_cents)}</td></tr>)}</tbody></table></div>
- {report.unassigned>0&&<p className="muted">{num(report.unassigned)} operaciones anteriores sin sucursal asignada, incluidas en el total general.</p>}
- <h3>Recompensas canjeadas</h3>{report.ranking.length?<div className="table-wrap"><table className="data-table"><thead><tr><th>Recompensa</th><th>Canjes</th></tr></thead><tbody>{report.ranking.map(r=><tr key={r.reward_label}><td>{r.reward_label}</td><td>{num(r.redemptions)}</td></tr>)}</tbody></table></div>:<p className="muted">No hay canjes en el periodo.</p>}</>}
+ const unit=programType==="points"?"Puntos":programType==="cashback"?"Saldo":"Sellos";
+ return <section className="panel-card franchise-reports"><div className="content-heading"><div><h3><MapPin size={18}/> Comparativa de sucursales</h3><p className="muted">Actividad de los establecimientos seleccionados</p></div>{report&&<span className="report-location-count">{report.stores.length} sucursales</span>}</div>
+ {error?<div role="alert" className="alert error">{error} <button type="button" className="button button-outline button-sm" onClick={retry}>Reintentar</button></div>:!report?<p role="status">Cargando resultados…</p>:<>
+ <div className="table-wrap"><table className="data-table franchise-branch-table"><thead><tr><th>Sucursal</th><th>Clientes</th><th>Visitas</th><th>{unit}</th><th>Canjes</th>{showMoney&&<th>Importe</th>}</tr></thead><tbody>{shown?.map(s=><tr key={s.id}><td data-merchant-label="Sucursal"><strong>{s.name}</strong><small>{s.city}</small></td><td data-merchant-label="Clientes">{num(s.customers)}</td><td data-merchant-label="Visitas">{num(s.visits)}</td><td data-merchant-label={unit}>{num(s.stamps)}</td><td data-merchant-label="Canjes">{num(s.redemptions)}</td>{showMoney&&<td data-merchant-label="Importe">{money(s.sales_cents)}</td>}</tr>)}</tbody><tfoot><tr><th>Total</th><td>{num(report.totals.customers)}</td><td>{num(report.totals.visits)}</td><td>{num(report.totals.stamps)}</td><td>{num(report.totals.redemptions)}</td>{showMoney&&<td>{money(report.totals.sales_cents)}</td>}</tr></tfoot></table></div>
+ {report.stores.length>8&&<button type="button" className="report-branch-expand" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}>{expanded?"Mostrar menos":"Ver las "+report.stores.length+" sucursales"} <ChevronDown size={16} className={expanded?"rotated":""}/></button>}
+ <p className="muted">El total de clientes es único: no duplica a quienes han visitado varias sucursales.{report.unassigned>0?" Incluye "+num(report.unassigned)+" operaciones antiguas sin sucursal asignada.":""}</p></>}
  </section>;
 }

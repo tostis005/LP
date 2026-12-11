@@ -26,7 +26,7 @@ import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessProfileEditor} from "@/components/BusinessProfileEditor";
 import {BranchWifiEditor} from "@/components/BranchWifi";
-import {FranchiseReports} from "@/components/FranchiseReports";
+import {FranchiseReports,ReportLocationFilter,useFranchiseDashboard} from "@/components/FranchiseReports";
 import {BusinessProfileReports} from "@/components/BusinessProfileReports";
 import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
 import {BusinessActivityHeatmap} from "@/components/BusinessActivityHeatmap";
@@ -118,6 +118,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const [reportLocations,setReportLocations]=useState<string[]|null>(null);
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
+ const franchiseReport=useFranchiseDashboard(selected,periodDays,reportLocations,tab==="reports"&&dataArea==="summary"&&biz?.id===selected&&locations.length>1);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
  const locationRef=useRef("");
  const [creatingLocation,setCreatingLocation]=useState(false);
@@ -356,7 +357,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
  const standaloneDrafts=drafts.filter(d=>!groupedCampaignIds.includes(d.id));
- const repeatCount=customers.filter(c=>Number(c.visits)>=2).length,canvassed=customers.filter(c=>c.marketing_ok).length;
+ const repeatCount=reportLocations!==null&&franchiseReport.data?franchiseReport.data.repeatCustomers:customers.filter(c=>Number(c.visits)>=2).length,canvassed=customers.filter(c=>c.marketing_ok).length;
  const programType=prog?.type;
  const currency=displayCurrency(biz?.currency);
  const formatBalance=(n:number)=>units(n,programType,currency);
@@ -523,15 +524,15 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
      </nav>
      {dataArea==="summary"&&<>
-      {locations.length>1&&<FranchiseReports business={selected} locations={locations} days={periodDays} onDays={setPeriodDays} chosen={reportLocations} onChosen={setReportLocations} currency={currency}/>}
-      {(locations.length<=1||reportLocations===null)&&<>
-      <BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={metrics} growth={growth} summary={growthSummary} ranking={ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action}/>
-       <BusinessProfileReports key={selected} business={selected} days={periodDays}/>
-       <BusinessActivityHeatmap key={selected} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount}/>
-       <GrowthReports business={selected} days={periodDays}/>
-       <AutomaticExternalReport business={selected} days={periodDays}/>
-      <EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>
-      </>}
+      {locations.length>1&&<ReportLocationFilter locations={locations} days={periodDays} onDays={setPeriodDays} chosen={reportLocations} onChosen={setReportLocations}/>}
+      {reportLocations===null||locations.length<=1||franchiseReport.data?<BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={reportLocations!==null&&franchiseReport.data?franchiseReport.data.metrics:metrics} growth={reportLocations!==null&&franchiseReport.data?franchiseReport.data.growth:growth} summary={reportLocations!==null&&franchiseReport.data?franchiseReport.data.summary:growthSummary} ranking={reportLocations!==null&&franchiseReport.data?franchiseReport.data.ranking:ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={reportLocations!==null&&franchiseReport.data?franchiseReport.data.totalCustomers:customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action} hideHeading={locations.length>1} branchScoped={reportLocations!==null}/>:<section className="panel-card">{franchiseReport.error?<p role="alert">{franchiseReport.error} <button type="button" className="button button-outline button-sm" onClick={franchiseReport.retry}>Reintentar</button></p>:<p role="status">Cargando informes de las sucursales seleccionadas…</p>}</section>}
+      {locations.length>1&&<FranchiseReports report={franchiseReport.data?.branch??null} error={franchiseReport.error} retry={franchiseReport.retry} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} programType={programType}/>}
+      <BusinessActivityHeatmap key={selected+":"+periodDays+":"+JSON.stringify(reportLocations)} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} locations={reportLocations}/>
+      {(reportLocations===null||franchiseReport.data)&&<EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={reportLocations!==null&&franchiseReport.data?franchiseReport.data.activity:activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>}
+      {reportLocations!==null&&<div className="report-global-heading"><h3>Informes generales de la franquicia</h3><p>Estos datos pertenecen al programa compartido y no están vinculados a una sucursal concreta.</p></div>}
+      <BusinessProfileReports key={selected} business={selected} days={periodDays}/>
+      <GrowthReports business={selected} days={periodDays}/>
+      <AutomaticExternalReport business={selected} days={periodDays}/>
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
      {dataArea==="customers"&&<CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}
