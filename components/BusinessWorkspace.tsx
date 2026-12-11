@@ -2,7 +2,7 @@
 import {AwardIntervalInput,MAX_AWARD_INTERVAL} from "@/components/AwardIntervalInput";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {BusinessSectionHeading} from "@/components/BusinessSectionHeading";
-import {useCallback,useEffect,useMemo,useState} from "react";
+import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {AddressPicker} from "@/components/AddressPicker";
 import {usePathname,useRouter} from "next/navigation";
@@ -117,7 +117,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
- const [locationId,setLocationId]=useState(""),[locationHours,setLocationHours]=useState("");
+ const locationRef=useRef("");
+ const [locationId,setLocationId]=useState(""),[locationHours,setLocationHours]=useState(""),[locationVisible,setLocationVisible]=useState(true);
  const [locationName,setLocationName]=useState(""),[address,setAddress]=useState(""),[city,setCity]=useState("Tijuana"),[country,setCountry]=useState("México"),[lat,setLat]=useState(""),[lng,setLng]=useState("");
  const [mailSubject,setMailSubject]=useState(""),[mailBody,setMailBody]=useState(""),[quote,setQuote]=useState<MailQuote|null>(null);
  const [marketingChannel,setMarketingChannel]=useState<"email"|"whatsapp"|"push">("email"),[editingDraft,setEditingDraft]=useState<string|null>(null),[campaignView,setCampaignView]=useState<"list"|"editor">("list"),[campaignMode,setCampaignMode]=useState<"once"|"automatic">("once");
@@ -161,9 +162,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setDefaultRewardCost(rc.data?.[0]?.cost_cents==null?"":String(Number(rc.data[0].cost_cents)/100));
    setBiz(b.data as Business|null);setProg(p.data as Program|null);setCustomers((c.data||[]) as Customer[]);
   setStaff((s.data||[]) as Employee[]);setInvites(i.data||[]);setLocations((l.data||[]) as Location[]);
-  const firstLocation=((l.data||[]) as Location[]).find(x=>x.id===locationId)||(l.data||[])[0] as Location|undefined;
+  const firstLocation=((l.data||[]) as Location[]).find(x=>x.id===locationRef.current)||(l.data||[])[0] as Location|undefined;
   if(firstLocation){chooseLocation(firstLocation)}
-  else {setLocationName(b.data?.name||"");setAddress("");setCity("");setCountry("");setLat("");setLng("")}
+  else {locationRef.current="";setLocationId("");setLocationHours("");setLocationVisible(true);setLocationName(b.data?.name||"");setAddress("");setCity("");setCountry("");setLat("");setLng("")}
   setActivity((a.data||[]) as EmployeeActivity[]);
    setMetrics((m.data||[]) as MetricRow[]);setGrowth((g.data||[]) as GrowthRow[]);setGrowthSummary((gs.data||[]) as MetricRow[]);setRanking((r.data||[]) as RankingRow[]);setRewardOptions((o.data||[]) as RewardOption[]);
   if(adminMode&&!b.data&&!b.error)setError("No se encontró este establecimiento.");
@@ -255,14 +256,14 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const {error}=await db().rpc("set_staff_active",{p_business:selected,p_user:user_id,p_active:active});
   setBusy(false);if(error){setError(error.message);return}success("Acceso actualizado.");await reload()
  }
- function chooseLocation(location:Location){setLocationId(location.id);setLocationName(location.name);setAddress(location.address);setCity(location.city);setCountry(location.country);setLat(location.lat==null?"":String(location.lat));setLng(location.lng==null?"":String(location.lng));setLocationHours(location.published_hours||"");}
+ function chooseLocation(location:Location){locationRef.current=location.id;setLocationId(location.id);setLocationName(location.name);setAddress(location.address);setCity(location.city);setCountry(location.country);setLat(location.lat==null?"":String(location.lat));setLng(location.lng==null?"":String(location.lng));setLocationHours(location.published_hours||"");setLocationVisible(location.visible!==false);}
  async function saveLocation(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
   const location=locations.find(x=>x.id===locationId)||locations[0];
   if((!lat||!lng)&&(!adminMode||!location)){setError("Marca la posición de tu local en el mapa.");return}
   if(!location&&!adminMode){setError("KREYVI tiene que activar primero la dirección de este establecimiento.");return;}
   setBusy(true);
-  const fields={name:locationName,address,city,country,lat:lat?Number(lat):null,lng:lng?Number(lng):null,published_hours:locationHours.trim()||null};
+  const fields={name:locationName,address,city,country,lat:lat?Number(lat):null,lng:lng?Number(lng):null,published_hours:locationHours.trim()||null,visible:locationVisible};
   try{
    if(adminMode&&!location){
     const {error}=await db().rpc("admin_set_business_location",{p_business:selected,p_name:fields.name,p_address:fields.address,p_city:fields.city,p_country:fields.country,p_lat:fields.lat,p_lng:fields.lng});
@@ -387,7 +388,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       {locations.length>1&&<label>Establecimiento ({locations.length})<select value={locationId} onChange={e=>{const next=locations.find(x=>x.id===e.target.value);if(next)chooseLocation(next)}}>{locations.map(l=><option key={l.id} value={l.id}>{l.name} · {l.city}</option>)}</select></label>}
       <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
       <label>Nombre del establecimiento<input required minLength={2} value={locationName} placeholder={biz.name} onChange={e=>setLocationName(e.target.value)}/></label>
-      {(locations.length>1||locationHours)&&<label>Horario de este local<input value={locationHours} maxLength={500} placeholder="Ej. Diario 10:00–22:00" onChange={e=>setLocationHours(e.target.value)}/></label>}
+      {<label>Horario de este local<input value={locationHours} maxLength={500} placeholder="Ej. Diario 10:00–22:00" onChange={e=>setLocationHours(e.target.value)}/></label>}
+      {locationId&&<label className="check-control"><input type="checkbox" checked={locationVisible} onChange={e=>setLocationVisible(e.target.checked)}/> Mostrar este establecimiento en el mapa</label>}
       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
      </div>
     </form>:<section className="panel-card integrated-address-card"><BusinessSectionHeading icon={<MapPin size={22}/>} title="Ubicación del establecimiento"/><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}

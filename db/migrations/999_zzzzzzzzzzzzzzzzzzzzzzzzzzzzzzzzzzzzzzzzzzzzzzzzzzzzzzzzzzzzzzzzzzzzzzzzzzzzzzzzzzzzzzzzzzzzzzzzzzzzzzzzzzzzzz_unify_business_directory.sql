@@ -1,7 +1,30 @@
 -- Promote directory records into the existing business model without replacing existing merchant data.
 ALTER TABLE public.business_locations ALTER COLUMN lat DROP NOT NULL, ALTER COLUMN lng DROP NOT NULL;
 ALTER TABLE public.business_locations ADD COLUMN IF NOT EXISTS published_hours text, ADD COLUMN IF NOT EXISTS coordinate_precision text;
-ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS card_photo_url text;
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS card_photo_url text, ADD COLUMN IF NOT EXISTS shared_locations boolean NOT NULL DEFAULT false;
+CREATE OR REPLACE FUNCTION public.limit_business_location_changes()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+BEGIN
+ IF NOT public.is_platform_admin() AND NOT (SELECT rolsuper FROM pg_roles WHERE rolname=session_user) THEN
+  IF TG_OP='INSERT' OR TG_OP='DELETE' THEN
+   RAISE EXCEPTION 'Solo Loyally puede dar de alta o retirar locales';
+  END IF;
+  IF NEW.business_id IS DISTINCT FROM OLD.business_id THEN
+   RAISE EXCEPTION 'No puedes trasladar una ubicación a otro negocio';
+  END IF;
+ END IF;
+ IF TG_OP='INSERT' AND NOT EXISTS(SELECT 1 FROM public.businesses b WHERE b.id=NEW.business_id AND b.shared_locations) AND EXISTS(SELECT 1 FROM public.business_locations l WHERE l.business_id=NEW.business_id) THEN
+  RAISE EXCEPTION 'Cada negocio tiene una ubicación. Para otro local, Loyally creará un negocio adicional.';
+ END IF;
+ RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;
+END $;
+CREATE OR REPLACE FUNCTION public.guard_shared_locations() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+BEGIN
+ IF NEW.shared_locations IS DISTINCT FROM OLD.shared_locations AND NOT public.is_platform_admin() AND NOT (SELECT rolsuper FROM pg_roles WHERE rolname=session_user) THEN RAISE EXCEPTION 'Solo administración puede configurar locales compartidos'; END IF;
+ IF NOT NEW.shared_locations AND (SELECT count(*) FROM public.business_locations WHERE business_id=OLD.id)>1 THEN RAISE EXCEPTION 'El negocio tiene varias ubicaciones'; END IF;
+ RETURN NEW;
+END $;
+CREATE TRIGGER guard_shared_locations BEFORE UPDATE OF shared_locations ON public.businesses FOR EACH ROW EXECUTE FUNCTION public.guard_shared_locations();
 CREATE TABLE IF NOT EXISTS public.business_slug_aliases (alias text PRIMARY KEY, business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE);
 ALTER TABLE public.business_slug_aliases ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.business_slug_aliases FROM PUBLIC,anon,authenticated;
@@ -32,11 +55,12 @@ BEGIN
    VALUES(r->>'name',r->>'slug',r->>'category',r->>'description',r->>'currency',r->>'accent_color',r->>'logo_url',r->>'card_background',r->>'card_photo_url',r->>'card_text',r->>'card_title_font','#ffffff','#ffffff',r->>'stamp_icon',r->>'stamp_image_url',true,true) RETURNING id INTO bid;
    fresh:=true;
   END IF;
+  IF jsonb_array_length(r->'locations')>1 THEN UPDATE public.businesses SET shared_locations=true WHERE id=bid AND NOT shared_locations; END IF;
   INSERT INTO public.business_slug_aliases(alias,business_id) VALUES(r->>'slug',bid) ON CONFLICT DO NOTHING;
   INSERT INTO public.loyalty_programs(business_id,type,reward_label,reward_cost,cashback_bps,points_per_euro,max_stamps_per_action)
    VALUES(bid,r->'program'->>'type',r->'program'->>'reward_label',(r->'program'->>'reward_cost')::int,greatest(1,coalesce((r->'program'->>'cashback_bps')::int,500)),greatest(1,coalesce((r->'program'->>'points_per_euro')::numeric,1)),1) ON CONFLICT(business_id) DO NOTHING;
   FOR l IN SELECT value FROM jsonb_array_elements(r->'locations') LOOP
-   IF fresh OR (r->>'slug'='showcase-el-pollo-loco' AND NOT EXISTS(SELECT 1 FROM public.business_locations WHERE business_id=bid AND lower(trim(address))=lower(trim(l->>'address')))) THEN
+   IF fresh OR (jsonb_array_length(r->'locations')>1 AND NOT EXISTS(SELECT 1 FROM public.business_locations WHERE business_id=bid AND lower(trim(address))=lower(trim(l->>'address')))) THEN
     INSERT INTO public.business_locations(business_id,name,address,city,country,lat,lng,visible,published_hours,coordinate_precision)
     VALUES(bid,l->>'name',l->>'address',l->>'city',l->>'country',(l->>'lat')::double precision,(l->>'lng')::double precision,true,l->>'published_hours',l->>'coordinate_precision');
    END IF;
@@ -66,20 +90,115 @@ END $$;
 REVOKE ALL ON FUNCTION public.import_legacy_saved_cards(jsonb) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.import_legacy_saved_cards(jsonb) TO authenticated;
 -- Preserve previously imported image references on edits without permitting arbitrary new external references.
-DO $validators$
-DECLARE def text; old text; replacement text;
+CREATE OR REPLACE FUNCTION public.validate_business_menu(p_business uuid,p_doc jsonb) RETURNS void
+LANGUAGE plpgsql STABLE SET search_path=public AS $$
+DECLARE langs text[]; base text; cat jsonb; dish jsonb; identifiers text[]:='{}'; n integer:=0; visible_count integer:=0; price numeric; image text;
 BEGIN
- def:=pg_get_functiondef('public.validate_business_menu(uuid,jsonb)'::regprocedure);
- old:=$old$IF jsonb_typeof(dish->'image_url') IS DISTINCT FROM 'string' OR image !~ ('^/api/assets/business-assets/'||p_business::text||'/menu-[a-f0-9-]{36}\.(png|jpg|webp)$')
-      OR NOT EXISTS(SELECT 1 FROM storage.objects s WHERE s.bucket_id='business-assets' AND s.name=substring(image from length('/api/assets/business-assets/')+1))$old$;
- replacement:=$new$IF jsonb_typeof(dish->'image_url') IS DISTINCT FROM 'string' OR ((image !~ ('^/api/assets/business-assets/'||p_business::text||'/menu-[a-f0-9-]{36}\.(png|jpg|webp)$')
+ IF jsonb_typeof(p_doc) IS DISTINCT FROM 'object' OR (p_doc - ARRAY['languages','default_language','published','categories'])<>'{}'::jsonb
+ OR jsonb_typeof(p_doc->'languages') IS DISTINCT FROM 'array' OR jsonb_typeof(p_doc->'published') IS DISTINCT FROM 'boolean'
+ OR jsonb_typeof(p_doc->'default_language') IS DISTINCT FROM 'string' OR jsonb_typeof(p_doc->'categories') IS DISTINCT FROM 'array'
+ OR octet_length(p_doc::text)>750000 THEN RAISE EXCEPTION 'Carta inválida o demasiado grande'; END IF;
+ IF jsonb_array_length(p_doc->'languages') NOT BETWEEN 1 AND 12 OR jsonb_array_length(p_doc->'categories')>40 THEN RAISE EXCEPTION 'Máximo 12 idiomas y 40 categorías'; END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(p_doc->'languages') j WHERE jsonb_typeof(j)<>'string') THEN RAISE EXCEPTION 'Idioma inválido'; END IF;
+ SELECT array_agg(value) INTO langs FROM jsonb_array_elements_text(p_doc->'languages');
+ base:=p_doc->>'default_language';
+ IF NOT base=ANY(langs) OR cardinality(langs)<>(SELECT count(DISTINCT l) FROM unnest(langs) l)
+ OR EXISTS(SELECT 1 FROM unnest(langs) l WHERE l !~ '^[a-z]{2,3}(-[A-Z]{2})?$') THEN RAISE EXCEPTION 'Revisa los idiomas'; END IF;
+ FOR cat IN SELECT value FROM jsonb_array_elements(p_doc->'categories') LOOP
+  IF jsonb_typeof(cat) IS DISTINCT FROM 'object' OR (cat - ARRAY['id','translations','items'])<>'{}'::jsonb
+   OR coalesce(cat->>'id','') !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+   OR (cat->>'id')=ANY(identifiers) OR jsonb_typeof(cat->'items') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Categoría inválida'; END IF;
+  identifiers:=array_append(identifiers,cat->>'id');
+  PERFORM public.validate_menu_translations(cat->'translations',langs,base,false);
+  FOR dish IN SELECT value FROM jsonb_array_elements(cat->'items') LOOP
+   n:=n+1; IF n>300 THEN RAISE EXCEPTION 'Máximo 300 platos por carta'; END IF;
+   IF jsonb_typeof(dish) IS DISTINCT FROM 'object' OR (dish - ARRAY['id','translations','price_cents','image_url','available'])<>'{}'::jsonb
+    OR coalesce(dish->>'id','') !~ '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+    OR (dish->>'id')=ANY(identifiers) OR jsonb_typeof(dish->'available') IS DISTINCT FROM 'boolean'
+    OR NOT (dish ? 'price_cents') OR NOT (dish ? 'image_url') THEN RAISE EXCEPTION 'Plato inválido'; END IF;
+   identifiers:=array_append(identifiers,dish->>'id');
+   IF dish->'available'='true'::jsonb THEN visible_count:=visible_count+1; END IF;
+   PERFORM public.validate_menu_translations(dish->'translations',langs,base,true);
+   IF dish->'price_cents'<>'null'::jsonb THEN
+    IF jsonb_typeof(dish->'price_cents') IS DISTINCT FROM 'number' THEN RAISE EXCEPTION 'Precio inválido'; END IF;
+    price:=(dish->>'price_cents')::numeric;
+    IF price<0 OR price>1000000000 OR trunc(price)<>price THEN RAISE EXCEPTION 'Precio inválido'; END IF;
+   END IF;
+   IF dish->'image_url'<>'null'::jsonb THEN
+    image:=dish->>'image_url';
+    IF jsonb_typeof(dish->'image_url') IS DISTINCT FROM 'string' OR ((image !~ ('^/api/assets/business-assets/'||p_business::text||'/menu-[a-f0-9-]{36}\.(png|jpg|webp)
+    THEN RAISE EXCEPTION 'La foto debe pertenecer a este negocio'; END IF;
+   END IF;
+  END LOOP;
+ END LOOP;
+ IF p_doc->'published'='true'::jsonb AND visible_count=0 THEN RAISE EXCEPTION 'Añade al menos un plato disponible antes de publicar'; END IF;
+END $$;)
       OR NOT EXISTS(SELECT 1 FROM storage.objects s WHERE s.bucket_id='business-assets' AND s.name=substring(image from length('/api/assets/business-assets/')+1)))
-      AND NOT EXISTS(SELECT 1 FROM public.business_menus m CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') cat CROSS JOIN LATERAL jsonb_array_elements(cat->'items') item WHERE m.business_id=p_business AND item->>'image_url'=image))$new$;
- IF position(old IN def)>0 THEN EXECUTE replace(def,old,replacement); ELSE RAISE EXCEPTION 'Menu validator changed'; END IF;
- def:=pg_get_functiondef('public.profile_extras_save(uuid,integer,jsonb)'::regprocedure);
- old:=$old$(item->>'url') !~ ('^/api/assets/business-assets/'||p_business::text||'/gallery-[a-f0-9-]{36}[.](png|jpg|jpeg|webp)$')$old$;
- replacement:=$new$((item->>'url') !~ ('^/api/assets/business-assets/'||p_business::text||'/gallery-[a-f0-9-]{36}[.](png|jpg|jpeg|webp)$') AND NOT EXISTS(SELECT 1 FROM public.business_profile_extras e CROSS JOIN LATERAL jsonb_array_elements(coalesce(e.document->'gallery','[]'::jsonb)) photo WHERE e.business_id=p_business AND photo->>'url'=item->>'url'))$new$;
- IF position(old IN def)>0 THEN EXECUTE replace(def,old,replacement); ELSE RAISE EXCEPTION 'Gallery validator changed'; END IF;
+      AND NOT EXISTS(SELECT 1 FROM public.business_menus m CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') AS c_row(c_value) CROSS JOIN LATERAL jsonb_array_elements(c_row.c_value->'items') AS d_row(d_value) WHERE m.business_id=p_business AND d_row.d_value->>'image_url'=image))
+    THEN RAISE EXCEPTION 'La foto debe pertenecer a este negocio'; END IF;
+   END IF;
+  END LOOP;
+ END LOOP;
+ IF p_doc->'published'='true'::jsonb AND visible_count=0 THEN RAISE EXCEPTION 'Añade al menos un plato disponible antes de publicar'; END IF;
+END $$;
+CREATE OR REPLACE FUNCTION public.profile_extras_save(p_business uuid,p_version integer,p_doc jsonb) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+DECLARE v integer; item jsonb; w jsonb; ids text[]:=ARRAY[]::text[];
+BEGIN
+ IF auth.uid() IS NULL OR NOT coalesce(public.is_business_manager(p_business) OR public.is_platform_admin(),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
+ PERFORM 1 FROM public.businesses WHERE id=p_business FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Negocio inválido'; END IF;
+ IF NOT coalesce(public.is_business_manager(p_business) OR public.is_platform_admin(),false) THEN RAISE EXCEPTION 'No autorizado' USING ERRCODE='42501'; END IF;
+ SELECT version INTO v FROM public.business_profile_extras WHERE business_id=p_business;
+ IF p_version IS DISTINCT FROM coalesce(v,0) THEN RAISE EXCEPTION 'La configuración ha cambiado. Recarga antes de guardar.'; END IF;
+ IF jsonb_typeof(p_doc) IS DISTINCT FROM 'object' OR (p_doc-ARRAY['links','wifi','gallery'])<>'{}'::jsonb OR jsonb_typeof(p_doc->'links') IS DISTINCT FROM 'array' OR octet_length(p_doc::text)>60000 THEN RAISE EXCEPTION 'Configuración inválida'; END IF;
+ IF jsonb_array_length(p_doc->'links')>20 THEN RAISE EXCEPTION 'Máximo 20 enlaces'; END IF;
+ FOR item IN SELECT value FROM jsonb_array_elements(p_doc->'links') LOOP
+  IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR (item-ARRAY['id','type','label','url','visible'])<>'{}'::jsonb
+   OR jsonb_typeof(item->'id') IS DISTINCT FROM 'string' OR coalesce(item->>'id','') !~ '^[a-f0-9-]{36}$' OR (item->>'id')=ANY(ids)
+   OR coalesce(item->>'type','') NOT IN ('review','maps','instagram','facebook','tiktok','whatsapp','web','booking','orders','custom')
+   OR jsonb_typeof(item->'label') IS DISTINCT FROM 'string' OR length(trim(item->>'label')) NOT BETWEEN 1 AND 100
+   OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR length(item->>'url')>2000 OR (item->>'url') !~ '^https?://[^[:space:]]+$'
+   OR jsonb_typeof(item->'visible') IS DISTINCT FROM 'boolean' THEN RAISE EXCEPTION 'Enlace inválido'; END IF;
+  ids:=array_append(ids,item->>'id');
+ END LOOP;
+ IF p_doc ? 'gallery' THEN
+  IF jsonb_typeof(p_doc->'gallery') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Galería inválida'; END IF;
+  IF jsonb_array_length(p_doc->'gallery')>12 THEN RAISE EXCEPTION 'Máximo 12 fotos'; END IF;
+  FOR item IN SELECT value FROM jsonb_array_elements(p_doc->'gallery') LOOP
+   IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR (item-ARRAY['url','alt'])<>'{}'::jsonb
+    OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR jsonb_typeof(item->'alt') IS DISTINCT FROM 'string'
+    OR length(item->>'alt')>120 OR ((item->>'url') !~ ('^/api/assets/business-assets/'||p_business::text||'/gallery-[a-f0-9-]{36}[.](png|jpg|jpeg|webp)
+    THEN RAISE EXCEPTION 'Foto inválida'; END IF;
+  END LOOP;
+ END IF;
+ w:=p_doc->'wifi';
+ IF jsonb_typeof(w) IS DISTINCT FROM 'object' OR (w-ARRAY['enabled','ssid','password','access'])<>'{}'::jsonb
+  OR jsonb_typeof(w->'enabled') IS DISTINCT FROM 'boolean' OR jsonb_typeof(w->'ssid') IS DISTINCT FROM 'string' OR jsonb_typeof(w->'password') IS DISTINCT FROM 'string'
+  OR length(w->>'ssid')>32 OR length(w->>'password')>64 OR coalesce(w->>'access','') NOT IN ('public','nearby','member','recent')
+  OR ((w->>'enabled')::boolean AND (length(trim(w->>'ssid'))=0 OR length(w->>'password') NOT BETWEEN 8 AND 64)) THEN RAISE EXCEPTION 'Configuración WiFi inválida'; END IF;
+ IF (w->>'enabled')::boolean AND w->>'access'='nearby' AND NOT EXISTS(SELECT 1 FROM public.business_locations WHERE business_id=p_business AND visible) THEN RAISE EXCEPTION 'Configura una ubicación visible antes de activar la WiFi por proximidad'; END IF;
+ INSERT INTO public.business_profile_extras(business_id,document,version) VALUES(p_business,p_doc,coalesce(v,0)+1)
+ ON CONFLICT(business_id) DO UPDATE SET document=EXCLUDED.document,version=EXCLUDED.version;
+ RETURN public.profile_extras_read(p_business);
+END $$;) AND NOT EXISTS(SELECT 1 FROM public.business_profile_extras e CROSS JOIN LATERAL jsonb_array_elements(coalesce(e.document->'gallery','[]'::jsonb)) AS old_photo(photo_value) WHERE e.business_id=p_business AND old_photo.photo_value->>'url'=item->>'url'))
+    THEN RAISE EXCEPTION 'Foto inválida'; END IF;
+  END LOOP;
+ END IF;
+ w:=p_doc->'wifi';
+ IF jsonb_typeof(w) IS DISTINCT FROM 'object' OR (w-ARRAY['enabled','ssid','password','access'])<>'{}'::jsonb
+  OR jsonb_typeof(w->'enabled') IS DISTINCT FROM 'boolean' OR jsonb_typeof(w->'ssid') IS DISTINCT FROM 'string' OR jsonb_typeof(w->'password') IS DISTINCT FROM 'string'
+  OR length(w->>'ssid')>32 OR length(w->>'password')>64 OR coalesce(w->>'access','') NOT IN ('public','nearby','member','recent')
+  OR ((w->>'enabled')::boolean AND (length(trim(w->>'ssid'))=0 OR length(w->>'password') NOT BETWEEN 8 AND 64)) THEN RAISE EXCEPTION 'Configuración WiFi inválida'; END IF;
+ IF (w->>'enabled')::boolean AND w->>'access'='nearby' AND NOT EXISTS(SELECT 1 FROM public.business_locations WHERE business_id=p_business AND visible) THEN RAISE EXCEPTION 'Configura una ubicación visible antes de activar la WiFi por proximidad'; END IF;
+ INSERT INTO public.business_profile_extras(business_id,document,version) VALUES(p_business,p_doc,coalesce(v,0)+1)
+ ON CONFLICT(business_id) DO UPDATE SET document=EXCLUDED.document,version=EXCLUDED.version;
+ RETURN public.profile_extras_read(p_business);
+END $$;
+-- Preserve the existing public RPC signature and enrich each public location.
+DO $details$
+DECLARE def text;
+BEGIN
  def:=pg_get_functiondef('public.public_business_details(text)'::regprocedure);
- IF position($old$'lng',l.lng$old$ IN def)>0 THEN EXECUTE replace(def,$old$'lng',l.lng$old$,$new$'lng',l.lng,'published_hours',l.published_hours,'coordinate_precision',l.coordinate_precision$new$); END IF;
-END $validators$;
+ IF position($old$'lng',l.lng$old$ IN def)>0 THEN EXECUTE replace(def,$old$'lng',l.lng$old$,$new$'lng',l.lng,'published_hours',l.published_hours,'coordinate_precision',l.coordinate_precision$new$); ELSE RAISE EXCEPTION 'Public details location shape changed'; END IF;
+END $details$;

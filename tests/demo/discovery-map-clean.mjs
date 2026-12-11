@@ -55,23 +55,23 @@ for(const city of ["Tijuana","Caracas"]){
  assert.ok(venues.every(v=>v.source.startsWith("https://")));
 }
 assert.match(discover,/mergeDirectory\(\(loc.data\|\|\[\]\) as Entry\[\]\)/);
-assert.match(discover,/showcaseEntries\.filter\(e=>!registered\.has\(listingKey\(e\)\)\)/);
+assert.doesNotMatch(discover,/showcaseEntries|proposedProgramByBusiness|refreshCatalogCards/);
 assert.match(discover,/listEntries\.map\(e=>/);
-assert.match(discover,/const eligibleEntries=filtered.filter\(e=>isPublicListing\(e.business_id\)\|\|!myCards\[e.business_id\]\)/);
+assert.match(discover,/const eligibleEntries=filtered;/);
 assert.match(discover,/Number\.isFinite\(e\.lat\)/);
 assert.doesNotMatch(discover,/Ver demo|Modo demostración|Programa propuesto|Propuesta de recompensa|ShowcaseCardDetail/);
 assert.match(discover,/isLegacyFixture\(e.businesses\?\.slug\)/);
-assert.match(discover,/<Link className="directory-catalog-card" href=\{"\/unirse\/"\+encodeURIComponent\(listingSlug\(e\)\)\}/);
-assert.match(discover,/program=\{catalogProgram\} balance=\{0\}/);
+assert.match(discover,/db\(\)\.from\("business_locations"\)/);
+assert.match(discover,/program=\{program\}/);
 assert.doesNotMatch(discover,/isShowcaseCustomer|const qa=|informational=\{!preview\}/);
 assert.match(adapter,/interno-cafe-noma/);
 const join=read("app/unirse/[slug]/page.tsx");
-assert.match(join,/catalogVenue=showcaseById.get\(params.slug\)/);
-assert.match(join,/catalogVenue=\{catalogVenue\}/);
+assert.match(join,/resolve_business_slug/);assert.match(join,/public_business_details/);
+assert.doesNotMatch(join,/catalogVenue|showcaseById|setCatalogCard/);
 assert.doesNotMatch(join,/catalogPreview|previewUser|isShowcaseCustomer/);
-assert.match(join,/await setCatalogCard\(catalogUser,business.id,true\)/);
+assert.match(join,/join_program_with_notifications/);
 assert.match(read("app/app/page.tsx"),/isLegacyFixture\(c.businesses.slug\)/);
-assert.match(read("components/CustomerCardDeck.tsx"),/router.push\("\/unirse\/"\+encodeURIComponent\(card.native.businesses.slug\)\)/);
+assert.match(read("components/CustomerCardDeck.tsx"),/<LoyaltyCard key=\{selected.id\}/);
 assert.match(read("app/admin/demo/page.tsx"),/<DiscoverDirectory account=\{a\}/);
 assert.match(read("app/app/descubrir/page.tsx"),/<DiscoverDirectory account=\{a\}/);
 assert.match(map,/scrollWheelZoom=\{true\}/);assert.match(map,/touchZoom=\{true\}/);assert.match(map,/aria-label="Acercar mapa"/);assert.match(map,/aria-label="Alejar mapa"/);assert.match(map,/map\.fitBounds/);
@@ -111,7 +111,7 @@ assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.
 console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
 
 const wallet=read("app/app/page.tsx"),api=read("app/api/local/catalog-cards/route.ts");
-assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/refreshCatalogCards\(account.user.id\)/);assert.match(api,/actorFromRequest\(request\)/);assert.match(api,/checkOrigin\(request\)/);assert.match(api,/ON CONFLICT DO NOTHING/);assert.match(api,/WHERE customer_id=\$1::uuid/);assert.match(join,/await setCatalogCard\(catalogUser,business.id,false\)/);assert.doesNotMatch(join,/Objetivo personal|independiente del establecimiento/i);assert.match(join,/Canje no habilitado/);assert.doesNotMatch(discover,/Objetivo personal/i);assert.doesNotMatch(join,/Configurado por Kreyvi/);assert.doesNotMatch(join,/No canjeable/);assert.ok(join.indexOf("catalog-card-management")<join.indexOf("<CustomerBusinessInfo key="));assert.match(join,/await setCatalogFavorite\(catalogUser,business.id,!favorite\)/);assert.match(join,/aria-label="Cerrar"/);assert.match(api,/customer_favorite=EXCLUDED.customer_favorite/);assert.doesNotMatch(discover,/Condiciones por confirmar|Condiciones de recompensa por confirmar/);
+assert.match(join,/join_program_with_notifications/);
 
 // Reserve space for the fixed customer navigation on public business details.
 const profileCss=read("app/kreyvi-visual-refresh.css");
@@ -144,7 +144,7 @@ assert.match(adapter,/business_id:polloLocoId,name:"El Pollo Loco/);
 assert.match(adapter,/showcaseById.set\(polloLocoId,polloLocoVenue\)/);
 assert.match(adapter,/stamp_image_url:polloLocoLogo/);
 assert.match(adapter,/id:e.business_id,business_id:e.business_id/);
-assert.match(join,/showcaseLocationById.get\(params.slug\)/);
+assert.match(join,/resolve_business_slug/);
 assert.match(discover,/listingName\(selected\)/);
 console.log("OK: 46 documented branches, one shared catalog card and proposed stamps program.");
 

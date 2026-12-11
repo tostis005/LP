@@ -24,6 +24,7 @@ export default function JoinPage(){
  const [milestones,setMilestones]=useState<MilestoneRule[]>([]);
  const [program,setProgram]=useState<PublicProgram|null>(null),[locations,setLocations]=useState<Location[]>([]);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [favorite,setFavorite]=useState(false),[confirmRemove,setConfirmRemove]=useState(false);
  const [membershipId,setMembershipId]=useState(""),[existingHidden,setExistingHidden]=useState(false),[existingBalance,setExistingBalance]=useState(0);
  const [signed,setSigned]=useState(false),[isBusinessAccount,setIsBusinessAccount]=useState(false),[joined,setJoined]=useState(false),[success,setSuccess]=useState(false);
  useEffect(()=>{let alive=true;async function load(){
@@ -47,14 +48,23 @@ export default function JoinPage(){
   setLocations(Array.isArray(found.locations_json)?found.locations_json:[]);
   if(u.data.user){
    const [m,roles,admin]=await Promise.all([
-    db().from("loyalty_memberships").select("id,customer_hidden,balance").eq("business_id",found.business_id).eq("customer_id",u.data.user.id).maybeSingle(),
+    db().from("loyalty_memberships").select("id,customer_hidden,balance,customer_favorite").eq("business_id",found.business_id).eq("customer_id",u.data.user.id).maybeSingle(),
     db().from("business_members").select("id").eq("user_id",u.data.user.id).eq("active",true).limit(1),
     db().from("platform_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle()
    ]);
-   if(alive){setJoined(!!m.data&&!m.data.customer_hidden);setMembershipId(m.data?.id||"");setExistingHidden(!!m.data?.customer_hidden);setExistingBalance(Number(m.data?.balance||0));setIsBusinessAccount(!!admin.data||!!roles.data?.length);}
+   if(alive){setJoined(!!m.data&&!m.data.customer_hidden);setFavorite(!!m.data?.customer_favorite);setMembershipId(m.data?.id||"");setExistingHidden(!!m.data?.customer_hidden);setExistingBalance(Number(m.data?.balance||0));setIsBusinessAccount(!!admin.data||!!roles.data?.length);}
   }
   if(alive)setLoading(false);
- }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug]);
+ }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setMembershipId("");setExistingHidden(false);setExistingBalance(0);setFavorite(false);setConfirmRemove(false);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug]);
+ async function changeDisplay(next:{favorite?:boolean;hidden?:boolean}){
+  if(!membershipId||busy||isBusinessAccount)return;
+  setBusy(true);setError("");
+  try{const r=await db().rpc("customer_set_card_display",{p_membership:membershipId,p_favorite:next.favorite??null,p_hidden:next.hidden??null});if(r.error)throw r.error;
+   cacheCardDisplay(membershipId,{...(next.favorite===undefined?{}:{customer_favorite:next.favorite}),...(next.hidden===undefined?{}:{customer_hidden:next.hidden})});
+   if(next.favorite!==undefined)setFavorite(next.favorite);
+   if(next.hidden){setJoined(false);setConfirmRemove(false);router.replace("/app");}
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
  async function join(){
   if(!offer||busy)return;
   if(isBusinessAccount){setError("Para guardar tarjetas necesitas una cuenta de cliente.");return;}
@@ -89,7 +99,7 @@ export default function JoinPage(){
   <div className="join-top"><Brand/>{!isBusinessAccount&&<Link href="/app/descubrir" className="text-link"><ArrowLeft size={16}/> Explorar negocios</Link>}</div>
   {loading?<div className="join-box"><KreyviLoading compact label="Preparando la tarjeta"/></div>:(!offer||!program)||!business?<div className="join-box"><div className="empty-state"><h2>Este enlace no está disponible</h2><p>{error}</p></div></div>:
    <main className="public-customer-detail customer-card-detail-panel">
-    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1><div className="customer-card-header-actions"><ShareBusinessButton slug={business.slug} name={business.name}/><button type="button" className="modal-close" aria-label="Cerrar" onClick={()=>router.push(joined?"/app":"/app/descubrir")}><X size={20}/></button></div></header>
+    <header className="customer-card-detail-header"><h1>Tu tarjeta</h1><div className="customer-card-header-actions"><ShareBusinessButton slug={business.slug} name={business.name}/>{joined&&membershipId&&!isBusinessAccount&&<button type="button" className={"customer-card-favorite"+(favorite?" is-favorite":"")} disabled={busy} aria-label={favorite?"Quitar de favoritos":"Añadir a favoritos"} aria-pressed={favorite} onClick={()=>void changeDisplay({favorite:!favorite})}><Star size={22} fill={favorite?"currentColor":"none"}/></button>}<button type="button" className="modal-close" aria-label="Cerrar" onClick={()=>router.push(joined?"/app":"/app/descubrir")}><X size={20}/></button></div></header>
     <div className="customer-card-detail-body">
      <div className="public-card-primary">
     <div className="loyally-modal-card-preview merchant-card-detail">
@@ -105,6 +115,7 @@ export default function JoinPage(){
        <button disabled={busy} onClick={()=>void join()} className="button button-dark button-full">{busy?"Preparando tu tarjeta...":existingHidden?"Recuperar tarjeta":signed?"Añadir tarjeta":"Conseguir mi tarjeta gratis"} <ArrowUpRight size={17}/></button>
       </div>}
      </section>}
+     {joined&&membershipId&&!isBusinessAccount&&<div className="catalog-card-management">{confirmRemove?<div className="customer-card-hide-confirm"><strong>¿Quitar esta tarjeta de Mis tarjetas?</strong><p>Conservarás tu saldo e historial.</p><div><button type="button" className="button button-outline" disabled={busy} onClick={()=>setConfirmRemove(false)}>Cancelar</button><button type="button" className="button button-dark" disabled={busy} onClick={()=>void changeDisplay({hidden:true})}>Quitar tarjeta</button></div></div>:<button type="button" className="customer-card-hide-action" disabled={busy} onClick={()=>setConfirmRemove(true)}><EyeOff size={17}/> Quitar de Mis tarjetas</button>}</div>}{joined&&error&&<p role="alert" className="alert error">{error}</p>}
      <CustomerStampRewards program={program||undefined} rules={milestones}/>
      </div>
      <div className="public-card-secondary">
