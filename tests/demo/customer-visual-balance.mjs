@@ -93,7 +93,7 @@ for(const slug of ["brunch-club","barba-norte","studio-verde","taco-lumbre","pan
  assert.match(read("public/brand/card-designs/gallery-vivid-"+slug+".svg"),/<svg.*viewBox="0 0 860 540"/);
 }
 assert.match(read("components/StampCard.tsx"),/gallery-\(food\|vivid\)-/);
-assert.match(read("components/CustomerCardDeck.tsx"),/gallery-\(food\|vivid\)-/);
+assert.match(read("components/WalletCardFace.tsx"),/gallery-\(food\|vivid\)-/);
 
 // Compact home ends at the card deck; recovery remains accessible above it.
 assert.match(home,/customer-home-compact/);
