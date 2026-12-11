@@ -33,7 +33,7 @@ assert.match(notify,/open=\{expandedBusiness===card\.business_id\}/,"The focused
 assert.match(loyalty,/ajustes\?business=/);
 assert.doesNotMatch(push,/suscripción se ha perdido o ha caducado/);
 assert.match(push,/Enviar prueba/);
-assert.match(discover,/modalOnly onClose=\{\(\)=>setOpenCardId\(null\)\}/);
+assert.match(discover,/modalOnly preferredLocation=\{openLocationId\} onClose=\{\(\)=>setOpenCardId\(null\)\}/);
 assert.doesNotMatch(discover,/selectedCard\?"\/app\?card="/,"Never navigate out of Discover to view an existing card");
 assert.match(css,/\.workspace-customer \.customer-discover-filterbar \.customer-map-categories\{[^}]*flex-wrap:wrap/,"Categories wrap into separate rows, never hide under Filtros");
 assert.match(css,/directory-map-legend>span/);

@@ -60,7 +60,7 @@ assert.equal(backgrounds.filter(url=>url.includes("/gallery-food-")).length,16);
 assert.match(owner,/Tipografía del nombre del negocio/);
 assert.match(owner,/card_title_font:biz.card_title_font\|\|"default"/);
 assert.match(read("components/StampCard.tsx"),/titleFont=\{business.card_title_font\}/);
-assert.match(read("components/CustomerCardDeck.tsx"),/cardTitleFont\(b.card_title_font\)/);
+assert.match(read("components/WalletCardFace.tsx"),/cardTitleFont\(b.card_title_font\)/);
 
 assert.equal(backgrounds.filter(url=>url.includes("/gallery-vivid-")).length,9);
 for(const group of ["Fitness y deporte","Bienestar y spa","Cuidado personal","Mascotas"])assert.ok(catalog.includes(group));
