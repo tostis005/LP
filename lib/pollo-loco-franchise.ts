@@ -461,8 +461,9 @@ export const polloLocoBranches=[
     "municipality": "Sabinas Hidalgo",
     "address": "Carretera Nacional 915 Norte, Centro, Sabinas Hidalgo, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 26.50913,
+    "lng": -100.174706,
+    "coordinateSource": "https://pesqueria.directorioempresas.mx/empresas/ganado_446"
   },
   {
     "code": "NL024",
