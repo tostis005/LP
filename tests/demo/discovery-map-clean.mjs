@@ -117,7 +117,7 @@ assert.doesNotMatch(wallet,/isShowcaseCustomer|const qa=/);assert.match(wallet,/
 const profileCss=read("app/kreyvi-visual-refresh.css");
 assert.match(profileCss,/body:has\(\.public-customer-profile\):has\(\.loyalty-nav-customer\) \.join-page\.join-page-rich\.public-customer-profile\{[^}]*padding-bottom:calc\(112px \+ env\(safe-area-inset-bottom,0px\)/);
 assert.ok(rows.every(v=>new Set((v.photos||[]).map(p=>p.url)).size===(v.photos||[]).length),"No duplicate URLs to inflate photo counts");
-assert.ok(rows.filter(v=>v.photos?.length>=2).length>=37,"Preserve expanded venue galleries");
+assert.ok(rows.every(v=>v.photos?.length>=2),"Every catalog venue has at least two distinct published image URLs");
 
 assert.doesNotMatch(discover,/customer-map-result-count|lugares disponibles|lugar disponible/);
 assert.match(discover,/onViewportChange=\{onViewportChange\}/);

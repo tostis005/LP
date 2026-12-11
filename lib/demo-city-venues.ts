@@ -340,6 +340,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://img3.restaurantguru.com/w550/h367/r2bf-design-Cerveceria-Chapultepec-2025-10-1.jpg",
         "alt": "Interior de Cervecería Chapultepec Galerías Hipódromo · Restaurant Guru"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/ce76-Cerveceria-Chapultepec-Tijuana-meals.jpg",
+        "alt": "Platos de Cervecería Chapultepec Galerías Hipódromo · Restaurant Guru"
       }
     ]
   },
@@ -3991,6 +3995,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://media.elestimulo.com/uploads/2025/10/IMG_8968-768x1024.webp",
         "alt": "Cachito de autor de la pastelería Yaya · Bienmesabe"
+      },
+      {
+        "url": "https://degusta-thumb-sq.b-cdn.net/pix_5_100474_4997_63cd918cb7724.jpg",
+        "alt": "Cachito de Panadería La Yaya, Prados del Este · Degusta"
+      },
+      {
+        "url": "https://degusta-thumb-sq.b-cdn.net/pix_5_100474_31349_63abc5cc12f43.jpg",
+        "alt": "Especialidades de Panadería La Yaya · Degusta"
       }
     ]
   },
@@ -4300,6 +4312,18 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b77e5bec-15b0-412c-904b-4dc0b9d20c68/hero-ca4dba2a-w640.jpg",
         "alt": "Langostinos de Ilios Estiatorio · vía Hango"
+      },
+      {
+        "url": "https://cdn.novovibe.com/photos/places/venezuela/caracas/ilios-estiatorio-google-6.jpg",
+        "alt": "Terraza nocturna de Ilios Estiatorio · Novovibe"
+      },
+      {
+        "url": "https://cdn.novovibe.com/photos/places/venezuela/caracas/ilios-estiatorio-google-1.jpg",
+        "alt": "Terraza de Ilios Estiatorio · Novovibe"
+      },
+      {
+        "url": "https://cdn.novovibe.com/photos/places/venezuela/caracas/ilios-estiatorio-google-2.jpg",
+        "alt": "Plato de Ilios Estiatorio · Novovibe"
       }
     ]
   },
@@ -4644,6 +4668,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/6941a86c-4174-4030-8825-b0bdcc7cfbbf/hero-adc34463-w640.jpg",
         "alt": "Mesa en Taquería Tres Amigos · @taqueriatresamigos, vía Hango"
+      },
+      {
+        "url": "https://degusta-pic-sq.b-cdn.net/pix_5_103213_51598_6806ae780a568.jpg",
+        "alt": "Birria de Taquería Tres Amigos, fotografía de la marca en Chacao · Degusta"
       }
     ]
   },
