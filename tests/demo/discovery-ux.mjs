@@ -92,3 +92,11 @@ assert.match(discover,/MONTERREY_REFERENCES/);
 assert.match(discover,/l\.lat!==null&&l\.lng!==null/,"Do not invent coordinates for informational listings");
 assert.match(discover,/referenceOnly:true/);
 assert.match(readFileSync(new URL("../../components/MonterreyReferenceCards.tsx",import.meta.url),"utf8"),/Programa de fidelización no confirmado/);
+
+const monterrey=load("../../lib/monterrey-references.ts").MONTERREY_REFERENCES;
+assert.equal(monterrey.length,20);
+assert.equal(monterrey.reduce((n,r)=>n+r.locations.length,0),23);
+assert.ok(monterrey.every(r=>r.photos.length>=2&&r.menu.length>0&&r.color&&r.programType));
+assert.ok(monterrey.every(r=>r.menu.every(d=>d.price===null||r.menuSource&&Number.isInteger(d.price)&&d.price>0)),"Every displayed price has a published source");
+for(const r of monterrey)for(const url of [...r.photos.map(p=>p.url),...r.menu.map(d=>d.image).filter(Boolean)]){assert.ok(readFileSync(new URL("../../public"+url,import.meta.url)).length>0,"Photo exists: "+url);}
+assert.match(readFileSync(new URL("../../components/MonterreyReferenceCards.tsx",import.meta.url),"utf8"),/Diseño de tarjeta · no activado/);

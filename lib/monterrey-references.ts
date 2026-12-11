@@ -163,37 +163,60 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Taco de trompo",
-        "price": null,
+        "name": "Trompo de puerco (3 piezas)",
+        "price": 10400,
         "image": "/catalog/menu/tacos-pastor.webp"
       },
       {
-        "name": "Taco de cordero",
-        "price": null,
-        "image": null
-      },
-      {
-        "name": "Cachetada",
-        "price": null,
-        "image": null
-      },
-      {
-        "name": "Quesadilla",
-        "price": null,
-        "image": null
-      },
-      {
-        "name": "Taco de res",
-        "price": null,
+        "name": "Trompo de res (3 piezas)",
+        "price": 18000,
         "image": "/catalog/menu/tacos-asada.webp"
       },
       {
-        "name": "Agua fresca",
-        "price": null,
-        "image": "/catalog/menu/limonada.webp"
+        "name": "Bistec (2 piezas)",
+        "price": 12500,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Trompo de chicharrón (3 piezas)",
+        "price": 18900,
+        "image": null
+      },
+      {
+        "name": "Trompo surtido (4 piezas)",
+        "price": 19500,
+        "image": "/catalog/menu/tacos-pastor.webp"
+      },
+      {
+        "name": "Carne asada (2 piezas)",
+        "price": 19200,
+        "image": "/catalog/menu/tacos-asada.webp"
+      },
+      {
+        "name": "Suadero (2 piezas)",
+        "price": 13500,
+        "image": null
+      },
+      {
+        "name": "Papas enchiladas",
+        "price": 15500,
+        "image": null
+      },
+      {
+        "name": "Cachetada campechana",
+        "price": 11000,
+        "image": null
+      },
+      {
+        "name": "Volcán carne asada",
+        "price": 8000,
+        "image": null
       }
     ],
-    "menuSource": null,
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/tacos-atarantados-distrito-armida/9GKBkqToWxCjnYCd9P_oUQ",
+      "label": "Uber Eats · Distrito Armida"
+    },
     "website": "https://es.restaurantguru.com/Tacos-Atarantados-San-Pedro-Garza-Garcia/menu",
     "locations": [
       {
@@ -237,37 +260,55 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Taco de trompo",
-        "price": null,
-        "image": "/catalog/menu/tacos-pastor.webp"
-      },
-      {
-        "name": "Taco de barbacoa",
-        "price": null,
+        "name": "Papa especial",
+        "price": 19900,
         "image": null
       },
       {
-        "name": "Taco de arrachera",
-        "price": null,
+        "name": "Campechana mediana",
+        "price": 16900,
+        "image": null
+      },
+      {
+        "name": "Pirata mediano",
+        "price": 17900,
+        "image": null
+      },
+      {
+        "name": "Taco trompo arrachera",
+        "price": 8300,
         "image": "/catalog/menu/tacos-asada.webp"
       },
       {
-        "name": "Costra",
-        "price": null,
+        "name": "Gringa mediana",
+        "price": 15500,
         "image": null
       },
       {
-        "name": "Papas con chile piquín",
-        "price": null,
+        "name": "Costra trompo arrachera",
+        "price": 10500,
         "image": null
       },
       {
-        "name": "Agua fresca",
-        "price": null,
-        "image": "/catalog/menu/limonada.webp"
+        "name": "Costra carne asada",
+        "price": 9300,
+        "image": null
+      },
+      {
+        "name": "Papas piquín",
+        "price": 12900,
+        "image": null
+      },
+      {
+        "name": "Frijoles a la charra",
+        "price": 6500,
+        "image": null
       }
     ],
-    "menuSource": null,
+    "menuSource": {
+      "url": "https://apple-maps-app-clip.failover.ubereats.com/mx/store/tacos-los-capri-san-agustin/1BkWFYAlT9CY6IhCzaF7EQ",
+      "label": "Uber Eats · San Agustín (otra sucursal)"
+    },
     "website": "https://es.restaurantguru.com/Tacos-Los-Capri-San-Pedro-San-Pedro-Garza-Garcia/menu",
     "locations": [
       {
@@ -457,38 +498,33 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Taco de carne asada",
+        "name": "Enchiladas verdes",
         "price": null,
-        "image": "/catalog/menu/tacos-asada.webp"
+        "image": null
       },
       {
-        "name": "Taco de trompo",
+        "name": "Tacos dorados",
+        "price": null,
+        "image": null
+      },
+      {
+        "name": "Tacos de trompo",
         "price": null,
         "image": "/catalog/menu/tacos-pastor.webp"
       },
       {
-        "name": "Quesadilla",
+        "name": "Flautas",
         "price": null,
         "image": null
       },
       {
-        "name": "Campechana",
-        "price": null,
-        "image": null
-      },
-      {
-        "name": "Papa asada",
-        "price": null,
-        "image": null
-      },
-      {
-        "name": "Agua fresca",
+        "name": "Limonada",
         "price": null,
         "image": "/catalog/menu/limonada.webp"
       }
     ],
     "menuSource": null,
-    "website": null,
+    "website": "https://es.restaurantguru.com/AK-B-San-Pedro-Garza-Garcia",
     "locations": [
       {
         "id": "mty-demo-ak-b-1",
@@ -935,37 +971,50 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Wagyu burger",
-        "price": null,
+        "name": "La Americana",
+        "price": 33900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Ultimate Jalapeño Popper Smash Burger",
+        "price": 24900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "La Suiza",
+        "price": 33900,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "La Tejana",
+        "price": 39900,
         "image": "/catalog/menu/hamburguesa.webp"
       },
       {
         "name": "La Regia",
-        "price": null,
-        "image": null
-      },
-      {
-        "name": "PB&J burger",
-        "price": null,
+        "price": 34900,
         "image": "/catalog/menu/hamburguesa.webp"
       },
       {
-        "name": "Coleslaw",
-        "price": null,
-        "image": null
+        "name": "Peanut Butter & Jelly Smash Burger",
+        "price": 24900,
+        "image": "/catalog/menu/hamburguesa.webp"
       },
       {
-        "name": "Mac and cheese",
-        "price": null,
-        "image": null
+        "name": "Papas trufa-parmesano",
+        "price": 9900,
+        "image": "/catalog/menu/papas-fritas.webp"
       },
       {
-        "name": "Agua fresca",
-        "price": null,
-        "image": "/catalog/menu/limonada.webp"
+        "name": "Big pulled pork sandwich",
+        "price": 24900,
+        "image": null
       }
     ],
-    "menuSource": null,
+    "menuSource": {
+      "url": "https://guava.failover.uber.com/mx/store/wagyu-burgers-by-bustas-bbq-monterrey/gHe3oq9uWHyVGEb0ZC0LNw",
+      "label": "Uber Eats · Plaza Ellion"
+    },
     "website": "https://es.restaurantguru.com/Bustas-BBQ-San-Jose-del-Cabo",
     "locations": [
       {
@@ -999,37 +1048,50 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Concha de vainilla",
-        "price": null,
+        "name": "Grilled Cheese",
+        "price": 18800,
         "image": null
       },
       {
-        "name": "Danish de chocolate y almendra",
-        "price": null,
+        "name": "Bread burger",
+        "price": 24500,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Bolillo",
+        "price": 2400,
         "image": null
       },
       {
-        "name": "Pan artesanal",
-        "price": null,
+        "name": "Dona azúcar",
+        "price": 4900,
         "image": null
       },
       {
-        "name": "Latte",
-        "price": null,
-        "image": "/catalog/menu/latte.webp"
+        "name": "Brioche ligera grande",
+        "price": 16900,
+        "image": null
       },
       {
-        "name": "Café filtrado",
-        "price": null,
-        "image": "/catalog/menu/cafe-filtrado.webp"
+        "name": "Empanada de guayaba",
+        "price": 9900,
+        "image": "/catalog/menu/empanadas.webp"
       },
       {
-        "name": "Té de la casa",
-        "price": null,
-        "image": "/catalog/menu/te.webp"
+        "name": "French toast blueberry",
+        "price": 23800,
+        "image": "/catalog/menu/french-toast.webp"
+      },
+      {
+        "name": "Baguette de carnes frías",
+        "price": 24900,
+        "image": null
       }
     ],
-    "menuSource": null,
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/bread-panaderos-artesanales-cocina-monterrey/FdQsewATRYyVxDUbjrjbZA",
+      "label": "Uber Eats · Valle del Campestre"
+    },
     "website": "https://breadpanaderos.com/pages/arboleda",
     "locations": [
       {
@@ -1107,7 +1169,7 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "country": "México",
         "lat": null,
         "lng": null,
-        "hours": "lun–mié 07:00–22:00; jue 07:00–23:00; vie 07:30–23:30; sáb 07:00–23:30; dom 07:00–21:00"
+        "hours": "lun–mié 07:00–22:00; jue–sáb 07:00–00:00; dom 07:00–18:00 (OpenTable)"
       }
     ]
   },
@@ -1130,37 +1192,65 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Chilaquiles",
-        "price": null,
-        "image": "/catalog/menu/chilaquiles.webp"
-      },
-      {
-        "name": "Shakshuka",
-        "price": null,
+        "name": "Everything Bagel tostado",
+        "price": 10500,
         "image": null
       },
       {
-        "name": "Tostada de aguacate",
-        "price": null,
+        "name": "Concha de vainilla",
+        "price": 7400,
         "image": null
       },
       {
-        "name": "Latte",
-        "price": null,
-        "image": "/catalog/menu/latte.webp"
+        "name": "Concha planchada con nata",
+        "price": 12800,
+        "image": null
       },
       {
-        "name": "Café americano",
-        "price": null,
-        "image": "/catalog/menu/cafe-filtrado.webp"
+        "name": "Cream donut",
+        "price": 9300,
+        "image": null
       },
       {
-        "name": "Té de la casa",
-        "price": null,
-        "image": "/catalog/menu/te.webp"
+        "name": "Double Smashed Burger",
+        "price": 37100,
+        "image": "/catalog/menu/hamburguesa.webp"
+      },
+      {
+        "name": "Classic Caesar Salad",
+        "price": 26300,
+        "image": "/catalog/menu/ensalada.webp"
+      },
+      {
+        "name": "Hummus casero",
+        "price": 26300,
+        "image": "/catalog/menu/hummus.webp"
+      },
+      {
+        "name": "Gnocchetti & lemon miso butter",
+        "price": 35800,
+        "image": "/catalog/menu/pasta.webp"
+      },
+      {
+        "name": "Lasaña",
+        "price": 39800,
+        "image": "/catalog/menu/lasana.webp"
+      },
+      {
+        "name": "Pepperoni",
+        "price": 38500,
+        "image": "/catalog/menu/pizza-pepperoni.webp"
+      },
+      {
+        "name": "Tarta de chocolate",
+        "price": 22300,
+        "image": null
       }
     ],
-    "menuSource": null,
+    "menuSource": {
+      "url": "https://www.ubereats.com/mx/store/cafe-laurel-arboleda/KK1IeiD9WBKQSN3Ihuj8ow",
+      "label": "Uber Eats · Arboleda"
+    },
     "website": "https://cafelaurel.net/",
     "locations": [
       {
@@ -1333,37 +1423,80 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
     ],
     "menu": [
       {
-        "name": "Chilaquiles",
-        "price": null,
-        "image": "/catalog/menu/chilaquiles.webp"
-      },
-      {
-        "name": "Croissant de pollo crispy",
-        "price": null,
+        "name": "Cheesecake vasco",
+        "price": 11900,
         "image": null
       },
       {
-        "name": "Matcha latte",
-        "price": null,
-        "image": "/catalog/menu/matcha-latte.webp"
+        "name": "Pan de elote",
+        "price": 7900,
+        "image": null
       },
       {
-        "name": "Latte",
-        "price": null,
+        "name": "Banana bread",
+        "price": 8000,
+        "image": null
+      },
+      {
+        "name": "Croissant dulce de leche",
+        "price": 7700,
+        "image": null
+      },
+      {
+        "name": "Pomodoro pasta",
+        "price": 23300,
+        "image": "/catalog/menu/pasta.webp"
+      },
+      {
+        "name": "Pasta Emma Mia",
+        "price": 22000,
+        "image": "/catalog/menu/pasta.webp"
+      },
+      {
+        "name": "Margherita pizza",
+        "price": 29400,
+        "image": "/catalog/menu/pizza-margarita.webp"
+      },
+      {
+        "name": "Pepperoni pizza",
+        "price": 40500,
+        "image": "/catalog/menu/pizza-pepperoni.webp"
+      },
+      {
+        "name": "Berry Joyful Salad",
+        "price": 27000,
+        "image": "/catalog/menu/ensalada.webp"
+      },
+      {
+        "name": "Capuchino 12 oz",
+        "price": 9800,
         "image": "/catalog/menu/latte.webp"
       },
       {
-        "name": "Tostada de aguacate",
-        "price": null,
-        "image": null
+        "name": "Honey latte caliente",
+        "price": 11100,
+        "image": "/catalog/menu/latte.webp"
       },
       {
-        "name": "Té de la casa",
-        "price": null,
-        "image": "/catalog/menu/te.webp"
+        "name": "Flat white 12 oz",
+        "price": 7400,
+        "image": "/catalog/menu/latte.webp"
+      },
+      {
+        "name": "Matcha helado 10 oz",
+        "price": 11500,
+        "image": "/catalog/menu/matcha-latte.webp"
+      },
+      {
+        "name": "Americano helado 10 oz",
+        "price": 6500,
+        "image": "/catalog/menu/cafe-filtrado.webp"
       }
     ],
-    "menuSource": null,
+    "menuSource": {
+      "url": "https://www.rappi.com.mx/restaurantes/1930023465-emma-food-cafe",
+      "label": "Rappi · Del Valle"
+    },
     "website": "https://emmafoodcafe.com/",
     "locations": [
       {
@@ -1374,7 +1507,7 @@ export const MONTERREY_REFERENCES:MonterreyReference[]=[
         "country": "México",
         "lat": null,
         "lng": null,
-        "hours": "lun cerrado; mar–vie 08:00–21:00; sáb–dom 08:00–20:00"
+        "hours": "mar–vie 08:00–21:30; sáb–dom 08:00–19:30 (Rappi)"
       }
     ]
   }
