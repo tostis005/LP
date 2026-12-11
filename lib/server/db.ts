@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import pg, { type PoolClient } from "pg";
 import {isAllowedOrigin} from "./origin";
 
-export type Actor = { id: string; email: string; user_metadata: {full_name?:string}; expires_at?: string; created_at?: string; email_verified?: boolean };
+export type Actor = { id: string; email: string; user_metadata: {full_name?:string;managed_staff_account?:boolean}; expires_at?: string; created_at?: string; email_verified?: boolean };
 const options = {
   host: process.env.PGHOST || "127.0.0.1",
   port: Number(process.env.PGPORT || 5432),
@@ -24,7 +24,7 @@ export async function actorFromRequest(request:Request):Promise<Actor|null> {
   const token = cookieToken(request);
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const r = await authPool.query(
-    "SELECT u.id,u.email,u.raw_user_meta_data,u.email_confirmed_at,u.created_at,s.expires_at FROM auth.sessions s JOIN auth.users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND (u.email_confirmed_at IS NOT NULL OR u.raw_user_meta_data->>\'customer_pending_verification\'=\'true\') LIMIT 1",
+    "SELECT u.id,u.email,u.raw_user_meta_data,u.email_confirmed_at,u.created_at,s.expires_at FROM auth.sessions s JOIN auth.users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND public.managed_staff_login_allowed(u.id) AND (u.email_confirmed_at IS NOT NULL OR u.raw_user_meta_data->>\'customer_pending_verification\'=\'true\') LIMIT 1",
     [hashToken(token)]
   );
   const u=r.rows[0];

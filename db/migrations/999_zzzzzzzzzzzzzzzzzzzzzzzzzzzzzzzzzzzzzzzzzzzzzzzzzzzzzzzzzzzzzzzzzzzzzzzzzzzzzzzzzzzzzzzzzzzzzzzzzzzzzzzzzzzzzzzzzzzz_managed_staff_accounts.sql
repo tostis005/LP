@@ -78,3 +78,26 @@ BEGIN
 END $fn$;
 REVOKE ALL ON FUNCTION public.revoke_managed_staff_sessions() FROM PUBLIC,anon,authenticated,lp_api,lp_auth;
 CREATE TRIGGER revoke_managed_staff_sessions AFTER UPDATE OF active OR DELETE ON public.business_members FOR EACH ROW EXECUTE FUNCTION public.revoke_managed_staff_sessions();
+
+-- Full internal identifiers are safe to display. Personal email addresses stay masked.
+CREATE OR REPLACE FUNCTION public.business_staff_directory(p_business uuid)
+RETURNS TABLE(user_id uuid,full_name text,email text,role text,active boolean)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
+BEGIN
+ IF NOT (public.is_business_manager(p_business) OR public.is_platform_admin()) THEN RAISE EXCEPTION 'No autorizado'; END IF;
+ RETURN QUERY SELECT m.user_id,p.full_name,
+ CASE WHEN u.raw_user_meta_data->>'managed_staff_account'='true' AND u.email LIKE '%@equipo.kreyvi.invalid' THEN u.email
+ ELSE (left(split_part(u.email,'@',1),2)||repeat('X',greatest(3,length(split_part(u.email,'@',1))-2))||'@'||left(split_part(u.email,'@',2),1)||repeat('X',greatest(3,length(split_part(u.email,'@',2))-1))) END::text,
+ m.role,m.active FROM public.business_members m JOIN auth.users u ON u.id=m.user_id JOIN public.profiles p ON p.id=m.user_id
+ WHERE m.business_id=p_business ORDER BY m.created_at;
+END $$;
+CREATE FUNCTION public.enforce_managed_staff_scope() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_catalog AS $fn$
+BEGIN
+ IF EXISTS(SELECT 1 FROM auth.users u WHERE u.id=NEW.user_id AND u.raw_user_meta_data->>'managed_staff_account'='true'
+ AND (u.raw_user_meta_data->>'managed_business_id' IS DISTINCT FROM NEW.business_id::text OR NEW.role NOT IN ('employee','manager'))) THEN
+ RAISE EXCEPTION 'La cuenta interna pertenece a otro ámbito' USING ERRCODE='42501'; END IF;
+ RETURN NEW;
+END $fn$;
+REVOKE ALL ON FUNCTION public.enforce_managed_staff_scope() FROM PUBLIC,anon,authenticated,lp_api,lp_auth;
+CREATE TRIGGER enforce_managed_staff_scope BEFORE INSERT OR UPDATE OF business_id,user_id,role ON public.business_members FOR EACH ROW EXECUTE FUNCTION public.enforce_managed_staff_scope();
