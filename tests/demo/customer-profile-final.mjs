@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const file=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const profile=file("app/app/perfil/page.tsx");
 const settings=file("app/app/ajustes/page.tsx");
-const join=file("app/unirse/[slug]/page.tsx");
+const join=file("components/PublicJoinCard.tsx");
 const cards=file("components/LoyaltyCard.tsx");
 const map=file("components/DirectoryMap.tsx");
 const discover=file("app/app/descubrir/page.tsx");

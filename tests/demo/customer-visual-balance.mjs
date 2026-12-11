@@ -144,7 +144,7 @@ const orderingModule={exports:{}};runInNewContext(ts.transpileModule(read("lib/c
 const fixture=[{id:"a",created_at:"2026-11-28",balance:5},{id:"b",created_at:"2026-11-27",customer_favorite:true,balance:8},{id:"c",created_at:"2026-11-26",customer_hidden:true,customer_favorite:true,balance:10}];
 assert.deepEqual(Array.from(orderingModule.exports.visibleWalletCards(fixture),c=>c.id),["b","a"]);
 assert.equal(fixture[2].balance,10);assert.equal(fixture.length,3);
-assert.match(home,/Tarjetas retiradas/);assert.match(home,/customer_hidden:false/);assert.match(read("components/LoyaltyCard.tsx"),/Quitar de Mis tarjetas/);assert.match(read("app/unirse/[slug]/page.tsx"),/existingHidden&&membershipId\?await db\(\).rpc\("customer_set_card_display"/);assert.match(read("components/CachedCustomerSpace.tsx"),/visibleWalletCards/);
+assert.match(home,/Tarjetas retiradas/);assert.match(home,/customer_hidden:false/);assert.match(read("components/LoyaltyCard.tsx"),/Quitar de Mis tarjetas/);assert.match(read("components/PublicJoinCard.tsx"),/existingHidden&&membershipId\?await db\(\).rpc\("customer_set_card_display"/);assert.match(read("components/CachedCustomerSpace.tsx"),/visibleWalletCards/);
 console.log("OK: favorites first, soft hide, re-add existing membership, cached visibility.");
 
 const balanceCode=ts.transpileModule(read("lib/client/balance-pulse.ts"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -207,7 +207,7 @@ assert.match(deckCss,/grid-auto-rows:var\(--wallet-stamp-side\)/);
 
 assert.match(cardMenu,/<PublicBusinessHours slug=\{business.slug\} embedded publishedText=\{catalogVenue\?catalogVenue.hours:[^\n]+\}\/>\s*<BusinessMenu/,"Hours have their own collapsed section before the menu");
 assert.match(cardMenu,/visibleLocations\?\.find\(l=>l.id===preferredLocation\)\?\.published_hours/,"Use the selected branch hours when available");
-const publicProfile=read("app/unirse/[slug]/page.tsx");
+const publicProfile=read("components/PublicJoinCard.tsx");
 assert.match(publicProfile,/<CustomerBusinessInfo key=\{business.id\} business=\{business\} program=\{program\|\|undefined\} publicLocations=\{locations\}/);
 assert.ok(publicProfile.indexOf("<CustomerStampRewards")<publicProfile.indexOf("<CustomerBusinessInfo"));
 assert.doesNotMatch(publicProfile,/<CustomerRewardsSection/);

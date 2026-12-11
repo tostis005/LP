@@ -9,7 +9,7 @@ const scanner=read("app/empleado/page.tsx");
 const card=read("components/LoyaltyCard.tsx");
 const login=read("app/acceder/page.tsx");
 const management=read("app/acceder2/page.tsx");
-const join=read("app/unirse/[slug]/page.tsx");
+const join=read("components/PublicJoinCard.tsx");
 const migration=read("db/migrations/210_product_polish.sql");
 const deploy=read(".github/workflows/deploy.yml");
 

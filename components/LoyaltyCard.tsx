@@ -179,7 +179,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    ctx.fillStyle="#ffffff";ctx.font="bold 35px Arial,sans-serif";ctx.fillText("KREYVI",118,146);
    ctx.fillStyle="rgba(255,255,255,.80)";ctx.font="bold 20px Arial,sans-serif";ctx.fillText("MI TARJETA DE FIDELIZACIÓN",118,212);
    ctx.fillStyle="#ffffff";ctx.font="bold 59px Arial,sans-serif";ctx.fillText(business.name.slice(0,45),118,316,840);
-   ctx.font="29px Arial,sans-serif";ctx.fillText((displayRewardLabel(program?.reward_label,"Mis próximos premios")+(isPreviewReward(program?.reward_label)?" · Programa no confirmado":"")).slice(0,85),118,383,840);
+   ctx.font="29px Arial,sans-serif";ctx.fillText((displayRewardLabel(program?.reward_label,"Mis próximos premios")+(isPreviewReward(program?.reward_label)?" · Recompensa prevista":"")).slice(0,85),118,383,840);
    ctx.fillStyle="#ffffff";rounded(249,438,582,582,5);ctx.fill();
    const svgXml=new XMLSerializer().serializeToString(qr);
    const url=URL.createObjectURL(new Blob([svgXml],{type:"image/svg+xml;charset=utf-8"}));
@@ -218,7 +218,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <div className="customer-card-detail-body">
  <div className="customer-card-primary-column">
  <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
- {isPreviewReward(program?.reward_label)&&<small className="tiny-note">Programa pendiente de confirmación por el comercio.</small>}
+ {isPreviewReward(program?.reward_label)&&<small className="tiny-note">Recompensas sin validez comercial hasta su confirmación.</small>}
  {!expandedQr&&feedback}
  <section className="customer-card-qr-section" aria-label="QR personal"><h3 className="customer-card-qr-title">QR de tu tarjeta</h3><p className="customer-card-qr-caption">{business.name} · Para registrar compras y acumular saldo</p>
   <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Mostrar QR en caja de "+business.name}>

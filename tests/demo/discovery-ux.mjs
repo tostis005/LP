@@ -74,7 +74,7 @@ assert.match(business,/Colores sugeridos para el sello/);
 assert.match(business,/stamp_color:color/);
 assert.match(business,/biz\.stamp_image_url\?<div className="card-upload-choice"/);
 
-const join=readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8");
+const join=readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8");
 assert.doesNotMatch(join,/join-marketing-choice|join-phone-field/);
 assert.match(join,/p_opted_in:true/,"New card channels are enabled by default");
 assert.match(join,/join_program_with_notifications/,"A single card opt-in authorizes all named channels");
@@ -106,11 +106,18 @@ assert.match(discover,/sanPedroInView/);
 for(const prefix of ["Ejemplo · ","Muestra · ","Demostración: "]){
  assert.equal(presentation.displayRewardLabel(prefix+"Un café gratis"),"Un café gratis");
  assert.equal(presentation.isPreviewReward(prefix+"Un café gratis"),true);
- assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Programa no confirmado · Cada 8 sellos, Un café gratis");
+ assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Recompensa prevista · Cada 8 sellos, Un café gratis");
 }
 assert.equal(presentation.displayRewardLabel("Un café gratis"),"Un café gratis");
 assert.equal(presentation.isPreviewReward("Un café gratis"),false);
-assert.doesNotMatch(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/Programa de ejemplo\. No representa una oferta del comercio/);
+assert.doesNotMatch(readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8"),/Programa de ejemplo\. No representa una oferta del comercio/);
 
-for(const path of ["../../components/WalletCardFace.tsx","../../components/StampCard.tsx","../../components/LoyaltyCard.tsx","../../app/unirse/[slug]/page.tsx","../../lib/program-presentation.ts"]){assert.doesNotMatch(readFileSync(new URL(path,import.meta.url),"utf8"),/Vista previa/);}
-assert.match(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/Programa pendiente de confirmación por el comercio/);
+for(const path of ["../../components/WalletCardFace.tsx","../../components/StampCard.tsx","../../components/LoyaltyCard.tsx","../../components/PublicJoinCard.tsx","../../lib/program-presentation.ts"]){assert.doesNotMatch(readFileSync(new URL(path,import.meta.url),"utf8"),/Vista previa/);}
+assert.match(readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8"),/Recompensas sin validez comercial hasta su confirmación/);
+
+assert.match(discover,/<PublicJoinCard key=\{publicCard.slug/);
+assert.match(discover,/setPublicCard\(\{slug:listingSlug\(selected\),location:selected.id\}\)/);
+assert.match(discover,/setPublicCard\(\{slug:listingSlug\(e\),location:e.id\}\)/);
+assert.match(join,/public-card-modal" role="dialog" aria-modal="true"/);
+assert.doesNotMatch(discover,/href=\{"\/unirse\/"\+encodeURIComponent\(listingSlug/);
+assert.match(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/<PublicJoinCard slug=\{slug\}/);

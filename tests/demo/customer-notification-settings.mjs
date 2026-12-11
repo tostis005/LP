@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
-const join=read("app/unirse/[slug]/page.tsx");
+const join=read("components/PublicJoinCard.tsx");
 const route=read("app/app/ajustes/page.tsx");
 const settings=read("components/CustomerNotificationSettings.tsx");
 const bottom=read("components/AppBottomNav.tsx");

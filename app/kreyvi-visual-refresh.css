@@ -861,3 +861,14 @@ body:has(.public-card-fullscreen) .loyalty-global-bottom-nav{display:none!import
 @media(min-width:850px){
  .public-card-fullscreen .customer-card-detail-body{gap:24px}
 }
+
+/* Joinable cards reuse the saved-card modal shell and action icon layering. */
+.workspace-customer .qr-modal.public-card-modal{color:var(--color-text);text-align:left}
+.workspace-customer .qr-modal.public-card-modal .customer-card-detail-header h1{color:var(--color-brand-900);font-size:17px;margin:0;line-height:1.2}
+.workspace-customer .qr-modal.public-card-modal .join-box{margin:24px auto;max-width:100%;box-shadow:none}
+.workspace-customer .qr-modal.public-card-modal .join-action-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-bg-2);border-radius:15px;padding:14px}
+.workspace-customer .qr-modal.public-card-modal .join-action-panel h2{color:var(--color-brand-900);font-size:20px;margin:0}
+.workspace-customer .qr-modal.public-card-modal .join-subscribe,.workspace-customer .qr-modal.public-card-modal .join-subscribed{display:grid;gap:10px;padding:0;margin:0;border:0;background:none}
+.workspace-customer .qr-modal.public-card-modal .join-action-panel p{color:var(--color-text-2);font-size:14px;line-height:1.55;margin:0}
+.workspace-customer .qr-modal.public-card-modal .join-action-panel .button-dark{min-height:50px;justify-content:center;width:100%}
+.workspace-customer .qr-modal.public-card-modal .merchant-card-detail{max-width:460px;margin:0 auto 8px}

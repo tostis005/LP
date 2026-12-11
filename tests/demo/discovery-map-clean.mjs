@@ -65,7 +65,7 @@ assert.match(discover,/db\(\)\.from\("business_locations"\)/);
 assert.match(discover,/program=\{program\}/);
 assert.doesNotMatch(discover,/isShowcaseCustomer|const qa=|informational=\{!preview\}/);
 assert.match(adapter,/interno-cafe-noma/);
-const join=read("app/unirse/[slug]/page.tsx");
+const join=read("components/PublicJoinCard.tsx");
 assert.match(join,/resolve_business_slug/);assert.match(join,/public_business_details/);
 assert.doesNotMatch(join,/catalogVenue|showcaseById|setCatalogCard/);
 assert.doesNotMatch(join,/catalogPreview|previewUser|isShowcaseCustomer/);

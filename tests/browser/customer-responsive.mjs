@@ -228,6 +228,31 @@ try{
   await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
   await page.waitForURL(origin+"/app/descubrir");
  }
+ // Unowned cards open in-place, preserving the current search and map.
+ for(const width of [390,1440]){
+  publicCardTest=false;
+  await page.setViewportSize({width,height:900});
+  await page.goto(origin+"/app/descubrir",{waitUntil:"domcontentloaded"});
+  const search=page.getByRole("textbox",{name:"Buscar negocios"});
+  await search.fill(businesses[4].name);
+  const target=page.getByRole("button",{name:"Conseguir tarjeta de "+businesses[4].name,exact:true});
+  await target.waitFor({state:"visible",timeout:45000});
+  publicCardTest=true;
+  await target.click();
+  const detail=page.locator(".public-card-modal[role=dialog]");
+  await detail.locator(".wallet-card-static").waitFor({state:"visible",timeout:45000});
+  assert.equal(new URL(page.url()).pathname,"/app/descubrir");
+  assert.equal(await search.inputValue(),businesses[4].name);
+  await detail.getByRole("button",{name:"Añadir tarjeta",exact:false}).waitFor({state:"visible"});
+  const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),icon=el.querySelector("svg"),i=icon?.getBoundingClientRect();return {w:r.width,h:r.height,dx:i?Math.abs(i.x+i.width/2-r.x-r.width/2):999,dy:i?Math.abs(i.y+i.height/2-r.y-r.height/2):999};}));
+  assert.equal(buttons.length,2);
+  assert.ok(buttons.every(r=>Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1&&r.dx<1&&r.dy<1),"Public modal icons centered");
+  publicCardTest=false;
+  await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
+  await detail.waitFor({state:"detached"});
+  assert.equal(new URL(page.url()).pathname,"/app/descubrir");
+  assert.equal(await search.inputValue(),businesses[4].name);
+ }
  // Empty optional sections disappear once the card data resolves.
  emptyCard=true;
  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});

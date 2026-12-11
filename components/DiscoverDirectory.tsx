@@ -14,6 +14,7 @@ import {cardStateChanged,useLiveCardBalances} from "@/lib/client/live-card-balan
 import type {Location,Business,Program,Membership} from "@/lib/types";
 import {MerchantCard} from "@/components/StampCard";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
+import {PublicJoinCard} from "@/components/PublicJoinCard";
 import {logoImageUrl} from "@/lib/asset-images";
 import {cardBackgroundUrl,showcaseCardPhoto} from "@/lib/card-images";
 import {BUSINESS_CATEGORIES,PROGRAM_TYPES,categoryStampKind} from "@/lib/business-categories";
@@ -36,6 +37,8 @@ export function DiscoverDirectory({account}:{account:Account}){
  const [myCards,setMyCards]=useState<Record<string,string>>({});
  const [membersById,setMembersById]=useState<Record<string,Membership>>({});
  const [openCardId,setOpenCardId]=useState<string|null>(null),[openLocationId,setOpenLocationId]=useState<string>();
+ const [publicCard,setPublicCard]=useState<{slug:string;location:string}|null>(null);
+ const closePublicCard=useCallback(()=>setPublicCard(null),[]);
  const [filter,setFilter]=useState(""),[category,setCategory]=useState("Todos"),[rewardType,setRewardType]=useState("Todos"),[selectedId,setSelectedId]=useState<string|null>(null),[filtersOpen,setFiltersOpen]=useState(false);
  const [center,setCenter]=useState<[number,number]>([25.6866,-100.3161]),[hasLocation,setHasLocation]=useState(false);
  const [viewport,setViewport]=useState<MapViewport|null>(null),[showAll,setShowAll]=useState(false);
@@ -150,7 +153,7 @@ export function DiscoverDirectory({account}:{account:Account}){
     <div className="customer-map-business-actions">
      {selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>{setOpenLocationId(selected.id);setOpenCardId(selectedCard)}}>Ver tarjeta</button>:
-      <Link href={"/unirse/"+encodeURIComponent(listingSlug(selected))+"?location="+encodeURIComponent(selected.id)} className="customer-map-primary-action">{hiddenBusinesses.has(selected.business_id)?"Recuperar tarjeta":"Añadir tarjeta"}</Link>}
+      <button type="button" onClick={event=>{event.currentTarget.focus({preventScroll:true});setPublicCard({slug:listingSlug(selected),location:selected.id});}} className="customer-map-primary-action">{hiddenBusinesses.has(selected.business_id)?"Recuperar tarjeta":"Añadir tarjeta"}</button>}
      <a className="customer-map-secondary-action" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(Number.isFinite(selected.lat)&&Number.isFinite(selected.lng)?selected.lat+","+selected.lng:selected.name+" "+selected.address)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Cómo llegar</a>
     </div>
    </article>}
@@ -176,11 +179,12 @@ export function DiscoverDirectory({account}:{account:Account}){
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
       {already?<button type="button" onClick={()=>{setOpenLocationId(e.id);setOpenCardId(cardId)}} className="button button-dark button-sm" data-directory-card-action aria-label={"Ver tarjeta de "+e.businesses.name}>Ver tarjeta <ArrowUpRight size={16}/></button>:
-        <Link href={"/unirse/"+encodeURIComponent(listingSlug(e))+"?location="+encodeURIComponent(e.id)} className="button button-dark button-sm" data-directory-card-action aria-label={(hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta de ":"Conseguir tarjeta de ")+e.businesses.name}>{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></Link>}
+        <button type="button" onClick={event=>{event.currentTarget.focus({preventScroll:true});setPublicCard({slug:listingSlug(e),location:e.id});}} className="button button-dark button-sm" data-directory-card-action aria-label={(hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta de ":"Conseguir tarjeta de ")+e.businesses.name}>{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></button>}
      </div>
     </div>
    </article>})}
   </div>
+  {publicCard&&<PublicJoinCard key={publicCard.slug+":"+publicCard.location} slug={publicCard.slug} preferredLocation={publicCard.location} onClose={closePublicCard}/>}
   {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly preferredLocation={openLocationId} onClose={()=>setOpenCardId(null)}/>}
  </>;
 }

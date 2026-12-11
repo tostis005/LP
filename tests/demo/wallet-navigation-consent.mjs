@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const wallet=read("components/LoyaltyCard.tsx"),walletActions=read("components/WalletActions.tsx");
 const shell=read("components/AppFrame.tsx"),mobile=read("components/AppBottomNav.tsx");
-const business=read("components/BusinessWorkspace.tsx"),join=read("app/unirse/[slug]/page.tsx");
+const business=read("components/BusinessWorkspace.tsx"),join=read("components/PublicJoinCard.tsx");
 const access=read("app/acceder/page.tsx"),entry=read("app/mi-loyally/page.tsx");
 const auth=read("app/api/local/auth/route.ts"),migration=read("db/migrations/190_signup_marketing_choice.sql");
 const css=read("app/workspace.css");

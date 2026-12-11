@@ -12,7 +12,7 @@ assert.match(read("components/StampMarks.tsx"),/stamp-milestone-mark/);
 assert.match(read("components/CustomerCardDeck.tsx"),/<WalletCardFace[^>]+milestones=\{details\(card\).rules\}/);
 assert.match(read("components/WalletCardFace.tsx"),/p.reward_cost<=30&&milestones.length>0/);
 assert.match(read("components/BusinessWorkspace.tsx"),/milestones=\{previewMilestones\}/);
-assert.match(read("app/unirse/[slug]/page.tsx"),/public_stamp_milestones/);
+assert.match(read("components/PublicJoinCard.tsx"),/public_stamp_milestones/);
 assert.match(read("components/StampMilestoneSettings.tsx"),/freePositions.includes\(p\)/);
 assert.equal(milestoneAt([{position:6,label:"Ruleta",kind:"wheel"}],6,6).label,"Ruleta");
 assert.deepEqual(availableMilestonePositions(6,[{position:2,active:true}],true),[1,3,4,5,6]);
