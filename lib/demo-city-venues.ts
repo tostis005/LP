@@ -450,6 +450,18 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/luna-restaurante-hipodromo-1.webp",
         "alt": "Rollos de Luna Restaurante · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/36ddffb32597e8f6810e1c55c159a1ed/5143f1e218c67c20fe5a4cd33d90b07b.jpeg",
+        "alt": "Bento de Luna Restaurante · carta publicada"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/5b4c7f965f9f449a1997e583b5ce704e/5143f1e218c67c20fe5a4cd33d90b07b.jpeg",
+        "alt": "Loong Roll de Luna Restaurante · carta publicada"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/7eb13d1ac2077c1e5d53eed23426ca6a/58f691da9eaef86b0b51f9b2c483fe63.jpeg",
+        "alt": "Ramen de Luna Restaurante · carta publicada"
       }
     ]
   },
@@ -1483,6 +1495,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/mondo-madero-cacho-1-768x1024.webp",
         "alt": "Postres y bebidas de Mondo · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/dd4d6500d603cd81e0b07d19ca86e75e/811141f8f192e16f7ae3ad5ab7d1de57.jpeg",
+        "alt": "Bebidas de Mondo Coffee Bar · carta publicada"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/1e5b35d2a1f36a8ab0688106d8edf7a5/e00617ce8176680d1c4c1a6fb65963e2.png",
+        "alt": "Postres de Mondo Coffee Bar · carta publicada"
       }
     ]
   },
@@ -4354,6 +4374,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/bd408ef3-92df-40ab-8bd5-73cc94ffe3c4/hero-d0297441-w640.jpg",
         "alt": "Plato de Salón Cantón · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/bd408ef3-92df-40ab-8bd5-73cc94ffe3c4/hero-875d2bc9-w640.jpg",
+        "alt": "Platos de Salón Cantón · Hango"
       }
     ]
   },
@@ -4380,6 +4404,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/fc30de4b-45ef-4018-8e94-0eb56810a58d/hero-ae6adf46-w640.jpg",
         "alt": "Pasta de San Pietro · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/fc30de4b-45ef-4018-8e94-0eb56810a58d/hero-61e3da18-v2o0.jpg",
+        "alt": "Carne y risotto de San Pietro · Hango"
       }
     ]
   },
