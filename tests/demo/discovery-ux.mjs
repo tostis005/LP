@@ -65,7 +65,7 @@ const card=readFileSync(new URL("../../components/LoyaltyCard.tsx",import.meta.u
 assert.match(business,/STAMP_COLOR_PRESETS/,"Owner can choose a stamp preset");
 assert.match(business,/Cambiar color del sello/,"Owner has a custom color picker");
 assert.match(business,/stamp_color:biz\.stamp_color/,"Chosen ink color is saved");
-assert.match(business,/StampMark kind=\{option\.id\} size=\{26\} color=\{biz\.stamp_color/,"Gallery previews chosen color");
+assert.match(business,/StampMark kind=\{option\.id\} size=\{36\} color=\{biz\.stamp_color/,"Gallery previews chosen color");
 assert.match(card,/image\/png/,"Downloaded card is a PNG with QR");
 assert.doesNotMatch(card,/filledCount|STAMP_DRAWINGS/,"Download must not freeze stamp progress");
 const designerCss=readFileSync(new URL("../../app/card-designer.css",import.meta.url),"utf8");
