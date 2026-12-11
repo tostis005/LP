@@ -123,4 +123,5 @@ assert.doesNotMatch(discover,/href=\{"\/unirse\/"\+encodeURIComponent\(listingSl
 assert.match(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/<PublicJoinCard slug=\{slug\}/);
 
 assert.doesNotMatch(readFileSync(new URL("../../lib/program-presentation.ts",import.meta.url),"utf8"),/Recompensa prevista/);
-assert.match(discover,/Sujeta a confirmación del comercio/);
+assert.doesNotMatch(discover,/Sujeta a confirmación del comercio/);
+assert.match(discover,/hasIllustrativeRewards&&/);
