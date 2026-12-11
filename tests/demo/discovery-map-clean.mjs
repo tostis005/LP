@@ -61,7 +61,7 @@ assert.match(discover,/const eligibleEntries=filtered.filter\(e=>isPublicListing
 assert.match(discover,/Number\.isFinite\(e\.lat\)/);
 assert.doesNotMatch(discover,/Ver demo|Modo demostración|Programa propuesto|Propuesta de recompensa|ShowcaseCardDetail/);
 assert.match(discover,/isLegacyFixture\(e.businesses\?\.slug\)/);
-assert.match(discover,/<Link className="directory-catalog-card" href=\{"\/unirse\/"\+encodeURIComponent\(e.businesses.slug\)\}/);
+assert.match(discover,/<Link className="directory-catalog-card" href=\{"\/unirse\/"\+encodeURIComponent\(listingSlug\(e\)\)\}/);
 assert.match(discover,/program=\{catalogProgram\} balance=\{0\}/);
 assert.doesNotMatch(discover,/isShowcaseCustomer|const qa=|informational=\{!preview\}/);
 assert.match(adapter,/interno-cafe-noma/);
@@ -129,3 +129,21 @@ assert.equal(inMapViewport({lat:10.49,lng:-66.86},{south:32,north:33,west:-118,e
 assert.equal(inMapViewport({lat:NaN,lng:NaN},{south:0,north:40,west:-130,east:-60}),false);
 assert.equal(inMapViewport({lat:10,lng:-179},{south:0,north:20,west:170,east:190}),true);
 console.log("OK: discovery list follows map bounds and supports an explicit all-business view.");
+
+const {polloLocoId,polloLocoBranches,polloLocoMenu,polloLocoVenue,polloLocoLogo}=await import("../../lib/pollo-loco-franchise.ts");
+assert.equal(polloLocoBranches.length,46);
+assert.equal(new Set(polloLocoBranches.map(b=>b.code)).size,46);
+assert.equal(new Set(polloLocoBranches.map(b=>b.address)).size,46);
+assert.ok(polloLocoBranches.every(b=>publishedWeek(b.hours).every(Boolean)));
+assert.ok(polloLocoBranches.filter(b=>Number.isFinite(b.lat)&&Number.isFinite(b.lng)).length>=28);
+assert.equal(polloLocoMenu.flatMap(s=>s.items).length,18);
+assert.ok(polloLocoVenue.photos.length>=3);
+assert.ok(polloLocoLogo.startsWith("https://"));
+assert.equal(polloLocoId,"showcase-el-pollo-loco");
+assert.match(adapter,/business_id:polloLocoId,name:"El Pollo Loco/);
+assert.match(adapter,/showcaseById.set\(polloLocoId,polloLocoVenue\)/);
+assert.match(adapter,/stamp_image_url:polloLocoLogo/);
+assert.match(adapter,/id:e.business_id,business_id:e.business_id/);
+assert.match(join,/showcaseLocationById.get\(params.slug\)/);
+assert.match(discover,/listingName\(selected\)/);
+console.log("OK: 46 documented branches, one shared catalog card and proposed stamps program.");
