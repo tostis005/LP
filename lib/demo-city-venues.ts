@@ -419,6 +419,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/electric-coffee-roasters-hipodromo-1.webp",
         "alt": "Latte de Electric Coffee Roasters · vía Qué Comer"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c156-Cafe-ELECTRIC-Coffee-Roasters-design.jpg",
+        "alt": "Interior Electric Coffee Roasters Hipódromo · Restaurant Guru"
       }
     ]
   },
@@ -592,6 +596,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/corteza-madre-hipodromo-1-768x1024.webp",
         "alt": "Bebidas y salón de Corteza Madre · vía Qué Comer"
+      },
+      {
+        "url": "https://tjgram.com/sites/tjgram.com/files/styles/max_1300x1300/public/2025-05/cor4.png?itok=mZlxtDrK",
+        "alt": "Bebidas de Corteza Madre, sede Gabilondo · Tjgram"
       }
     ]
   },
@@ -1450,7 +1458,7 @@ export const demoVenues:DemoVenue[]=[
     "city": "Tijuana",
     "country": "México",
     "zone": "La Cacho",
-    "address": null,
+    "address": "Blvd. Agua Caliente 2600, Colonia Cacho",
     "hours": "Lun–jue 12:00–21:00; vie–dom 12:00–22:00",
     "lat": null,
     "lng": null,
@@ -1462,6 +1470,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://www.grupoplascencia.com/img/giuseppis/giuseppis-b-7.jpg",
         "alt": "Interior de Giuseppis · web de Grupo Plascencia"
+      },
+      {
+        "url": "https://giuseppis.mx/wp-content/uploads/2017/05/giu_sucur_blvdagua1_hi.jpg",
+        "alt": "Fachada Giuseppis Agua Caliente · web oficial"
+      },
+      {
+        "url": "https://giuseppis.mx/wp-content/uploads/2017/05/giu_sucur_blvdagua4_hi.jpg",
+        "alt": "Salón Giuseppis Agua Caliente · web oficial"
       }
     ]
   },
@@ -1628,6 +1644,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://amotijuana.com/wp-content/uploads/2019/06/ele.jpg",
         "alt": "Interior de Electric Coffee Roasters · Yo Amo Tijuana"
+      },
+      {
+        "url": "https://cdn.prod.website-files.com/669abf662c877ad8274fe68a/694b1f2d8b95e5733f55f5e3_Electric%20Coffee%20Roasters.jpg",
+        "alt": "Electric Coffee Roasters · Baja California Travel (sucursal no confirmada)"
       }
     ]
   },
