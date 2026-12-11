@@ -147,7 +147,7 @@ export function DiscoverDirectory({account}:{account:Account}){
      {!isPublicListing(selected.business_id)&&<span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>}
     </div>
     {polloLocoApproximateLocationIds.has(selected.id)&&<p className="directory-location">Ubicación aproximada por dirección</p>}
-    {selectedProgram&&<p className="customer-map-business-reward">{isPublicListing(selected.business_id)?"Objetivo personal: "+selectedProgram.reward_label:programPromise(selectedProgram)}</p>}
+    {selectedProgram&&<p className="customer-map-business-reward">{isPublicListing(selected.business_id)?"Recompensa prevista: "+selectedProgram.reward_label:programPromise(selectedProgram)}</p>}
     <div className="customer-map-business-actions">
      {isPublicListing(selected.business_id)?<Link href={"/unirse/"+encodeURIComponent(listingSlug(selected))} className="customer-map-primary-action">{selectedCard?"Ver tarjeta":"Añadir tarjeta"}</Link>:selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>setOpenCardId(selectedCard)}>Ver tarjeta</button>:
@@ -166,7 +166,7 @@ export function DiscoverDirectory({account}:{account:Account}){
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{listingName(e)}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
-     {(!listing||catalogProgram)&&<div className="directory-reward-highlight"><span><Gift size={16}/> {listing?"Objetivo personal":"Recompensa"}</span><strong>{listing?catalogProgram?.reward_label:programPromise(program)}</strong></div>}
+     {(!listing||catalogProgram)&&<div className="directory-reward-highlight"><span><Gift size={16}/> {listing?"Recompensa prevista":"Recompensa"}</span><strong>{listing?catalogProgram?.reward_label:programPromise(program)}</strong></div>}
      <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}{polloLocoApproximateLocationIds.has(e.id)?" · Ubicación aproximada":""}</span></p>
      {e.business_id===polloLocoId&&!Number.isFinite(e.lat)&&<a className="button button-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address)} target="_blank" rel="noopener noreferrer">Buscar dirección en el mapa</a>}
      <div className="directory-card-footer">
