@@ -28,3 +28,5 @@ Los registros de muestra utilizan las tablas nativas y las pantallas de tarjetas
 
 ## Refinamiento de fichas
 Descripciones breves y enlaces con nombres de plataforma. Se incorpora la carta de TAQUIS TACO y el horario de https://quecomer.com/places/taquis-taco/. Fotografías externas enlazadas de Residente (Atarantados y Picosos) y de https://www.losgyros.mx/ (platos de la casa). No se garantiza disponibilidad permanente de enlaces externos; las demás imágenes siguen siendo ilustrativas. La indicación de muestra se conserva en las recompensas y las condiciones de la tarjeta.
+
+Más imágenes publicadas: https://residente.mx/restaurantes/taqueria-orinoco y https://residente.mx/restaurantes/cafe-lomma-limma; hamburguesa Toña de https://taquistaco.com/. Se añaden precios publicados por Residente de Orinoco y Joker; los precios de plataformas o sucursales pueden variar. Coordenadas de Taquis (https://mxfirmas.com/Taquis-Tacos-5426729), Lomma Gómez Morín (enlace de ubicación de su ficha en Residente) y Joker Valle (enlace de Google Maps de su web oficial). No se asignan pines ficticios. Las imágenes externas siguen sujetas a disponibilidad y derechos de sus titulares.

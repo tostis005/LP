@@ -48,7 +48,7 @@ export function BusinessMenu({slug,publishedMenu}:{slug:string;publishedMenu?:Pu
  return <details className="customer-card-accordion business-menu-public customer-card-menu" id="carta" aria-label={copy.title} onToggle={e=>{if(e.currentTarget.open)trackProfile(slug,"menu")}}>
  <summary className="integrated-address-heading menu-public-header"><span className="panel-icon"><Utensils size={21}/></span><span className="customer-card-accordion-title">{copy.title}</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
  {menu.languages.length>1&&<div className="menu-public-languages" role="group" aria-label={copy.language}>{menu.languages.length<=4?menu.languages.map(l=><button key={l} type="button" lang={l} aria-pressed={language===l} onClick={()=>{setLanguage(l);try{localStorage.setItem("kreyvi_menu_language",l)}catch{}}}>{menuLanguage(l)}</button>):<MenuLanguagePicker options={menu.languages} value={language} placeholder={copy.language} label={copy.language} onChange={l=>{setLanguage(l);try{localStorage.setItem("kreyvi_menu_language",l)}catch{}}}/>}</div>}
- {slug.startsWith("mty-demo-")&&<p className="menu-fallback">Precios publicados de referencia; las fotografías de los platos son ilustrativas.</p>}
+ {slug.startsWith("mty-demo-")&&<p className="menu-fallback">{menu.categories.some(c=>c.items.some(i=>i.price_cents!==null))?"Los precios pueden variar. Algunas fotografías son ilustrativas.":"Selección orientativa. Consulta los precios en el establecimiento."}</p>}
  <MenuContents menu={menu} language={language}/>
  </div></details>
 }
