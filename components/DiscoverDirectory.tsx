@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {refreshCatalogCards} from "@/lib/client/catalog-wallet";
 import {showcaseEntries,showcaseById,proposedProgramByBusiness,isLegacyFixture,getShowcaseCards} from "@/lib/showcase-directory";
-import {polloLocoId} from "@/lib/pollo-loco-franchise";
+import {polloLocoId,polloLocoApproximateLocationIds} from "@/lib/pollo-loco-franchise";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "leaflet/dist/leaflet.css";
@@ -107,6 +107,7 @@ export function DiscoverDirectory({account}:{account:Account}){
  const viewingBusiness=viewingMembership?entries.find(e=>e.business_id===viewingMembership.business_id)?.businesses:undefined;
  const eligibleEntries=filtered.filter(e=>isPublicListing(e.business_id)||!myCards[e.business_id]);
  const listEntries=showAll||!viewport?eligibleEntries:eligibleEntries.filter(e=>inMapViewport(e,viewport));
+ if(filter.trim()&&!showAll&&viewport)listEntries.push(...eligibleEntries.filter(e=>e.business_id===polloLocoId&&!Number.isFinite(e.lat)));
  const outsideViewport=!showAll&&!!viewport&&listEntries.length<eligibleEntries.length;
  return <>
   {error&&<div className="alert error" role="alert">{error}</div>}
@@ -145,12 +146,13 @@ export function DiscoverDirectory({account}:{account:Account}){
      <div className="customer-map-business-name"><h2>{listingName(selected)}</h2><span>{selected.businesses.category||"Negocio local"} · {hasLocation&&Number.isFinite(distance(selected))?distance(selected)+" km aprox.":selected.city}</span></div>
      {!isPublicListing(selected.business_id)&&<span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>}
     </div>
+    {polloLocoApproximateLocationIds.has(selected.id)&&<p className="directory-location">Ubicación aproximada por dirección</p>}
     {selectedProgram&&<p className="customer-map-business-reward">{isPublicListing(selected.business_id)?"Objetivo personal: "+selectedProgram.reward_label:programPromise(selectedProgram)}</p>}
     <div className="customer-map-business-actions">
      {isPublicListing(selected.business_id)?<Link href={"/unirse/"+encodeURIComponent(listingSlug(selected))} className="customer-map-primary-action">{selectedCard?"Ver tarjeta":"Añadir tarjeta"}</Link>:selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>setOpenCardId(selectedCard)}>Ver tarjeta</button>:
       <Link href={"/unirse/"+encodeURIComponent(listingSlug(selected))} className="customer-map-primary-action">{hiddenBusinesses.has(selected.business_id)?"Recuperar tarjeta":"Añadir tarjeta"}</Link>}
-     <a className="customer-map-secondary-action" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(selected.lat+","+selected.lng)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Cómo llegar</a>
+     <a className="customer-map-secondary-action" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(selected.business_id===polloLocoId?selected.name+" "+selected.address:selected.lat+","+selected.lng)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Cómo llegar</a>
     </div>
    </article>}
   </section>
@@ -165,7 +167,8 @@ export function DiscoverDirectory({account}:{account:Account}){
      <div className="directory-card-heading"><strong>{listingName(e)}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
      {(!listing||catalogProgram)&&<div className="directory-reward-highlight"><span><Gift size={16}/> {listing?"Objetivo personal":"Recompensa"}</span><strong>{listing?catalogProgram?.reward_label:programPromise(program)}</strong></div>}
-     <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}</span></p>
+     <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}{polloLocoApproximateLocationIds.has(e.id)?" · Ubicación aproximada":""}</span></p>
+     {e.business_id===polloLocoId&&!Number.isFinite(e.lat)&&<a className="button button-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address)} target="_blank" rel="noopener noreferrer">Buscar dirección en el mapa</a>}
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
       {listing?<Link href={"/unirse/"+encodeURIComponent(listingSlug(e))} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></Link>:already?<button type="button" onClick={()=>setOpenCardId(cardId)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
