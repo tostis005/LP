@@ -124,6 +124,7 @@ export async function queryData(client:PoolClient,input:QueryInput) {
 type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
+ business_franchise_dashboard_range:{args:[["p_business","uuid"],["p_days","integer"],["p_locations","jsonb"],["p_from","date"],["p_to","date"]],returns:"scalar"},
  business_franchise_dashboard:{args:[["p_business","uuid"],["p_days","integer"],["p_locations","jsonb"]],returns:"scalar"},
  directory_stamp_markers:{args:[],returns:"table"},
  public_location_wifi:{args:[["p_slug","text"]],returns:"table"},
