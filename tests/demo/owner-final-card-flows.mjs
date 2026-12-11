@@ -58,7 +58,7 @@ assert.match(owner,/Guardar diseño/);
 
 assert.equal(backgrounds.filter(url=>url.includes("/gallery-food-")).length,16);
 assert.match(owner,/Tipografía del nombre del negocio/);
-assert.match(owner,/card_title_font:biz.card_title_font\|\|"default"/);
+assert.match(owner,/card_title_font:normalizeCardTitleFont\(biz.card_title_font\)/);
 assert.match(read("components/StampCard.tsx"),/titleFont=\{business.card_title_font\}/);
 assert.match(read("components/WalletCardFace.tsx"),/cardTitleFont\(b.card_title_font\)/);
 
@@ -70,3 +70,13 @@ assert.match(owner,/\{!adminMode&&cardNavigation\}/,"Owner navigation remains ac
 assert.match(owner,/\{!adminMode&&informationNavigation\}/);
 const unified=read("app/kreyvi-visual-refresh.css");
 assert.match(unified,/\.admin-merchant-context>\.merchant-subnavigation\{[^}]*margin:0;border:0/);
+
+// Retire the display font in both the editor and old offline card rendering.
+const fontOptions=read("lib/card-fonts.ts");
+assert.doesNotMatch(fontOptions,/Impactante|family:"Impact|id:"display"/);
+assert.match(fontOptions,/if\(value==="display"\)return "modern"/);
+assert.match(owner,/value=\{normalizeCardTitleFont\(biz.card_title_font\)\}/);
+assert.doesNotMatch(read("lib/catalog-card-design.ts"),/font:"display"/);
+assert.match(owner,/\[backgroundGroup,setBackgroundGroup\]=useState\("Ondas"\)/);
+assert.doesNotMatch(owner,/setBackgroundGroup\("Todos"\)/);
+assert.match(owner,/CARD_BACKGROUNDS\.filter\(d=>backgroundGroup==="Todos"\|\|d.group===backgroundGroup\)\.length/);

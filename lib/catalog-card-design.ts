@@ -4,7 +4,7 @@ type Style={category:string;colors:Palette[];font:string;message:string;motif:st
 const styles:Record<string,Style>={
  "café":{category:"Cafetería",colors:[["#42291f","#a36539","#f0c992"],["#233e35","#6c9e78","#e1cf9f"],["#332c43","#8b719d","#e9bbac"],["#3b3430","#a56b51","#e7cdb5"],["#173c52","#43959e","#f4d493"]],font:"editorial",message:"UN CAFÉ MÁS, UN BUEN MOMENTO",motif:"bean"},
  "panadería":{category:"Panadería",colors:[["#60371f","#c78748","#ffddae"],["#334b3c","#899f76","#ead4a6"],["#5a303d","#c17f85","#f6d5bd"],["#3a354e","#887ba4","#f0cc97"]],font:"classic",message:"RECIÉN HECHO, SIEMPRE CERCA",motif:"wheat"},
- "tacos":{category:"Taquería",colors:[["#812a25","#e08138","#f7d568"],["#314a2e","#85aa4e","#ffdb76"],["#713c22","#d0973f","#f9ebbf"]],font:"display",message:"EL SABOR DE VOLVER",motif:"taco"},
+ "tacos":{category:"Taquería",colors:[["#812a25","#e08138","#f7d568"],["#314a2e","#85aa4e","#ffdb76"],["#713c22","#d0973f","#f9ebbf"]],font:"modern",message:"EL SABOR DE VOLVER",motif:"taco"},
  "brunch":{category:"Restaurante",colors:[["#875234","#d29455","#f4e3ba"],["#354a42","#85a88e","#f4dfb2"],["#704054","#ca8ea6","#ffe2c8"],["#354d70","#7399c6","#f8daa0"]],font:"rounded",message:"EMPIEZA BIEN EL DÍA",motif:"sun"},
  "postres":{category:"Heladería y postres",colors:[["#7b345e","#cb82b0","#ffdec5"],["#37645b","#9ebfaa","#ffdeaa"],["#69403c","#df9b85","#f9e2b4"]],font:"rounded",message:"UN DULCE MOTIVO PARA VOLVER",motif:"swirl"},
  "asiática":{category:"Restaurante",colors:[["#50232c","#c54f47","#f6c391"],["#243944","#5e9d9c","#fae3b1"],["#3c2b43","#9e739a","#f6d8b8"],["#4c2b23","#aa603e","#f0cc83"]],font:"geometric",message:"CADA VISITA, UN NUEVO SABOR",motif:"wave"},
@@ -12,14 +12,14 @@ const styles:Record<string,Style>={
  "bar":{category:"Restaurante",colors:[["#262e3b","#748ba0","#d9bb7a"],["#41263d","#a16d91","#f0c48d"],["#304235","#7e9460","#d6cb99"]],font:"geometric",message:"BUENOS MOMENTOS, BUENA COMPAÑÍA",motif:"rays"},
  "mariscos":{category:"Restaurante",colors:[["#13485e","#45a6ad","#f7e1b5"],["#234b55","#77a49e","#f4dc9e"]],font:"modern",message:"EL SABOR DE LA COSTA",motif:"wave"},
  "venezolana":{category:"Restaurante",colors:[["#785022","#d6a049","#f9e4ac"],["#8b342b","#dc8960","#fbe2b0"],["#354b36","#91a564","#f3d996"]],font:"rounded",message:"EL SABOR DE CASA",motif:"sun"},
- "hamburguesas":{category:"Restaurante",colors:[["#762f27","#db8a38","#ffe5a0"],["#2b3636","#719384","#efd4a2"]],font:"display",message:"VUELVE POR TU FAVORITA",motif:"stack"},
- "parrilla":{category:"Restaurante",colors:[["#3c2925","#ac6541","#f6c57f"],["#302c32","#92736c","#efc194"]],font:"display",message:"EL SABOR DEL FUEGO",motif:"rays"},
+ "hamburguesas":{category:"Restaurante",colors:[["#762f27","#db8a38","#ffe5a0"],["#2b3636","#719384","#efd4a2"]],font:"modern",message:"VUELVE POR TU FAVORITA",motif:"stack"},
+ "parrilla":{category:"Restaurante",colors:[["#3c2925","#ac6541","#f6c57f"],["#302c32","#92736c","#efc194"]],font:"modern",message:"EL SABOR DEL FUEGO",motif:"rays"},
  "restaurante":{category:"Restaurante",colors:[["#273e42","#62918b","#e2d4a9"],["#4a2c3c","#ab7184","#f3d3a6"],["#374735","#91a277","#efd6a4"],["#3c405c","#888fb1","#edcba7"]],font:"editorial",message:"BUENOS MOMENTOS A LA MESA",motif:"arch"}
 };
 // Colour choices inspired by observed interiors / product imagery where available;
 // all remaining colours are independent creative designs, not claimed brand guidelines.
 const special:Record<string,{colors:Palette;font?:string;motif?:string}>={
- "Café Motatán":{colors:["#38271f","#c47835","#eccc99"],font:"display"},
+ "Café Motatán":{colors:["#38271f","#c47835","#eccc99"],font:"modern"},
  "Carbone Coffee Shop":{colors:["#632222","#c44c45","#f1dfca"],font:"modern"},
  "Chelitē":{colors:["#284e3c","#91ae85","#e9e9cc"],font:"editorial"},
  "Labranza Coffee Roasters":{colors:["#582a24","#c64f39","#f2d4af"],font:"classic"},
@@ -30,9 +30,9 @@ const special:Record<string,{colors:Palette;font?:string;motif?:string}>={
  "Euphoria Café":{colors:["#422c54","#aa70bd","#f1bfde"],font:"modern"},
  "Golden Espresso Coffee Bar":{colors:["#4c3a24","#c19449","#f5e1b2"],font:"classic"},
  "Kōkō Sushi Bar":{colors:["#46303c","#aa6f77","#efceae"],font:"geometric"},
- "Arepa Factory":{colors:["#704324","#dbab4d","#fce2a4"],font:"display"},
+ "Arepa Factory":{colors:["#704324","#dbab4d","#fce2a4"],font:"modern"},
  "Restaurante Babel":{colors:["#334645","#799783","#ecd2a2"],font:"editorial"},
- "Taquería Tres Amigos Las Mercedes":{colors:["#6e2929","#d77a43","#f3d193"],font:"display"}
+ "Taquería Tres Amigos Las Mercedes":{colors:["#6e2929","#d77a43","#f3d193"],font:"modern"}
 };
 const hash=(s:string)=>{let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;};
 const xmlEntities:Record<string,string>={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"};
