@@ -1,6 +1,7 @@
 "use client";
 import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {CustomerBusinessInfo,CustomerStampRewards} from "@/components/LoyaltyCard";
+import {isPreviewReward} from "@/lib/program-presentation";
 import {growth} from "@/lib/client/growth";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
@@ -104,6 +105,7 @@ export default function JoinPage(){
     <div className="loyally-modal-card-preview merchant-card-detail">
      <MerchantCard business={business} program={program||undefined} milestones={milestones} balance={isBusinessAccount?0:existingBalance}/>
     </div>
+     {isPreviewReward(program?.reward_label)&&<small className="tiny-note">Programa pendiente de confirmación por el comercio.</small>}
      {!isBusinessAccount&&<section className="join-action-panel" aria-label="Conseguir mi tarjeta">
       {success||joined?<div className="join-subscribed"><Check size={20}/><div><strong>¡Ya tienes tu tarjeta!</strong><p>La encontrarás junto a tus demás tarjetas. Puedes abrirla, enseñarla en el negocio o guardarla en tu dispositivo.</p></div><div className="join-subscribed-links"><Link href={"/app"+(membershipId?"?card="+encodeURIComponent(membershipId):"")} className="button button-dark">Abrir mi tarjeta <ArrowUpRight size={16}/></Link></div></div>:
       <div className="join-subscribe">

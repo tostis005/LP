@@ -106,8 +106,11 @@ assert.match(discover,/sanPedroInView/);
 for(const prefix of ["Ejemplo · ","Muestra · ","Demostración: "]){
  assert.equal(presentation.displayRewardLabel(prefix+"Un café gratis"),"Un café gratis");
  assert.equal(presentation.isPreviewReward(prefix+"Un café gratis"),true);
- assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Vista previa · Cada 8 sellos, Un café gratis");
+ assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Programa no confirmado · Cada 8 sellos, Un café gratis");
 }
 assert.equal(presentation.displayRewardLabel("Un café gratis"),"Un café gratis");
 assert.equal(presentation.isPreviewReward("Un café gratis"),false);
 assert.doesNotMatch(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/Programa de ejemplo\. No representa una oferta del comercio/);
+
+for(const path of ["../../components/WalletCardFace.tsx","../../components/StampCard.tsx","../../components/LoyaltyCard.tsx","../../app/unirse/[slug]/page.tsx","../../lib/program-presentation.ts"]){assert.doesNotMatch(readFileSync(new URL(path,import.meta.url),"utf8"),/Vista previa/);}
+assert.match(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/Programa pendiente de confirmación por el comercio/);

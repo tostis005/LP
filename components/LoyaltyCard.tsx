@@ -68,7 +68,6 @@ export function CustomerStampRewards({program,rules}:{program?:Pick<Program,"typ
  if(!program||(program.type==="stamps"&&!visibleRules.length&&!(program.reward_cost>0)))return null;
  return <details className="customer-card-accordion customer-card-milestones"><summary><span className="panel-icon"><Stamp size={21}/></span><span className="customer-card-accordion-title">Premios y sellos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content">
  {program?.type==="stamps"?<div className="customer-stamp-reward-list">{visibleRules.sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{displayRewardLabel(program.reward_label,"Tu recompensa final")}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
- {isPreviewReward(program.reward_label)&&<small className="catalog-card-terms">Vista previa del programa · recompensa no confirmada.</small>}
  </div></details>;
 }
 export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget,preferredLocation}:{membership:Membership;preferredLocation?:string;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
@@ -180,7 +179,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    ctx.fillStyle="#ffffff";ctx.font="bold 35px Arial,sans-serif";ctx.fillText("KREYVI",118,146);
    ctx.fillStyle="rgba(255,255,255,.80)";ctx.font="bold 20px Arial,sans-serif";ctx.fillText("MI TARJETA DE FIDELIZACIÓN",118,212);
    ctx.fillStyle="#ffffff";ctx.font="bold 59px Arial,sans-serif";ctx.fillText(business.name.slice(0,45),118,316,840);
-   ctx.font="29px Arial,sans-serif";ctx.fillText((displayRewardLabel(program?.reward_label,"Mis próximos premios")+(isPreviewReward(program?.reward_label)?" · Vista previa":"")).slice(0,85),118,383,840);
+   ctx.font="29px Arial,sans-serif";ctx.fillText((displayRewardLabel(program?.reward_label,"Mis próximos premios")+(isPreviewReward(program?.reward_label)?" · Programa no confirmado":"")).slice(0,85),118,383,840);
    ctx.fillStyle="#ffffff";rounded(249,438,582,582,5);ctx.fill();
    const svgXml=new XMLSerializer().serializeToString(qr);
    const url=URL.createObjectURL(new Blob([svgXml],{type:"image/svg+xml;charset=utf-8"}));
@@ -219,6 +218,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <div className="customer-card-detail-body">
  <div className="customer-card-primary-column">
  <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
+ {isPreviewReward(program?.reward_label)&&<small className="tiny-note">Programa pendiente de confirmación por el comercio.</small>}
  {!expandedQr&&feedback}
  <section className="customer-card-qr-section" aria-label="QR personal"><h3 className="customer-card-qr-title">QR de tu tarjeta</h3><p className="customer-card-qr-caption">{business.name} · Para registrar compras y acumular saldo</p>
   <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Mostrar QR en caja de "+business.name}>
