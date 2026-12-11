@@ -270,6 +270,47 @@ try{
  assert.equal(await external.locator(".external-code-view small").innerText(),"001234","Video scan must preserve leading zeros");
  await external.getByRole("button",{name:"Cerrar",exact:true}).click();
  console.log("OK: automatic external card scan from video, using shared photo decoder.");
+ // Actual administrative merchant routes must not paint an extra canvas.
+ const adminContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
+ const adminUser={...user,id:uuid(601),email:"admin@example.test"};
+ await adminContext.route("**/api/local/**",async route=>{
+  const path=new URL(route.request().url()).pathname;let input={};try{input=route.request().postDataJSON()||{}}catch{}
+  let data=[],response={data},status=200;
+  if(path.endsWith("/auth"))response={data:{user:adminUser}};
+  else if(path.endsWith("/admin/marketing-users"))response={marketing:false};
+  else if(path.endsWith("/query")){
+   if(input.table==="platform_admins")data={user_id:adminUser.id};
+   if(input.table==="businesses")data={...businesses[0],name:"El Pollo Loco"};
+   if(input.table==="loyalty_programs")data={...programs[0],max_stamps_per_action:1};
+   if(input.table==="business_locations")data=[locations[0]];
+   response={data,count:Array.isArray(data)?data.length:1};
+  }else if(path.endsWith("/rpc"))response={data:[]};
+  else if(path.endsWith("/reports/heatmap")){status=400;response={error:"Sin actividad"}}
+  else if(path.endsWith("/reports/campaigns"))response={rows:[]};
+  else if(path.endsWith("/business-profile"))response={totals:[],daily:[]};
+  else if(path.endsWith("/growth"))response={value:[]};
+  await route.fulfill({status,contentType:"application/json",body:JSON.stringify(response)});
+ });
+ const adminPage=await adminContext.newPage();
+ for(const section of ["reports","team"]){
+  await adminPage.goto(origin+"/admin/negocios/"+businesses[0].id+"/"+section,{waitUntil:"domcontentloaded",timeout:90000});
+  await adminPage.locator(section==="reports"?".owner-kpi-grid":".team-list-panel").first().waitFor({state:"visible",timeout:45000});
+  for(const width of [1440,390]){
+   await adminPage.setViewportSize({width,height:900});
+   const paint=await adminPage.evaluate(()=>{
+    const selectors=[".admin-merchant-support",".admin-merchant-context",".admin-merchant-tabs",".business-workspace",".workspace-section-layout",".workspace-section-body",".owner-reports-stack",".owner-data-dashboard",".owner-data-tabs",".report-toolbar",".team-section"];
+    const surfaces=selectors.flatMap(s=>{const el=document.querySelector(s);if(!el)return [];const c=getComputedStyle(el);return [{s,color:c.backgroundColor,image:c.backgroundImage,shadow:c.boxShadow}]});
+    const card=document.querySelector(".business-workspace .owner-kpi,.team-list-panel");
+    return {surfaces,card:card&&getComputedStyle(card).backgroundColor,scroll:document.documentElement.scrollWidth,width:innerWidth};
+   });
+   for(const surface of paint.surfaces){assert.equal(surface.color,"rgba(0, 0, 0, 0)",section+" extra background: "+surface.s);assert.equal(surface.image,"none",section+" extra background image: "+surface.s);assert.equal(surface.shadow,"none",section+" extra container shadow: "+surface.s)}
+   assert.equal(paint.card,"rgb(255, 255, 255)","Only individual cards retain white surfaces");
+   assert.ok(paint.scroll<=width+2,section+" horizontal overflow "+JSON.stringify(paint));
+   await adminPage.screenshot({path:"artifacts/customer-responsive/admin-"+section+"-"+width+".png",fullPage:true});
+  }
+ }
+ await adminContext.close();
+ console.log("OK: actual admin report and team screens share the page canvas on desktop and mobile.");
  assert.deepEqual(errors,[],"Unhandled page errors");
  console.log("OK: all seven customer routes at five widths; no desktop bottom-nav flash during SPA navigation.");
 }finally{await browser.close()}
