@@ -25,7 +25,7 @@ assert.match(preview,/className="stamp-qr-white"/);
 assert.match(preview,/size=\{240\} marginSize=\{2\}/,"Card preview has compact two-module margin");
 assert.match(css,/\.stamp-visual-card\.stamp-visual-rebalanced[\s\S]*?aspect-ratio:1\.586/);
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-business-logo[\s\S]*?14\.5cqw/);
-assert.match(css,/\.stamp-visual-rebalanced \.stamp-grid[\s\S]*?10cqw/);
+assert.match(css,/\.stamp-visual-rebalanced \.stamp-grid,[\s\S]*?grid-template-columns:repeat\(var\(--stamp-columns\),minmax\(0,clamp\(24px,11cqw,49px\)\)\)/,"Enlarged stamps remain responsive");
 assert.match(css,/\.stamp-visual-rebalanced \.stamp-qr-white[\s\S]*?max-width:195px/);
 assert.match(customer,/<MerchantCard business=\{business\} program=\{program\} balance=\{membership.balance\} milestones=/);
 assert.match(customer,/merchant-card-detail">\{detailVisual\}/,"The expanded card uses the same merchant design without repeating the QR");

@@ -25,7 +25,10 @@ const sites=[
 const accounts=[["admin","Alex Demo Administración"],["gestor","Clara Demo Negocio"],["empleado","Daniel Demo Atención"],["cliente","Martina López"]];
 try{
  await client.query("BEGIN");
- const counts=await client.query("SELECT (SELECT count(*) FROM auth.users) AS users,(SELECT count(*) FROM public.businesses b WHERE NOT EXISTS(SELECT 1 FROM public.business_slug_aliases a WHERE a.business_id=b.id)) AS businesses");
+ // CI migrations also install these exact private Monterrey fixtures. They are not operational businesses.
+ // Only tolerate them in the dedicated CI database, with no staff, members or visible locations.
+ const ciPrivateFixtures=process.env.CI==="true"&&database==="lp_test"?["mty-demo-lomma-limma","mty-demo-taqueria-orinoco","mty-demo-tacos-atarantados","mty-demo-tacos-los-capri","mty-demo-el-papalote-taco-grill","mty-demo-los-picosos-de-puebla","mty-demo-ak-b","mty-demo-taquis-taco","mty-demo-joker-tortas-burgers","mty-demo-the-food-box","mty-demo-burgers-perronas","mty-demo-valo-smash-burgers","mty-demo-pound","mty-demo-busta-s-bbq","mty-demo-bread-arboleda","mty-demo-nonstophouse","mty-demo-cafe-laurel","mty-demo-kifo-mesa-libanesa","mty-demo-los-gyros","mty-demo-emma-food-cafe"]:[];
+ const counts=await client.query("SELECT (SELECT count(*) FROM auth.users) AS users,(SELECT count(*) FROM public.businesses b WHERE NOT EXISTS(SELECT 1 FROM public.business_slug_aliases a WHERE a.business_id=b.id) AND NOT (b.slug=ANY($1::text[]) AND NOT b.active AND NOT b.public_listing AND NOT EXISTS(SELECT 1 FROM public.business_members s WHERE s.business_id=b.id) AND NOT EXISTS(SELECT 1 FROM public.loyalty_memberships m WHERE m.business_id=b.id) AND NOT EXISTS(SELECT 1 FROM public.business_locations l WHERE l.business_id=b.id AND l.visible))) AS businesses",[ciPrivateFixtures]);
  if(Number(counts.rows[0].users)||Number(counts.rows[0].businesses))throw new Error("Base no vacía: no se cambia ningún dato existente.");
  const ids={};
  for(const [role,full_name] of accounts){
