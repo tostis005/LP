@@ -5,7 +5,7 @@ const editor=read("components/BusinessProfileEditor.tsx"),reports=read("componen
 assert.match(editor,/<KreyviSwitch id="profile-wifi-enabled"/);
 assert.match(editor,/<KreyviSwitch id=\{"profile-link-visible-"\+l.id\}/);
 assert.doesNotMatch(editor,/profile_stats|ProfileStats|Estadísticas de la ficha|&days=/);
-assert.match(workspace,/<BusinessProfileReports key=\{selected\} business=\{selected\} days=\{periodDays\}/);
+assert.match(workspace,/<BusinessProfileReports key=\{selected\} business=\{selected\} days=\{effectiveDays\} range=\{reportRange\}/);
 assert.match(reports,/&days="\+days/);
 assert.match(reports,/Evolución diaria/);
 assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);

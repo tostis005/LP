@@ -32,6 +32,13 @@ try{
  const scoped=async(ids)=>(await q("SELECT public.business_franchise_dashboard($1,30,$2::jsonb) AS r",[chain,JSON.stringify(ids)])).rows[0].r;
  const dashboard=await scoped([locs[0],locs[1]]);assert.equal(dashboard.totalCustomers,1);assert.equal(dashboard.repeatCustomers,1);assert.equal(Number(dashboard.metrics.find(m=>m.metric==="visits").current_value),2);assert.equal(Number(dashboard.summary.find(m=>m.metric==="habitual_customers").current_value),1);assert.equal(Number(dashboard.activity[0].operations),2);assert.equal((await scoped([locs[0]])).repeatCustomers,0);
  const heat=(await q("SELECT public.manager_business_heatmap_locations($1,30,$2::jsonb) AS r",[chain,JSON.stringify([locs[0]])])).rows[0].r;assert.equal(heat.cells.reduce((n,c)=>n+c.purchases,0),1);assert.equal(heat.configured,false);
+ const day=(await q("SELECT (now() AT TIME ZONE 'UTC')::date-2 AS d")).rows[0].d.toISOString().slice(0,10);
+ const custom=(await q("SELECT public.business_franchise_dashboard_range($1,1,$2::jsonb,$3::date,$3::date) AS r",[chain,JSON.stringify([locs[0],locs[1]]),day])).rows[0].r;
+ assert.equal(custom.branch.totals.visits,1);assert.equal(Number(custom.metrics.find(m=>m.metric==="visits").current_value),1);assert.equal(Number(custom.activity[0].operations),1);assert.equal(custom.growth.length,1);
+ const localDay=(await q("SELECT (now() AT TIME ZONE 'America/Monterrey')::date-2 AS d")).rows[0].d.toISOString().slice(0,10);
+ const customHeat=(await q("SELECT public.manager_business_heatmap_locations_range($1,1,$2::jsonb,$3::date,$3::date) AS r",[chain,JSON.stringify([locs[0]]),localDay])).rows[0].r;
+ assert.equal(customHeat.cells.reduce((n,c)=>n+c.purchases,0),1);
+ await q("SAVEPOINT invalid_range");await assert.rejects(q("SELECT public.business_franchise_dashboard_range($1,2,NULL,$2::date,$2::date)",[chain,day]));await q("ROLLBACK TO invalid_range");
  const both=await report([locs[0],locs[1]]);assert.equal(both.totals.visits,2);assert.equal(both.totals.customers,1);assert.equal(both.new_customers,1);
  assert.equal((await report([])).totals.visits,0);
  const config=(await q("SELECT public.location_wifi_manage($1,NULL) AS c",[locs[0]])).rows[0].c;assert.equal(config.enabled,true);assert.ok(config.password.length>=8);

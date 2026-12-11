@@ -87,11 +87,11 @@ BEGIN
  ), memberships AS (
   SELECT w.idx,t.membership_id,
    count(*) FILTER (WHERE t.created_at>=w.start_at)::numeric AS visits_current,
-   count(*)::numeric AS visits_90,
+   count(*) FILTER(WHERE t.created_at>=w.end_at-interval '90 days')::numeric AS visits_90,
    COALESCE(sum(t.amount_delta) FILTER (WHERE t.created_at>=w.start_at),0)::numeric AS units_current
   FROM windows w JOIN public.loyalty_transactions t
    ON t.business_id=p_business AND (p_locations IS NULL OR t.location_id=ANY(p_locations)) AND t.kind='earn'
-   AND t.created_at>=w.end_at-interval '90 days' AND t.created_at<w.end_at
+   AND t.created_at>=least(w.start_at,w.end_at-interval '90 days') AND t.created_at<w.end_at
    AND NOT EXISTS(SELECT 1 FROM public.loyalty_transactions x WHERE x.reversal_of=t.id)
   GROUP BY w.idx,t.membership_id
  ), totals AS (
@@ -142,10 +142,10 @@ BEGIN
   SELECT d.start_at,d.end_at,t.membership_id,
    count(*) FILTER (WHERE t.created_at>=d.start_at)::bigint AS recent_visits,
    COALESCE(sum(t.amount_delta) FILTER (WHERE t.created_at>=d.start_at),0)::bigint AS recent_units,
-   count(t.id)::bigint AS visits_90
+   count(t.id) FILTER(WHERE t.created_at>=d.end_at-interval '90 days')::bigint AS visits_90
   FROM periods d
   JOIN public.loyalty_transactions t ON t.business_id=p_business AND (p_locations IS NULL OR t.location_id=ANY(p_locations)) AND t.kind='earn'
-   AND t.created_at>=d.end_at-interval '90 days' AND t.created_at<d.end_at
+   AND t.created_at>=least(d.start_at::timestamp AT TIME ZONE 'UTC',d.end_at-interval '90 days') AND t.created_at<d.end_at
    AND NOT EXISTS (SELECT 1 FROM public.loyalty_transactions reversal WHERE reversal.reversal_of=t.id)
   GROUP BY d.start_at,d.end_at,t.membership_id
  )
