@@ -103,7 +103,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  async function logout(){if(!window.confirm("¿Quieres cerrar tu sesión en KREYVI?"))return;if(user&&awards(user.id).length&&!window.confirm("Hay compras pendientes que solo podrás sincronizar al volver a iniciar sesión. ¿Continuar?"))return;const result=await db().auth.signOut();if(result.error){setError(result.error.message);return}clearOfflineAccount();router.replace("/acceder")}
  const hasBusiness=roles.some(x=>x.role==="owner"||x.role==="manager");
  const allowed=area==="customer"?!admin&&roles.length===0:area==="admin"?admin:area==="business"?hasBusiness:roles.some(x=>x.role==="employee");
- const sidebar=<aside className="sidebar"><div className="sidebar-brand"><Brand href="/entrar"/></div><div className="sidebar-caption">NAVEGACIÓN</div><nav className="side-links" aria-label="Menú principal">
+ const sidebar=<aside className="sidebar"><div className="sidebar-brand"><Brand href="/entrar"/></div><nav className="side-links" aria-label="Menú principal">
    {menus[area].map(i=><Link key={i.href} href={i.href} aria-current={activePath===i.href?"page":undefined} className={"side-link"+(activePath===i.href?" active":"")}>{i.icon}{i.label}</Link>)}
   </nav><div className="sidebar-spacer"/><button type="button" className="side-logout" disabled={loading||!user} onClick={logout}><LogOut size={17}/> Cerrar sesión</button>
   </aside>;

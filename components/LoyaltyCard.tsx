@@ -15,7 +15,7 @@ import dynamic from "next/dynamic";
 import {QRCodeSVG} from "qrcode.react";
 import {ScanCodeDialog,PrizeQr} from "@/components/ScanCodeDialog";
 import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-transition";
-import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History} from "lucide-react";
+import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History, Store} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
 import {programPromise} from "@/lib/program-presentation";
 import {money,units} from "@/lib/format";
@@ -49,7 +49,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
  const catalogMenu:PublicMenu|null=sections.length?{currency:business.currency||"USD",languages:["es"],default_language:"es",categories:sections.map((section,i)=>({id:"seccion-"+i,translations:{es:{name:section.name}},items:section.items.map((dish,j)=>({id:"plato-"+i+"-"+j,translations:{es:{name:dish.name,description:dish.description}},price_cents:catalogVenue?.menuPriceNote?null:dish.priceCents??null,image_url:dish.photo??null}))}))}:null;
  const pins=(visibleLocations||[]).filter(l=>typeof l.lat==="number"&&typeof l.lng==="number"&&Number.isFinite(l.lat)&&Number.isFinite(l.lng)&&Math.abs(l.lat)<=90&&Math.abs(l.lng)<=180);
  return <>
-  {business.description?.trim()&&<p className="customer-business-description">{business.description}</p>}
+  {business.description?.trim()&&<section className="customer-business-about" aria-label="Sobre el negocio"><div className="customer-business-about-heading"><span className="panel-icon"><Store size={21}/></span><h3>Sobre el negocio</h3></div><p className="customer-business-description">{business.description.trim()}</p></section>}
   {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>{setLocationOpen(e.currentTarget.open);if(e.currentTarget.open&&!catalogVenue)trackProfile(business.slug,"location")}}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
   {locationOpen&&pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:catalogVenue?undefined:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
    {visibleLocations.map(l=><div className="join-address" key={l.id}>

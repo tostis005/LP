@@ -20,3 +20,5 @@ assert.match(editor,/section==="fotos"&&<section/);
 assert.match(editor,/Añade fotos de tu establecimiento/);
 assert.match(editor,/Subir foto/);
 assert.match(read("components/PublicBusinessProfile.tsx"),/gallery\?\.length&&<PhotoSection/);
+
+assert.match(read("components/LoyaltyCard.tsx"),/className="customer-business-about"/);assert.match(read("app/public-pages.css"),/\.customer-card-detail-body \.customer-business-about\{/);

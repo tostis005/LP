@@ -254,3 +254,14 @@
  .public-customer-profile .public-card-secondary .join-side-card{padding:16px}
  .public-customer-profile .public-card-secondary .customer-business-description{padding:0 2px}
 }
+
+/* The business description is a first-class information panel in both detail paths. */
+.customer-card-detail-body .customer-business-about{
+ display:grid;gap:10px;min-width:0;padding:13px 15px 15px;
+ background:var(--color-surface,#fff);border:1px solid var(--color-bg-2);
+ border-radius:14px;box-shadow:0 2px 7px rgba(40,20,24,.035);
+}
+.customer-business-about-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.customer-business-about-heading .panel-icon{width:32px;height:32px;min-width:32px;border-radius:10px;margin:0;display:grid;place-items:center}
+.customer-business-about-heading h3{margin:0;color:var(--color-text);font-size:15px;line-height:1.35;font-weight:700}
+.customer-card-detail-body .customer-business-about .customer-business-description{padding:0;margin:0;font-size:14px;line-height:1.6;color:var(--color-text-2);white-space:pre-line;overflow-wrap:anywhere}
