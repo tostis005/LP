@@ -11,7 +11,7 @@ try{
  assert.equal((await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases WHERE business_id=$1",[chain.id])).rows[0].n,47);
  const missing=await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases a JOIN public.businesses b ON b.id=a.business_id WHERE NOT EXISTS(SELECT 1 FROM public.loyalty_programs p WHERE p.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_menus m WHERE m.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_profile_extras e WHERE e.business_id=b.id)");
  assert.equal(missing.rows[0].n,0);
- const user=(await db.query("INSERT INTO auth.users(email,raw_user_meta_data) VALUES('unify-test@example.invalid','{}') RETURNING id")).rows[0].id;
+ const user=(await db.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES('unify-test@example.invalid','test','{}',now()) RETURNING id")).rows[0].id;
  await db.query("SET LOCAL ROLE authenticated");await db.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[user]);
  const oldAlias=(await db.query("SELECT public.resolve_business_slug('showcase-el-pollo-loco-nl033') AS slug")).rows[0].slug;assert.equal(oldAlias,"showcase-el-pollo-loco");
  const card=JSON.stringify([{id:"showcase-el-pollo-loco",favorite:true},{id:"showcase-el-pollo-loco-nl033",favorite:true}]);

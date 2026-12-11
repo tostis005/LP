@@ -3,7 +3,7 @@ ALTER TABLE public.business_locations ALTER COLUMN lat DROP NOT NULL, ALTER COLU
 ALTER TABLE public.business_locations ADD COLUMN IF NOT EXISTS published_hours text, ADD COLUMN IF NOT EXISTS coordinate_precision text;
 ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS card_photo_url text, ADD COLUMN IF NOT EXISTS shared_locations boolean NOT NULL DEFAULT false;
 CREATE OR REPLACE FUNCTION public.limit_business_location_changes()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 BEGIN
  IF NOT public.is_platform_admin() AND NOT (SELECT rolsuper FROM pg_roles WHERE rolname=session_user) THEN
   IF TG_OP='INSERT' OR TG_OP='DELETE' THEN
@@ -17,13 +17,13 @@ BEGIN
   RAISE EXCEPTION 'Cada negocio tiene una ubicación. Para otro local, Loyally creará un negocio adicional.';
  END IF;
  RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;
-END $;
-CREATE OR REPLACE FUNCTION public.guard_shared_locations() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $
+END $$;
+CREATE OR REPLACE FUNCTION public.guard_shared_locations() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 BEGIN
  IF NEW.shared_locations IS DISTINCT FROM OLD.shared_locations AND NOT public.is_platform_admin() AND NOT (SELECT rolsuper FROM pg_roles WHERE rolname=session_user) THEN RAISE EXCEPTION 'Solo administración puede configurar locales compartidos'; END IF;
  IF NOT NEW.shared_locations AND (SELECT count(*) FROM public.business_locations WHERE business_id=OLD.id)>1 THEN RAISE EXCEPTION 'El negocio tiene varias ubicaciones'; END IF;
  RETURN NEW;
-END $;
+END $$;
 CREATE TRIGGER guard_shared_locations BEFORE UPDATE OF shared_locations ON public.businesses FOR EACH ROW EXECUTE FUNCTION public.guard_shared_locations();
 CREATE TABLE IF NOT EXISTS public.business_slug_aliases (alias text PRIMARY KEY, business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE);
 ALTER TABLE public.business_slug_aliases ENABLE ROW LEVEL SECURITY;
@@ -126,13 +126,7 @@ BEGIN
    END IF;
    IF dish->'image_url'<>'null'::jsonb THEN
     image:=dish->>'image_url';
-    IF jsonb_typeof(dish->'image_url') IS DISTINCT FROM 'string' OR ((image !~ ('^/api/assets/business-assets/'||p_business::text||'/menu-[a-f0-9-]{36}\.(png|jpg|webp)
-    THEN RAISE EXCEPTION 'La foto debe pertenecer a este negocio'; END IF;
-   END IF;
-  END LOOP;
- END LOOP;
- IF p_doc->'published'='true'::jsonb AND visible_count=0 THEN RAISE EXCEPTION 'Añade al menos un plato disponible antes de publicar'; END IF;
-END $$;)
+    IF jsonb_typeof(dish->'image_url') IS DISTINCT FROM 'string' OR ((image !~ ('^/api/assets/business-assets/'||p_business::text||'/menu-[a-f0-9-]{36}\.(png|jpg|webp)$')
       OR NOT EXISTS(SELECT 1 FROM storage.objects s WHERE s.bucket_id='business-assets' AND s.name=substring(image from length('/api/assets/business-assets/')+1)))
       AND NOT EXISTS(SELECT 1 FROM public.business_menus m CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') AS c_row(c_value) CROSS JOIN LATERAL jsonb_array_elements(c_row.c_value->'items') AS d_row(d_value) WHERE m.business_id=p_business AND d_row.d_value->>'image_url'=image))
     THEN RAISE EXCEPTION 'La foto debe pertenecer a este negocio'; END IF;
@@ -168,20 +162,7 @@ BEGIN
   FOR item IN SELECT value FROM jsonb_array_elements(p_doc->'gallery') LOOP
    IF jsonb_typeof(item) IS DISTINCT FROM 'object' OR (item-ARRAY['url','alt'])<>'{}'::jsonb
     OR jsonb_typeof(item->'url') IS DISTINCT FROM 'string' OR jsonb_typeof(item->'alt') IS DISTINCT FROM 'string'
-    OR length(item->>'alt')>120 OR ((item->>'url') !~ ('^/api/assets/business-assets/'||p_business::text||'/gallery-[a-f0-9-]{36}[.](png|jpg|jpeg|webp)
-    THEN RAISE EXCEPTION 'Foto inválida'; END IF;
-  END LOOP;
- END IF;
- w:=p_doc->'wifi';
- IF jsonb_typeof(w) IS DISTINCT FROM 'object' OR (w-ARRAY['enabled','ssid','password','access'])<>'{}'::jsonb
-  OR jsonb_typeof(w->'enabled') IS DISTINCT FROM 'boolean' OR jsonb_typeof(w->'ssid') IS DISTINCT FROM 'string' OR jsonb_typeof(w->'password') IS DISTINCT FROM 'string'
-  OR length(w->>'ssid')>32 OR length(w->>'password')>64 OR coalesce(w->>'access','') NOT IN ('public','nearby','member','recent')
-  OR ((w->>'enabled')::boolean AND (length(trim(w->>'ssid'))=0 OR length(w->>'password') NOT BETWEEN 8 AND 64)) THEN RAISE EXCEPTION 'Configuración WiFi inválida'; END IF;
- IF (w->>'enabled')::boolean AND w->>'access'='nearby' AND NOT EXISTS(SELECT 1 FROM public.business_locations WHERE business_id=p_business AND visible) THEN RAISE EXCEPTION 'Configura una ubicación visible antes de activar la WiFi por proximidad'; END IF;
- INSERT INTO public.business_profile_extras(business_id,document,version) VALUES(p_business,p_doc,coalesce(v,0)+1)
- ON CONFLICT(business_id) DO UPDATE SET document=EXCLUDED.document,version=EXCLUDED.version;
- RETURN public.profile_extras_read(p_business);
-END $$;) AND NOT EXISTS(SELECT 1 FROM public.business_profile_extras e CROSS JOIN LATERAL jsonb_array_elements(coalesce(e.document->'gallery','[]'::jsonb)) AS old_photo(photo_value) WHERE e.business_id=p_business AND old_photo.photo_value->>'url'=item->>'url'))
+    OR length(item->>'alt')>120 OR ((item->>'url') !~ ('^/api/assets/business-assets/'||p_business::text||'/gallery-[a-f0-9-]{36}[.](png|jpg|jpeg|webp)$') AND NOT EXISTS(SELECT 1 FROM public.business_profile_extras e CROSS JOIN LATERAL jsonb_array_elements(coalesce(e.document->'gallery','[]'::jsonb)) AS old_photo(photo_value) WHERE e.business_id=p_business AND old_photo.photo_value->>'url'=item->>'url'))
     THEN RAISE EXCEPTION 'Foto inválida'; END IF;
   END LOOP;
  END IF;

@@ -91,7 +91,7 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
   ]);
   setFocusCustomers(c.data?.length||0);setFocusStaff(s.data?.length||0);setFocusTx(t.count||0);setFocusLocations(l.count||0);setFocusProgram(p.data?.type||"—");setFocusRate((Number(r.data?.price_cents??1)/100).toFixed(2));setFocusWhatsappRate(r.data?.whatsapp_price_cents==null?"":(Number(r.data.whatsapp_price_cents)/100).toFixed(2));setFocusPushRate((Number(r.data?.push_price_cents??0)/100).toFixed(2));setFocusCurrency(b.currency||"MXN");setHasFocusRate(!!r.data);
   const l0=(loc.data||[])[0];
-  setLocName(l0?.name||b.name);setLocAddress(l0?.address||"");setLocCity(l0?.city||"");setLocCountry(l0?.country||"México");setLocLat(l0?String(l0.lat):"");setLocLng(l0?String(l0.lng):"");
+  setLocName(l0?.name||b.name);setLocAddress(l0?.address||"");setLocCity(l0?.city||"");setLocCountry(l0?.country||"México");setLocLat(l0?.lat==null?"":String(l0.lat));setLocLng(l0?.lng==null?"":String(l0.lng));
   setFocusContractPrice(contract.data?.agreed_monthly_cents==null?"":String(Number(contract.data.agreed_monthly_cents)/100));
   setFocusOwner((pending.data||[]).map((x:{email:string})=>x.email).join(", ")||(owners.data?.length?"Propietario registrado":"Invitación pendiente"));
  }
@@ -185,12 +185,12 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
  <div className="admin-ownership-contract"><p><strong>Propietario:</strong> {focusOwner}</p><p><strong>Grupo:</strong> {focusBiz.parent_business_id?businesses.find(x=>x.id===focusBiz.parent_business_id)?.name||"Franquicia":"Independiente"}</p>
   <div className="form-stack"><label>Precio mensual acordado (en {focusCurrency})<input type="number" step="0.01" min="0" value={focusContractPrice} onChange={e=>setFocusContractPrice(e.target.value)} placeholder="Sin precio acordado"/></label><button type="button" className="button button-outline button-sm" disabled={busy} onClick={saveBusinessContract}>Guardar precio del establecimiento</button><small>Este importe es un acuerdo comercial, no genera por sí mismo ningún cargo ni modifica Stripe.</small></div>
  </div>
- <form className="admin-location-form" onSubmit={saveBusinessLocation}>
+ {focusLocations>1?<p className="muted">Gestiona las {focusLocations} ubicaciones desde Gestionar negocio → Información → Ubicación.</p>:<form className="admin-location-form" onSubmit={saveBusinessLocation}>
   <h3>Dirección del establecimiento</h3>
   <div className="form-stack"><label>Nombre del local<input required value={locName} minLength={2} onChange={e=>setLocName(e.target.value)}/></label><AddressPicker address={locAddress} city={locCity} country={locCountry} lat={locLat} lng={locLng} onAddressChange={setLocAddress} onCityChange={setLocCity} onCountryChange={setLocCountry} onCoordinatesChange={(lat,lng)=>{setLocLat(lat);setLocLng(lng)}}/>
    <button type="submit" className="button button-outline button-sm" disabled={busy}>Guardar dirección</button>
   </div>
- </form>
+ </form>}
  <div className="form-stack marketing-rate-admin"><h3>Precio de cada campaña</h3>
   <label>Moneda del negocio<select value={focusCurrency} onChange={e=>setFocusCurrency(e.target.value)}>{CURRENCIES.map(({code,label})=><option key={code} value={code}>{label} ({code})</option>)}</select></label><small>Los importes existentes no se convierten al cambiar de moneda.</small>
   <div className="marketing-tariff-grid">
