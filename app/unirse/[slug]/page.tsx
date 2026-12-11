@@ -31,7 +31,7 @@ export default function JoinPage(){
  const [signed,setSigned]=useState(false),[isBusinessAccount,setIsBusinessAccount]=useState(false),[joined,setJoined]=useState(false),[success,setSuccess]=useState(false);
  useEffect(()=>{let alive=true;async function load(){
   if(catalogVenue){
-   const entry=showcaseEntries.find(e=>e.id===params.slug)||showcaseEntries.find(e=>e.business_id===params.slug);if(!entry){if(alive)setLoading(false);return;}
+   const entry=showcaseEntries.find(e=>e.id===params.slug)||showcaseEntries.find(e=>e.business_id===params.slug&&e.city==="Monterrey")||showcaseEntries.find(e=>e.business_id===params.slug);if(!entry){if(alive)setLoading(false);return;}
    const u=await db().auth.getUser().catch(()=>null);if(!alive)return;
    const user=u?.data?.user;
    let businessAccount=false;
