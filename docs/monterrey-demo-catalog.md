@@ -22,3 +22,6 @@
 - KIFO Mesa Libanesa: Av. José Vasconcelos 1563, Valle del Mezquite
 - Los Gyros: Río Orinoco 171, Del Valle
 - Emma Food Café: Calzada del Valle 104, Del Valle
+
+## Integración nativa
+Los registros de muestra utilizan las tablas nativas y las pantallas de tarjetas, recompensas, menú y ubicación. Los programas son demostraciones sin canje comercial. La migración no cambia negocios operativos ni registros con personal o tarjetas existentes. Los datos de horarios y precios son referencias; las fotos gastronómicas no representan locales verificados. Las coordenadas de la sucursal Arboleda se refieren al complejo de Av. del Roble 660; Orinoco se basa en https://pido.taqueriaorinoco.com/locales/akH9duH3SuLFEhjYY/centrito-valle. No se asignan coordenadas inventadas a sucursales sin ubicar.

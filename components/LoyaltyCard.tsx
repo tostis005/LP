@@ -57,7 +57,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
   </div></details>}
-  <PublicBusinessHours slug={business.slug} embedded publishedText={catalogVenue?catalogVenue.hours:undefined}/>
+  <PublicBusinessHours slug={business.slug} embedded publishedText={catalogVenue?catalogVenue.hours:business.slug.startsWith("mty-demo-")?(visibleLocations?.find(l=>l.id===preferredLocation)?.published_hours||visibleLocations?.find(l=>l.published_hours)?.published_hours||null):undefined}/>
   <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined}/>
   <PublicBusinessProfile key={business.slug} slug={business.slug} preferredLocation={preferredLocation} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined} publishedLinks={catalogVenue?catalogInterestLinks(catalogVenue):undefined}/>
  </>;

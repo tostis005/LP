@@ -21,8 +21,6 @@ import {programPromise} from "@/lib/program-presentation";
 import type {MilestoneRule} from "@/lib/milestones";
 import type {DirectoryPin} from "@/components/DirectoryMap";
 import {inMapViewport,type MapViewport} from "@/lib/directory-viewport";
-import {MONTERREY_REFERENCES,type MonterreyReference} from "@/lib/monterrey-references";
-import {MonterreyReferenceCards,MonterreyReferenceDetail} from "@/components/MonterreyReferenceCards";
 type Entry=Location&{businesses:Business;visible?:boolean};
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa de negocios"/></div>});
 
@@ -38,7 +36,6 @@ export function DiscoverDirectory({account}:{account:Account}){
  const [myCards,setMyCards]=useState<Record<string,string>>({});
  const [membersById,setMembersById]=useState<Record<string,Membership>>({});
  const [openCardId,setOpenCardId]=useState<string|null>(null),[openLocationId,setOpenLocationId]=useState<string>();
- const [referenceDetail,setReferenceDetail]=useState<MonterreyReference|null>(null);
  const [filter,setFilter]=useState(""),[category,setCategory]=useState("Todos"),[rewardType,setRewardType]=useState("Todos"),[selectedId,setSelectedId]=useState<string|null>(null),[filtersOpen,setFiltersOpen]=useState(false);
  const [center,setCenter]=useState<[number,number]>([25.6866,-100.3161]),[hasLocation,setHasLocation]=useState(false);
  const [viewport,setViewport]=useState<MapViewport|null>(null),[showAll,setShowAll]=useState(false);
@@ -74,7 +71,7 @@ export function DiscoverDirectory({account}:{account:Account}){
    ()=>setError("No hemos podido conocer tu ubicación. Seguimos mostrando los negocios disponibles."),{enableHighAccuracy:false,timeout:8000});
  }
  useEffect(()=>{setSelectedId(null)},[filter,category,rewardType]);
- const categories=["Todos",...BUSINESS_CATEGORIES.map(x=>x.name).filter(x=>entries.some(e=>e.businesses?.category===x)||MONTERREY_REFERENCES.some(e=>e.category===x))];
+ const categories=["Todos",...BUSINESS_CATEGORIES.map(x=>x.name).filter(x=>entries.some(e=>e.businesses?.category===x))];
  const programByBusiness=useMemo(()=>new Map(programs.map(p=>[p.business_id,p])),[programs]);
  const distance=(e:Entry)=>{if(!Number.isFinite(e.lat)||!Number.isFinite(e.lng))return Number.POSITIVE_INFINITY;const [a,b]=center,deg=Math.PI/180;const x=(e.lng-b)*Math.cos((a+e.lat)/2*deg),y=e.lat-a;return Math.round(Math.sqrt(x*x+y*y)*111.2*10)/10};
  const filtered=useMemo(()=>entries.filter(e=>
@@ -90,17 +87,9 @@ export function DiscoverDirectory({account}:{account:Account}){
  const matchingCardsOwned=filtered.length>0&&newBusinesses.length===0;
  const hasFilters=!!filter.trim()||category!=="Todos"||rewardType!=="Todos";
  function clearFilters(){setFilter("");setCategory("Todos");setRewardType("Todos");}
- const normalizedName=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
- const liveNames=new Set(availableEntries.filter(e=>monterreyMetro.has(e.city)).map(e=>normalizedName(e.businesses.name)));
- const referenceMatches=rewardType==="Todos"?MONTERREY_REFERENCES.filter(r=>!liveNames.has(normalizedName(r.name))&&(category==="Todos"||r.category===category)&&[r.name,r.category,"Monterrey San Pedro Garza García",...r.locations.map(l=>l.address)].join(" ").toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())):[];
- // Addresses without coordinates are listed by city, never assigned invented map pins.
- const sanPedroInView=!viewport||viewport.south<=25.70&&viewport.north>=25.60&&viewport.west<=-100.30&&viewport.east>=-100.45;
- const referenceList=showAll||filter.trim()||sanPedroInView?referenceMatches:[];
- const referencePins:DirectoryPin[]=referenceMatches.flatMap(r=>r.locations.flatMap(l=>l.lat!==null&&l.lng!==null?[{...l,lat:l.lat,lng:l.lng,business_id:r.id,referenceOnly:true,coordinate_precision:"address",businesses:{name:r.name,category:r.category,slug:r.id}}]:[]));
  const pins:DirectoryPin[]=filtered.filter(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng)).map(e=>({...e,hasCard:Boolean(myCards[e.business_id]),cardId:myCards[e.business_id],offerText:programPromise(programByBusiness.get(e.business_id))}));
- pins.push(...referencePins);
  // Una pulsación en un marcador no debe recentrar el mapa y perder la posición del usuario.
- const firstLocated=filtered.find(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng))||referencePins[0];
+ const firstLocated=filtered.find(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng));
  const searchAcross=!hasLocation&&!filter.trim()&&category==="Todos"&&rewardType==="Todos";
  const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:searchAcross?[25.6866,-100.3161]:firstLocated?[firstLocated.lat,firstLocated.lng]:[25.6866,-100.3161],[hasLocation,center,searchAcross,firstLocated?.lat,firstLocated?.lng]);
  const selected=selectedId?filtered.find(entry=>entry.id===selectedId)||null:null;
@@ -111,7 +100,8 @@ export function DiscoverDirectory({account}:{account:Account}){
  const viewingBusiness=viewingMembership?entries.find(e=>e.business_id===viewingMembership.business_id)?.businesses:undefined;
  const eligibleEntries=filtered;
  const visibleEntries=showAll||!viewport?eligibleEntries:eligibleEntries.filter(e=>inMapViewport(e,viewport));
- const candidates=filter.trim()&&!showAll&&viewport?[...visibleEntries,...eligibleEntries.filter(e=>!Number.isFinite(e.lat)||!Number.isFinite(e.lng))]:visibleEntries;
+ const sanPedroInView=!!viewport&&viewport.south<=25.70&&viewport.north>=25.60&&viewport.west<=-100.30&&viewport.east>=-100.45;
+ const candidates=!showAll&&viewport?[...visibleEntries,...eligibleEntries.filter(e=>(!Number.isFinite(e.lat)||!Number.isFinite(e.lng))&&(!!filter.trim()||(sanPedroInView&&e.city==="San Pedro Garza García")))]:visibleEntries;
  const byBusiness=new Map<string,Entry>();
  for(const entry of candidates){const previous=byBusiness.get(entry.business_id);if(!previous||distance(entry)<distance(previous))byBusiness.set(entry.business_id,entry);}
  const listEntries=Array.from(byBusiness.values());
@@ -140,12 +130,11 @@ export function DiscoverDirectory({account}:{account:Account}){
     <div className="directory-map-legend" aria-label="Significado de las estrellas">
      <span><span className="map-legend-star filled" aria-hidden="true">★</span> Ya tengo tarjeta</span>
      <span><span className="map-legend-star outline" aria-hidden="true">☆</span> Aún no la tengo</span>
-     {!!referencePins.length&&<span><MapPin size={16}/> Otros negocios</span>}
     </div>
    </div>
   </div>
   <section className="customer-map-stage" aria-label="Explorar negocios en el mapa">
-   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>{if(pin.referenceOnly){setSelectedId(null);setReferenceDetail(referenceMatches.find(r=>r.id===pin.business_id)||null)}else setSelectedId(pin.id)}} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter} zoom={searchAcross?11:undefined} onViewportChange={onViewportChange}/>}</div>
+   <div className="directory-map directory-map-primary">{loading?<div className="kreyvi-map-placeholder"><KreyviLoading compact label="Cargando negocios"/></div>:directoryFailed&&entries.length===0?<div className="kreyvi-map-placeholder"><p>No se han podido cargar los negocios.</p></div>:<DirectoryMapView locations={pins} onSelect={pin=>setSelectedId(pin.id)} selectedId={selectedId} onDismiss={()=>setSelectedId(null)} center={mapCenter} zoom={searchAcross?11:undefined} onViewportChange={onViewportChange}/>}</div>
    <button type="button" className="customer-map-locate" onClick={locate} aria-label={hasLocation?"Actualizar mi ubicación":"Encontrar negocios cerca de mí"} title="Mi ubicación"><Navigation size={20}/></button>
    {selected&&<article className="customer-map-business-card" aria-label={"Negocio seleccionado: "+listingName(selected)}>
     <button type="button" className="customer-map-card-close" onClick={()=>setSelectedId(null)} aria-label="Cerrar ficha del negocio"><X size={18}/></button>
@@ -168,7 +157,7 @@ export function DiscoverDirectory({account}:{account:Account}){
   </section>
   {!loading&&!directoryFailed&&eligibleEntries.length>0&&<div className="customer-discover-results-heading"><h2>{showAll?"Descubre negocios":"Negocios en esta zona"}</h2>{(outsideViewport||showAll)&&<button type="button" className="directory-area-toggle" onClick={()=>setShowAll(v=>!v)}>{showAll?"Ver esta zona":"Ver todos"}</button>}</div>}
   <div className="directory-results-grid">
-   {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed&&listEntries.length===0?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0&&referenceList.length>0?null:listEntries.length===0?<div className="customer-discover-empty" role="status">
+   {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed&&listEntries.length===0?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0?<div className="customer-discover-empty" role="status">
     {outsideViewport?<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>No hay negocios en esta zona</h3><p>Mueve el mapa o aléjalo para explorar otros lugares.</p></div><button className="button button-outline button-sm" type="button" onClick={()=>setShowAll(true)}>Ver todos</button></>:allCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>¡Ya tienes todas las tarjetas disponibles!</h3><p>Mientras llegan nuevos negocios, puedes consultar tus tarjetas y explorar sus ubicaciones en el mapa.</p></div><Link className="button button-outline button-sm" href="/app">Mis tarjetas <ArrowUpRight size={15}/></Link></>:matchingCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>Ya tienes las tarjetas de esta selección</h3><p>Prueba otras categorías para descubrir nuevos negocios.</p></div><button className="button button-outline button-sm" type="button" onClick={clearFilters}>Ver todos</button></>:<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>{hasFilters?"No encontramos negocios con estos filtros":"Pronto podrás descubrir nuevos negocios"}</h3><p>{hasFilters?"Cambia la búsqueda o elimina los filtros.":"Los nuevos establecimientos aparecerán aquí cuando estén disponibles."}</p></div>{hasFilters&&<button className="button button-outline button-sm" type="button" onClick={clearFilters}>Quitar filtros</button>}</>}
    </div>:
    listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.business_id} className="directory-card directory-card-rich directory-card-premium directory-card-clickable" onClick={event=>{
@@ -192,8 +181,6 @@ export function DiscoverDirectory({account}:{account:Account}){
     </div>
    </article>})}
   </div>
-  {!loading&&<MonterreyReferenceCards items={referenceList} onOpen={setReferenceDetail}/>}
-  {referenceDetail&&<MonterreyReferenceDetail key={referenceDetail.id} item={referenceDetail} onClose={()=>setReferenceDetail(null)}/>}
   {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly preferredLocation={openLocationId} onClose={()=>setOpenCardId(null)}/>}
  </>;
 }

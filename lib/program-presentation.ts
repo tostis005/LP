@@ -15,7 +15,7 @@ export function programPromise(p?:PublicProgram|null):string{
  if(p.type==="stamps")return cost?"Cada "+cost+" sellos, "+reward:"Acumula sellos para conseguir: "+reward;
  if(p.type==="points")return cost?"Canjea "+cost+" puntos por "+reward:"Acumula puntos para conseguir: "+reward;
  const percentage=Math.max(0,Number(p.cashback_bps)||0)/100;
- return percentage>0?"Recupera el "+new Intl.NumberFormat("es-ES",{maximumFractionDigits:2}).format(percentage)+" % de tus compras como saldo":"Recupera parte de tus compras como saldo";
+ return (reward.startsWith("Demostración:")?"Demostración · ":"")+(percentage>0?"Recupera el "+new Intl.NumberFormat("es-ES",{maximumFractionDigits:2}).format(percentage)+" % de tus compras como saldo":"Recupera parte de tus compras como saldo");
 }
 
 export function programExplanation(p?:PublicProgram|null):string{
