@@ -195,3 +195,51 @@
 .managed-scope-note{display:flex;align-items:flex-start;gap:10px;background:#F1EEEA;border-radius:10px;padding:12px;color:#5E1A2B}
 .managed-scope-note>svg{flex:none}.managed-form-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.team-modern-heading{align-items:flex-start;flex-wrap:wrap}.team-modern-heading>.button{width:100%}.team-overview-grid{gap:7px}.team-overview-card{padding:11px!important}.team-overview-card>span,.team-overview-card>small{font-size:10px}.team-overview-card>strong{font-size:23px}.managed-team-row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center}.team-row-actions{grid-column:2;justify-content:flex-start}.managed-login-field>span{font-size:11px;padding-right:6px}.managed-form-actions>*{flex:1}}
+
+/* Embedded merchant management uses the administration canvas, not a second page.
+   Only individual content cards retain their surfaces. */
+.workspace.workspace-admin .admin-merchant-support{
+ --color-bg:unset;
+ background:none!important;
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+ padding:0!important;
+}
+.workspace.workspace-admin .admin-merchant-support .admin-merchant-context{
+ background:none!important;border:0!important;box-shadow:none!important;
+ border-radius:0!important;padding:0!important;margin:0 0 20px;
+}
+.workspace.workspace-admin .admin-merchant-support .admin-merchant-tabs{
+ background:none;border:0;border-bottom:1px solid var(--color-bg-2);
+ padding:0;gap:8px;box-shadow:none;border-radius:0;
+}
+.workspace.workspace-admin .admin-merchant-support .admin-merchant-tabs>a{
+ background:none;border:0;border-bottom:2px solid transparent;
+ border-radius:0;box-shadow:none;min-height:44px;
+}
+.workspace.workspace-admin .admin-merchant-support .admin-merchant-tabs>a.active{
+ background:none;color:var(--color-brand);border-bottom-color:var(--color-brand);
+}
+.workspace-business .business-workspace .owner-reports-stack .owner-data-tabs{
+ background:none;border:0;border-bottom:1px solid var(--color-bg-2);
+ box-shadow:none;border-radius:0;padding:0;gap:8px;
+}
+.workspace-business .business-workspace .owner-reports-stack .owner-data-tabs>a{
+ background:none;border:0;border-bottom:2px solid transparent;
+ border-radius:0;box-shadow:none;min-height:44px;
+}
+.workspace-business .business-workspace .owner-reports-stack .owner-data-tabs>a.active{
+ background:none;color:var(--color-brand);border-bottom-color:var(--color-brand);
+}
+.workspace.workspace-admin .admin-merchant-support .business-workspace,
+.workspace.workspace-admin .admin-merchant-support .business-workspace :is(.workspace-section-layout,.workspace-section-body,.owner-reports-stack,.owner-data-dashboard,.report-toolbar,.team-section,.business-information-hub,.merchant-subnavigation){
+ background:none!important;box-shadow:none!important;border:0!important;border-radius:0;
+}
+.workspace.workspace-admin .admin-merchant-support .business-workspace .merchant-subnavigation{
+ border-bottom:1px solid var(--color-bg-2)!important;
+}
+@media(max-width:700px){
+ .workspace.workspace-admin .admin-merchant-support .admin-merchant-tabs{gap:4px}
+ .workspace.workspace-admin .admin-merchant-support .admin-merchant-context{margin-bottom:16px}
+}
