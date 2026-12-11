@@ -53,7 +53,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
   {!!visibleLocations?.length&&<details className="customer-card-accordion customer-card-location" aria-label="Ubicación" onToggle={e=>{setLocationOpen(e.currentTarget.open);if(e.currentTarget.open&&!catalogVenue)trackProfile(business.slug,"location")}}><summary className="integrated-address-heading"><span className="panel-icon"><MapPin size={21}/></span><span className="customer-card-accordion-title">Ubicación</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content integrated-address-card">
   {locationOpen&&pins.length>0&&<div className="join-mini-map" style={{isolation:"isolate",flexShrink:0}}><DirectoryMapView locations={pins.map(l=>({...l,businesses:{name:business.name,category:business.category,slug:business.slug,accent_color:business.accent_color,stamp_icon:business.stamp_icon,stamp_color:business.stamp_color},offerText:catalogVenue?undefined:programPromise(program),hasCard}))} center={[pins[0].lat,pins[0].lng]}/></div>}
    {visibleLocations.map(l=><div className="join-address" key={l.id}>
-    <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
+    <strong>{l.name}</strong>{l.address&&<span>{l.address}</span>}{l.published_hours&&<span>{l.published_hours}</span>}{(l.city||l.country)&&<span>{[l.city,l.country].filter(Boolean).join(", ")}</span>}
     {pins.some(pin=>pin.id===l.id)&&<a target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l.lat+","+l.lng)}>Cómo llegar <ArrowUpRight size={14}/></a>}
    </div>)}
   </div></details>}

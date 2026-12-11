@@ -124,6 +124,9 @@ export async function queryData(client:PoolClient,input:QueryInput) {
 type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
+ resolve_business_slug:{args:[["p_slug","text"]],returns:"scalar"},
+ public_business_photo:{args:[["p_slug","text"]],returns:"scalar"},
+ import_legacy_saved_cards:{args:[["p_cards","jsonb"]],returns:"scalar"},
  customer_external_cards:{args:[["p_action","text"],["p_id","uuid"],["p_name","text"],["p_format","text"],["p_value","text"],["p_color","text"],["p_favorite","boolean"]],returns:"scalar"},
  manager_edit_experience:{args:[["p_business","uuid"],["p_id","uuid"],["p_config","jsonb"]],returns:"scalar"},
  manager_edit_stamp_gift:{args:[["p_business","uuid"],["p_rule","uuid"],["p_config","jsonb"]],returns:"scalar"},
