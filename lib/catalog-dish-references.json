@@ -1,0 +1,1798 @@
+{
+  "desayunos|omelette de calabaza": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "comidas|pin-pollo": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "comidas|rainbow spring rolls": {
+    "url": "/catalog/menu/gyozas.webp",
+    "label": "Entradas asiáticas"
+  },
+  "comidas|nachos veganos": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "comidas|hamburguesa av": {
+    "url": "/catalog/menu/hamburguesa.webp",
+    "label": "Hamburguesas"
+  },
+  "bebidas y postres|pistaccino": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "bebidas y postres|cacao bliss": {
+    "url": "/catalog/menu/chocolate-caliente.webp",
+    "label": "Chocolate"
+  },
+  "bebidas y postres|pinky promise": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "bebidas y postres|detox ii": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "bebidas y postres|pay de queso frutos rojos": {
+    "url": "/brand/noma-menu/21.webp",
+    "label": "Tartas de queso"
+  },
+  "tacos|taco de suadero": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "tacos|taco de tripa": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "tacos|taco de cabeza": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "tacos|taco de lengua": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "burros|orden de burros de asada": {
+    "url": "/catalog/menu/breakfast-burrito.webp",
+    "label": "Burritos"
+  },
+  "burros|orden de burros de adobada": {
+    "url": "/catalog/menu/breakfast-burrito.webp",
+    "label": "Burritos"
+  },
+  "burros|orden de burros de pollo": {
+    "url": "/catalog/menu/breakfast-burrito.webp",
+    "label": "Burritos"
+  },
+  "burros|orden de burros de machaca": {
+    "url": "/catalog/menu/breakfast-burrito.webp",
+    "label": "Burritos"
+  },
+  "bebidas|aguas frescas": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "bebidas|refrescos": {
+    "url": "/catalog/reference/refresco.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|cochinita": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|cerveza artesanal": {
+    "url": "/catalog/reference/cerveza.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|mojitos": {
+    "url": "/catalog/reference/mojito.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|taco de costilla": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|tostada lorenza": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|torta de sirloin": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|dip de cajeta": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|churros con nieve": {
+    "url": "/catalog/menu/helado.webp",
+    "label": "Helados"
+  },
+  "especialidades|mermelada de zarzamora": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|bento": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|tostadas de atun": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "especialidades|pollo a la naranja": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|camarones": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|chow mein": {
+    "url": "/catalog/reference/fideos.webp",
+    "label": "Fideos asiáticos"
+  },
+  "especialidades|nigiri de wagyu": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "especialidades|temaki de soft shell crab": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "especialidades|nieve tempura de matcha": {
+    "url": "/catalog/menu/helado.webp",
+    "label": "Helados"
+  },
+  "especialidades|matcha": {
+    "url": "/catalog/menu/matcha-latte.webp",
+    "label": "Matcha"
+  },
+  "especialidades|pho": {
+    "url": "/catalog/menu/ramen.webp",
+    "label": "Sopas asiáticas"
+  },
+  "especialidades|pollo teriyaki": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|lengua de res": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|cabeza de res": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|tacos de costilla": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|huevos tatemados": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "especialidades|machaca": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|cafe de olla": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|latte de pistache con compota de fresa": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "especialidades|chocolate": {
+    "url": "/catalog/menu/chocolate-caliente.webp",
+    "label": "Chocolate"
+  },
+  "especialidades|espresso tonic": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "especialidades|frappe": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "especialidades|pasteles y pan": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|cinnamon rolls": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|cookies con sal de mar": {
+    "url": "/catalog/menu/galletas.webp",
+    "label": "Galletas y dulces"
+  },
+  "especialidades|paninis": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Referencia del plato"
+  },
+  "desayunos|omelette del patron": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|omelette de chilaquiles": {
+    "url": "/catalog/menu/chilaquiles.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|montecristo": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "comidas|papa heavy": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "comidas|torta heavy": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "comidas|club sandwich": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "comidas|sopa de tortilla": {
+    "url": "/catalog/reference/sopa.webp",
+    "label": "Sopas"
+  },
+  "comidas|torta de cochinita": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "bebidas|vainilla chai latte": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "bebidas|mocka mexicano": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "bebidas|refresco": {
+    "url": "/catalog/reference/refresco.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|smoothie": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|euphoria house": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|ojos rojos": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|tonico": {
+    "url": "/catalog/reference/mojito.webp",
+    "label": "Bebidas preparadas"
+  },
+  "especialidades|latte crema de coco": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "especialidades|pulpo": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "especialidades|pizza de pesto": {
+    "url": "/catalog/menu/pizza-margarita.webp",
+    "label": "Pizza"
+  },
+  "especialidades|costillas": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|gyros": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|shawarma de pollo": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|shawarma de carne": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|labneh": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|sopa de lentejas": {
+    "url": "/catalog/reference/sopa.webp",
+    "label": "Sopas"
+  },
+  "especialidades|pay de datil": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|ha gao": {
+    "url": "/catalog/menu/gyozas.webp",
+    "label": "Entradas asiáticas"
+  },
+  "especialidades|sheng jian bao": {
+    "url": "/catalog/menu/gyozas.webp",
+    "label": "Entradas asiáticas"
+  },
+  "especialidades|xiao long bao": {
+    "url": "/catalog/menu/gyozas.webp",
+    "label": "Entradas asiáticas"
+  },
+  "especialidades|camarones con nueces": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "especialidades|res a la pimienta negra": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|fideos con res": {
+    "url": "/catalog/reference/fideos.webp",
+    "label": "Fideos asiáticos"
+  },
+  "especialidades|fideos con pollo": {
+    "url": "/catalog/reference/fideos.webp",
+    "label": "Fideos asiáticos"
+  },
+  "especialidades|pasteles": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|teriyaki": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|pan de masa madre": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|conchas": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|burros": {
+    "url": "/catalog/menu/breakfast-burrito.webp",
+    "label": "Burritos"
+  },
+  "especialidades|tacos de buche": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "ramen|tantan men": {
+    "url": "/catalog/menu/ramen.webp",
+    "label": "Referencia del plato"
+  },
+  "ramen|ramen de res": {
+    "url": "/catalog/menu/ramen.webp",
+    "label": "Sopas asiáticas"
+  },
+  "entradas|arroz blanco": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroz"
+  },
+  "entradas|takoyaki": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "bebidas|te con fruta": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "bebidas|te helado": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|pasteles enteros": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|pasteles por rebanada": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|postres": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|bebidas": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|sangria": {
+    "url": "/catalog/reference/mojito.webp",
+    "label": "Bebidas preparadas"
+  },
+  "nigiris|nigiri o'toro": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri hiramasa": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri atun chu toro": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri hotate": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri unagi": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri ebi": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri atun akami": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri hamachi": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "nigiris|nigiri albacore": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "tazones|spicy karage don": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "tazones|teriyaki": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "tazones|sake": {
+    "url": "/catalog/menu/poke-salmon.webp",
+    "label": "Tazones"
+  },
+  "especialidades|pastel magnum": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "barra cruda|almeja chocolata": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "barra cruda|aguachile de camaron el picosito": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "barra cruda|aguachile de camaron el werito": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "barra cruda|coctel de camaron": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "barra cruda|coctel de pulpo": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "barra cruda|tiradito de atun aleta azul": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "barra cruda|callo de hacha": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "ceviches y tostadas|ceviche de camaron": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "ceviches y tostadas|tostada la corriente": {
+    "url": "/catalog/menu/ceviche.webp",
+    "label": "Barra fría"
+  },
+  "ceviches y tostadas|tostada red snapper": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "ceviches y tostadas|tostada ahi tuna": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "ceviches y tostadas|tostada ahogada la reyna": {
+    "url": "/catalog/menu/ceviche.webp",
+    "label": "Barra fría"
+  },
+  "ceviches y tostadas|tostada pacifico": {
+    "url": "/catalog/menu/ceviche.webp",
+    "label": "Barra fría"
+  },
+  "tacos|taco de pescado ensenada": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "tacos|taco de camaron ensenada": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "tacos|taco chorriada de camaron": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "tacos|taco kalifornia": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "tacos|tacos arabes de camaron (2)": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "tacos|taco cachetada de pulpo": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "caldo y huerto|chowder de almeja": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "caldo y huerto|pozole de camaron": {
+    "url": "/catalog/reference/sopa.webp",
+    "label": "Sopas"
+  },
+  "caldo y huerto|ensalada la corriente": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "caldo y huerto|coliflor asada": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "caldo y huerto|guacamole del patron": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|degustacion de temporada (con reserva; menu no publicado)": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "especialidades|bao": {
+    "url": "/catalog/reference/bao.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|edamames": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "cafe|caramel iced latte": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "cafe|chocolate iced latte": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "cafe|caramel frozen latte": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "cafe|chocolate frozen": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "cafe|cafe catuche": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "cafe|leche de almendra o merey": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Bebidas"
+  },
+  "te|matcha palmer": {
+    "url": "/catalog/menu/matcha-latte.webp",
+    "label": "Matcha"
+  },
+  "te|african melon": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "te|granny apple": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "te|pina colada": {
+    "url": "/catalog/reference/mojito.webp",
+    "label": "Bebidas preparadas"
+  },
+  "te|chai": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "te|chai latte": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "te|dirty chai": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "bebidas calientes|bombon": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "bebidas calientes|matcha": {
+    "url": "/catalog/menu/matcha-latte.webp",
+    "label": "Matcha"
+  },
+  "bebidas frias|carbone frozen": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "bebidas frias|coldbrew con limon o parchita": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "bebidas frias|carbone tonic": {
+    "url": "/catalog/reference/mojito.webp",
+    "label": "Bebidas preparadas"
+  },
+  "bebidas frias|iced coffee": {
+    "url": "/brand/noma-menu/07.webp",
+    "label": "Referencia del plato"
+  },
+  "bebidas frias|infusiones frias": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "bebidas frias|parchitada": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "bebidas frias|agua fontana": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Bebidas"
+  },
+  "bebidas frias|refrescos": {
+    "url": "/catalog/reference/refresco.webp",
+    "label": "Referencia del plato"
+  },
+  "dulces|tiramisu de pistacho": {
+    "url": "/catalog/menu/tiramisu.webp",
+    "label": "Tiramisú"
+  },
+  "brunch|tostada capressa": {
+    "url": "/catalog/menu/caprese.webp",
+    "label": "Caprese"
+  },
+  "combos|combo individual": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "combos|combo mixto": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "combos|combo familiar": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "pastas, hamburguesas y pizzas|pasta amatricciana": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Referencia del plato"
+  },
+  "pastas, hamburguesas y pizzas|hamburguesa crispy chicken": {
+    "url": "/catalog/menu/hamburguesa.webp",
+    "label": "Hamburguesas"
+  },
+  "pastas, hamburguesas y pizzas|pizza margarita de zanahoria": {
+    "url": "/catalog/menu/pizza-margarita.webp",
+    "label": "Pizza"
+  },
+  "cafe|cubano": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "cafe|irlandes": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "cafe|chocolate": {
+    "url": "/catalog/menu/chocolate-caliente.webp",
+    "label": "Chocolate"
+  },
+  "cafe|bombon": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "metodos|v-60": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "metodos|v-60 kalita": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "metodos|chemex": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "metodos|aeropress": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "metodos|origami": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "metodos|prensa francesa": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "metodos|sifon": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "dulces 7 cm|clasica": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|nutella": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|pastelera": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|dulce de leche": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|mermelada de fresa": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|mermelada de parchita": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|pistacho": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "dulces 7 cm|chocolate dubai": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "salados 7 cm|jamon y queso": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "salados 7 cm|salmon ahumado": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "salados 7 cm|tlt": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "salados 7 cm|mortadela de pistacho": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "medialunas 10 cm|lunetto clasica": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "medialunas 10 cm|jamon y queso": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "medialunas 10 cm|tlt": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "medialunas 10 cm|salmon ahumado": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "medialunas 10 cm|mortadela de pistacho": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "alfajores|alfajores (4 unidades)": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "desayunos|huevos horneados al sarten": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|huevos fritos": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|omelette de jamon y queso": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|sanduche de desayuno": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "desayunos|tostada casa bistro": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "empanadas|queso": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|domino": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|cazon": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|platano con queso": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|chicharron": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|carne desmechada": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|camaron": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|carne molida": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "empanadas|pollo": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas"
+  },
+  "de maiz|arepa de maiz pilado al horno": {
+    "url": "/catalog/menu/arepa.webp",
+    "label": "Especialidades de maíz"
+  },
+  "de maiz|mandocas": {
+    "url": "/catalog/menu/arepa.webp",
+    "label": "Especialidades de maíz"
+  },
+  "principales|arroz con pollo": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroz"
+  },
+  "principales|asado negro": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "principales|lengua de res en salsa caraquena": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "principales|pollo rostizado": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|caracolas": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|cachitos de jamon y queso": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|bastones de almendra": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bebidas calientes|frappuccino de caramelo": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "bebidas frias|pina / lechosa / parchita": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "bebidas frias|papelon con limon": {
+    "url": "/catalog/menu/limonada.webp",
+    "label": "Limonadas"
+  },
+  "bebidas frias|green juice": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Bebidas"
+  },
+  "bebidas frias|smoothie detox": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "bebidas frias|smoothie om": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "desayunos|ensalada de frutas": {
+    "url": "/catalog/menu/avena.webp",
+    "label": "Fruta y cereales"
+  },
+  "desayunos|ensalada de frutas con yogurt, granola y miel": {
+    "url": "/catalog/menu/avena.webp",
+    "label": "Fruta y cereales"
+  },
+  "desayunos|desayuno criollo": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|desayuno americano": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "desayunos|huevos al gusto": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "panaderia|croissant de jamon, queso y tomate": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "panaderia|croissant con huevos": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "panaderia|caracola": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "panaderia|pan de banana / torta de zanahoria": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bebidas frias|frappuccino clasico": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "bebidas frias|frappuccino oreo": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "bebidas frias|frappuccino caramelo": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "bebidas frias|frappuccino nutella": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "panaderia|croissant mediterraneo": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "panaderia|campestre cherry": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "panaderia|pica croiss": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Bollería"
+  },
+  "panaderia|cachito de jamon": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "panaderia|media luna dulce": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Referencia del plato"
+  },
+  "panaderia|empanada horneada": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "postres|brownie": {
+    "url": "/catalog/reference/brownie.webp",
+    "label": "Referencia del plato"
+  },
+  "postres|brownie con helado": {
+    "url": "/catalog/reference/brownie.webp",
+    "label": "Brownies"
+  },
+  "postres|marquesa": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "postres|torta de zanahoria": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "postres|torta chocopistacho": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "postres|torta de manzana": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "postres|red velvet": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "bolleria|croissant caprese": {
+    "url": "/catalog/menu/caprese.webp",
+    "label": "Caprese"
+  },
+  "bolleria|croissant de fresa": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant de pavo": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant de pavo ahumado": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant dulce sweet": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant tipo sandwich": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "bolleria|cachito de jamon de pavo": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|cachito de jamon y queso": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|cachito de tapara": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant de almendras": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant de chocolate": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|croissant de pistacho": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "bolleria|pastel de manzana": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "bolleria|pastelito de carne": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "bolleria|pastelito de pollo": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "entradas|insalata di rucola": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "entradas|parmigiana di melanzane": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "entradas|arancino di riso": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroz"
+  },
+  "entradas|montanarine": {
+    "url": "/catalog/menu/pizza-margarita.webp",
+    "label": "Pizza"
+  },
+  "entradas|crocche di patate": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "entradas|frittatina napoletana": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "pizza y postres|napoli": {
+    "url": "/catalog/menu/pizza-margarita.webp",
+    "label": "Pizza"
+  },
+  "pizza y postres|calzone de nutella": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|carpaccio de pulpo": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "especialidades|ravioli de hongos con mantequilla de trufa": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|risotto negro con calamares": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroz"
+  },
+  "combos|combo chicken sandwich": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "combos|combo chicken slo new": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "combos|combo doble smash": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "combos|combo holy cheese & bacon": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "acompanamientos|aros de cebolla": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "acompanamientos|tenders": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "acompanamientos|malteadas": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "cachapas|cachapa de jamon (50 g)": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|doble queso fino": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|tocineta (80 g)": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|mechada (80 g)": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|pernil (100 g)": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|pollo (170 g)": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|queso grueso": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|doble queso grueso": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "cachapas|cachapa sola": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "entradas|mini cachapas con natilla (4 unidades)": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "entradas|edamame asado con ajo": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "entradas|ensalada neptuno": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "entradas|tartar de atun rojo": {
+    "url": "/catalog/menu/ceviche.webp",
+    "label": "Barra fría"
+  },
+  "entradas|pulpo a la robata": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "robata|presa iberica": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "robata|lomito con salsa teriyaki": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "robata|salmon teriyaki": {
+    "url": "/catalog/reference/pescado.webp",
+    "label": "Pescados"
+  },
+  "makis|spicy tuna": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "makis|kiraku especial": {
+    "url": "/catalog/menu/sushi-roll.webp",
+    "label": "Sushi"
+  },
+  "makis|fuji": {
+    "url": "/catalog/menu/sushi-roll.webp",
+    "label": "Sushi"
+  },
+  "fideos|yakisoba con cerdo iberico": {
+    "url": "/catalog/reference/fideos.webp",
+    "label": "Fideos asiáticos"
+  },
+  "fideos|yakisoba de lomito": {
+    "url": "/catalog/reference/fideos.webp",
+    "label": "Fideos asiáticos"
+  },
+  "fideos|udon a la carbonara": {
+    "url": "/catalog/reference/fideos.webp",
+    "label": "Fideos asiáticos"
+  },
+  "postres|tarta clasica": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "postres|flan de coco": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "cafe y bebidas|iced caramel latte": {
+    "url": "/brand/noma-menu/09.webp",
+    "label": "Café frío"
+  },
+  "cafe y bebidas|strawberry matcha latte": {
+    "url": "/catalog/menu/matcha-latte.webp",
+    "label": "Matcha"
+  },
+  "especialidades|tostada de aguacate y salmon": {
+    "url": "/brand/noma-menu/12.webp",
+    "label": "Tostadas"
+  },
+  "especialidades|bolleria": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|pastelito de asado negro": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "especialidades|bunuelos de yuca": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|torta de jojoto": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|pan de jamon tradicional": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|empanada de carne portena": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "especialidades|empanada de pollo funghi": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "especialidades|pan de jamon": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|cachitos": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|pastelitos": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "especialidades|palmeritas": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|ponques": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|cafe arabe": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|dulceria arabe": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|rolls flambeados": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "especialidades|carpaccio de punta trasera": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|pasta carbonara": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|tiradito de pesca del dia": {
+    "url": "/catalog/menu/ceviche.webp",
+    "label": "Barra fría"
+  },
+  "especialidades|ensalada de lentejas": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "especialidades|pollo al curry": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|ceviche catar": {
+    "url": "/catalog/menu/ceviche.webp",
+    "label": "Barra fría"
+  },
+  "especialidades|hamburguesa en pan de batata": {
+    "url": "/catalog/menu/hamburguesa.webp",
+    "label": "Hamburguesas"
+  },
+  "especialidades|salmon con miso y mandarina": {
+    "url": "/catalog/reference/pescado.webp",
+    "label": "Pescados"
+  },
+  "especialidades|asado negro": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|croissant paris": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|pan tradicion": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|muffins": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|caramel latte": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|medio pollo con hallaquitas": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|pollo entero con ensalada": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "especialidades|pollo con papas fritas": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|parrillas": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|mondongo": {
+    "url": "/catalog/reference/sopa.webp",
+    "label": "Sopas"
+  },
+  "especialidades|cachito de jamon, queso manchego y pimientos morrones": {
+    "url": "/brand/noma-menu/19.webp",
+    "label": "Panadería y bollería"
+  },
+  "especialidades|salmon premium": {
+    "url": "/catalog/reference/pescado.webp",
+    "label": "Pescados"
+  },
+  "especialidades|2 huevos": {
+    "url": "/catalog/menu/omelette.webp",
+    "label": "Desayunos"
+  },
+  "especialidades|ketolicious": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Sin foto específica"
+  },
+  "especialidades|roast beef": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|cesar · pan proteico": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|tunacado · pan proteico": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|salmon grill casacanela": {
+    "url": "/catalog/reference/pescado.webp",
+    "label": "Pescados"
+  },
+  "especialidades|lomito cafe de paris": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|paillard de pollo": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|shrimp sandwich": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|latte macchiato canela": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "especialidades|latte caramel": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|mousse de parchita": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|pie de limon": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|quesillo": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|torta de zanahoria": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|cheese tart · entera": {
+    "url": "/brand/noma-menu/21.webp",
+    "label": "Tartas de queso"
+  },
+  "especialidades|helado de pistacho": {
+    "url": "/catalog/menu/helado.webp",
+    "label": "Helados"
+  },
+  "especialidades|carpaccio de lomito": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|cartoccio de lomito": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|osobuco": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|lomito balconata": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|carpaccio": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|vitello tonnato": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|penne carbonara": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|carpaccio di polpo": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|frutto di mare": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|penne alla carbonara": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|t-bone": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|stracciatella trufada": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|bao de pollo": {
+    "url": "/catalog/reference/bao.webp",
+    "label": "Bao"
+  },
+  "especialidades|robalo glaseado en miso": {
+    "url": "/catalog/reference/pescado.webp",
+    "label": "Pescados"
+  },
+  "especialidades|roll shogun": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "especialidades|cachapa llanera": {
+    "url": "/catalog/menu/cachapa.webp",
+    "label": "Cachapas"
+  },
+  "especialidades|arepa de asado negro": {
+    "url": "/catalog/menu/arepa.webp",
+    "label": "Especialidades de maíz"
+  },
+  "especialidades|arepa con queso guayanes": {
+    "url": "/catalog/menu/arepa.webp",
+    "label": "Especialidades de maíz"
+  },
+  "especialidades|arepa el maizal": {
+    "url": "/catalog/menu/arepa.webp",
+    "label": "Especialidades de maíz"
+  },
+  "especialidades|arepa de pernil": {
+    "url": "/catalog/menu/arepa.webp",
+    "label": "Especialidades de maíz"
+  },
+  "especialidades|batidos de fruta": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "especialidades|fettuccine all’amatriciana": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|tres leches": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|spanakopita con tzatziki": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "especialidades|langostinos en kataifi": {
+    "url": "/catalog/reference/mariscos.webp",
+    "label": "Mariscos"
+  },
+  "especialidades|souvlaki de lomito": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|spanakopitas con tzatziki": {
+    "url": "/catalog/menu/empanadas.webp",
+    "label": "Empanadas y masas saladas"
+  },
+  "especialidades|keftedes de cordero": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|souvlaki de lomito con papas trufadas": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|bagel de salmon": {
+    "url": "/catalog/reference/sandwich.webp",
+    "label": "Bocadillos"
+  },
+  "especialidades|waffle de pollo crujiente": {
+    "url": "/catalog/menu/waffles.webp",
+    "label": "Waffles"
+  },
+  "especialidades|waffle de pollo crispy": {
+    "url": "/catalog/menu/waffles.webp",
+    "label": "Waffles"
+  },
+  "especialidades|solomo": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|punta trasera": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|pork belly": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|lomito al roquefort": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|nigiri de atun con foie": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "especialidades|uramaki de salmon flambeado": {
+    "url": "/catalog/menu/nigiri-salmon.webp",
+    "label": "Sushi"
+  },
+  "especialidades|paella": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroces"
+  },
+  "especialidades|tapas": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|paellas": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroces"
+  },
+  "especialidades|carnes": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|ensalada kojak": {
+    "url": "/catalog/menu/ensalada.webp",
+    "label": "Verduras y ensaladas"
+  },
+  "especialidades|cortes de carne": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|bandeja babel": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|mashawi babel": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|kibbe labaniye": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|knafeh": {
+    "url": "/catalog/reference/torta.webp",
+    "label": "Pastelería y postres"
+  },
+  "especialidades|lumpias": {
+    "url": "/catalog/menu/gyozas.webp",
+    "label": "Entradas asiáticas"
+  },
+  "especialidades|dim sum": {
+    "url": "/catalog/menu/gyozas.webp",
+    "label": "Entradas asiáticas"
+  },
+  "especialidades|arroz frito cantones": {
+    "url": "/catalog/menu/risotto.webp",
+    "label": "Arroz"
+  },
+  "especialidades|plato de degustacion": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "especialidades|pollo a la miel": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|costillas sal y pimienta": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|pato laqueado": {
+    "url": "/catalog/reference/pollo.webp",
+    "label": "Aves"
+  },
+  "especialidades|postres de la casa": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  },
+  "especialidades|taco de carnitas": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|taco de pollo asado": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|taco de choriqueso": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|quesadillas": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|totopos guacamole": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|totopos choriqueso": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|combo pa' uno": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "especialidades|combo pa' uno premium": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "especialidades|combo pa' dos premium": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "especialidades|pal' combo (grupal)": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Selección del establecimiento"
+  },
+  "especialidades|agua": {
+    "url": "/catalog/reference/menu-neutral.svg",
+    "label": "Bebidas"
+  },
+  "especialidades|jugos naturales": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "especialidades|jugo de tamarindo": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "especialidades|jugo de parchita": {
+    "url": "/catalog/reference/batido.webp",
+    "label": "Bebidas de fruta"
+  },
+  "especialidades|lipton": {
+    "url": "/catalog/menu/te.webp",
+    "label": "Té e infusiones"
+  },
+  "especialidades|refrescos": {
+    "url": "/catalog/reference/refresco.webp",
+    "label": "Referencia del plato"
+  },
+  "especialidades|latte de pistacho": {
+    "url": "/catalog/menu/latte.webp",
+    "label": "Café con leche"
+  },
+  "especialidades|cafe con crema de caju": {
+    "url": "/catalog/menu/cafe-filtrado.webp",
+    "label": "Café"
+  },
+  "especialidades|pappardelle con osobuco": {
+    "url": "/catalog/menu/pasta.webp",
+    "label": "Pasta"
+  },
+  "especialidades|causas": {
+    "url": "/catalog/reference/entradas.webp",
+    "label": "Entradas"
+  },
+  "especialidades|flautas": {
+    "url": "/catalog/menu/tacos-asada.webp",
+    "label": "Antojitos mexicanos"
+  },
+  "especialidades|anticuchos": {
+    "url": "/catalog/reference/carne.webp",
+    "label": "Carnes"
+  }
+}

@@ -21,3 +21,5 @@
 .catalog-menu-illustration{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:12px;background:var(--surface-subtle,#f5f0e9);font-size:30px;line-height:1;align-self:center;}
 
 @media(max-width:450px){.catalog-menu-illustration{width:52px;height:52px;flex-basis:52px;font-size:25px}}
+
+.menu-image-reference{display:block;color:var(--color-text-2,#75646c);font-size:10px;line-height:1.35;margin-top:3px;font-weight:400}.menu-public-item img{background:#f3e9e4}

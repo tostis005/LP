@@ -4,7 +4,7 @@ import {useEffect,useState} from "react";
 import {Utensils,RefreshCw,ChevronDown} from "lucide-react";
 import {MenuLanguagePicker} from "@/components/MenuLanguagePicker";
 import {menuLanguage,menuText,menuPrice,type PublicMenu} from "@/lib/business-menu";
-import {catalogDishIllustration,catalogDishPhoto} from "@/lib/catalog-profile";
+import {catalogDishPhoto,catalogDishReference} from "@/lib/catalog-profile";
 import {logoImageUrl} from "@/lib/asset-images";
 import "./business-menu.css";
 const labels:Record<string,{title:string;language:string;fallback:string;price:string}>={es:{title:"Carta y menú",language:"Idioma de la carta",fallback:"Algunos textos se muestran en su idioma original.",price:"Consultar precio"},en:{title:"Menu",language:"Menu language",fallback:"Some text is shown in the original language.",price:"Ask for price"},fr:{title:"Carte",language:"Langue de la carte",fallback:"Certains textes sont dans la langue originale.",price:"Prix sur demande"},de:{title:"Speisekarte",language:"Sprache",fallback:"Einige Texte erscheinen in der Originalsprache.",price:"Preis auf Anfrage"},it:{title:"Menù",language:"Lingua del menù",fallback:"Alcuni testi sono nella lingua originale.",price:"Prezzo su richiesta"},pt:{title:"Menu",language:"Idioma do menu",fallback:"Alguns textos estão no idioma original.",price:"Consultar preço"}};
@@ -13,11 +13,11 @@ export function MenuContents({menu,language,catalog=false}:{menu:PublicMenu;lang
  const fallback=menu.categories.some(c=>menuText(c.translations,language,menu.default_language).fallback||c.items.some(i=>menuText(i.translations,language,menu.default_language).fallback));
  return <div className="business-menu-content" lang={language} dir={["ar","he","fa","ur"].includes(language.split("-")[0])?"rtl":"ltr"}>
   {fallback&&<p className="menu-fallback">{copy.fallback} ({menuLanguage(menu.default_language)})</p>}
-  {catalog&&menu.categories.some(c=>c.items.some(i=>!i.image_url&&catalogDishPhoto(menuText(i.translations,language,menu.default_language).name)))&&<p className="menu-fallback">Imágenes de los platos ilustrativas.</p>}
+  {catalog&&menu.categories.some(c=>c.items.some(i=>!i.image_url))&&<p className="menu-fallback">Imágenes ilustrativas generadas con IA. Las referencias de categoría no representan el plato exacto.</p>}
   {menu.categories.map(cat=><section key={cat.id} className="menu-public-category"><h3>{menuText(cat.translations,language,menu.default_language).name}</h3>
-   {cat.items.map(dish=>{const text=menuText(dish.translations,language,menu.default_language);const generated=catalog&&!dish.image_url?catalogDishPhoto(text.name):undefined;const image=dish.image_url||generated;return <article key={dish.id} className="menu-public-item">
-    {image?<img src={logoImageUrl(image,256)} alt={generated?"Imagen ilustrativa generada para "+text.name:text.name} loading="lazy" decoding="async" referrerPolicy="no-referrer"/>:catalog?<span className="catalog-menu-illustration" role="img" aria-label={"Ilustración de "+text.name}>{catalogDishIllustration(text.name)}</span>:null}
-    <div className="menu-public-copy"><strong>{text.name}</strong>{text.description&&<p>{text.description}</p>}</div>
+   {cat.items.map(dish=>{const text=menuText(dish.translations,language,menu.default_language);const generated=catalog&&!dish.image_url?catalogDishPhoto(text.name):undefined;const reference=catalog&&!dish.image_url&&!generated?catalogDishReference(text.name,menuText(cat.translations,language,menu.default_language).name):undefined;const image=dish.image_url||generated||reference?.url;return <article key={dish.id} className="menu-public-item">
+    {image?<img src={logoImageUrl(image,256)} alt={reference?reference.label:generated?"Imagen ilustrativa generada para "+text.name:text.name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={catalog?e=>{const fallback="/catalog/reference/menu-neutral.svg";if(!e.currentTarget.src.endsWith(fallback)){e.currentTarget.src=fallback;e.currentTarget.alt="Imagen no disponible";}}:undefined}/>:null}
+    <div className="menu-public-copy"><strong>{text.name}</strong>{reference&&<small className="menu-image-reference">{reference.url.endsWith(".svg")?"Sin foto específica":"Imagen de referencia · "+reference.label}</small>}{text.description&&<p>{text.description}</p>}</div>
     {(!catalog||dish.price_cents!==null)&&<span className="menu-public-price">{dish.price_cents===null?copy.price:menuPrice(dish.price_cents,menu.currency,language)}</span>}
    </article>})}
   </section>)}

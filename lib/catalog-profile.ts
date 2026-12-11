@@ -1,4 +1,5 @@
 import generatedDishPhotos from "./catalog-dish-photos.json";
+import catalogDishReferences from "./catalog-dish-references.json";
 import type {DemoVenue} from "./demo-city-venues";
 import {safeProfileUrl,type ProfileLink,type LinkType} from "./business-profile";
 
@@ -44,4 +45,10 @@ export function catalogDishIllustration(name:string):string{
 export function catalogDishPhoto(name:string):string|undefined{
  const key=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
  return (generatedDishPhotos as Record<string,string>)[key];
+}
+
+/** Clearly identified category references, never claims about the exact restaurant presentation. */
+export function catalogDishReference(name:string,category:string):{url:string;label:string}{
+ const norm=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+ return (catalogDishReferences as Record<string,{url:string;label:string}>)[norm(category)+"|"+norm(name)]||{url:"/catalog/reference/menu-neutral.svg",label:"Sin foto específica"};
 }

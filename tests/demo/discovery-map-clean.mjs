@@ -147,3 +147,15 @@ assert.match(adapter,/id:e.business_id,business_id:e.business_id/);
 assert.match(join,/showcaseLocationById.get\(params.slug\)/);
 assert.match(discover,/listingName\(selected\)/);
 console.log("OK: 46 documented branches, one shared catalog card and proposed stamps program.");
+
+const referenceManifest=JSON.parse(read("lib/catalog-dish-references.json"));
+const directManifest=JSON.parse(read("lib/catalog-dish-photos.json"));
+const normalizeDish=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+for(const v of rows){
+ const sections=v.menuSections?.length?v.menuSections:[{name:"Especialidades",items:(v.dishes||[]).map(name=>({name}))}];
+ for(const c of sections)for(const d of c.items)assert.ok(d.photo||directManifest[normalizeDish(d.name)]||referenceManifest[normalizeDish(c.name)+"|"+normalizeDish(d.name)],v.name+" / "+d.name+" has a visual asset");
+}
+assert.match(menu,/catalogDishReference\(text.name,/);
+assert.match(menu,/Las referencias de categoría no representan el plato exacto/);
+assert.match(menu,/menu-image-reference/);
+assert.ok(read("package.json").includes("prepare-catalog-reference-photos.mjs"));
