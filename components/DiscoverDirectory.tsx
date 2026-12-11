@@ -99,9 +99,14 @@ export function DiscoverDirectory({account}:{account:Account}){
  const viewingMembership=openCardId?membersById[openCardId]:undefined;
  const viewingBusiness=viewingMembership?entries.find(e=>e.business_id===viewingMembership.business_id)?.businesses:undefined;
  const eligibleEntries=filtered;
- const listEntries=showAll||!viewport?eligibleEntries:eligibleEntries.filter(e=>inMapViewport(e,viewport));
- if(filter.trim()&&!showAll&&viewport)listEntries.push(...eligibleEntries.filter(e=>!Number.isFinite(e.lat)||!Number.isFinite(e.lng)));
- const outsideViewport=!showAll&&!!viewport&&listEntries.length<eligibleEntries.length;
+ const visibleEntries=showAll||!viewport?eligibleEntries:eligibleEntries.filter(e=>inMapViewport(e,viewport));
+ const candidates=filter.trim()&&!showAll&&viewport?[...visibleEntries,...eligibleEntries.filter(e=>!Number.isFinite(e.lat)||!Number.isFinite(e.lng))]:visibleEntries;
+ const byBusiness=new Map<string,Entry>();
+ for(const entry of candidates){const previous=byBusiness.get(entry.business_id);if(!previous||distance(entry)<distance(previous))byBusiness.set(entry.business_id,entry);}
+ const listEntries=Array.from(byBusiness.values());
+ const branchCounts=new Map<string,number>();
+ for(const entry of availableEntries)branchCounts.set(entry.business_id,(branchCounts.get(entry.business_id)||0)+1);
+ const outsideViewport=!showAll&&!!viewport&&listEntries.length<new Set(eligibleEntries.map(e=>e.business_id)).size;
  return <>
   {error&&<div className="alert error" role="alert">{error}</div>}
   <div className="customer-discover-tools">
@@ -154,13 +159,13 @@ export function DiscoverDirectory({account}:{account:Account}){
    {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed&&listEntries.length===0?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0?<div className="customer-discover-empty" role="status">
     {outsideViewport?<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>No hay negocios en esta zona</h3><p>Mueve el mapa o aléjalo para explorar otros lugares.</p></div><button className="button button-outline button-sm" type="button" onClick={()=>setShowAll(true)}>Ver todos</button></>:allCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>¡Ya tienes todas las tarjetas disponibles!</h3><p>Mientras llegan nuevos negocios, puedes consultar tus tarjetas y explorar sus ubicaciones en el mapa.</p></div><Link className="button button-outline button-sm" href="/app">Mis tarjetas <ArrowUpRight size={15}/></Link></>:matchingCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>Ya tienes las tarjetas de esta selección</h3><p>Prueba otras categorías para descubrir nuevos negocios.</p></div><button className="button button-outline button-sm" type="button" onClick={clearFilters}>Ver todos</button></>:<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>{hasFilters?"No encontramos negocios con estos filtros":"Pronto podrás descubrir nuevos negocios"}</h3><p>{hasFilters?"Cambia la búsqueda o elimina los filtros.":"Los nuevos establecimientos aparecerán aquí cuando estén disponibles."}</p></div>{hasFilters&&<button className="button button-outline button-sm" type="button" onClick={clearFilters}>Quitar filtros</button>}</>}
    </div>:
-   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.id} className="directory-card directory-card-rich directory-card-premium">
+   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.business_id} className="directory-card directory-card-rich directory-card-premium">
     <div className="directory-merchant-card">{<MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} milestones={markers[e.business_id]}/>}{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
     <div className="directory-card-body">
-     <div className="directory-card-heading"><strong>{listingName(e)}</strong></div>
+     <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
      {program&&<div className="directory-reward-highlight"><span><Gift size={16}/> Recompensa</span><strong>{programPromise(program)}</strong></div>}
-     <p className="directory-location"><MapPin size={15}/><span>{e.address} · {e.city}, {e.country}{e.coordinate_precision==="address"?" · Ubicación aproximada":""}</span></p>
+     <p className="directory-location"><MapPin size={15}/><span>{(branchCounts.get(e.business_id)||0)>1?`${branchCounts.get(e.business_id)} sucursales · ${e.city}, ${e.country}`:<>{e.address} · {e.city}, {e.country}{e.coordinate_precision==="address"?" · Ubicación aproximada":""}</>}</span></p>
      {(!Number.isFinite(e.lat)||!Number.isFinite(e.lng))&&<a className="button button-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address)} target="_blank" rel="noopener noreferrer">Buscar dirección en el mapa</a>}
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
