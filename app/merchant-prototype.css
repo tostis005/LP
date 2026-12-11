@@ -130,3 +130,15 @@
  .workspace-business .business-workspace .data-table td[data-merchant-label]::before{content:attr(data-merchant-label);font-size:12px;font-weight:500;color:#6E655B}
  .workspace-business .business-workspace .data-table td[data-merchant-label]>*{min-width:0;white-space:normal}
 }
+
+/* Keep the existing description limit, showing the actual count rather than the prototype's example. */
+.workspace-business .merchant-field-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.workspace-business .merchant-field-heading small{font-size:12px;color:#6E655B;font-weight:400;font-variant-numeric:tabular-nums}
+.loyalty-global-bottom-nav.loyalty-nav-business .mobile-bottom-link:not(.active):hover{background:transparent;color:#5E1A2B}
+.workspace-business .business-workspace .campaign-overview-stat>strong{font-variant-numeric:tabular-nums}
+.workspace-business .business-workspace .merchant-card-navigation .business-card-tabs{margin-bottom:0}
+@media(max-width:780px){
+ .workspace-business .business-workspace .data-table td[data-merchant-label]>.inline-table-button{justify-self:start}
+ .workspace-business .business-workspace .owner-growth-bars{gap:4px}
+ .workspace-business .business-workspace .owner-growth-bar-col small{font-size:10px;white-space:normal;text-align:center;overflow-wrap:anywhere}
+}
