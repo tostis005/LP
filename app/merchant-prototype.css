@@ -160,3 +160,38 @@
 .workspace-business .owner-reports-stack .owner-data-tabs>a.active{background:transparent;border:0;border-bottom:2px solid #5E1A2B;color:#5E1A2B}
 .workspace-business .owner-reports-stack .report-period select{background:transparent!important;border:0!important;min-width:100px;padding:0 23px 0 0!important;min-height:25px!important;appearance:none!important}
 @media(max-width:600px){.workspace-business .owner-reports-stack .owner-data-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-business .owner-reports-stack .owner-data-secondary .owner-data-stat:last-child{grid-column:1/-1}.workspace-business .owner-reports-stack .report-toolbar-heading h2{font-size:18px}}
+
+/* Continuous merchant canvas for all sections, including embedded administration. */
+.workspace-business .business-workspace,.workspace-admin .business-workspace,
+:is(.workspace-business,.workspace-admin) .business-workspace :is(.workspace-section-layout,.workspace-section-body,.team-section,.owner-reports-stack,.owner-data-dashboard,.campaign-page-final,.team-modern-heading,.team-page-header){background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0}
+.workspace-business .business-workspace,.workspace-admin .business-workspace{padding:0!important}
+.workspace-admin .admin-merchant-support,.workspace-admin .admin-section-content:has(.business-workspace){background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+:is(.workspace-business,.workspace-admin) .business-workspace .panel-card{background:white;border:1px solid #ECE7E0;border-radius:14px;box-shadow:0 3px 14px #3D0F1B08,0 1px 3px #3D0F1B08}
+:is(.workspace-business,.workspace-admin) .team-section{gap:16px}
+.team-modern-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.team-modern-heading h2{margin:0 0 5px;font:700 20px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.025em}
+.team-modern-heading p{margin:0;font-size:13px;color:#6E655B}
+.team-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.team-overview-card{display:grid;gap:6px;padding:16px;min-width:0;margin:0!important}
+.team-overview-card>span,.team-overview-card>small{font-size:12px;color:#6E655B;line-height:1.35}
+.team-overview-card>strong{font:650 clamp(23px,3vw,30px)/1.1 Inter,system-ui,sans-serif;color:#22201F;letter-spacing:-.04em}
+.managed-team-row{display:flex;align-items:center;gap:12px;min-width:0}
+.team-person-detail{display:grid;gap:4px;flex:1;min-width:0}
+.team-person-detail>span,.team-person-detail>small{overflow-wrap:anywhere;font-size:12px;color:#6E655B}
+.team-row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.team-row-actions .inline-table-button{font-size:12px;white-space:nowrap;color:#5E1A2B}
+.managed-staff-form .form-stack{max-width:640px;gap:18px}
+.managed-login-field,.managed-password-field{display:flex;align-items:center;border:1px solid #ECE7E0;border-radius:10px;background:white;min-width:0;overflow:hidden}
+.managed-login-field input,.managed-password-field input{flex:1;min-width:0;width:100%;border:0!important;box-shadow:none!important;border-radius:0!important;min-height:44px}
+.managed-login-field>span{padding:0 10px 0 0;color:#6E655B;font-size:12px;white-space:nowrap}
+.managed-password-field button{flex:none;padding:10px;border:0;background:transparent;color:#5E1A2B;font-weight:600;cursor:pointer}
+.managed-role-picker{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.managed-role-picker legend{margin-bottom:8px;font-size:14px;font-weight:600}
+.managed-role-picker label{display:flex;align-items:flex-start;gap:10px;border:1px solid #ECE7E0;border-radius:12px;padding:13px;cursor:pointer}
+.managed-role-picker label.selected{border-color:#5E1A2B;background:#FAF8F5}
+.managed-role-picker input{accent-color:#5E1A2B;flex:none;width:18px;height:18px;margin:2px 0}
+.managed-role-picker label span,.managed-scope-note span{display:grid;gap:4px;min-width:0}
+.managed-role-picker small,.managed-scope-note small{font-size:12px;line-height:1.4;color:#6E655B;font-weight:400}
+.managed-scope-note{display:flex;align-items:flex-start;gap:10px;background:#F1EEEA;border-radius:10px;padding:12px;color:#5E1A2B}
+.managed-scope-note>svg{flex:none}.managed-form-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.team-modern-heading{align-items:flex-start;flex-wrap:wrap}.team-modern-heading>.button{width:100%}.team-overview-grid{gap:7px}.team-overview-card{padding:11px!important}.team-overview-card>span,.team-overview-card>small{font-size:10px}.team-overview-card>strong{font-size:23px}.managed-team-row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center}.team-row-actions{grid-column:2;justify-content:flex-start}.managed-login-field>span{font-size:11px;padding-right:6px}.managed-form-actions>*{flex:1}}

@@ -122,7 +122,17 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const effectiveDays=reportRange?rangeDays(reportRange):periodDays;
  const useScopedReport=reportLocations!==null||reportRange!==null;
  const franchiseReport=useFranchiseDashboard(selected,effectiveDays,reportLocations,tab==="reports"&&dataArea==="summary"&&biz?.id===selected&&(locations.length>1||reportRange!==null),reportRange);
- const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
+ const [inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite"|"reset">("list");
+ const [staffName,setStaffName]=useState(""),[staffAlias,setStaffAlias]=useState(""),[staffPassword,setStaffPassword]=useState(""),[showStaffPassword,setShowStaffPassword]=useState(false),[pendingInvitation,setPendingInvitation]=useState<string|null>(null),[resetStaff,setResetStaff]=useState<Employee|null>(null);
+ const canCreateManager=adminMode||account.businesses.some(x=>x.business_id===selected&&x.active&&x.role==="owner");
+ const internalStaff=(x:Employee)=>x.email.endsWith("@equipo.kreyvi.invalid");
+ const staffLogin=(x:Employee)=>internalStaff(x)?x.email:privateEmail(x.email);
+ function aliasFrom(s:string){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"").slice(0,40)}
+ function openStaffForm(inv?:{id:string;email:string;role:string}){setError("");setNotice("");setStaffName("");setStaffAlias(inv?aliasFrom(inv.email.split("@")[0]):"");setStaffPassword("");setShowStaffPassword(false);setPendingInvitation(inv?.id??null);setInviteRole(inv?.role==="manager"&&canCreateManager?"manager":"employee");setTeamView("invite")}
+ function openStaffReset(x:Employee){setError("");setNotice("");setResetStaff(x);setStaffPassword("");setShowStaffPassword(false);setTeamView("reset")}
+ function closeStaffForm(){setTeamView("list");setStaffPassword("");setShowStaffPassword(false);setPendingInvitation(null);setResetStaff(null);setError("")}
+ async function staffRequest(payload:Record<string,unknown>){const r=await fetch("/api/local/staff-accounts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({business:selected,...payload})});const result=await r.json();if(!r.ok)throw Error(result.error||"No se pudo guardar la cuenta.");return result}
+
  const locationRef=useRef("");
  const [creatingLocation,setCreatingLocation]=useState(false);
  const [locationId,setLocationId]=useState(""),[locationHours,setLocationHours]=useState(""),[locationVisible,setLocationVisible]=useState(true);
@@ -146,7 +156,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   // cuando se abre Reportes y separa los errores de marketing de los informes.
   const empty=Promise.resolve({data:[],error:null});
   const forReport=tab==="reports"&&dataArea==="summary",forTeam=tab==="team",forCard=tab==="card";
-  const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab||forReport;
+  const forCampaign=tab==="marketing",forCustomers=tab==="reports"&&dataArea==="customers",forLocations=informationTab||forReport||forTeam;
   const [b,p,c,s,i,l,t,d,a,m,r,o,g,gs,rc,mr]=await Promise.all([
    db().from("businesses").select("*").eq("id",selected).maybeSingle(),
    db().from("loyalty_programs").select("*").eq("business_id",selected).maybeSingle(),
@@ -256,10 +266,14 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   }finally{setBusy(false)}
  }
  async function invite(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");
-  const {error}=await db().rpc("invite_staff",{p_business:selected,p_email:inviteEmail,p_role:inviteRole});
-  setBusy(false);if(error){setError(error.message);return}
-  setInviteEmail("");setTeamView("list");success("Invitación creada. El empleado debe registrarse con ese correo verificado e iniciar sesión para aceptarla.");await reload()
+  try{const result=await staffRequest({action:"create",name:staffName,alias:staffAlias,password:staffPassword,role:inviteRole,invitation:pendingInvitation});
+   closeStaffForm();success("Cuenta activa. Usuario: "+result.saved.email);await reload();
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
  }
+ async function resetTeamPassword(e:React.FormEvent){e.preventDefault();if(!resetStaff)return;setBusy(true);setError("");
+  try{await staffRequest({action:"reset",user:resetStaff.user_id,password:staffPassword});closeStaffForm();success("Contraseña actualizada. Las sesiones anteriores se han cerrado.");await reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+ async function cancelInvitation(id:string){if(!window.confirm("¿Cancelar esta invitación anterior?"))return;setBusy(true);setError("");try{await staffRequest({action:"cancel",invitation:id});success("Invitación cancelada.");await reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function toggleStaff(user_id:string,active:boolean){setBusy(true);setError("");
   const {error}=await db().rpc("set_staff_active",{p_business:selected,p_user:user_id,p_active:active});
   setBusy(false);if(error){setError(error.message);return}success("Acceso actualizado.");await reload()
@@ -490,33 +504,41 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     {tab==="card"&&cardArea==="rewards"&&<><RewardCatalog businessId={selected} currency={currency} options={rewardOptions} onSaved={reload}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
    {tab==="team"&&<div className="team-section">
     {teamView==="list"?<>
-     <div className="campaign-page-header team-page-header"><div><span className="page-eyebrow">PERSONAL DEL NEGOCIO</span><h2>Empleados y accesos</h2>
-      <p>Gestiona quién puede registrar visitas, canjear premios o ayudarte con el negocio.</p></div>
-      <button type="button" className="button button-dark" onClick={()=>setTeamView("invite")}><Plus size={18}/> Añadir empleado</button>
+     <div className="team-page-header team-modern-heading"><div><h2>Empleados y accesos</h2><p>Gestiona las personas y los permisos del negocio.</p></div>
+      <button type="button" className="button button-dark" onClick={()=>openStaffForm()}><Plus size={18}/> Añadir persona</button>
      </div>
-     <section className="panel-card team-list-panel">
-      <div className="content-heading"><div><h3>{staff.length} personas en el equipo</h3><p>Permisos y estado de las cuentas de este establecimiento.</p></div></div>
-      {staff.length?staff.map(x=><div className="activity-row team-row" key={x.user_id}>
-       <div className="person-initial">{initials(x.full_name||privateEmail(x.email))}</div>
-       <div><strong>{x.full_name||privateEmail(x.email)}</strong><span>{privateEmail(x.email)} · {x.role==="owner"?"Propietario":x.role==="manager"?"Responsable":"Empleado"}</span></div>
-       {x.role!=="owner"&&<button type="button" disabled={busy} onClick={()=>toggleStaff(x.user_id,!x.active)} className={"table-pill "+(x.active?"":"inactive")}>{x.active?"Activo":"Inactivo"}</button>}
-      </div>):<div className="campaign-empty-state"><Users size={26}/><h3>Aún no has añadido empleados</h3><p>Invita a tu primer colaborador para registrar visitas.</p><button type="button" className="button button-dark" onClick={()=>setTeamView("invite")}>Añadir empleado</button></div>}
-      {invites.length>0&&<><h3 className="subheading">Invitaciones pendientes</h3>{invites.map(x=><div className="activity-row" key={x.id}><div className="activity-icon positive"><Mail size={17}/></div><div><strong>{privateEmail(x.email)}</strong><span>{x.role==="manager"?"Responsable":"Empleado"} · Pendiente de aceptación</span></div></div>)}</>}
+     <section className="team-overview-grid" aria-label="Resumen del equipo">
+      <article className="panel-card team-overview-card"><span>Personas en el equipo</span><strong>{staff.length}</strong><small>{staff.filter(x=>x.active).length} con acceso activo</small></article>
+      <article className="panel-card team-overview-card"><span>Responsables</span><strong>{staff.filter(x=>x.active&&x.role==="manager").length}</strong><small>{locations.length>1?"Todas las sucursales":"Gestión del negocio"}</small></article>
+      <article className="panel-card team-overview-card"><span>Empleados</span><strong>{staff.filter(x=>x.active&&x.role==="employee").length}</strong><small>Registro de compras y canjes</small></article>
      </section>
+     <section className="panel-card team-list-panel">
+      <div className="content-heading"><div><h3>Equipo</h3><p className="muted">Permisos y estado de cada cuenta.</p></div></div>
+      {staff.length?staff.map(x=><div className="activity-row team-row managed-team-row" key={x.user_id}>
+       <div className="person-initial">{initials(x.full_name||staffLogin(x))}</div>
+       <div className="team-person-detail"><strong>{x.full_name||staffLogin(x)}</strong><span>{staffLogin(x)}</span><small>{x.role==="owner"?"Propietario":x.role==="manager"?"Responsable · acceso global":"Empleado · escáner y canjes"}</small></div>
+       <div className="team-row-actions">{internalStaff(x)&&<button type="button" className="inline-table-button" onClick={()=>{void navigator.clipboard.writeText(x.email).then(()=>success("Usuario copiado.")).catch(()=>setError("No se pudo copiar. Selecciona el usuario."))}}>Copiar usuario</button>}
+       {internalStaff(x)&&x.user_id!==account.user.id&&(x.role==="employee"||x.role==="manager"&&canCreateManager)&&<button type="button" className="inline-table-button" onClick={()=>openStaffReset(x)}>Contraseña</button>}
+       {(x.role==="employee"||x.role==="manager"&&canCreateManager)&&<button type="button" disabled={busy} onClick={()=>toggleStaff(x.user_id,!x.active)} className={"table-pill "+(x.active?"":"inactive")} title={x.active?"Desactivar acceso":"Activar acceso"}>{x.active?"Activo":"Inactivo"}</button>}</div>
+      </div>):<div className="campaign-empty-state"><Users size={26}/><h3>Aún no has añadido empleados</h3><p>Crea una cuenta para tu primer colaborador.</p><button type="button" className="button button-dark" onClick={()=>openStaffForm()}>Añadir persona</button></div>}
+     </section>
+     {invites.length>0&&<section className="panel-card team-list-panel"><h3>Invitaciones anteriores</h3><p className="muted">Puedes sustituir una invitación sin aceptar por una cuenta interna activa.</p>{invites.map(x=><div className="activity-row managed-team-row" key={x.id}><div className="person-initial"><Mail size={17}/></div><div className="team-person-detail"><strong>{privateEmail(x.email)}</strong><span>{x.role==="manager"?"Responsable":"Empleado"}</span></div>{(x.role==="employee"||x.role==="manager"&&canCreateManager)&&<div className="team-row-actions"><button type="button" className="inline-table-button" onClick={()=>openStaffForm(x)}>Crear acceso</button><button type="button" disabled={busy} className="inline-table-button" onClick={()=>cancelInvitation(x.id)}>Cancelar</button></div>}</div>)}</section>}
     </>:<>
-     <div className="campaign-page-header"><div><button type="button" className="campaign-editor-back" onClick={()=>setTeamView("list")}>← Volver a empleados</button>
-      <h2>Invitar a un empleado</h2><p>Elige el correo y el tipo de acceso que tendrá.</p></div>
-      <button type="button" className="button button-outline" onClick={()=>setTeamView("list")}>Cancelar</button>
-     </div>
-     <form className="panel-card team-invite-form" onSubmit={invite}>
-      <div className="panel-icon"><Users size={23}/></div>
-      <div className="form-stack"><label>Correo electrónico del empleado<input type="email" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="empleado@negocio.com" required/></label>
-       <label>Tipo de acceso<select value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="employee">Empleado: escanear y canjear</option>
-        {(adminMode||account.businesses.find(x=>x.business_id===selected)?.role==="owner")&&<option value="manager">Responsable: gestionar negocio</option>}
-       </select></label>
-       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Crear invitación"} <Plus size={17}/></button>
+     <div className="team-modern-heading"><div><button type="button" className="campaign-editor-back" onClick={closeStaffForm}>← Volver al equipo</button><h2>{teamView==="reset"?"Cambiar contraseña":"Crear acceso"}</h2><p>{teamView==="reset"?resetStaff?.full_name||resetStaff?.email:"La cuenta queda activa al guardarla. No necesita invitación ni correo real."}</p></div></div>
+     <form className="panel-card team-invite-form managed-staff-form" onSubmit={teamView==="reset"?resetTeamPassword:invite}>
+      <div className="form-stack">
+       {teamView==="invite"&&<>
+       <label>Nombre y apellidos<input value={staffName} onChange={e=>{setStaffName(e.target.value);if(!staffAlias||staffAlias===aliasFrom(staffName))setStaffAlias(aliasFrom(e.target.value))}} placeholder="Ej. Mariana Castillo" required minLength={2} maxLength={120}/></label>
+       <label>Usuario de acceso<div className="managed-login-field"><input autoComplete="off" autoCapitalize="none" spellCheck={false} value={staffAlias} onChange={e=>setStaffAlias(e.target.value.toLowerCase())} placeholder="mariana.castillo" pattern="[a-z0-9][a-z0-9._\-]{2,63}" required minLength={3} maxLength={64}/><span>@equipo.kreyvi.invalid</span></div><small className="muted">Utilizará el usuario completo para iniciar sesión. No es un buzón de correo.</small></label>
+       <fieldset className="managed-role-picker"><legend>Tipo de acceso</legend>
+        <label className={inviteRole==="employee"?"selected":""}><input type="radio" name="staff-role" value="employee" checked={inviteRole==="employee"} disabled={!!pendingInvitation&&inviteRole!=="employee"} onChange={()=>setInviteRole("employee")}/><span><strong>Empleado</strong><small>Escanear tarjetas, registrar compras y canjear recompensas.</small></span></label>
+        {canCreateManager&&<label className={inviteRole==="manager"?"selected":""}><input type="radio" name="staff-role" value="manager" checked={inviteRole==="manager"} disabled={!!pendingInvitation&&inviteRole!=="manager"} onChange={()=>setInviteRole("manager")}/><span><strong>Responsable</strong><small>Gestionar el negocio, consultar reportes, campañas y equipo.</small></span></label>}
+       </fieldset>
+       {inviteRole==="manager"&&<div className="managed-scope-note"><ShieldCheck size={19}/><span><strong>Acceso global al negocio</strong><small>{locations.length>1?"Puede consultar los reportes de todas las sucursales y filtrarlos por establecimiento.":"Puede consultar todos los reportes y gestionar el establecimiento."}</small></span></div>}
+       </>}
+       <label>{teamView==="reset"?"Nueva contraseña":"Contraseña inicial"}<div className="managed-password-field"><input type={showStaffPassword?"text":"password"} autoComplete="new-password" value={staffPassword} onChange={e=>setStaffPassword(e.target.value)} minLength={10} maxLength={128} required placeholder="Mínimo 10 caracteres"/><button type="button" onClick={()=>setShowStaffPassword(x=>!x)}>{showStaffPassword?"Ocultar":"Mostrar"}</button></div><small className="muted">Comparte las credenciales de forma privada con la persona. Puedes cambiar la contraseña desde Equipo.</small></label>
+       <div className="managed-form-actions"><button type="button" className="button button-outline" onClick={closeStaffForm}>Cancelar</button><button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando…":teamView==="reset"?"Guardar contraseña":"Crear cuenta activa"}</button></div>
       </div>
-      <p className="tiny-note">El empleado podrá aceptar su invitación al acceder con este correo.</p>
      </form>
     </>}
    </div>}

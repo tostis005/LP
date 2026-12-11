@@ -52,6 +52,7 @@ export async function POST(request:Request) {
         const parsed=/^\d{4}-\d{2}-\d{2}$/.test(birthDate)?new Date(birthDate+"T00:00:00Z"):null;
         if(!parsed||!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==birthDate||birthDate<"1900-01-01"||birthDate>today||!["woman","man","other","prefer_not"].includes(gender)||!whatsapp)throw new ApiError("Completa la fecha de nacimiento, el sexo y el teléfono con datos válidos.");
       }
+      if(email.endsWith("@equipo.kreyvi.invalid"))throw new ApiError("Los usuarios internos se crean desde Equipo.",403);
       if(!validateEmail(email)||password.length<10||password.length>128||name.length<2||name.length>120||(whatsapp!==""&&!/^[+][1-9][0-9]{7,14}$/.test(whatsapp)))throw new ApiError("Introduce un email válido, un nombre, apellidos, WhatsApp y una contraseña de al menos 10 caracteres.");
       if(cardNotificationsOptIn&&!whatsapp)throw new ApiError("Añade tu número de WhatsApp con prefijo internacional para activar los tres canales.");
       await rateLimit("signup:"+email,4,60);
@@ -82,6 +83,7 @@ export async function POST(request:Request) {
         await rateLimit("login-fail-v2:"+email,10,15);
         throw new ApiError("Email o contraseña incorrectos.",401);
       }
+      if(!(await authPool.query("SELECT public.managed_staff_login_allowed($1::uuid) AS allowed",[u.id])).rows[0]?.allowed)throw new ApiError("Acceso desactivado. Contacta con el responsable del negocio.",403);
       if(!u.email_confirmed_at&&u.raw_user_meta_data?.customer_pending_verification!==true)throw new ApiError("Confirma tu email antes de iniciar sesión.",403);
       const session=await createSession(u.id,undefined,{passwordHash:u.password_hash,email:u.email});
       const user=publicUser({id:u.id,email:u.email,user_metadata:u.raw_user_meta_data,email_verified:!!u.email_confirmed_at,created_at:u.created_at});
@@ -90,6 +92,7 @@ export async function POST(request:Request) {
     if(action==="resetPasswordForEmail") {
       const email=String(input.email||"").trim().toLowerCase();
       if(!validateEmail(email))throw new ApiError("Email no válido.");
+      if(email.endsWith("@equipo.kreyvi.invalid"))return Response.json({data:{},error:null});
       if(!smtpReady())throw new ApiError("El servidor SMTP no está configurado.",503);
       await rateLimit("reset:"+email,4,60);
       // Internal QA accounts are maintained by Administration, not email recovery.
@@ -104,6 +107,7 @@ export async function POST(request:Request) {
       if(email!==null) {
         if(!validateEmail(email))throw new ApiError("Email inválido.");
         if(email!==actor.email) {
+          if(actor.user_metadata.managed_staff_account||email.endsWith("@equipo.kreyvi.invalid"))throw new ApiError("El usuario interno lo gestiona el negocio.",403);
           if(!smtpReady())throw new ApiError("Configura SMTP antes de cambiar el email.",503);
           await rateLimit("email:"+actor.id,3,60);
           const c=await authPool.connect();
