@@ -22,3 +22,18 @@ assert.match(editor,/Subir foto/);
 assert.match(read("components/PublicBusinessProfile.tsx"),/gallery\?\.length&&<PhotoSection/);
 
 assert.match(read("components/LoyaltyCard.tsx"),/className="customer-business-about"/);assert.match(read("app/public-pages.css"),/\.customer-card-detail-body \.customer-business-about\{/);
+
+const gallery=read("components/VenueGallery.tsx"),galleryCss=read("components/venue-gallery-viewer.css");
+assert.match(editor,/className="profile-gallery-preview"/);
+assert.match(editor,/<VenueGallery photos=\{doc.gallery\} embedded\/>/);
+assert.match(editor,/Portada/);
+assert.match(editor,/className="profile-gallery-upload"/);
+assert.match(gallery,/className="venue-gallery-thumbs"/);
+assert.match(gallery,/aria-current=\{selected===i\}/);
+assert.match(gallery,/showModal\(\)/);
+assert.match(galleryCss,/object-fit:contain/);
+assert.match(galleryCss,/height:100dvh/);
+assert.match(galleryCss,/scroll-snap-type:x mandatory/);
+assert.match(galleryCss,/prefers-reduced-motion/);
+assert.match(read("components/PublicBusinessProfile.tsx"),/aria-label="Fotografías" open/);
+console.log("OK: shared photo-first carousel, full-screen viewer and merchant gallery preview");
