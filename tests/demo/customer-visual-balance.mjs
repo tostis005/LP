@@ -368,3 +368,9 @@ assert.match(publicProfile,/className="modal-close" aria-label="Cerrar"/);
 assert.ok(publicProfile.indexOf('className="customer-card-detail-header"')<publicProfile.indexOf('{loading?<div className="join-box"'));
 assert.match(refresh,/body:has\(\.public-card-fullscreen\) \.loyalty-global-bottom-nav\{display:none!important\}/);
 assert.doesNotMatch(read("components/AppBottomNav.tsx"),/path\.startsWith\("\/unirse\/"\)/);
+
+// Public and saved cards share the same wave anchor and explicit icon paint order.
+assert.doesNotMatch(refresh,/\.public-customer-detail \.customer-card-header-actions \.modal-close\{position:static/);
+assert.match(refresh,/\.workspace-customer \.customer-card-detail-panel \.customer-card-header-actions>button\{\s*position:relative;inset:auto;display:grid;place-items:center;isolation:isolate/);
+assert.match(refresh,/\.workspace-customer \.customer-card-detail-panel \.customer-card-header-actions>button::before\{\s*position:absolute;inset:0;z-index:0/);
+assert.match(refresh,/\.workspace-customer \.customer-card-detail-panel \.customer-card-header-actions>button>svg\{\s*position:relative;z-index:1;display:block;width:22px;height:22px/);

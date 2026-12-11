@@ -796,7 +796,7 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 
 .catalog-card-terms{font-size:12px;line-height:1.45;color:var(--color-text-2);margin:8px 0 0}.stamp-program-label small{font-size:8px;white-space:nowrap}
 
-.catalog-reward-detail{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--color-bg-2);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text)}.catalog-reward-detail>svg{flex:none;color:var(--color-brand);margin-top:3px}.catalog-reward-detail>div{display:grid;gap:4px}.catalog-reward-detail small,.catalog-reward-detail p{font-size:12px;color:var(--color-text-2);margin:0}.public-customer-detail .customer-card-header-actions .modal-close{position:static;inset:auto;flex:none}
+.catalog-reward-detail{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--color-bg-2);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text)}.catalog-reward-detail>svg{flex:none;color:var(--color-brand);margin-top:3px}.catalog-reward-detail>div{display:grid;gap:4px}.catalog-reward-detail small,.catalog-reward-detail p{font-size:12px;color:var(--color-text-2);margin:0}
 
 /* Shared customer information accordion for galleries and wallet management. */
 .customer-card-photos .customer-card-accordion-content{padding-top:8px}.customer-photo-count{font-size:11px;font-weight:650;color:var(--color-text-2);margin-left:auto;white-space:nowrap}.customer-card-photos .venue-gallery.is-embedded{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;width:100%;min-width:0}.venue-gallery.is-embedded .venue-gallery-heading{justify-content:flex-end;margin-bottom:6px}.catalog-card-management{display:flex;flex-direction:column;align-items:stretch;gap:8px}.catalog-card-management>.customer-card-hide-action{align-self:flex-end;margin:0;font-size:12px}.catalog-reward-origin{font-size:11px!important;line-height:1.4}
@@ -833,12 +833,24 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 }
 .public-card-fullscreen .customer-card-detail-header{min-height:44px;background:transparent}
 .public-card-fullscreen .customer-card-detail-header h1{color:var(--color-brand-900);font-size:17px;margin:0;line-height:1.2}
-.public-card-fullscreen .customer-card-header-actions>button{
- position:relative;inset:auto;display:grid;place-items:center;
- width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;
- flex:0 0 44px;align-self:center;margin:0;padding:0;box-sizing:border-box;transform:none;line-height:1
+/* The same positioning and paint order in public and saved card headers.
+   Each wave must be anchored to its own button, not the surrounding header. */
+.workspace-customer .customer-card-detail-panel .customer-card-header-actions>button{
+ position:relative;inset:auto;display:grid;place-items:center;isolation:isolate;
+ width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;
+ flex:0 0 44px;align-self:center;margin:0;padding:0;box-sizing:border-box;transform:none;line-height:1;
+ border:0;background:transparent;box-shadow:none;overflow:visible;
 }
-.public-card-fullscreen .customer-card-header-actions>button>svg{display:block;width:22px;height:22px;margin:0;flex:none}
+.workspace-customer .customer-card-detail-panel .customer-card-header-actions>button::before{
+ position:absolute;inset:0;z-index:0;border-radius:12px;pointer-events:none;
+}
+.workspace-customer .customer-card-detail-panel .customer-card-header-actions>button>svg{
+ position:relative;z-index:1;display:block;width:22px;height:22px;margin:0;flex:none;
+ stroke:currentColor;stroke-width:2;opacity:1;
+}
+@supports not ((mask:url("/brand/kreyvi-action-wave.svg") center/100% 100% no-repeat) or (-webkit-mask:url("/brand/kreyvi-action-wave.svg") center/100% 100% no-repeat)){
+ .workspace-customer .customer-card-detail-panel .customer-card-header-actions>button::before{border-radius:14px}
+}
 .public-card-fullscreen .join-box{margin:24px auto;max-width:100%;box-shadow:none}
 body:has(.public-card-fullscreen) .loyalty-global-bottom-nav{display:none!important}
 @media(max-width:700px){

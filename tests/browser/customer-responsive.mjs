@@ -174,6 +174,11 @@ try{
   const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
   assert.equal(buttons.length,3,"Share, favorite and close");
   assert.ok(buttons.every(r=>Math.abs(r.y-buttons[0].y)<1&&Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1),"Card actions aligned: "+JSON.stringify(buttons));
+  const icons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{
+   const icon=el.querySelector("svg"),b=el.getBoundingClientRect(),r=icon?.getBoundingClientRect(),s=getComputedStyle(el),i=icon?getComputedStyle(icon):null,w=getComputedStyle(el,"::before");
+   return {position:s.position,isolated:s.isolation,iconLayer:i?.zIndex,waveLayer:w.zIndex,waveColor:w.backgroundImage,stroke:i?.stroke,color:s.color,iconWidth:r?.width,iconHeight:r?.height,dx:r?Math.abs(r.x+r.width/2-b.x-b.width/2):999,dy:r?Math.abs(r.y+r.height/2-b.y-b.height/2):999};
+  }));
+  assert.ok(icons.every(i=>i.position==="relative"&&i.isolated==="isolate"&&i.iconLayer==="1"&&i.waveLayer==="0"&&i.waveColor.includes("gradient")&&i.stroke===i.color&&Math.abs(i.iconWidth-22)<1&&Math.abs(i.iconHeight-22)<1&&i.dx<1&&i.dy<1),"Card action icons centered above their own wave: "+JSON.stringify(icons));
   const bounds=await detail.locator(".wallet-card-static").boundingBox();
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
@@ -213,6 +218,11 @@ try{
   assert.equal(buttons.length,2,"Share and close");
   assert.ok(buttons.every(r=>Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1&&Math.abs(r.y-buttons[0].y)<1));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"No public card horizontal overflow");
+  const icons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{
+   const icon=el.querySelector("svg"),b=el.getBoundingClientRect(),r=icon?.getBoundingClientRect(),s=getComputedStyle(el),i=icon?getComputedStyle(icon):null,w=getComputedStyle(el,"::before");
+   return {position:s.position,isolated:s.isolation,iconLayer:i?.zIndex,waveLayer:w.zIndex,waveColor:w.backgroundImage,stroke:i?.stroke,color:s.color,iconWidth:r?.width,iconHeight:r?.height,dx:r?Math.abs(r.x+r.width/2-b.x-b.width/2):999,dy:r?Math.abs(r.y+r.height/2-b.y-b.height/2):999};
+  }));
+  assert.ok(icons.every(i=>i.position==="relative"&&i.isolated==="isolate"&&i.iconLayer==="1"&&i.waveLayer==="0"&&i.waveColor.includes("gradient")&&i.stroke===i.color&&Math.abs(i.iconWidth-22)<1&&Math.abs(i.iconHeight-22)<1&&i.dx<1&&i.dy<1),"Card action icons centered above their own wave: "+JSON.stringify(icons));
   await page.screenshot({path:"artifacts/customer-responsive/public-card-"+width+".png",fullPage:true});
   publicCardTest=false;
   await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
