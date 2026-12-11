@@ -53,3 +53,6 @@ assert.match(owner,/aria-label="Reportes del negocio"/);
 assert.match(frame,/Reportes · Clientes/);assert.match(frame,/Reportes · Transacciones/);
 assert.match(read("components/AppBottomNav.tsx"),/href:"\/negocio\/reports",label:"Reportes"/);
 assert.match(read("lib/admin-sections.ts"),/reports:"Reportes"/);
+
+assert.match(owner,/Crear cuenta activa/);assert.match(owner,/Acceso global al negocio/);assert.match(owner,/api\/local\/staff-accounts/);assert.doesNotMatch(owner,/Crear invitación|Pendiente de aceptación/);
+const staffApi=read("app/api/local/staff-accounts/route.ts");assert.match(staffApi,/hashPassword/);assert.match(staffApi,/provision_business_staff/);assert.doesNotMatch(staffApi,/sendMail|emailToken/);

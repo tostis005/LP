@@ -234,6 +234,7 @@ jobs:
         run: |
           node tests/native/unified-business-directory.mjs
           node tests/native/franchise-operations.mjs
+          node tests/native/managed-staff-accounts.mjs
       - name: Probar autorización y aislamiento del conector CRM en PostgreSQL
         run: |
           npx tsc --target ES2022 --module commonjs --esModuleInterop --skipLibCheck --strict --rootDir lib/server --outDir .crm-connector-test lib/server/crm-oauth.ts lib/server/crm-research.ts lib/server/crm-contact-batch.ts lib/server/crm-directory-metrics.ts
