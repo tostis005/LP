@@ -1,3 +1,4 @@
+import {parseReportRange} from "@/lib/server/report-range";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {safeProfileUrl} from "@/lib/business-profile";
 export const runtime="nodejs";export const dynamic="force-dynamic";
@@ -11,6 +12,8 @@ export async function GET(request:Request){
   if(p.has("slug")&&!p.has("business")){const slug=slugValue(p.get("slug"));const profile=await asActor(null,async c=>(await c.query("SELECT public.profile_extras_public($1) AS v",[slug])).rows[0].v);return Response.json({profile},{headers})}
   const actor=await actorFromRequest(request);if(!actor)throw new ApiError("Inicia sesión.",401);
   const business=businessValue(p.get("business")),days=Number(p.get("days")||30);
+  const range=parseReportRange(p.get("from"),p.get("to"),days);
+  if(range){const v=await asActor(actor,async c=>(await c.query("SELECT public.profile_stats_range($1::uuid,$2::int,$3::date,$4::date) AS v",[business,days,range.from,range.to])).rows[0].v);return Response.json(v,{headers})}
   const v=await asActor(actor,async c=>(await c.query(p.has("days")?"SELECT public.profile_stats($1::uuid,$2::int) AS v":"SELECT public.profile_extras_read($1::uuid) AS v",p.has("days")?[business,days]:[business])).rows[0].v);
   return Response.json(v,{headers});
  }catch(e){return responseError(e)}

@@ -150,3 +150,17 @@ body.kreyvi-wallet-home{padding-bottom:0}
 .directory-merchant-card .wallet-card-static{border-radius:16px;min-height:188px}.merchant-card-detail .wallet-card-static{max-width:430px;margin-inline:auto}
 
 .branch-wifi-editor{border-top:1px solid #ddd;padding-top:16px;display:grid;gap:12px}.branch-wifi-editor h3{display:flex;align-items:center;gap:8px}.branch-wifi-editor .profile-password-wrap{display:flex;align-items:center;gap:8px}.profile-wifi select{width:100%;max-width:100%}.wallet-face-title{display:grid;flex:1;min-width:0;gap:2px}.wallet-face-title small{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+
+/* Static cards have room for a legible stamp grid instead of the constrained rotating stack. */
+.directory-merchant-card .wallet-card-static,.merchant-card-detail .wallet-card-static{height:auto;min-height:212px;aspect-ratio:1.586;gap:5px;padding:11px 13px 10px}
+.wallet-card-static .customer-wallet-card-head{padding:4px 7px;gap:8px;background:#ffffff20}
+.wallet-card-static .customer-wallet-logo{width:32px;height:32px;flex-shrink:0}
+.wallet-card-static .customer-wallet-progress{padding:1px 2px;line-height:1.2}
+.wallet-card-static .customer-wallet-card-foot{padding-top:4px;min-height:17px}
+.wallet-card-static .customer-wallet-card-body{flex:1 1 0;min-height:64px;padding:0 1px;container-type:size}
+.wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps{--wallet-stamp-side:32px;--wallet-stamp-gap:5px;padding:0;gap:var(--wallet-stamp-gap)}
+.wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-dense{--wallet-stamp-side:22px;--wallet-stamp-gap:3px}
+.wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-very-dense{--wallet-stamp-side:16px;--wallet-stamp-gap:2px}
+@supports(width:1cqw){.wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps{--wallet-stamp-side:max(0px,min(44px,calc((100cqh - (var(--stamp-rows) - 1)*var(--wallet-stamp-gap))/var(--stamp-rows)),calc((100cqw - (var(--stamp-columns) - 1)*var(--wallet-stamp-gap))/var(--stamp-columns))))}.wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-dense{--wallet-stamp-side:max(0px,min(30px,calc((100cqh - (var(--stamp-rows) - 1)*var(--wallet-stamp-gap))/var(--stamp-rows)),calc((100cqw - (var(--stamp-columns) - 1)*var(--wallet-stamp-gap))/var(--stamp-columns))))}.wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps.is-very-dense{--wallet-stamp-side:max(0px,min(23px,calc((100cqh - (var(--stamp-rows) - 1)*var(--wallet-stamp-gap))/var(--stamp-rows)),calc((100cqw - (var(--stamp-columns) - 1)*var(--wallet-stamp-gap))/var(--stamp-columns))))}}
+.wallet-card-static .wallet-fitted-stamps .stamp-slot{border-width:1.5px}
+@media(max-width:360px){.directory-merchant-card .wallet-card-static,.merchant-card-detail .wallet-card-static{min-height:200px;padding-inline:10px}.wallet-card-static .customer-wallet-card-body{min-height:60px}}
