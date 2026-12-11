@@ -168,11 +168,11 @@ try{
   await page.locator(".customer-wallet-stack .customer-wallet-tab.is-front").first().click({timeout:45000});
   const detail=page.locator(".customer-card-detail-panel");
   await detail.waitFor({state:"visible"});
-  await detail.locator(".stamp-visual-card").waitFor({state:"visible"});
+  await detail.locator(".wallet-card-static").waitFor({state:"visible"});
   const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
   assert.equal(buttons.length,3,"Share, favorite and close");
   assert.ok(buttons.every(r=>Math.abs(r.y-buttons[0].y)<1&&Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1),"Card actions aligned: "+JSON.stringify(buttons));
-  const bounds=await detail.locator(".stamp-visual-card").boundingBox();
+  const bounds=await detail.locator(".wallet-card-static").boundingBox();
   assert.ok(bounds&&bounds.width>=Math.min(width-60,240)&&bounds.height>=130,"Actual merchant card must not collapse: "+JSON.stringify(bounds));
   await detail.locator(".customer-card-menu").waitFor({state:"visible"});
   for(const section of ["promotions","hours","location","history"])await detail.locator(".customer-card-"+section).waitFor({state:"visible"});
@@ -209,7 +209,7 @@ try{
  await emptyTab.click();
  await Promise.all(settled);
  const emptyDetail=page.locator(".customer-card-detail-panel");
- await emptyDetail.locator(".stamp-visual-card").waitFor({state:"visible"});
+ await emptyDetail.locator(".wallet-card-static").waitFor({state:"visible"});
  for(const section of ["promotions","hours","location","menu","history"]){
   assert.equal(await emptyDetail.locator(".customer-card-"+section).count(),0,section+" must be omitted for an empty card");
  }

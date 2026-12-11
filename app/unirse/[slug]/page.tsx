@@ -1,7 +1,6 @@
 "use client";
 import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {CustomerBusinessInfo,CustomerStampRewards} from "@/components/LoyaltyCard";
-import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {growth} from "@/lib/client/growth";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
@@ -121,7 +120,6 @@ export default function JoinPage(){
      <div className="public-card-secondary">
      <CustomerBusinessInfo key={business.id} business={business} program={program||undefined} publicLocations={locations} hasCard={!isBusinessAccount&&joined}/>
      
-     {!isBusinessAccount&&<section className="public-profile-share" aria-label="Compartir ficha pública"><ExpandableQr value={publicJoinUrl(business.slug)} title={business.name} heading="COMPARTIR FICHA" hint="Compartir ficha pública" help="Escanea este código para abrir la ficha pública del negocio."/></section>}
      </div>
     </div>
    </main>

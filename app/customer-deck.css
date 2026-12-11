@@ -144,3 +144,7 @@ body.kreyvi-wallet-home{padding-bottom:0}
 
 /* Do not reserve a shortcut row when it contains only a closed reminder dialog. */
 .customer-home-shortcuts:not(:has(>a,>button,>dialog[open])){display:none}
+
+/* Use the wallet card face outside the rotating stack. */
+.customer-wallet-tab.wallet-card-static{position:relative;inset:auto;left:auto;top:auto;width:100%;height:auto;min-height:198px;max-height:none;aspect-ratio:1.72;transform:none;cursor:default;margin:0;touch-action:auto;box-shadow:0 3px 8px #35132130;pointer-events:none;will-change:auto}
+.directory-merchant-card .wallet-card-static{border-radius:16px;min-height:188px}.merchant-card-detail .wallet-card-static{max-width:430px;margin-inline:auto}

@@ -203,7 +203,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  const qrUrl=origin+"/t/"+(deviceToken||membership.card_token);
  const exportQrUrl=origin+"/t/"+membership.card_token;
  const rewardQrUrl=voucher?origin+"/p/"+voucher.token:"";
- const cardVisual=<MerchantCard business={business} program={program} balance={membership.balance} qrValue={qrUrl} milestones={milestones.rules}/>;
+ const cardVisual=<MerchantCard business={business} program={program} balance={membership.balance} milestones={milestones.rules}/>;
  const detailVisual=<MerchantCard business={business} program={program} balance={membership.balance} milestones={currentMilestones.rules} animateEarned/>;
  const earnedText=pulse?"¡Has ganado "+(program?.type==="stamps"?(pulse.to-pulse.from)+((pulse.to-pulse.from)===1?" sello":" sellos"):program?.type==="points"?(pulse.to-pulse.from)+((pulse.to-pulse.from)===1?" punto":" puntos"):money(pulse.to-pulse.from,business.currency)+" de cashback")+"!":"";
  const rewardReached=!!pulse&&!!program&&program.type!=="cashback"&&program.reward_cost>0&&pulse.from<program.reward_cost&&pulse.to>=program.reward_cost;

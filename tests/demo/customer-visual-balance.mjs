@@ -198,7 +198,8 @@ for(const value of ["0001234567890","6000000000000001","9710000000000002","Abc-0
 assert.doesNotMatch(extModal,/type="color"/);assert.match(extModal,/external-color-spectrum/);assert.match(extModal,/onPointerDown=/);assert.match(extModal,/external-neutral-colors/);assert.match(extModal,/Color personalizado/);assert.match(extBarcode,/plainCode128Runs/);
 console.log("Independent Code128 checksum, odd/even numeric IDs, ASCII and custom card colors.");
 
-assert.match(deck,/<StampGrid className="wallet-fitted-stamps"/);
+const walletFace=read("components/WalletCardFace.tsx");
+assert.match(walletFace,/<StampGrid className="wallet-fitted-stamps"/);
 assert.match(read("components/StampMarks.tsx"),/--stamp-rows/);
 assert.match(deckCss,/container-type:size/);
 assert.match(deckCss,/100cqh - 8px/);
@@ -289,7 +290,7 @@ assert.match(read("app/layout.tsx"),/import "\.\/customer-entry\.css";\s*import 
 assert.ok(refresh.includes("--kreyvi-stamp-glass:rgba(255,253,248,.84)"));
 assert.match(refresh,/customer-wallet-card-body\{\s*background:transparent/);
 assert.match(refresh,/kreyv-header-bell::before/);
-assert.match(deck,/showcaseCardPhoto\(b\.slug,b\.card_background\)/);
+assert.match(walletFace,/showcaseCardPhoto\(b\.slug,b\.card_background\)/);
 assert.ok(refresh.includes("width:100%;max-width:none;box-sizing:border-box;border:0"));
 assert.ok(refresh.includes("bottom:var(--kreyvi-viewport-bottom,0px)"));
 assert.ok(refresh.includes("env(safe-area-inset-bottom,0px)"));
@@ -297,8 +298,8 @@ assert.ok(refresh.includes("var(--kreyvi-header-wave)"));
 assert.match(home,/Añadir tarjeta externa/);
 assert.match(home,/setAddingExternal\(true\)/);
 assert.match(deck,/ExternalCardFace card=\{c\} compact/);
-assert.match(deck,/customer-wallet-progress/);
-assert.match(deck,/p\.reward_cost-card\.balance/);
+assert.match(walletFace,/customer-wallet-progress/);
+assert.match(walletFace,/p\.reward_cost-balance/);
 console.log("OK: global refresh, full-width safe-area navigation, neutral card panels and real progress.");
 
 // One shared header, real curved waves and consistent detail actions.
