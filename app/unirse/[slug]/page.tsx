@@ -16,12 +16,12 @@ import type {Business,Location,Program} from "@/lib/types";
 import {db,configured} from "@/lib/supabase";
 import {cacheCardDisplay} from "@/lib/client/offline";
 import {refreshCatalogCards,setCatalogCard,setCatalogFavorite} from "@/lib/client/catalog-wallet";
-import {showcaseById,showcaseEntries,proposedProgramByBusiness,isLegacyFixture,getShowcaseCards} from "@/lib/showcase-directory";
+import {showcaseById,showcaseLocationById,showcaseEntries,proposedProgramByBusiness,isLegacyFixture,getShowcaseCards} from "@/lib/showcase-directory";
 type PublicProgram=Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;
 type Offer={business_id:string;business_name:string;description:string|null;accent_color:string;reward_label:string;program_type:Program["type"];reward_cost:number;cashback_bps:number;points_per_euro:number;category:string|null;logo_url:string|null;card_text:string|null;card_text_color:string;stamp_color:string;stamp_icon:string;public_listing:boolean;locations_json:Location[];currency?:Business["currency"];card_title_font?:string};
 export default function JoinPage(){
  const params=useParams<{slug:string}>(),router=useRouter();
- const catalogVenue=showcaseById.get(params.slug);
+ const catalogVenue=showcaseById.get(params.slug)||showcaseLocationById.get(params.slug);
  const [catalogUser,setCatalogUser]=useState<string|null>(null),[favorite,setFavorite]=useState(false),[confirmRemove,setConfirmRemove]=useState(false);
  const [offer,setOffer]=useState<Offer|null>(null),[business,setBusiness]=useState<Business|null>(null);
  const [milestones,setMilestones]=useState<MilestoneRule[]>([]);
@@ -31,14 +31,14 @@ export default function JoinPage(){
  const [signed,setSigned]=useState(false),[isBusinessAccount,setIsBusinessAccount]=useState(false),[joined,setJoined]=useState(false),[success,setSuccess]=useState(false);
  useEffect(()=>{let alive=true;async function load(){
   if(catalogVenue){
-   const entry=showcaseEntries.find(e=>e.id===params.slug);if(!entry){if(alive)setLoading(false);return;}
+   const entry=showcaseEntries.find(e=>e.id===params.slug)||showcaseEntries.find(e=>e.business_id===params.slug);if(!entry){if(alive)setLoading(false);return;}
    const u=await db().auth.getUser().catch(()=>null);if(!alive)return;
    const user=u?.data?.user;
    let businessAccount=false;
    if(user){const [admin,roles]=await Promise.all([db().from("platform_admins").select("user_id").eq("user_id",user.id).maybeSingle(),db().from("business_members").select("id").eq("user_id",user.id).eq("active",true).limit(1)]);businessAccount=!!admin.data||!!roles.data?.length;}
    const saved=user&&!businessAccount?await refreshCatalogCards(user.id).catch(()=>getShowcaseCards(user.id)):[];
    if(!alive)return;
-   setBusiness(entry.businesses);setLocations([entry]);setSigned(!!user);setIsBusinessAccount(businessAccount);setCatalogUser(user&&!businessAccount?user.id:null);setJoined(saved.some(c=>c.business_id===entry.id));setFavorite(!!saved.find(c=>c.business_id===entry.id)?.customer_favorite);setProgram(proposedProgramByBusiness.get(entry.id)||null);setLoading(false);return;
+   setBusiness(entry.businesses);setLocations([entry,...showcaseEntries.filter(e=>e.business_id===entry.business_id&&e.id!==entry.id)]);setSigned(!!user);setIsBusinessAccount(businessAccount);setCatalogUser(user&&!businessAccount?user.id:null);setJoined(saved.some(c=>c.business_id===entry.business_id));setFavorite(!!saved.find(c=>c.business_id===entry.business_id)?.customer_favorite);setProgram(proposedProgramByBusiness.get(entry.business_id)||null);setLoading(false);return;
   }
   if(!configured()){setError("No se ha podido conectar con KREYVI.");setLoading(false);return}
   const [o,u,assets,rewards]=await Promise.all([db().rpc("public_business_details",{p_slug:params.slug}),db().auth.getUser(),db().rpc("public_business_card_assets",{p_slug:params.slug}),db().rpc("public_stamp_milestones",{p_slug:params.slug})]);
