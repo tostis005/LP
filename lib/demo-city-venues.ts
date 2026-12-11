@@ -500,6 +500,16 @@ export const demoVenues:DemoVenue[]=[
       "https://www.instagram.com/poke_lounge/",
       "https://restaurantguru.com/Poke-Lounge-Tijuana",
       "https://www.facebook.com/pokelounge"
+    ],
+    "photos": [
+      {
+        "url": "https://img02.restaurantguru.com/cf8f-Restaurant-Poke-Lounge-sushi.jpg",
+        "alt": "Sushi de Poke Lounge · Restaurant Guru"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c845-Poke-Lounge-and-Sushi-Bar-food-1.jpg",
+        "alt": "Fachada y platos de Poke Lounge · Restaurant Guru"
+      }
     ]
   },
   {
@@ -1256,6 +1266,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://images.squarespace-cdn.com/content/v1/6077889c3aa7e15cf4be56f7/1760658279093-1SYUZV6UG5AQOTFO85GA/504252225_1533540641324436_3102545526059551314_n.jpg",
         "alt": "Platos de Takunoya Ramen · web del centro comercial Península"
+      },
+      {
+        "url": "https://img-sandiegored.buscafs.com/321808/321808.png",
+        "alt": "Ramen de Takunoya · San Diego Red"
       }
     ]
   },
@@ -3520,6 +3534,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/c43a899e-0deb-4296-aa18-61552da6882a/hero-87d4bc85-w640.jpg",
         "alt": "Café de MANVÄ · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/c43a899e-0deb-4296-aa18-61552da6882a/hero-d1984021-v2o0.jpg",
+        "alt": "Torta de maíz de MANVÄ · @manvanaturalmarket, vía Hango"
       }
     ],
     "links": [
@@ -3762,6 +3780,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b325f1f7-75e4-41e8-903c-32f256db0afb/hero-b1c82137-w640.jpg",
         "alt": "Plato de Solar del Este · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/b325f1f7-75e4-41e8-903c-32f256db0afb/hero-2e40df82-w640.jpg",
+        "alt": "Plato criollo de Solar del Este · Hango"
       }
     ]
   },
@@ -3780,7 +3802,13 @@ export const demoVenues:DemoVenue[]=[
     "dishes": [
       "Cachito de jamón, queso manchego y pimientos morrones"
     ],
-    "menuUrl": "https://elestimulo.com/bienmesabe/el-cachito-de-caracas/2025-10-03/cachitos-ganadores-2025/"
+    "menuUrl": "https://elestimulo.com/bienmesabe/el-cachito-de-caracas/2025-10-03/cachitos-ganadores-2025/",
+    "photos": [
+      {
+        "url": "https://media.elestimulo.com/uploads/2025/10/IMG_8968-768x1024.webp",
+        "alt": "Cachito de autor de la pastelería Yaya · Bienmesabe"
+      }
+    ]
   },
   {
     "name": "Casa Canela",
@@ -3881,6 +3909,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/cb85f857-0836-4587-8e51-3fc367e9ed36/hero-864b8720-w640.jpg",
         "alt": "Entrada de Balconata Romana · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/cb85f857-0836-4587-8e51-3fc367e9ed36/hero-d6023486-v2o0.jpg",
+        "alt": "Costillas y risotto de Balconata Romana · Hango"
       }
     ]
   },
@@ -3910,6 +3942,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1b4d9604-6a6b-495d-8fd8-eaa75b06e36f/hero-8cf2dbdc-w640.jpg",
         "alt": "Risotto de Barriott · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1b4d9604-6a6b-495d-8fd8-eaa75b06e36f/hero-9487ef4f-w640.jpg",
+        "alt": "Platos de Barriott · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/1b4d9604-6a6b-495d-8fd8-eaa75b06e36f/hero-6af4c024-v2o0.jpg",
+        "alt": "Risotto con langostinos de Barriott · Hango"
       }
     ]
   },
@@ -4036,6 +4076,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/42dfb225-9d3a-4310-bd6c-8492b1eb2e99/hero-b612cf79-w640.jpg",
         "alt": "Pastas de Il Vero Morandi · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/42dfb225-9d3a-4310-bd6c-8492b1eb2e99/hero-69832557-v2o0.jpg",
+        "alt": "Pasticho de Il Vero Morandi · Hango"
       }
     ]
   },
@@ -4177,6 +4221,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/9db771a4-877d-447b-83b2-9548cd67fa29/g1-b888f62e-r.jpg",
         "alt": "Decoración de Miso · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/imported/9db771a4-877d-447b-83b2-9548cd67fa29/g2-1668c220.jpg",
+        "alt": "Especialidad de Miso · Hango"
       }
     ]
   },
@@ -4203,6 +4251,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/450fbd97-20fc-4f39-800c-88db97d3ccc2/hero-79f04ab3-w640.jpg",
         "alt": "Salón de Mola · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/450fbd97-20fc-4f39-800c-88db97d3ccc2/hero-5e8d89fa-w640.jpg",
+        "alt": "Entrada de Mola · Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/450fbd97-20fc-4f39-800c-88db97d3ccc2/hero-f242df71-v2o0.jpg",
+        "alt": "Paella de Mola · Hango"
       }
     ],
     "links": [
@@ -4230,6 +4286,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e0f11481-6f74-47f4-ab97-20d9236699b5/hero-22e57c0b-w640.jpg",
         "alt": "Barra de Restaurant Aranjuez · vía Hango"
+      },
+      {
+        "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/e0f11481-6f74-47f4-ab97-20d9236699b5/hero-67a7aecf-w640.jpg",
+        "alt": "Ceviche de Aranjuez · Hango"
       }
     ],
     "links": [
