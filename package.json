@@ -11,7 +11,7 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:admin": "node scripts/bootstrap-admin.mjs",
     "db:seed:tijuana": "node scripts/seed-tijuana-demo.mjs",
-    "prebuild": "node scripts/generate-kreyv-brand-assets.mjs && node scripts/prepare-showcase-photos.mjs && node scripts/prepare-noma-menu-photos.mjs && node scripts/prepare-catalog-reference-photos.mjs && node scripts/prepare-monterrey-menu-photos.mjs",
+    "prebuild": "node scripts/generate-kreyv-brand-assets.mjs && node scripts/prepare-showcase-photos.mjs && node scripts/prepare-noma-menu-photos.mjs && node scripts/prepare-catalog-reference-photos.mjs && node scripts/prepare-monterrey-menu-photos.mjs && node scripts/prepare-monterrey-card-art.mjs",
     "catalog:generate-menu-photos": "node scripts/generate-catalog-menu-photos.mjs"
   },
   "dependencies": {

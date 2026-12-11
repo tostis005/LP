@@ -36,3 +36,6 @@ Se incorporan precios legibles de las cartas fotografiadas de Lomma & Limma, Los
 
 ## Miniaturas gastronómicas
 196 imágenes generadas con IA, recortadas y optimizadas en WebP; los recursos se incluyen comprimidos y se extraen durante prebuild, sin servicios externos. La migración actualiza 196 de los 197 productos existentes por ID, nombre y URL anterior; conserva la foto publicada de Hamburguesa Toña. Las variantes de una misma preparación pueden compartir una ilustración; las imágenes no son fotografías verificadas del establecimiento. La etiqueta de recompensa de ejemplo sustituye el texto anterior.
+
+## Fondos de tarjeta personalizados
+Los 20 negocios tienen imágenes distintas, generadas con IA para su especialidad gastronómica, recortadas a 496 × 310 y optimizadas en WebP. No representan fotografías verificadas de los locales. Se validan formato, dimensiones y unicidad durante la compilación. Se mantienen los diseños modificados por los comercios y las fotografías originales de sus galerías.
