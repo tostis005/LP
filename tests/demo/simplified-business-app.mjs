@@ -13,9 +13,9 @@ const seed=read("scripts/provision-showcase-real.mjs");
 const items=frame.match(/business:\[([\s\S]*?)\],\s*staff:/)?.[1]||"";
 const menu=items.match(/href:"\/negocio[^"]*"/g)||[];
 assert.deepEqual(menu,[
- 'href:"/negocio/tarjeta"','href:"/negocio/settings"','href:"/negocio/team"',
- 'href:"/negocio/marketing"','href:"/negocio/poster"','href:"/negocio/reports"'
-],"Six primary navigation areas without a duplicate card overview");
+ 'href:"/negocio/tarjeta"','href:"/negocio/settings"','href:"/negocio/marketing"',
+ 'href:"/negocio/team"','href:"/negocio/reports"'
+],"Five primary navigation areas matching the current merchant interface");
 assert.match(frame,/business-account-dropdown/);
 assert.match(frame,/href="\/negocio\/facturacion"/,"Billing belongs to the account menu");
 assert.doesNotMatch(items,/facturacion|\/negocio\/designer|\/negocio\/program/);
@@ -43,7 +43,7 @@ assert.match(migration,/public_listing=true/);
 assert.match(migration,/visible=true/);
 assert.doesNotMatch(migration,/UPDATE public\.businesses SET public_listing=true\s*;/);
 assert.match(seed,/'GRACIAS POR VOLVER',true,true/);
-console.log("OK: six business tabs, unified card, three voluntary channels, save confirmation and QA shops visibility.");
+console.log("OK: five business tabs, unified card, three voluntary channels, save confirmation and QA shops visibility.");
 
 assert.match(workspace,/!adminMode&&manageable\.length>1&&<div className="business-selector">/);
 assert.doesNotMatch(workspace,/manageable\.length>0&&<div className="business-selector">/);
