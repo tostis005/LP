@@ -838,6 +838,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/cachos-cafe-madero-cacho-1-768x1024.webp",
         "alt": "Panini y decoración de Cachos Café · vía Qué Comer"
+      },
+      {
+        "url": "https://tjgram.com/sites/tjgram.com/files/styles/wide/public/2025-06/ca1.jpg?itok=IygQbWBp",
+        "alt": "Fachada de Cachos Café · TJgram"
       }
     ]
   },
@@ -1320,6 +1324,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/amora-restaurante-madero-cacho-1-1024x768.webp",
         "alt": "Desayuno de Amora · vía Qué Comer"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c6fc-Amora-Restaurante-Tijuana-design-1.jpg",
+        "alt": "Interior de Amora Restaurante · Restaurant Guru"
       }
     ],
     "dishes": [
