@@ -80,3 +80,10 @@ assert.match(join,/p_opted_in:true/,"New card channels are enabled by default");
 assert.match(join,/join_program_with_notifications/,"A single card opt-in authorizes all named channels");
 assert.match(join,/router.replace\("\/app"/,"Enrollment opens the saved card");
 console.log("OK: 24 shared outline icons, category pins, reward rules, mobile business menu and optional marketing.");
+
+// Click anywhere on a result, while preserving independent links and native keyboard access.
+assert.match(discover,/directory-card-clickable" onClick=/);
+assert.match(discover,/event\.target\.closest\("a,button,input,select,textarea,\[role=button\],\[role=link\]"\)/);
+assert.match(discover,/querySelector<HTMLElement>\("\[data-directory-card-action\]"\)\?\.click\(\)/);
+assert.equal((discover.match(/data-directory-card-action aria-label=/g)||[]).length,2,"Both owned and unowned cards expose the same full-card action");
+assert.match(readFileSync(new URL("../../app/customer-entry.css",import.meta.url),"utf8"),/\.directory-card-clickable\{cursor:pointer\}/);

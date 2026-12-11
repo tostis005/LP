@@ -206,3 +206,8 @@ input[type=datetime-local]::-webkit-date-and-time-value{
 
 /* Profile actions belong to the form footer, not a cell next to the telephone. */
 .workspace-customer .customer-profile-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--color-bg-2);min-width:0}.workspace-customer .customer-profile-actions>.button{margin:0;min-width:160px}.workspace-customer .customer-profile-actions>.customer-logout-button{margin-right:auto;order:-1;min-height:42px}.workspace-customer .customer-profile-only>.form-stack>.button-outline{grid-column:1/-1;justify-self:start}@media(max-width:700px){.workspace-customer .customer-profile-actions{flex-direction:column;align-items:stretch}.workspace-customer .customer-profile-actions>.customer-logout-button{order:0;margin-right:0}.workspace-customer .customer-profile-actions>.button{width:100%}}
+
+/* The complete discovery result opens its native card action. */
+.workspace-customer .directory-results-grid>.directory-card-clickable{cursor:pointer}
+.workspace-customer .directory-results-grid>.directory-card-clickable:focus-within{outline:2px solid var(--color-brand);outline-offset:3px}
+.workspace-customer .directory-results-grid>.directory-card-clickable:active{border-color:var(--color-brand)!important}

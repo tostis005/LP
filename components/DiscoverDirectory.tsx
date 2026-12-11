@@ -159,7 +159,12 @@ export function DiscoverDirectory({account}:{account:Account}){
    {loading?<div className="empty-state compact" role="status"><Compass size={26}/><h3>Buscando negocios…</h3></div>:directoryFailed&&listEntries.length===0?<div className="empty-state compact"><Compass size={26}/><h3>No hemos podido cargar todos los negocios</h3><p>Vuelve a abrir esta sección para intentarlo de nuevo.</p></div>:listEntries.length===0?<div className="customer-discover-empty" role="status">
     {outsideViewport?<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>No hay negocios en esta zona</h3><p>Mueve el mapa o aléjalo para explorar otros lugares.</p></div><button className="button button-outline button-sm" type="button" onClick={()=>setShowAll(true)}>Ver todos</button></>:allCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>¡Ya tienes todas las tarjetas disponibles!</h3><p>Mientras llegan nuevos negocios, puedes consultar tus tarjetas y explorar sus ubicaciones en el mapa.</p></div><Link className="button button-outline button-sm" href="/app">Mis tarjetas <ArrowUpRight size={15}/></Link></>:matchingCardsOwned?<><span className="customer-discover-empty-icon"><Check size={23}/></span><div><h3>Ya tienes las tarjetas de esta selección</h3><p>Prueba otras categorías para descubrir nuevos negocios.</p></div><button className="button button-outline button-sm" type="button" onClick={clearFilters}>Ver todos</button></>:<><span className="customer-discover-empty-icon"><Compass size={23}/></span><div><h3>{hasFilters?"No encontramos negocios con estos filtros":"Pronto podrás descubrir nuevos negocios"}</h3><p>{hasFilters?"Cambia la búsqueda o elimina los filtros.":"Los nuevos establecimientos aparecerán aquí cuando estén disponibles."}</p></div>{hasFilters&&<button className="button button-outline button-sm" type="button" onClick={clearFilters}>Quitar filtros</button>}</>}
    </div>:
-   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.business_id} className="directory-card directory-card-rich directory-card-premium">
+   listEntries.map(e=>{const program=programByBusiness.get(e.business_id),cardId=myCards[e.business_id],already=!!cardId;return <article key={e.business_id} className="directory-card directory-card-rich directory-card-premium directory-card-clickable" onClick={event=>{
+     // Keep the native card action as the single navigation target; independent links still work.
+     if(event.defaultPrevented||!(event.target instanceof Element)||event.target.closest("a,button,input,select,textarea,[role=button],[role=link]"))return;
+     if(window.getSelection()?.toString())return;
+     event.currentTarget.querySelector<HTMLElement>("[data-directory-card-action]")?.click();
+    }}>
     <div className="directory-merchant-card">{<MerchantCard business={e.businesses} program={program} balance={cardId?membersById[cardId]?.balance||0:0} milestones={markers[e.business_id]}/>}{already&&<span className="directory-merchant-owned"><Check size={13}/> Ya tienes tarjeta</span>}</div>
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
@@ -169,8 +174,8 @@ export function DiscoverDirectory({account}:{account:Account}){
      {(!Number.isFinite(e.lat)||!Number.isFinite(e.lng))&&<a className="button button-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address)} target="_blank" rel="noopener noreferrer">Buscar dirección en el mapa</a>}
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
-      {already?<button type="button" onClick={()=>{setOpenLocationId(e.id);setOpenCardId(cardId)}} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
-        <Link href={"/unirse/"+encodeURIComponent(listingSlug(e))+"?location="+encodeURIComponent(e.id)} className="button button-dark button-sm">{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></Link>}
+      {already?<button type="button" onClick={()=>{setOpenLocationId(e.id);setOpenCardId(cardId)}} className="button button-dark button-sm" data-directory-card-action aria-label={"Ver tarjeta de "+e.businesses.name}>Ver tarjeta <ArrowUpRight size={16}/></button>:
+        <Link href={"/unirse/"+encodeURIComponent(listingSlug(e))+"?location="+encodeURIComponent(e.id)} className="button button-dark button-sm" data-directory-card-action aria-label={(hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta de ":"Conseguir tarjeta de ")+e.businesses.name}>{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></Link>}
      </div>
     </div>
    </article>})}
