@@ -18,7 +18,7 @@ import {PublicJoinCard} from "@/components/PublicJoinCard";
 import {logoImageUrl} from "@/lib/asset-images";
 import {cardBackgroundUrl,showcaseCardPhoto} from "@/lib/card-images";
 import {BUSINESS_CATEGORIES,PROGRAM_TYPES,categoryStampKind} from "@/lib/business-categories";
-import {programPromise} from "@/lib/program-presentation";
+import {programPromise,isPreviewReward} from "@/lib/program-presentation";
 import type {MilestoneRule} from "@/lib/milestones";
 import type {DirectoryPin} from "@/components/DirectoryMap";
 import {inMapViewport,type MapViewport} from "@/lib/directory-viewport";
@@ -149,7 +149,7 @@ export function DiscoverDirectory({account}:{account:Account}){
      {<span className={"customer-map-ownership"+(selectedCard?" owned":"")}>{selectedCard?"La tengo":hiddenBusinesses.has(selected.business_id)?"Retirada":"Me falta"}</span>}
     </div>
     {selected.coordinate_precision==="address"&&<p className="directory-location">Ubicación aproximada por dirección</p>}
-    {selectedProgram&&<p className="customer-map-business-reward">{programPromise(selectedProgram)}</p>}
+    {selectedProgram&&<><p className="customer-map-business-reward">{programPromise(selectedProgram)}</p>{isPreviewReward(selectedProgram.reward_label)&&<small className="tiny-note">Sujeta a confirmación del comercio.</small>}</>}
     <div className="customer-map-business-actions">
      {selectedCard?
       <button type="button" className="customer-map-primary-action" onClick={()=>{setOpenLocationId(selected.id);setOpenCardId(selectedCard)}}>Ver tarjeta</button>:
@@ -173,7 +173,7 @@ export function DiscoverDirectory({account}:{account:Account}){
     <div className="directory-card-body">
      <div className="directory-card-heading"><strong>{e.businesses.name}</strong></div>
      {e.businesses.description&&<p className="directory-business-description">{e.businesses.description}</p>}
-     {program&&<div className="directory-reward-highlight"><span><Gift size={16}/> Recompensa</span><strong>{programPromise(program)}</strong></div>}
+     {program&&<div className="directory-reward-highlight"><span><Gift size={16}/> Recompensa</span><strong>{programPromise(program)}</strong>{isPreviewReward(program.reward_label)&&<small className="tiny-note">Sujeta a confirmación del comercio.</small>}</div>}
      <p className="directory-location"><MapPin size={15}/><span>{(branchCounts.get(e.business_id)||0)>1?`${branchCounts.get(e.business_id)} sucursales · ${e.city}, ${e.country}`:<>{e.address} · {e.city}, {e.country}{e.coordinate_precision==="address"?" · Ubicación aproximada":""}</>}</span></p>
      {(!Number.isFinite(e.lat)||!Number.isFinite(e.lng))&&<a className="button button-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address)} target="_blank" rel="noopener noreferrer">Buscar dirección en el mapa</a>}
      <div className="directory-card-footer">

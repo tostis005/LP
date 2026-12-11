@@ -106,7 +106,7 @@ assert.match(discover,/sanPedroInView/);
 for(const prefix of ["Ejemplo · ","Muestra · ","Demostración: "]){
  assert.equal(presentation.displayRewardLabel(prefix+"Un café gratis"),"Un café gratis");
  assert.equal(presentation.isPreviewReward(prefix+"Un café gratis"),true);
- assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Recompensa prevista · Cada 8 sellos, Un café gratis");
+ assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:prefix+"Un café gratis"}),"Cada 8 sellos, Un café gratis");
 }
 assert.equal(presentation.displayRewardLabel("Un café gratis"),"Un café gratis");
 assert.equal(presentation.isPreviewReward("Un café gratis"),false);
@@ -121,3 +121,6 @@ assert.match(discover,/setPublicCard\(\{slug:listingSlug\(e\),location:e.id\}\)/
 assert.match(join,/public-card-modal" role="dialog" aria-modal="true"/);
 assert.doesNotMatch(discover,/href=\{"\/unirse\/"\+encodeURIComponent\(listingSlug/);
 assert.match(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta.url),"utf8"),/<PublicJoinCard slug=\{slug\}/);
+
+assert.doesNotMatch(readFileSync(new URL("../../lib/program-presentation.ts",import.meta.url),"utf8"),/Recompensa prevista/);
+assert.match(discover,/Sujeta a confirmación del comercio/);

@@ -179,7 +179,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    ctx.fillStyle="#ffffff";ctx.font="bold 35px Arial,sans-serif";ctx.fillText("KREYVI",118,146);
    ctx.fillStyle="rgba(255,255,255,.80)";ctx.font="bold 20px Arial,sans-serif";ctx.fillText("MI TARJETA DE FIDELIZACIÓN",118,212);
    ctx.fillStyle="#ffffff";ctx.font="bold 59px Arial,sans-serif";ctx.fillText(business.name.slice(0,45),118,316,840);
-   ctx.font="29px Arial,sans-serif";ctx.fillText((displayRewardLabel(program?.reward_label,"Mis próximos premios")+(isPreviewReward(program?.reward_label)?" · Recompensa prevista":"")).slice(0,85),118,383,840);
+   ctx.font="29px Arial,sans-serif";ctx.fillText(displayRewardLabel(program?.reward_label,"Mis próximos premios").slice(0,85),118,383,840);
    ctx.fillStyle="#ffffff";rounded(249,438,582,582,5);ctx.fill();
    const svgXml=new XMLSerializer().serializeToString(qr);
    const url=URL.createObjectURL(new Blob([svgXml],{type:"image/svg+xml;charset=utf-8"}));
@@ -189,7 +189,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    }finally{URL.revokeObjectURL(url)}
    ctx.fillStyle="#ffffff";ctx.textAlign="center";
    ctx.font="bold 27px Arial,sans-serif";ctx.fillText("Enseña tu QR en el establecimiento",540,1091);
-   ctx.font="20px Arial,sans-serif";ctx.fillText("El saldo y los sellos se consultan actualizados en KREYVI",540,1132);
+   ctx.font="20px Arial,sans-serif";ctx.fillText(isPreviewReward(program?.reward_label)?"Recompensas sin validez comercial hasta su confirmación.":"El saldo y los sellos se consultan actualizados en KREYVI",540,1132);
    ctx.textAlign="start";
    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));
    if(!blob)throw new Error("No se pudo crear la imagen");
