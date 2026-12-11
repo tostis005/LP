@@ -21,11 +21,10 @@ type Area = "customer" | "business" | "staff" | "admin";
 const menus: Record<Area,{href:string;label:string;icon:ReactNode}[]> = {
  customer:[{href:"/app",label:"Mis tarjetas",icon:<KreyvIcon name="mis-tarjetas" size={18}/>},{href:"/app/descubrir",label:"Descubrir",icon:<KreyvIcon name="buscar" size={18}/>},{href:"/app/novedades",label:"Avisos",icon:<KreyvIcon name="campanas" size={18}/>},{href:"/app/ajustes",label:"Ajustes",icon:<KreyvIcon name="ajustes" size={18}/>},{href:"/app/perfil",label:"Mi perfil",icon:<KreyvIcon name="perfil" size={18}/>}],
  business:[
-  {href:"/negocio/tarjeta",label:"Tu tarjeta",icon:<KreyvIcon name="mi-tarjeta" size={18}/>},
-  {href:"/negocio/settings",label:"Información",icon:<Store size={18}/>},
-  {href:"/negocio/team",label:"Empleados",icon:<KreyvIcon name="perfil" size={18}/>},
+  {href:"/negocio/tarjeta",label:"Tarjeta",icon:<KreyvIcon name="mi-tarjeta" size={18}/>},
+  {href:"/negocio/settings",label:"Negocio",icon:<Store size={18}/>},
   {href:"/negocio/marketing",label:"Campañas",icon:<KreyvIcon name="campanas" size={18}/>},
-  {href:"/negocio/poster",label:"Material para el local",icon:<KreyvIcon name="qr" size={18}/>},
+  {href:"/negocio/team",label:"Equipo",icon:<Users size={18}/>},
   {href:"/negocio/reports",label:"Reportes",icon:<BarChart3 size={18}/>}
  ],
  staff:[{href:"/empleado",label:"Escanear tarjetas",icon:<KreyvIcon name="qr" size={18}/>}],
@@ -50,7 +49,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   viewport?.addEventListener("resize",update);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",update);window.removeEventListener("pageshow",update);viewport?.removeEventListener("resize",update);body.classList.remove("kreyvi-wallet-home");body.style.removeProperty("--kreyvi-home-viewport");};
  },[walletHome]);
- const activePath=area==="customer"&&pathname==="/app/premios"?"/app":area==="customer"&&pathname.startsWith("/app/novedades/")?"/app/novedades":area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio","/negocio/overview","/negocio/designer","/negocio/program"].includes(pathname)?"/negocio/tarjeta":area==="business"&&pathname==="/negocio/locations"?"/negocio/settings":pathname;
+ const activePath=area==="customer"&&pathname==="/app/premios"?"/app":area==="customer"&&pathname.startsWith("/app/novedades/")?"/app/novedades":area==="admin"?adminActiveHref(pathname):area==="business"&&["/negocio/customers","/negocio/transactions"].includes(pathname)?"/negocio/reports":area==="business"&&["/negocio","/negocio/overview","/negocio/designer","/negocio/program","/negocio/poster","/negocio/vista-previa"].includes(pathname)?"/negocio/tarjeta":area==="business"&&pathname==="/negocio/locations"?"/negocio/settings":pathname;
  const [user,setUser]=useState<User|null>(null),[roles,setRoles]=useState<BusinessRole[]>([]),[admin,setAdmin]=useState(false);
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[version,setVersion]=useState(0),[cached,setCached]=useState(false),[staffCached,setStaffCached]=useState(false);
  useEffect(()=>{let live=true;
@@ -115,9 +114,11 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  if(!user)return <KreyviLoading label="Abriendo el acceso"/>;
  if(!allowed)return <div className="empty-page"><h2>Esta zona es privada</h2><p>No tienes permisos para acceder a esta sección.</p>{awards(user.id).length>0&&<p>Compras pendientes o rechazadas: {awards(user.id).length}. Las operaciones anteriores a la baja se sincronizan al recuperar la conexión.</p>}<Link className="button button-dark" href={admin?"/admin":roles.some(x=>x.role!=="employee")?"/negocio":roles.length?"/empleado":"/app"}>Volver a mi espacio</Link></div>;
  const account:Account={user,businesses:roles,admin,refresh:()=>setVersion(v=>v+1)};
+ const merchantRoles=roles.filter(r=>r.role==="owner"||r.role==="manager");
+ const merchantName=merchantRoles.length===1?merchantRoles[0].businesses?.name||"Mi negocio":"Mi cuenta";
  return <div className={"workspace workspace-"+area+(walletHome?" customer-wallet-home":"")}>
   {sidebar}
-  <div className="workspace-main">{area==="customer"&&<CustomerNativeHeader/>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div><div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":area==="staff"?"Escáner":"Mi cuenta"}</div><div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary><UserRound size={18}/> Mi cuenta <ChevronRight size={15}/></summary><div className="business-account-dropdown">
+  <div className="workspace-main">{area==="customer"&&<CustomerNativeHeader/>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div><div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":area==="staff"?"Escáner":"Mi cuenta"}</div><div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary aria-label="Mi cuenta"><span className="merchant-account-name">{merchantName}</span><span className="merchant-account-avatar" aria-hidden="true">{merchantName.trim().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join("")}</span><ChevronRight size={15}/></summary><div className="business-account-dropdown">
   <Link href="/negocio/settings"><Store size={17}/> Datos del negocio</Link>
   
   {roles.some(r=>r.role==="owner")&&<Link href="/negocio/facturacion"><CreditCard size={17}/> Facturación y pagos</Link>}

@@ -79,13 +79,13 @@ export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary
    <Change value={["visits","redemptions","awarded_units"].includes(card.key)?legacy(card.key):lookup(card.key)} previous={["visits","redemptions","awarded_units"].includes(card.key)?Number(metrics.find(m=>m.metric===card.key)?.previous_value||0):lookup(card.key,true)}/>
    <small>{card.helper}</small>
   </article>)}</div>
-  {showMoney&&<section className="panel-card"><h3>Rendimiento económico</h3><p className="muted">Compras vinculadas a la fidelización · últimos {days} días</p><div className="owner-kpi-grid">
+  {showMoney&&<section className="panel-card merchant-financial-panel"><h3>Rendimiento económico</h3><p className="muted">Compras vinculadas a la fidelización · últimos {days} días</p><div className="owner-kpi-grid">
    <article className="owner-kpi"><span>Importe registrado</span><strong>{visits>missingSales?money(sales):"—"}</strong><small>{integer(visits-missingSales)} de {integer(visits)} compras con importe</small>{comparableSales&&<Change value={sales} previous={previous("sales_cents")}/>}</article>
    <article className="owner-kpi"><span>Ticket medio registrado</span><strong>{visits>missingSales?money(sales/(visits-missingSales)):"—"}</strong><small>Solo compras con importe</small></article>
    <article className="owner-kpi"><span>Coste de regalos</span><strong>{redeems===0||redeems>missingCosts?money(cost):"—"}</strong><small>{integer(redeems-missingCosts)} de {integer(redeems)} canjes con coste</small>{comparableCosts&&<Change value={cost} previous={previous("reward_cost_cents")}/>}</article>
    <article className="owner-kpi"><span>Coste / ventas registradas</span><strong>{complete&&sales>0?(cost/sales*100).toFixed(1)+" %":"—"}</strong><small>Solo con datos completos</small></article>
    <article className="owner-kpi"><span>Ventas por cada {currency} invertido en premios</span><strong>{complete&&cost>0?(sales/cost).toFixed(2)+"×":"—"}</strong><small>Ratio descriptivo, no ROI incremental</small></article>
-   </div>{(missingSales>0||missingCosts>0)&&<p className="muted">Histórico incompleto: {integer(missingSales)} compras sin importe y {integer(missingCosts)} premios sin coste. No se estiman valores desconocidos.</p>}
+   </div>{(missingSales>0||missingCosts>0)&&<p className="muted merchant-missing-data">Histórico incompleto: {integer(missingSales)} compras sin importe y {integer(missingCosts)} premios sin coste. No se estiman valores desconocidos.</p>}
    <p className="muted">No representa facturación total, beneficio ni retorno causal: faltan margen comercial, otros costes y ventas que habrían ocurrido sin el programa.</p></section>}
   <CampaignPerformance businessId={businessId} days={days} currency={currency} showMoney={showMoney}/>
   <div className="owner-growth-grid">
@@ -99,7 +99,7 @@ export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary
   </div>
   <section className="panel-card owner-ranking"><h3><Gift size={18}/> Recompensas canjeadas</h3>
    <RewardDonut ranking={ranking}/>
-   {showMoney&&ranking.length>0&&<div className="table-wrap"><table className="data-table"><thead><tr><th>Regalo</th><th>Canjes</th><th>Coste registrado</th></tr></thead><tbody>{ranking.map(r=><tr key={r.reward_label}><td>{r.reward_label}</td><td>{integer(Number(r.redemptions))}</td><td>{Number(r.redemptions)>Number(r.unpriced)?money(Number(r.cost_cents))+(Number(r.unpriced)>0?" (parcial)":""):"—"}</td></tr>)}</tbody></table><small className="muted">Los costes históricos desconocidos no se imputan.</small></div>}
+   {showMoney&&ranking.length>0&&<div className="table-wrap"><table className="data-table"><thead><tr><th>Regalo</th><th>Canjes</th><th>Coste registrado</th></tr></thead><tbody>{ranking.map(r=><tr key={r.reward_label}><td data-merchant-label="Regalo">{r.reward_label}</td><td data-merchant-label="Canjes">{integer(Number(r.redemptions))}</td><td data-merchant-label="Coste registrado">{Number(r.redemptions)>Number(r.unpriced)?money(Number(r.cost_cents))+(Number(r.unpriced)>0?" (parcial)":""):"—"}</td></tr>)}</tbody></table><small className="muted">Los costes históricos desconocidos no se imputan.</small></div>}
 
   </section>
  </section>;

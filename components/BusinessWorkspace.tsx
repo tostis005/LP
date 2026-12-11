@@ -361,28 +361,29 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const currency=displayCurrency(biz?.currency);
  const formatBalance=(n:number)=>units(n,programType,currency);
  const navigationReady=!!biz&&biz.id===selected&&!!prog;
- const cardNavigation=navigationReady&&biz?<>{tab==="card"&&<div className="merchant-subnavigation"><div className="merchant-subnav-caption"><span><CreditCard size={15}/> Tu tarjeta <span aria-hidden="true">/</span> <strong>{cardArea==="design"?"Diseño":cardArea==="rules"?"Funcionamiento":"Recompensas"}</strong></span><Link className="merchant-subnav-link" href={adminMode?"/unirse/"+encodeURIComponent(biz.slug):workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Vista previa <ArrowUpRight size={15}/></Link></div>
+ const cardNavigation=navigationReady&&biz?<>{tab==="card"&&<div className="merchant-subnavigation merchant-card-navigation"><div className="merchant-subnav-caption"><span><CreditCard size={15}/> Tu tarjeta <span aria-hidden="true">/</span> <strong>{cardArea==="design"?"Diseño":cardArea==="rules"?"Funcionamiento":"Recompensas"}</strong></span><Link className="merchant-subnav-link" href={adminMode?"/unirse/"+encodeURIComponent(biz.slug):workspaceHref("/negocio/vista-previa?business="+encodeURIComponent(selected))}>Vista previa <ArrowUpRight size={15}/></Link></div>
     <nav className="business-card-tabs" aria-label="Secciones de tu tarjeta">
     <button type="button" className={cardArea==="design"?"active":""} aria-pressed={cardArea==="design"} onClick={()=>setCardArea("design")}><Brush size={16}/> Diseño</button>
-    <button type="button" className={cardArea==="rules"?"active":""} aria-pressed={cardArea==="rules"} onClick={()=>setCardArea("rules")}><Ticket size={16}/> Funcionamiento</button>
-    <button type="button" className={cardArea==="rewards"?"active":""} aria-pressed={cardArea==="rewards"} onClick={()=>setCardArea("rewards")}><Gift size={16}/> Recompensas</button>
+    <button type="button" className={cardArea==="rules"?"active":""} aria-pressed={cardArea==="rules"} onClick={()=>setCardArea("rules")}><Ticket size={16}/> {adminMode?"Funcionamiento":"Reglas"}</button>
+    <button type="button" className={cardArea==="rewards"?"active":""} aria-pressed={cardArea==="rewards"} onClick={()=>setCardArea("rewards")}><Gift size={16}/> {adminMode?"Recompensas":"Premios"}</button>
+    {!adminMode&&<Link className="merchant-material-tab" href={workspaceHref("/negocio/poster")}>Material</Link>}
    </nav></div>}</>:null;
- const informationNavigation=navigationReady&&biz&&informationTab?<div className="merchant-subnavigation"><div className="merchant-subnav-caption"><span><Settings2 size={15}/> Información <span aria-hidden="true">/</span> <strong>{infoTabs.find(item=>item.id===infoArea)?.label}</strong></span><a className="merchant-subnav-link" href={"/unirse/"+encodeURIComponent(biz.slug)} target="_blank" rel="noreferrer">Ver ficha pública <ArrowUpRight size={15}/></a></div>
-    <nav className="business-info-tabs" aria-label="Información del establecimiento" role="tablist">{infoTabs.map((item,index)=><button key={item.id} id={"info-tab-"+item.id} role="tab" type="button" aria-selected={infoArea===item.id} aria-controls={"info-panel-"+item.id} tabIndex={infoArea===item.id?0:-1} onClick={()=>chooseInfo(item.id)} onKeyDown={e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();const next=infoTabs[e.key==="Home"?0:e.key==="End"?infoTabs.length-1:(index+(e.key==="ArrowRight"?1:-1)+infoTabs.length)%infoTabs.length].id;chooseInfo(next);document.getElementById("info-tab-"+next)?.focus()}}>{item.icon}<span>{item.label}</span></button>)}</nav></div>:null;
+ const informationNavigation=navigationReady&&biz&&informationTab?<div className="merchant-subnavigation merchant-info-navigation"><div className="merchant-subnav-caption"><span><Settings2 size={15}/> Información <span aria-hidden="true">/</span> <strong>{infoTabs.find(item=>item.id===infoArea)?.label}</strong></span><a className="merchant-subnav-link" href={"/unirse/"+encodeURIComponent(biz.slug)} target="_blank" rel="noreferrer">Ver ficha pública <ArrowUpRight size={15}/></a></div>
+    <nav className="business-info-tabs" aria-label="Información del establecimiento" role="tablist">{infoTabs.map((item,index)=><button key={item.id} id={"info-tab-"+item.id} role="tab" type="button" aria-selected={infoArea===item.id} aria-controls={"info-panel-"+item.id} tabIndex={infoArea===item.id?0:-1} onClick={()=>chooseInfo(item.id)} onKeyDown={e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();const next=infoTabs[e.key==="Home"?0:e.key==="End"?infoTabs.length-1:(index+(e.key==="ArrowRight"?1:-1)+infoTabs.length)%infoTabs.length].id;chooseInfo(next);document.getElementById("info-tab-"+next)?.focus()}}>{item.icon}<span>{adminMode?item.label:item.id==="datos-comerciales"?"Datos":item.id==="fotos"?"Fotos":item.id==="menu"?"Menú":item.label}</span></button>)}</nav></div>:null;
  return <div className="business-workspace">
   {adminMode&&<section className="admin-merchant-context"><Link className="inline-table-button" href="/admin/negocios">← Todos los negocios</Link><div className="admin-merchant-heading"><div><span className="eyebrow">GESTIÓN ADMINISTRATIVA DEL ESTABLECIMIENTO</span><h2>{biz?.name||(loading?"Cargando negocio…":"Establecimiento")}</h2></div><span className="table-pill">Actúas como administrador</span></div><nav className="admin-merchant-tabs" aria-label="Gestión del establecimiento">{(Object.entries(adminBusinessSections) as [AdminBusinessSection,string][]).filter(([key])=>key!=="overview"&&key!=="customers"&&key!=="transactions"&&key!=="locations").map(([key,label])=><Link key={key} href={adminBusinessHref(selected,key)} aria-current={key===tab||key==="settings"&&informationTab||key==="tarjeta"&&tab==="card"?"page":undefined} className={key===tab||key==="settings"&&informationTab||key==="tarjeta"&&tab==="card"?"active":""}>{label}</Link>)}</nav>{cardNavigation}{informationNavigation}</section>}
   {!adminMode&&manageable.length>1&&<div className="business-selector"><span>Estás gestionando</span><select value={selected} onChange={e=>{setSelected(e.target.value);window.sessionStorage.setItem("loyally_selected_business",e.target.value);openSection("overview");setNotice("")}}>{manageable.map(b=><option key={b.business_id} value={b.business_id}>{b.businesses?.name||b.business_id}</option>)}</select><ChevronDown size={16}/></div>}
   {!selected?<div className="empty-state"><Store size={33}/><h3>Todavía no gestionas ningún negocio</h3><p>Solicita acceso a tu establecimiento para comenzar.</p></div>:<>
    <div className="workspace-section-layout">
     {!adminMode&&!informationTab&&tab!=="card"&&<header className="business-section-heading">
-     <div><h2>{tabs.find(t=>t.id===tab)?.label||"Resumen"}</h2></div>
+     <div><h2>{tab==="team"?"Equipo":tabs.find(t=>t.id===tab)?.label||"Resumen"}</h2></div>
     </header>}
     
     <div className="workspace-section-body">
    {error&&<div className="alert error">{error}</div>}{notice&&<div className="alert success"><Check size={17}/>{notice}</div>}
    {loading&&(!biz||biz.id!==selected)?<KreyviLoading compact label="Cargando negocio"/>:biz&&biz.id===selected&&prog&&<>
    {!adminMode&&cardNavigation}
-   {tab==="poster"&&<CounterPoster key={biz.id} business={biz} program={prog}/>}
+   {tab==="poster"&&<>{!adminMode&&<nav className="merchant-material-return" aria-label="Tarjeta y material"><Link href={workspaceHref("/negocio/tarjeta")}>← Tu tarjeta</Link><span aria-current="page">Material</span></nav>}<CounterPoster key={biz.id} business={biz} program={prog}/></>}
    {informationTab&&<div className="business-information-hub">
     {!adminMode&&informationNavigation}
     <div className="info-tab-panel" role="tabpanel" id="info-panel-datos-comerciales" aria-labelledby="info-tab-datos-comerciales" hidden={infoArea!=="datos-comerciales"}>
@@ -462,7 +463,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </div>
     </section>
     <section className="panel-card designer-preview-wrap lp-designer-live owner-start-card">
-     <span className="eyebrow">VISTA PREVIA EN DIRECTO</span><span className="merchant-program-kind">{prog.type==="stamps"?"Sellos":prog.type==="points"?"Puntos":"Saldo a favor"}</span>
+     <span className="eyebrow merchant-preview-caption">Vista previa</span><span className="merchant-program-kind">{prog.type==="stamps"?"Sellos":prog.type==="points"?"Puntos":"Saldo a favor"}</span>
      <div className="owner-start-card-preview">
      <MerchantCard business={biz} program={prog} milestones={previewMilestones} balance={prog.type==="stamps"?Math.min(previewEarned,prog.reward_cost):prog.type==="points"?120:15000}/></div>
      {prog.type==="stamps"&&<label className="lp-preview-range">Sellos en la vista previa: <strong>{Math.min(previewEarned,prog.reward_cost)} de {prog.reward_cost}</strong><input type="range" min={0} max={prog.reward_cost} value={Math.min(previewEarned,prog.reward_cost)} onChange={e=>setPreviewEarned(Number(e.target.value))}/></label>}
@@ -538,8 +539,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     </div>}
    {tab==="marketing"&&<div className="campaign-page campaign-page-final">
     {!offerEditor&&<div className="owner-campaign-switch" role="group" aria-label="Tipo de campaña">
-     <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Campañas puntuales</button>
-     <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Campañas automáticas</button>
+     <button type="button" className={campaignMode==="once"?"active":""} onClick={()=>setCampaignMode("once")}>Puntuales</button>
+     <button type="button" className={campaignMode==="automatic"?"active":""} onClick={()=>setCampaignMode("automatic")}>Automáticas</button>
     </div>}
     {campaignMode==="automatic"?<><GrowthOwner key={selected+"auto"} business={selected} programType={prog.type} automatic/><BusinessAutomationPanel key={selected+"rules"} businessId={selected} programType={prog.type} currency={currency}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected+"communications"} businessId={selected} total={prog.reward_cost} currency={currency} communication/>}</>:campaignView==="list"?<>
       {!offerEditor&&<div className="campaign-overview-grid">
