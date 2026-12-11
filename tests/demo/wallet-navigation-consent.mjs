@@ -31,7 +31,7 @@ const expectedPaths=["/negocio/tarjeta","/negocio/settings","/negocio/marketing"
 for(const menu of [nav,mobileBusiness])assert.deepEqual([...menu.matchAll(/href:"([^"]+)"/g)].map(m=>m[1]),expectedPaths,"Five merchant tabs in prototype order");
 assert.match(business,/className=\{"merchant-material-tab"\+\(tab==="poster"\?" active":""\)\}[^>]*href=\{workspaceHref\("\/negocio\/poster"\)\}>Material<\/Link>/,"Material is nested inside Tarjeta");
 assert.match(business,/tab==="poster"\?"page":undefined/,"Material retains the shared navigation and active state");
-assert.match(business,/tab==="poster"&&<>/,"Existing poster remains reachable");
+assert.match(business,/tab==="poster"&&<CounterPoster/,"Existing poster remains reachable");
 assert.match(mobile,/\/negocio\/team/);
 assert.doesNotMatch(mobile,/label:"Más"/);
 assert.doesNotMatch(business,/business-settings-hub/);
