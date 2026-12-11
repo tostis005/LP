@@ -249,8 +249,9 @@ export const polloLocoBranches=[
     "municipality": "Guadalupe",
     "address": "Av. Benito Juárez 1210, La Hacienda, Guadalupe, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.67902465,
+    "lng": -100.24364553,
+    "coordinateSource": "https://saborciudad.com/monterrey/restaurantes/el-pollo-loco-24"
   },
   {
     "code": "NL045",
@@ -286,9 +287,9 @@ export const polloLocoBranches=[
     "municipality": "Guadalupe",
     "address": "Av. Pablo Livas 7601, Rincón de Guadalupe, Guadalupe, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": 25.677583,
-    "lng": -100.259699,
-    "coordinateSource": "https://saborciudad.com/monterrey/restaurantes/el-pollo-loco-17"
+    "lat": 25.65671982,
+    "lng": -100.1844352,
+    "coordinateSource": "https://saborciudad.com/monterrey/restaurantes/el-pollo-loco-28"
   },
   {
     "code": "NL063",
@@ -430,8 +431,9 @@ export const polloLocoBranches=[
     "municipality": "Monterrey",
     "address": "Av. Luis Donaldo Colosio Murrieta 2200 A, Barrio Acero, Monterrey, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.7812019,
+    "lng": -100.3863492,
+    "coordinateSource": "https://saborciudad.com/monterrey/restaurantes/el-pollo-loco-18"
   },
   {
     "code": "NL013",
@@ -468,8 +470,9 @@ export const polloLocoBranches=[
     "municipality": "San Nicolás de los Garza",
     "address": "Av. Diego Díaz de Berlanga 198 A, Balcones de Santo Domingo, San Nicolás de los Garza, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.742790497352,
+    "lng": -100.2627325058,
+    "coordinateSource": "https://saborciudad.com/monterrey/restaurantes/el-pollo-loco-mexico"
   },
   {
     "code": "NL051",
@@ -505,8 +508,9 @@ export const polloLocoBranches=[
     "municipality": "San Pedro Garza García",
     "address": "Río Missouri 458 A Oriente, Del Valle, San Pedro Garza García, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.6588676,
+    "lng": -100.35641888,
+    "coordinateSource": "https://saborciudad.com/monterrey/restaurantes/el-pollo-loco-2"
   },
   {
     "code": "NL032",
