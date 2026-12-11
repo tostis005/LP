@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(path,"utf8");
 const onboard=read("components/PushWelcomePrompt.tsx");
 const home=read("app/app/page.tsx");
-const join=read("app/unirse/[slug]/page.tsx");
+const join=read("components/PublicJoinCard.tsx");
 assert.doesNotMatch(home,/<PushWelcomePrompt\/>/,"No unsolicited push prompt after adding a card");
 assert.match(onboard,/Notification\.requestPermission\(\)/,"El sistema solicita permiso del dispositivo");
 assert.match(onboard,/onClick=\{activate\}/,"El sistema solicita permiso a partir de un clic explícito");

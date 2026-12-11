@@ -26,7 +26,7 @@ assert.equal(wheelSegments([{label:"Disabled",chance:0},{label:"Active",chance:5
 assert.equal(wheelResultSegment(wheelSegments([],50),{won:true}),0);
 assert.equal(wheelSegments([],50,false,"Café")[0].label,"Café");
 assert.ok(wheelSegments([],0).every(s=>s.index===-1));
-const card=read("components/LoyaltyCard.tsx"),owner=read("components/BusinessWorkspace.tsx"),pub=read("app/unirse/[slug]/page.tsx"),picker=read("components/AddressPicker.tsx"),growth=read("components/GrowthCampaigns.tsx"),editor=read("components/CampaignIncentiveEditor.tsx");
+const card=read("components/LoyaltyCard.tsx"),owner=read("components/BusinessWorkspace.tsx"),pub=read("components/PublicJoinCard.tsx"),picker=read("components/AddressPicker.tsx"),growth=read("components/GrowthCampaigns.tsx"),editor=read("components/CampaignIncentiveEditor.tsx");
 assert.doesNotMatch(card,/Así funciona su programa|join-reward-large/);
 assert.ok(card.indexOf("<CustomerBusinessInfo key=")<card.indexOf("Historial de movimientos"));
 assert.ok(card.indexOf("Gestionar notificaciones de esta tarjeta")>card.indexOf("customer-card-visibility"));
