@@ -13,7 +13,7 @@ export async function POST(request:Request){
   if(input.name==="claim_invitations"&&actor?.email_verified===false)throw new ApiError("Verifica tu correo antes de aceptar invitaciones de personal.",403);
   if(input.name==="staff_sync_award"&&!actor)throw new ApiError("Vuelve a iniciar sesión para sincronizar las compras pendientes.",401);
   const args={...(input.args||{})};
-  const location=args.p_location;delete args.p_location;
+  const location=input.name.startsWith("staff_")?args.p_location:null;if(input.name.startsWith("staff_"))delete args.p_location;
   if(location!=null&&(!actor||typeof location!=="string"||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(location)))throw new ApiError("Ubicación inválida.");
   const rawToken=typeof args.p_token==="string"?args.p_token:"";
   const award=input.name==="staff_award_card"||input.name==="staff_sync_award";

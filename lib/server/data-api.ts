@@ -124,6 +124,10 @@ export async function queryData(client:PoolClient,input:QueryInput) {
 type Arg=[string,"uuid"|"text"|"integer"|"boolean"|"bigint"|"double precision"|"timestamptz"|"jsonb"];
 type Spec={args:Arg[];returns:"scalar"|"table"};
 const rpcMap:Record<string,Spec>={
+ directory_stamp_markers:{args:[],returns:"table"},
+ public_location_wifi:{args:[["p_slug","text"]],returns:"table"},
+ public_location_wifi_password:{args:[["p_slug","text"],["p_location","uuid"]],returns:"scalar"},
+ location_wifi_manage:{args:[["p_location","uuid"],["p_settings","jsonb"]],returns:"scalar"},
  business_location_report:{args:[["p_business","uuid"],["p_days","integer"],["p_locations","jsonb"]],returns:"scalar"},
  resolve_business_slug:{args:[["p_slug","text"]],returns:"scalar"},
  public_business_photo:{args:[["p_slug","text"]],returns:"scalar"},
