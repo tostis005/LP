@@ -25,6 +25,7 @@ import {adminBusinessHref,adminBusinessSections,managedBusinessHref,type AdminBu
 import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import {BUSINESS_CATEGORIES} from "@/lib/business-categories";
 import {BusinessProfileEditor} from "@/components/BusinessProfileEditor";
+import {BranchWifiEditor} from "@/components/BranchWifi";
 import {FranchiseReports} from "@/components/FranchiseReports";
 import {BusinessProfileReports} from "@/components/BusinessProfileReports";
 import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
@@ -398,6 +399,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       {<label>Horario de este local<input value={locationHours} maxLength={500} placeholder="Ej. Diario 10:00–22:00" onChange={e=>setLocationHours(e.target.value)}/></label>}
       {(locationId||creatingLocation)&&<label className="check-control"><input type="checkbox" checked={locationVisible} onChange={e=>setLocationVisible(e.target.checked)}/> Mostrar este establecimiento en el mapa</label>}
       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":creatingLocation?"Crear ubicación":"Guardar dirección"}</button>
+      {locationId&&!creatingLocation&&<BranchWifiEditor key={locationId} location={locationId}/> }
      </div>
     </form>:<section className="panel-card integrated-address-card"><BusinessSectionHeading icon={<MapPin size={22}/>} title="Ubicación del establecimiento"/><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
     {!adminMode&&<section className="panel-card business-location-intro"><div className="business-location-request"><strong>¿Necesitas otro establecimiento?</strong><p>Cada nuevo local se registra por separado en KREYVI. Podemos vincular varios al mismo propietario y valorar condiciones especiales para cadenas.</p><Link href="/solicitar-acceso" className="button button-outline">Solicitar otro local <ArrowUpRight size={16}/></Link></div></section>}

@@ -30,7 +30,7 @@ import {StampMilestoneIcon} from "@/components/StampMilestoneIcon";
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa"/></div>});
 
 /** Información comercial de la ficha pública, sin duplicar la tarjeta ni su QR. */
-export function CustomerBusinessInfo({business,program,publicLocations,hasCard=true,catalogVenue}:{business:Business;catalogVenue?:DemoVenue;program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;publicLocations?:Location[];hasCard?:boolean}){
+export function CustomerBusinessInfo({business,program,publicLocations,hasCard=true,catalogVenue,preferredLocation}:{business:Business;preferredLocation?:string;catalogVenue?:DemoVenue;program?:Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;publicLocations?:Location[];hasCard?:boolean}){
  const [locations,setLocations]=useState<Location[]|null>(null);
  const [locationOpen,setLocationOpen]=useState(false);
  useEffect(()=>{
@@ -59,7 +59,7 @@ export function CustomerBusinessInfo({business,program,publicLocations,hasCard=t
   </div></details>}
   <PublicBusinessHours slug={business.slug} embedded publishedText={catalogVenue?catalogVenue.hours:undefined}/>
   <BusinessMenu slug={business.slug} publishedMenu={catalogVenue?catalogMenu:undefined}/>
-  <PublicBusinessProfile key={business.slug} slug={business.slug} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined} publishedLinks={catalogVenue?catalogInterestLinks(catalogVenue):undefined}/>
+  <PublicBusinessProfile key={business.slug} slug={business.slug} preferredLocation={preferredLocation} publishedGallery={catalogVenue?(catalogVenue.photos||[]):undefined} publishedLinks={catalogVenue?catalogInterestLinks(catalogVenue):undefined}/>
  </>;
 }
 /** Shared customer/public detail sections. Only the real membership supplies claimable rewards. */
@@ -70,7 +70,7 @@ export function CustomerStampRewards({program,rules}:{program?:Pick<Program,"typ
  {program?.type==="stamps"?<div className="customer-stamp-reward-list">{visibleRules.sort((a,b)=>a.position-b.position).map(r=><div className="customer-stamp-reward-row" key={r.position}><span className="customer-stamp-reward-icon"><StampMilestoneIcon kind={r.kind}/></span><div className="customer-stamp-reward-copy"><strong>{r.label}</strong></div><small className="customer-stamp-reward-position">Sello {r.position}</small></div>)}{program.reward_cost>0&&<div className="customer-stamp-reward-row is-final"><span className="customer-stamp-reward-icon"><Gift size={20}/></span><div className="customer-stamp-reward-copy"><strong>{program.reward_label||"Tu recompensa final"}</strong><small>Recompensa de la tarjeta</small></div><small className="customer-stamp-reward-position">Sello {program.reward_cost}</small></div>}</div>:<p>{programPromise(program)}</p>}
  </div></details>;
 }
-export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget}:{membership:Membership;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
+export function LoyaltyCard({membership,business,program,offersCount=0,compact=false,autoOpen=false,modalOnly=false,onClose,milestones=emptyMilestones,transitionFrom,transitionTarget,preferredLocation}:{membership:Membership;preferredLocation?:string;business:Business;program?:Program;offersCount?:number;compact?:boolean;autoOpen?:boolean;modalOnly?:boolean;onClose?:()=>void;milestones?:MilestoneDetails;transitionFrom?:DOMRect;transitionTarget?:()=>HTMLElement|null}){
  const [open,setOpen]=useState(autoOpen),[consentError,setConsentError]=useState(""),[voucher,setVoucher]=useState<{token:string;reward_label:string}|null>(null);
  const [expandedQr,setExpandedQr]=useState<"card"|null>(null);
  const pulse=useBalancePulse(membership.balance,open,membership.id);
@@ -236,7 +236,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  </GrowthCustomer>
  </div>
  <div className="customer-card-secondary-column">
- <CustomerBusinessInfo key={business.id} business={business} program={program}/>
+ <CustomerBusinessInfo key={business.id} business={business} program={program} preferredLocation={preferredLocation}/>
  {(visits.length>0||historyPage>0||!!historyError)&&<details className="customer-card-accordion customer-card-history"><summary><span className="panel-icon"><History size={21}/></span><span className="customer-card-accordion-title">Historial de movimientos</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content"><section className="customer-card-visits">
   {historyLoading?<p role="status">Cargando historial…</p>:historyError?<p role="alert">{historyError}</p>:visits.length===0?<p className="muted">Aún no hay movimientos.</p>:<div>{visits.map(visit=><div key={visit.id} className="customer-card-visit">
    <span><strong>{visit.kind==="earn"?"Compra registrada":visit.kind==="redeem"?"Recompensa canjeada":visit.kind==="bonus"?"Premio de campaña":"Corrección"}{visit.reversed?" · Revertida":""}</strong><br/>{visit.amount_delta>0?"+":""}{units(visit.amount_delta,program?.type,business.currency)}{visit.reward_label?" · "+visit.reward_label:""}{visit.purchase_cents!=null?" · "+money(visit.purchase_cents,business.currency):""}</span>

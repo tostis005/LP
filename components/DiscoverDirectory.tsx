@@ -35,7 +35,7 @@ export function DiscoverDirectory({account}:{account:Account}){
  const [markers,setMarkers]=useState<Record<string,MilestoneRule[]>>({});
  const [myCards,setMyCards]=useState<Record<string,string>>({});
  const [membersById,setMembersById]=useState<Record<string,Membership>>({});
- const [openCardId,setOpenCardId]=useState<string|null>(null);
+ const [openCardId,setOpenCardId]=useState<string|null>(null),[openLocationId,setOpenLocationId]=useState<string>();
  const [filter,setFilter]=useState(""),[category,setCategory]=useState("Todos"),[rewardType,setRewardType]=useState("Todos"),[selectedId,setSelectedId]=useState<string|null>(null),[filtersOpen,setFiltersOpen]=useState(false);
  const [center,setCenter]=useState<[number,number]>([25.6866,-100.3161]),[hasLocation,setHasLocation]=useState(false);
  const [viewport,setViewport]=useState<MapViewport|null>(null),[showAll,setShowAll]=useState(false);
@@ -143,7 +143,7 @@ export function DiscoverDirectory({account}:{account:Account}){
     {selectedProgram&&<p className="customer-map-business-reward">{programPromise(selectedProgram)}</p>}
     <div className="customer-map-business-actions">
      {selectedCard?
-      <button type="button" className="customer-map-primary-action" onClick={()=>setOpenCardId(selectedCard)}>Ver tarjeta</button>:
+      <button type="button" className="customer-map-primary-action" onClick={()=>{setOpenLocationId(selected.id);setOpenCardId(selectedCard)}}>Ver tarjeta</button>:
       <Link href={"/unirse/"+encodeURIComponent(listingSlug(selected))+"?location="+encodeURIComponent(selected.id)} className="customer-map-primary-action">{hiddenBusinesses.has(selected.business_id)?"Recuperar tarjeta":"Añadir tarjeta"}</Link>}
      <a className="customer-map-secondary-action" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(Number.isFinite(selected.lat)&&Number.isFinite(selected.lng)?selected.lat+","+selected.lng:selected.name+" "+selected.address)} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Cómo llegar</a>
     </div>
@@ -164,12 +164,12 @@ export function DiscoverDirectory({account}:{account:Account}){
      {(!Number.isFinite(e.lat)||!Number.isFinite(e.lng))&&<a className="button button-sm" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address)} target="_blank" rel="noopener noreferrer">Buscar dirección en el mapa</a>}
      <div className="directory-card-footer">
       {hasLocation&&Number.isFinite(distance(e))&&<span className="distance-tag">{distance(e)} km aprox.</span>}
-      {already?<button type="button" onClick={()=>setOpenCardId(cardId)} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
+      {already?<button type="button" onClick={()=>{setOpenLocationId(e.id);setOpenCardId(cardId)}} className="button button-dark button-sm">Ver tarjeta <ArrowUpRight size={16}/></button>:
         <Link href={"/unirse/"+encodeURIComponent(listingSlug(e))+"?location="+encodeURIComponent(e.id)} className="button button-dark button-sm">{hiddenBusinesses.has(e.business_id)?"Recuperar tarjeta":"Conseguir tarjeta"} <ArrowUpRight size={16}/></Link>}
      </div>
     </div>
    </article>})}
   </div>
-  {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly onClose={()=>setOpenCardId(null)}/>}
+  {viewingMembership&&viewingBusiness&&<LoyaltyCard key={viewingMembership.id} membership={viewingMembership} business={viewingBusiness} program={programByBusiness.get(viewingMembership.business_id)} autoOpen modalOnly preferredLocation={openLocationId} onClose={()=>setOpenCardId(null)}/>}
  </>;
 }
