@@ -16,7 +16,7 @@ for(const venue of venues){
 }
 const pending=[];
 for(const [key,dish] of all){
- let exists=false;const path=manifest[key];if(path?.startsWith("/catalog/menu/"))try{await access(resolve("public",path.slice(1)));exists=true;}catch{}
+ let exists=false;const path=manifest[key];if(path?.startsWith("/catalog/menu/")||path?.startsWith("/brand/noma-menu/"))try{await access(resolve("public",path.slice(1)));exists=true;}catch{}
  if(!exists)pending.push([key,dish]);
 }
 console.log("Distinct dishes without an original photo:",all.size,"; missing generated assets:",pending.length);

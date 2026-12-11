@@ -206,6 +206,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://img-sandiegored.buscafs.com/303963/303963_735x390.jpg",
         "alt": "Fachada de Taquería Hipódromo · San Diego Red"
+      },
+      {
+        "url": "https://www.urbantj.com/wp-content/uploads/2022/07/TAQUERIA-HIPODROMO-10.jpg",
+        "alt": "Exterior de Taquería Hipódromo · Urban TJ"
       }
     ],
     "menuUrl": "https://invermovil10.mobi/tacoshipodromo/menu/",
@@ -382,6 +386,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/churros-el-4to-anhelo-hipodromo-1-768x1024.webp",
         "alt": "Churros de El 4to Anhelo · vía Qué Comer"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/1532d09290b32c5c0c21ac7fbd843e87/a19bb09692310dfd41e49a96c424b3a6.jpeg",
+        "alt": "Churros en caja de El 4to Anhelo Hipódromo · Uber Eats"
       }
     ]
   },
@@ -603,6 +611,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/mizuchi-sushi-house-hipodromo-1-1024x768.webp",
         "alt": "Rollos de Mizuchi Sushi House · vía Qué Comer"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c17c-Mizuchi-Sushi-House-Tijuana-sashimi.jpg",
+        "alt": "Especialidades de Mizuchi Sushi House · Restaurant Guru"
       }
     ],
     "dishes": [
@@ -1044,6 +1056,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/ancor-restaurant-madero-cacho-1-1024x461.webp",
         "alt": "Pulpo de Ancor · vía Qué Comer"
+      },
+      {
+        "url": "https://static2.menufyy.com/ancor-restaurant-menu-highlight-4.jpg",
+        "alt": "Pulpo a las brasas de ANCOR · Menufyy"
       }
     ]
   },
@@ -1072,6 +1088,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://quecomer.com/wp-content/uploads/2026/11/almanara-cacho-madero-cacho-1-1024x978.webp",
         "alt": "Plato de Almanara · vía Qué Comer"
+      },
+      {
+        "url": "https://img02.restaurantguru.com/c32f-Restaurant-Almanara-Cacho-interior.jpg",
+        "alt": "Interior de Almanara Cacho · Restaurant Guru"
       }
     ]
   },
@@ -1727,6 +1747,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://resizer.otstatic.com/v2/photos/xlarge/3/48702622.webp",
         "alt": "Fachada de Ziba Cacho · OpenTable"
+      },
+      {
+        "url": "https://tb-static.uber.com/prod/image-proc/processed_images/52327a2e3837315a56b9b2f9e774470e/3ac2b39ad528f8c8c5dc77c59abb683d.jpeg",
+        "alt": "Especialidades de Ziba Cacho · Uber Eats"
       }
     ]
   },
@@ -3267,6 +3291,14 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://degusta-pic-sq.b-cdn.net/pix_5_102839_52951_65fa5a2e583df.jpg",
         "alt": "Cachapa de jamón y queso con tequeños · Degusta, sede Altamira"
+      },
+      {
+        "url": "https://cdn.guiadegusta.com/userPix.medium.web/pix_5_102839_51598_6a3060337db70.jpg",
+        "alt": "Cachapa con queso en Altamira · Degusta"
+      },
+      {
+        "url": "https://cdn.guiadegusta.com/userPix.medium.web/pix_5_102839_88215_69d003e3e63dd.jpg",
+        "alt": "Combo parejas en Altamira · Degusta"
       }
     ]
   },
@@ -3770,6 +3802,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/a793b979-8340-4ee5-94c2-b43d96da7dd1/hero-97dfe6cf-w640.jpg",
         "alt": "Bocadillo y bebidas de Granier · vía Hango"
+      },
+      {
+        "url": "https://degusta-pictures-hd.b-cdn.net/5_102694_r_0.jpg?v=1847",
+        "alt": "Interior de Granier Las Mercedes · Degusta"
       }
     ]
   },
@@ -3900,6 +3936,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://degusta-pictures-hd.b-cdn.net/5_102992_r_0.jpg?v=77",
         "alt": "Barra de Casa Canela · Degusta"
+      },
+      {
+        "url": "https://images.latamcoffeetrip.com/cafes/casa-canela/photo-1-1600w.webp",
+        "alt": "Café y croissant en Casa Canela · LATAM Coffee Trip"
       }
     ]
   },
@@ -4071,6 +4111,10 @@ export const demoVenues:DemoVenue[]=[
       {
         "url": "https://zvdfbitwxyopqiipiofp.supabase.co/storage/v1/object/public/merchant-media/curador/c33bbd5e-d771-416a-a4e8-38623282bb5e/hero-e32d05b9-w640.jpg",
         "alt": "Interior de El Maizal del Este · vía Hango"
+      },
+      {
+        "url": "https://elnacional-uploads.nyc3.digitaloceanspaces.com/wp-content/uploads/2023/08/31054604/ArepasyPerros-ElNacional-Ezequiel-Carias-46.jpg",
+        "alt": "Fachada de El Maizal del Este · El Nacional"
       }
     ]
   },
