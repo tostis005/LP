@@ -9,7 +9,6 @@ import {useParams,useRouter} from "next/navigation";
 import {ArrowUpRight,Check,ArrowLeft,Star,X,Gift,EyeOff} from "lucide-react";
 import {Brand} from "@/components/Brand";
 import {MerchantCard} from "@/components/StampCard";
-import {publicJoinUrl} from "@/lib/public-url";
 import type {MilestoneRule} from "@/lib/milestones";
 import type {Business,Location,Program} from "@/lib/types";
 import {db,configured} from "@/lib/supabase";
@@ -67,13 +66,14 @@ export default function JoinPage(){
  async function join(){
   if(!offer||busy)return;
   if(isBusinessAccount){setError("Para guardar tarjetas necesitas una cuenta de cliente.");return;}
-  const ref=new URLSearchParams(window.location.search).get("ref");
-  if(!signed){window.localStorage.setItem("lp_pending_join",offer.business_id);router.push("/acceder?next="+encodeURIComponent("/unirse/"+params.slug+"?alta=1"+(ref?"&ref="+encodeURIComponent(ref):"")));return;}
+  const paramsQuery=new URLSearchParams(window.location.search),ref=paramsQuery.get("ref"),location=paramsQuery.get("location");
+  const validLocation=location&&locations.some(l=>l.id===location)?location:null;
+  if(!signed){window.localStorage.setItem("lp_pending_join",offer.business_id);router.push("/acceder?next="+encodeURIComponent("/unirse/"+params.slug+"?alta=1"+(ref?"&ref="+encodeURIComponent(ref):"")+(validLocation?"&location="+encodeURIComponent(validLocation):"")));return;}
   // New cards use the account-level default; existing individual preferences are never reset.
   setBusy(true);setError("");
   try{
    const result=existingHidden&&membershipId?await db().rpc("customer_set_card_display",{p_membership:membershipId,p_favorite:null,p_hidden:false}):ref&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(ref)?{data:await growth<string>({scope:"join",business:offer.business_id,code:ref}),error:null}:await db().rpc("join_program_with_notifications",{
-    p_business:offer.business_id,p_opted_in:true
+    p_business:offer.business_id,p_opted_in:true,p_location:validLocation
    });
    if(result.error)throw result.error;
    if(existingHidden&&membershipId)cacheCardDisplay(membershipId,{customer_hidden:false});

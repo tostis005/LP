@@ -152,3 +152,16 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,pg_catalog AS $fn$
 $fn$;
 REVOKE ALL ON FUNCTION public.directory_stamp_markers() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.directory_stamp_markers() TO anon,authenticated;
+
+CREATE OR REPLACE FUNCTION public.assign_membership_location() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_catalog AS $fn$
+DECLARE supplied text;
+BEGIN
+ IF NEW.signup_location_id IS NULL THEN
+  supplied:=nullif(current_setting('kreyvi.operation_location',true),'');
+  IF supplied IS NOT NULL THEN NEW.signup_location_id:=supplied::uuid;
+  ELSIF (SELECT count(*) FROM public.business_locations WHERE business_id=NEW.business_id)=1 THEN SELECT id INTO NEW.signup_location_id FROM public.business_locations WHERE business_id=NEW.business_id; END IF;
+ END IF;
+ IF NEW.signup_location_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.business_locations WHERE id=NEW.signup_location_id AND business_id=NEW.business_id) THEN RAISE EXCEPTION 'La ubicación no pertenece al negocio'; END IF;
+ RETURN NEW;
+END $fn$;
+CREATE TRIGGER assign_membership_location BEFORE INSERT ON public.loyalty_memberships FOR EACH ROW EXECUTE FUNCTION public.assign_membership_location();
