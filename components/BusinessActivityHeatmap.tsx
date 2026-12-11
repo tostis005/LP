@@ -1,4 +1,5 @@
 "use client";
+import {reportPeriodLabel,type ReportRange} from "@/lib/report-period";
 import {KreyviSwitch} from "@/components/KreyviSwitch";
 import {useEffect,useMemo,useState} from "react";
 import {Clock3,AlertTriangle,RefreshCw} from "lucide-react";
@@ -9,20 +10,20 @@ const integer=(n:number)=>Number(n).toLocaleString("es-MX");
 const fmt=(n:number,c:string)=>new Intl.NumberFormat("es-MX",{style:"currency",currency:c}).format(Number(n)/100);
 function localTime(value:string,zone:string){return new Intl.DateTimeFormat("es",{timeZone:zone,day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(value))}
 async function get<T>(p:URLSearchParams,signal:AbortSignal):Promise<T>{const r=await fetch("/api/local/reports/heatmap?"+p,{cache:"no-store",credentials:"same-origin",signal});const x=await r.json();if(!r.ok)throw Error(x.error||"No se pudo cargar la actividad.");return x}
-export function BusinessActivityHeatmap({business,days,currency,programType,showMoney,locations=null}:{business:string;days:number;currency:string;programType?:string;showMoney:boolean;locations?:string[]|null}){
+export function BusinessActivityHeatmap({business,days,currency,programType,showMoney,locations=null,range}:{business:string;days:number;range?:ReportRange|null;currency:string;programType?:string;showMoney:boolean;locations?:string[]|null}){
  const [data,setData]=useState<Heatmap|null>(null),[error,setError]=useState(""),[refresh,setRefresh]=useState(0),[mode,setMode]=useState<Mode>(programType==="cashback"?"purchases":"units"),[selected,setSelected]=useState<{weekday:number;hour:number}|null>(null),[outsideOnly,setOutsideOnly]=useState(false),[offset,setOffset]=useState(0),[details,setDetails]=useState<HeatDetails|null>(null),[detailError,setDetailError]=useState("");
  const units=programType==="points"?"Puntos":programType==="cashback"?"Saldo":"Sellos";
  const actualMode=mode==="sales"&&!showMoney?"purchases":mode==="units"&&programType==="cashback"?"purchases":mode;
  const scope=locations===null?null:JSON.stringify([...locations].sort());
- const params=()=>{const p=new URLSearchParams({business,days:String(days)});if(scope!==null)p.set("locations",scope);return p};
+ const params=()=>{const p=new URLSearchParams({business,days:String(days)});if(scope!==null)p.set("locations",scope);if(range){p.set("from",range.from);p.set("to",range.to)}return p};
  useEffect(()=>{let live=true;const controller=new AbortController();setData(null);setError("");setDetails(null);setSelected(null);setOffset(0);
   void get<Heatmap>(params(),controller.signal).then(x=>{if(live)setData(x)}).catch(e=>{if(live)setError(e.message)});
   return()=>{live=false;controller.abort()}
- },[business,days,refresh,scope]);
+ },[business,days,refresh,scope,range?.from,range?.to]);
  useEffect(()=>{if(!selected)return;let live=true;const controller=new AbortController(),p=params();p.set("weekday",String(selected.weekday));p.set("hour",String(selected.hour));p.set("offset",String(offset));p.set("outside",String(outsideOnly));setDetails(null);setDetailError("");
   void get<HeatDetails>(p,controller.signal).then(x=>{if(live)setDetails(x)}).catch(e=>{if(live)setDetailError(e.message)});
   return()=>{live=false;controller.abort()}
- },[business,days,selected,offset,outsideOnly,refresh,scope]);
+ },[business,days,selected,offset,outsideOnly,refresh,scope,range?.from,range?.to]);
  const cells=useMemo(()=>new Map((data?.cells||[]).map(c=>[c.hour+":"+c.weekday,c])),[data]);
  const value=(c:HeatCell)=>actualMode==="sales"?Number(c.sales_cents):actualMode==="purchases"?Number(c.purchases):Number(c.units);
  const display=(c:HeatCell)=>actualMode==="sales"?c.priced?fmt(c.sales_cents,currency):c.purchases?"—":fmt(0,currency):integer(value(c));
@@ -30,7 +31,7 @@ export function BusinessActivityHeatmap({business,days,currency,programType,show
  const chosen=selected?cells.get(selected.hour+":"+selected.weekday):undefined;
  const label=(c:HeatCell)=>WEEKDAYS[c.weekday-1]+", "+hourText(c.hour*60)+"–"+hourText((c.hour+1)*60)+": "+display(c)+", "+(c.schedule==="closed"?"cerrado":c.schedule==="mixed"?"horario variable o parcial":c.schedule==="open"?"abierto":"horario no configurado")+(c.outside?", "+c.outside+" compras fuera de horario":"");
  function choose(c:HeatCell){setSelected({weekday:c.weekday,hour:c.hour});setOutsideOnly(c.outside>0);setOffset(0);setDetails(null)}
- return <section className="panel-card business-heatmap"><header className="heatmap-heading"><div><h3><Clock3 size={19}/> Actividad por día y hora</h3><p className="muted">Toda la semana, las 24 horas. Compras no revertidas de los últimos {days} días naturales, incluido hoy.</p></div><button type="button" className="button button-outline button-sm" onClick={()=>setRefresh(n=>n+1)} aria-label="Actualizar mapa de actividad"><RefreshCw size={15}/></button></header>
+ return <section className="panel-card business-heatmap"><header className="heatmap-heading"><div><h3><Clock3 size={19}/> Actividad por día y hora</h3><p className="muted">Toda la semana, las 24 horas. Compras no revertidas · {reportPeriodLabel(days,range)}.</p></div><button type="button" className="button button-outline button-sm" onClick={()=>setRefresh(n=>n+1)} aria-label="Actualizar mapa de actividad"><RefreshCw size={15}/></button></header>
  <div className="heatmap-modes" role="group" aria-label="Magnitud del mapa">{programType!=="cashback"&&<button type="button" aria-pressed={actualMode==="units"} onClick={()=>setMode("units")}>{units}</button>}<button type="button" aria-pressed={actualMode==="purchases"} onClick={()=>setMode("purchases")}>Compras</button>{showMoney&&<button type="button" aria-pressed={actualMode==="sales"} onClick={()=>setMode("sales")}>Importe</button>}</div>
  {error?<p className="alert error" role="alert">{error}</p>:!data?<p role="status">Cargando actividad…</p>:<>
  <p className="heatmap-period">{data.from} — {data.to} · {data.timezone}</p>

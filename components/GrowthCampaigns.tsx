@@ -79,8 +79,8 @@ export function GrowthCustomer({membership,slug,offerId,progressVersion,embedded
  return embedded?<CustomerRewardsSection>{children}{campaigns}</CustomerRewardsSection>:campaigns;
 }
 type Report={id:string;title:string;participants:number;prizes:number;redeemed:number;referrals:number;boosted:number;credited:number};
-export function GrowthReports({business,days}:{business:string;days:number}){
+export function GrowthReports({business,days,range}:{business:string;days:number;range?:import("@/lib/report-period").ReportRange|null}){
  const [rows,setRows]=useState<Report[]|null>(null),[error,setError]=useState(false);
- useEffect(()=>{let live=true;setRows(null);setError(false);growth<Report[]>({scope:"report",business,days}).then(v=>{if(live)setRows(v)}).catch(()=>{if(live)setError(true)});return()=>{live=false}},[business,days]);
+ useEffect(()=>{let live=true;setRows(null);setError(false);growth<Report[]>({scope:"report",business,days,...(range||{})}).then(v=>{if(live)setRows(v)}).catch(()=>{if(live)setError(true)});return()=>{live=false}},[business,days,range?.from,range?.to]);
  return <section className="panel-card"><h3>Incentivos y premios de campañas</h3>{error?<p>No se pudieron cargar los datos.</p>:!rows?<p>Cargando…</p>:!rows.length?<p className="muted">Todavía no hay resultados.</p>:<div className="table-wrap"><table className="data-table"><thead><tr><th>Campaña</th><th>Participaciones</th><th>Premios emitidos</th><th>Canjes</th><th>Abonos de saldo</th><th>Altas referidas</th><th>Compras con promoción</th></tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{r.title}</td><td>{r.participants}</td><td>{r.prizes}</td><td>{r.redeemed}</td><td>{r.credited}</td><td>{r.referrals}</td><td>{r.boosted}</td></tr>)}</tbody></table></div>}</section>;
 }

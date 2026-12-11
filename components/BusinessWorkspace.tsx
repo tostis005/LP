@@ -32,7 +32,7 @@ import {BusinessHoursEditor} from "@/components/BusinessHoursEditor";
 import {BusinessActivityHeatmap} from "@/components/BusinessActivityHeatmap";
 import {BusinessAnalytics,type MetricRow,type RankingRow,type GrowthRow} from "@/components/BusinessAnalytics";
 import {EmployeeChart,CustomerPanel,TransactionsPanel,type EmployeeActivity} from "@/components/OwnerDataPanels";
-import {AutomaticExternalReport} from "@/components/AutomaticExternal";
+import {rangeDays,type ReportRange} from "@/lib/report-period";
 import {GrowthOwner,GrowthReports} from "@/components/GrowthCampaigns";
 import {BusinessAutomationPanel} from "@/components/BusinessAutomationPanel";
 import {StampMilestoneSettings} from "@/components/StampMilestoneSettings";
@@ -118,7 +118,10 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const [reportLocations,setReportLocations]=useState<string[]|null>(null);
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
- const franchiseReport=useFranchiseDashboard(selected,periodDays,reportLocations,tab==="reports"&&dataArea==="summary"&&biz?.id===selected&&locations.length>1);
+ const [reportRange,setReportRange]=useState<ReportRange|null>(null);
+ const effectiveDays=reportRange?rangeDays(reportRange):periodDays;
+ const useScopedReport=reportLocations!==null||reportRange!==null;
+ const franchiseReport=useFranchiseDashboard(selected,effectiveDays,reportLocations,tab==="reports"&&dataArea==="summary"&&biz?.id===selected&&(locations.length>1||reportRange!==null),reportRange);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
  const locationRef=useRef("");
  const [creatingLocation,setCreatingLocation]=useState(false);
@@ -191,7 +194,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setLoading(false);
  },[selected,periodDays,marketingChannel,tab,dataArea,adminMode]);
  useEffect(()=>{reload()},[reload]);
- useEffect(()=>{setReportLocations(null)},[selected]);
+ useEffect(()=>{setReportLocations(null);setReportRange(null)},[selected]);
 
  function success(s:string){setNotice(s);setError("");showActionToast(s)}
  async function saveBusiness(fields:Partial<Business>){
@@ -357,7 +360,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
  const standaloneDrafts=drafts.filter(d=>!groupedCampaignIds.includes(d.id));
- const repeatCount=reportLocations!==null&&franchiseReport.data?franchiseReport.data.repeatCustomers:customers.filter(c=>Number(c.visits)>=2).length,canvassed=customers.filter(c=>c.marketing_ok).length;
+ const repeatCount=useScopedReport&&franchiseReport.data?franchiseReport.data.repeatCustomers:customers.filter(c=>Number(c.visits)>=2).length,canvassed=customers.filter(c=>c.marketing_ok).length;
  const programType=prog?.type;
  const currency=displayCurrency(biz?.currency);
  const formatBalance=(n:number)=>units(n,programType,currency);
@@ -524,15 +527,14 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <Link href={workspaceHref("/negocio/customers")} className={dataArea==="customers"?"active":""} aria-current={dataArea==="customers"?"page":undefined}><Users size={16}/> Clientes</Link>
      </nav>
      {dataArea==="summary"&&<>
-      {locations.length>1&&<ReportLocationFilter locations={locations} days={periodDays} onDays={setPeriodDays} chosen={reportLocations} onChosen={setReportLocations}/>}
-      {reportLocations===null||locations.length<=1||franchiseReport.data?<BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={reportLocations!==null&&franchiseReport.data?franchiseReport.data.metrics:metrics} growth={reportLocations!==null&&franchiseReport.data?franchiseReport.data.growth:growth} summary={reportLocations!==null&&franchiseReport.data?franchiseReport.data.summary:growthSummary} ranking={reportLocations!==null&&franchiseReport.data?franchiseReport.data.ranking:ranking} days={periodDays} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={reportLocations!==null&&franchiseReport.data?franchiseReport.data.totalCustomers:customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action} hideHeading={locations.length>1} branchScoped={reportLocations!==null}/>:<section className="panel-card">{franchiseReport.error?<p role="alert">{franchiseReport.error} <button type="button" className="button button-outline button-sm" onClick={franchiseReport.retry}>Reintentar</button></p>:<p role="status">Cargando informes de las sucursales seleccionadas…</p>}</section>}
+      <ReportLocationFilter locations={locations} days={periodDays} onDays={n=>{setReportRange(null);setPeriodDays(n)}} range={reportRange} onRange={setReportRange} chosen={reportLocations} onChosen={setReportLocations}/>
+      {!useScopedReport||franchiseReport.data?<BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={useScopedReport&&franchiseReport.data?franchiseReport.data.metrics:metrics} growth={useScopedReport&&franchiseReport.data?franchiseReport.data.growth:growth} summary={useScopedReport&&franchiseReport.data?franchiseReport.data.summary:growthSummary} ranking={useScopedReport&&franchiseReport.data?franchiseReport.data.ranking:ranking} days={effectiveDays} range={reportRange} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={useScopedReport&&franchiseReport.data?franchiseReport.data.totalCustomers:customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action} hideHeading branchScoped={reportLocations!==null}/>:<section className="panel-card">{franchiseReport.error?<p role="alert">{franchiseReport.error} <button type="button" className="button button-outline button-sm" onClick={franchiseReport.retry}>Reintentar</button></p>:<p role="status">Cargando informes de las sucursales seleccionadas…</p>}</section>}
       {locations.length>1&&<FranchiseReports report={franchiseReport.data?.branch??null} error={franchiseReport.error} retry={franchiseReport.retry} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} programType={programType}/>}
-      <BusinessActivityHeatmap key={selected+":"+periodDays+":"+JSON.stringify(reportLocations)} business={selected} days={periodDays} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} locations={reportLocations}/>
-      {(reportLocations===null||franchiseReport.data)&&<EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={reportLocations!==null&&franchiseReport.data?franchiseReport.data.activity:activity} days={periodDays} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>}
+      <BusinessActivityHeatmap key={selected+":"+effectiveDays+":"+JSON.stringify(reportLocations)+":"+JSON.stringify(reportRange)} business={selected} days={effectiveDays} range={reportRange} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} locations={reportLocations}/>
+      {(!useScopedReport||franchiseReport.data)&&<EmployeeChart showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} rows={useScopedReport&&franchiseReport.data?franchiseReport.data.activity:activity} days={effectiveDays} range={reportRange} programType={programType} currency={currency} maxStampsPerAction={prog.max_stamps_per_action}/>}
       {reportLocations!==null&&<div className="report-global-heading"><h3>Informes generales de la franquicia</h3><p>Estos datos pertenecen al programa compartido y no están vinculados a una sucursal concreta.</p></div>}
-      <BusinessProfileReports key={selected} business={selected} days={periodDays}/>
-      <GrowthReports business={selected} days={periodDays}/>
-      <AutomaticExternalReport business={selected} days={periodDays}/>
+      <BusinessProfileReports key={selected} business={selected} days={effectiveDays} range={reportRange}/>
+      <GrowthReports business={selected} days={effectiveDays} range={reportRange}/>
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
      {dataArea==="customers"&&<CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}

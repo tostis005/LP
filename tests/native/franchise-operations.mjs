@@ -32,6 +32,13 @@ try{
  const scoped=async(ids)=>(await q("SELECT public.business_franchise_dashboard($1,30,$2::jsonb) AS r",[chain,JSON.stringify(ids)])).rows[0].r;
  const dashboard=await scoped([locs[0],locs[1]]);assert.equal(dashboard.totalCustomers,1);assert.equal(dashboard.repeatCustomers,1);assert.equal(Number(dashboard.metrics.find(m=>m.metric==="visits").current_value),2);assert.equal(Number(dashboard.summary.find(m=>m.metric==="habitual_customers").current_value),1);assert.equal(Number(dashboard.activity[0].operations),2);assert.equal((await scoped([locs[0]])).repeatCustomers,0);
  const heat=(await q("SELECT public.manager_business_heatmap_locations($1,30,$2::jsonb) AS r",[chain,JSON.stringify([locs[0]])])).rows[0].r;assert.equal(heat.cells.reduce((n,c)=>n+c.purchases,0),1);assert.equal(heat.configured,false);
+ const day=(await q("SELECT (now() AT TIME ZONE 'UTC')::date-2 AS d")).rows[0].d.toISOString().slice(0,10);
+ const custom=(await q("SELECT public.business_franchise_dashboard_range($1,1,$2::jsonb,$3::date,$3::date) AS r",[chain,JSON.stringify([locs[0],locs[1]]),day])).rows[0].r;
+ assert.equal(custom.branch.totals.visits,1);assert.equal(Number(custom.metrics.find(m=>m.metric==="visits").current_value),1);assert.equal(Number(custom.activity[0].operations),1);assert.equal(custom.growth.length,1);
+ const localDay=(await q("SELECT (now() AT TIME ZONE 'America/Monterrey')::date-2 AS d")).rows[0].d.toISOString().slice(0,10);
+ const customHeat=(await q("SELECT public.manager_business_heatmap_locations_range($1,1,$2::jsonb,$3::date,$3::date) AS r",[chain,JSON.stringify([locs[0]]),localDay])).rows[0].r;
+ assert.equal(customHeat.cells.reduce((n,c)=>n+c.purchases,0),1);
+ await q("SAVEPOINT invalid_range");await assert.rejects(q("SELECT public.business_franchise_dashboard_range($1,2,NULL,$2::date,$2::date)",[chain,day]));await q("ROLLBACK TO invalid_range");
  const both=await report([locs[0],locs[1]]);assert.equal(both.totals.visits,2);assert.equal(both.totals.customers,1);assert.equal(both.new_customers,1);
  assert.equal((await report([])).totals.visits,0);
  const config=(await q("SELECT public.location_wifi_manage($1,NULL) AS c",[locs[0]])).rows[0].c;assert.equal(config.enabled,true);assert.ok(config.password.length>=8);
@@ -40,6 +47,20 @@ try{
  await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[customer]);
  await q("SAVEPOINT unauthorized");await assert.rejects(q("SELECT public.business_location_report($1,30,NULL)",[chain]));await q("ROLLBACK TO unauthorized");
  await q("SAVEPOINT unauthorized_wifi");await assert.rejects(q("SELECT public.location_wifi_manage($1,NULL)",[locs[0]]));await q("ROLLBACK TO unauthorized_wifi");
- await q("RESET ROLE");await q("ROLLBACK");
+ await q("RESET ROLE");
+ // The production sample-refresh path is exercised on isolated synthetic accounts.
+ const demoStaff=(await q("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES('pollo-caja@kreyvi.example.invalid','disabled:test','{}') RETURNING id")).rows[0].id;
+ const demoCustomer=(await q("INSERT INTO auth.users(email,password_hash,raw_user_meta_data) VALUES('pollo-cliente-999@kreyvi.example.invalid','disabled:test','{}') RETURNING id")).rows[0].id;
+ await q("INSERT INTO public.business_members(business_id,user_id,role,active) VALUES($1,$2,'employee',true)",[chain,demoStaff]);
+ await q("SELECT set_config('request.jwt.claim.sub',$1,true),set_config('kreyvi.operation_location',$2,true)",[demoStaff,locs[0]]);
+ const demoCard=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id,created_at) VALUES($1,$2,now()-interval '90 days') RETURNING id",[chain,demoCustomer])).rows[0].id;
+ for(let i=1;i<=21;i++)await q("INSERT INTO public.loyalty_transactions(business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,created_at,location_id) VALUES($1,$2,$3,'earn',1,14900,$4,now()-make_interval(days=>$5::int),$6)",[chain,demoCard,demoStaff,"PL-999-"+i,i+2,locs[i%locs.length]]);
+ assert.equal(Number((await q("SELECT public.refresh_pollo_sample_activity() AS n")).rows[0].n),21);
+ const spread=(await q("SELECT count(DISTINCT employee_id)::int AS staff,count(DISTINCT extract(hour FROM captured_at AT TIME ZONE 'America/Monterrey'))::int AS hours,min(extract(hour FROM captured_at AT TIME ZONE 'America/Monterrey'))::int AS first,max(extract(hour FROM captured_at AT TIME ZONE 'America/Monterrey'))::int AS last FROM public.loyalty_transactions WHERE membership_id=$1",[demoCard])).rows[0];
+ assert.ok(spread.staff>=3&&spread.hours>=3&&spread.first>=11&&spread.last<=21);
+ assert.equal(Number((await q("SELECT count(*) FROM public.business_members bm JOIN auth.users u ON u.id=bm.user_id WHERE bm.business_id=$1 AND u.email ~ '^pollo-caja-[0-9]+@kreyvi[.]example[.]invalid$'",[chain])).rows[0].count),24);
+ assert.equal(Number((await q("SELECT public.refresh_pollo_sample_activity() AS n")).rows[0].n),0);
+ assert.equal((await q("SELECT employee_id FROM public.loyalty_transactions WHERE ticket_ref='test-branch-1' AND business_id=$1",[chain])).rows[0].employee_id,staff);
+ await q("ROLLBACK");
  console.log("OK: 46 independent guest networks, 27 priced dishes, two stamp games, shared customer and multi-branch report, protected management.");
 }finally{await q("ROLLBACK").catch(()=>{});await db.end()}

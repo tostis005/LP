@@ -142,3 +142,21 @@
  .workspace-business .business-workspace .owner-growth-bars{gap:4px}
  .workspace-business .business-workspace .owner-growth-bar-col small{font-size:10px;white-space:normal;text-align:center;overflow-wrap:anywhere}
 }
+
+/* Reports: one canvas and independently elevated white cards, no tinted nested dashboard. */
+.workspace-business .business-workspace:has(.owner-reports-stack),
+.workspace-business .owner-reports-stack,
+.workspace-business .owner-reports-stack .owner-data-dashboard{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0}
+.workspace-business .owner-reports-stack :is(.owner-kpi,.panel-card,.owner-data-stat){background:#fff!important;border:1px solid #ECE7E0!important;border-radius:14px!important;box-shadow:0 3px 14px #3D0F1B08,0 1px 3px #3D0F1B08!important}
+.workspace-business .owner-reports-stack .owner-data-secondary{background:transparent;border:0;gap:12px;overflow:visible}
+.workspace-business .owner-reports-stack .owner-data-secondary .owner-data-stat{min-height:110px}
+.workspace-business .owner-reports-stack .merchant-financial-panel>.owner-kpi-grid{background:transparent;border:0;gap:10px;overflow:visible}
+.workspace-business .owner-reports-stack .merchant-financial-panel>.owner-kpi-grid>.owner-kpi{box-shadow:none!important}
+.workspace-business .owner-reports-stack .report-toolbar-heading .page-eyebrow{display:none}
+.workspace-business .owner-reports-stack .report-toolbar{padding:4px 0 6px}
+.workspace-business .owner-reports-stack .report-toolbar-heading h2{font-size:20px;letter-spacing:-.03em}
+.workspace-business .owner-reports-stack .owner-data-tabs{background:transparent;border:0;gap:8px;padding:0;border-bottom:1px solid #ECE7E0;border-radius:0}
+.workspace-business .owner-reports-stack .owner-data-tabs>a{border:0;border-radius:0;border-bottom:2px solid transparent;box-shadow:none;background:transparent;min-height:44px}
+.workspace-business .owner-reports-stack .owner-data-tabs>a.active{background:transparent;border:0;border-bottom:2px solid #5E1A2B;color:#5E1A2B}
+.workspace-business .owner-reports-stack .report-period select{background:transparent!important;border:0!important;min-width:100px;padding:0 23px 0 0!important;min-height:25px!important;appearance:none!important}
+@media(max-width:600px){.workspace-business .owner-reports-stack .owner-data-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-business .owner-reports-stack .owner-data-secondary .owner-data-stat:last-child{grid-column:1/-1}.workspace-business .owner-reports-stack .report-toolbar-heading h2{font-size:18px}}

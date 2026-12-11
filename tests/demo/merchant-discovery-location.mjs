@@ -9,3 +9,5 @@ const face=read("components/WalletCardFace.tsx");assert.match(read("components/C
 assert.match(read("components/PublicBusinessProfile.tsx"),/return Youtube/);assert.match(read("components/BranchWifi.tsx"),/public_location_wifi_password/);
 
 const reports=read("components/FranchiseReports.tsx");assert.match(reports,/showModal\(\)/);assert.match(reports,/Aplicar filtros/);assert.match(reports,/business_franchise_dashboard/);assert.match(owner,/<ReportLocationFilter/);assert.match(owner,/franchiseReport.data.metrics/);assert.match(owner,/Informes generales de la franquicia/);assert.match(owner,/<BusinessActivityHeatmap[^>]+locations=\{reportLocations\}/);
+
+assert.match(reports,/Periodo personalizado/);assert.match(reports,/Aplicar periodo/);assert.match(reports,/business_franchise_dashboard_range/);assert.doesNotMatch(owner,/<AutomaticExternalReport/);

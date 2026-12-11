@@ -1,3 +1,4 @@
+import {parseReportRange} from "@/lib/server/report-range";
 import {actorFromRequest,asActor,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -15,6 +16,7 @@ export async function POST(request:Request){
    if(x.scope==="customer"&&["list","claim","invite","link_open","link_dismiss"].includes(x.action))return (await c.query("SELECT public.growth_customer($1::uuid,$2::text,$3::uuid) AS value",[id(x.membership),x.action,x.action==="list"?null:id(x.campaign)])).rows[0].value;
    if(x.scope==="join")return (await c.query("SELECT public.growth_join($1::uuid,$2::uuid) AS value",[id(x.business),id(x.code)])).rows[0].value;
    if(x.scope==="staff"&&["lookup","redeem"].includes(x.action))return (await c.query("SELECT public.growth_staff($1::uuid,$2::boolean) AS value",[id(x.token),x.action==="redeem"])).rows[0].value;
+   if(x.scope==="report"&&(x.from!=null||x.to!=null)){const range=parseReportRange(x.from,x.to,x.days);if(range)return (await c.query("SELECT public.growth_report_range($1::uuid,$2::int,$3::date,$4::date) AS value",[id(x.business),x.days,range.from,range.to])).rows[0].value;}
    if(x.scope==="report"&&[7,30,90].includes(x.days))return (await c.query("SELECT public.growth_report($1::uuid,$2::int) AS value",[id(x.business),x.days])).rows[0].value;
    throw new ApiError("Acción inválida.");
   });return Response.json({value},{headers:{"Cache-Control":"no-store"}});
