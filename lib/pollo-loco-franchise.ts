@@ -184,8 +184,9 @@ export const polloLocoBranches=[
     "municipality": "Ciénega de Flores",
     "address": "Av. Multiparque Norte 100, Zona Industrial Multiparque, Ciénega de Flores, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.87367,
+    "lng": -100.228533,
+    "coordinateSource": "https://firmania.mx/parque-industrial-multiparque-aeropuerto/el-pollo-loco-658973"
   },
   {
     "code": "NL083",
@@ -193,8 +194,9 @@ export const polloLocoBranches=[
     "municipality": "General Escobedo",
     "address": "Av. Concordia 501, Ejido San Nicolás, General Escobedo, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.785185,
+    "lng": -100.28051,
+    "coordinateSource": "https://www.tripadvisor.es/Restaurant_Review-g3194228-d33305519-Reviews-El_Pollo_Loco-Escobedo_Northern_Mexico.html"
   },
   {
     "code": "NL070",
@@ -281,8 +283,9 @@ export const polloLocoBranches=[
     "municipality": "Guadalupe",
     "address": "Autopista Monterrey-Reynosa km 10, 1320, Jardines de Guadalupe, Guadalupe, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.694938,
+    "lng": -100.173387,
+    "coordinateSource": "https://firmania.mx/guadalupe-guadalupe-nuevo-le%C3%B3n/el-pollo-loco-658972"
   },
   {
     "code": "NL050",
@@ -300,8 +303,9 @@ export const polloLocoBranches=[
     "municipality": "Guadalupe",
     "address": "Carretera Dulces Nombres 400C, Valle Soleado, Guadalupe, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.705147,
+    "lng": -100.162762,
+    "coordinateSource": "https://firmania.mx/guadalupe-guadalupe-nuevo-le%C3%B3n/el-pollo-loco-106265"
   },
   {
     "code": "NL029",
@@ -309,8 +313,9 @@ export const polloLocoBranches=[
     "municipality": "Juárez",
     "address": "Carretera Reynosa 1000 local 5, Centro, Juárez, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.648521,
+    "lng": -100.11179,
+    "coordinateSource": "https://www.tripadvisor.es/Restaurant_Review-g11810347-d26265247-Reviews-El_Pollo_Loco-Juarez_Northern_Mexico.html"
   },
   {
     "code": "NL089",
@@ -485,8 +490,9 @@ export const polloLocoBranches=[
     "municipality": "San Nicolás de los Garza",
     "address": "Calle de los Pinos 990, Hacienda los Morales, San Nicolás de los Garza, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.716983,
+    "lng": -100.245836,
+    "coordinateSource": "https://enmonterrey.com.mx/directorio/pollos/san-nicolas-de-los-garza"
   },
   {
     "code": "NL011",
@@ -504,8 +510,9 @@ export const polloLocoBranches=[
     "municipality": "San Pedro Garza García",
     "address": "Río Tamazunchale 213, Del Valle, San Pedro Garza García, Nuevo León, México",
     "hours": "Diario 10:00–22:00",
-    "lat": null,
-    "lng": null
+    "lat": 25.657895,
+    "lng": -100.365361,
+    "coordinateSource": "https://firmania.mx/san-pedro-garza-garc%C3%ADa-san-pedro-garza-garc%C3%ADa/el-pollo-loco-105608"
   },
   {
     "code": "NL015",
