@@ -2,7 +2,7 @@
 import {AwardIntervalInput,MAX_AWARD_INTERVAL} from "@/components/AwardIntervalInput";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {BusinessSectionHeading} from "@/components/BusinessSectionHeading";
-import {useCallback,useEffect,useMemo,useState} from "react";
+import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {AddressPicker} from "@/components/AddressPicker";
 import {usePathname,useRouter} from "next/navigation";
@@ -117,6 +117,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
  const [inviteEmail,setInviteEmail]=useState(""),[inviteRole,setInviteRole]=useState("employee"),[teamView,setTeamView]=useState<"list"|"invite">("list");
+ const locationRef=useRef("");
+ const [locationId,setLocationId]=useState(""),[locationHours,setLocationHours]=useState(""),[locationVisible,setLocationVisible]=useState(true);
  const [locationName,setLocationName]=useState(""),[address,setAddress]=useState(""),[city,setCity]=useState("Tijuana"),[country,setCountry]=useState("México"),[lat,setLat]=useState(""),[lng,setLng]=useState("");
  const [mailSubject,setMailSubject]=useState(""),[mailBody,setMailBody]=useState(""),[quote,setQuote]=useState<MailQuote|null>(null);
  const [marketingChannel,setMarketingChannel]=useState<"email"|"whatsapp"|"push">("email"),[editingDraft,setEditingDraft]=useState<string|null>(null),[campaignView,setCampaignView]=useState<"list"|"editor">("list"),[campaignMode,setCampaignMode]=useState<"once"|"automatic">("once");
@@ -160,9 +162,9 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setDefaultRewardCost(rc.data?.[0]?.cost_cents==null?"":String(Number(rc.data[0].cost_cents)/100));
    setBiz(b.data as Business|null);setProg(p.data as Program|null);setCustomers((c.data||[]) as Customer[]);
   setStaff((s.data||[]) as Employee[]);setInvites(i.data||[]);setLocations((l.data||[]) as Location[]);
-  const firstLocation=(l.data||[])[0] as Location|undefined;
-  if(firstLocation){setLocationName(firstLocation.name);setAddress(firstLocation.address);setCity(firstLocation.city);setCountry(firstLocation.country);setLat(String(firstLocation.lat));setLng(String(firstLocation.lng))}
-  else {setLocationName(b.data?.name||"");setAddress("");setCity("");setCountry("");setLat("");setLng("")}
+  const firstLocation=((l.data||[]) as Location[]).find(x=>x.id===locationRef.current)||(l.data||[])[0] as Location|undefined;
+  if(firstLocation){chooseLocation(firstLocation)}
+  else {locationRef.current="";setLocationId("");setLocationHours("");setLocationVisible(true);setLocationName(b.data?.name||"");setAddress("");setCity("");setCountry("");setLat("");setLng("")}
   setActivity((a.data||[]) as EmployeeActivity[]);
    setMetrics((m.data||[]) as MetricRow[]);setGrowth((g.data||[]) as GrowthRow[]);setGrowthSummary((gs.data||[]) as MetricRow[]);setRanking((r.data||[]) as RankingRow[]);setRewardOptions((o.data||[]) as RewardOption[]);
   if(adminMode&&!b.data&&!b.error)setError("No se encontró este establecimiento.");
@@ -221,7 +223,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setBusy(true);setError("");setNotice("");
   try{
    const {error,count}=await db().from("businesses").update({
-    logo_url:biz.logo_url||null,card_background:biz.card_background||null,accent_color:biz.accent_color,card_text:biz.card_text,card_logo_scale:biz.card_logo_scale??100,card_logo_x:biz.card_logo_x??0,card_logo_y:biz.card_logo_y??0,
+    logo_url:biz.logo_url||null,card_background:biz.card_background||null,card_photo_url:biz.card_photo_url||null,accent_color:biz.accent_color,card_text:biz.card_text,card_logo_scale:biz.card_logo_scale??100,card_logo_x:biz.card_logo_x??0,card_logo_y:biz.card_logo_y??0,
     card_text_color:biz.card_text_color||"#ffffff",card_title_font:biz.card_title_font||"default",stamp_color:biz.stamp_color||"#571c32",
     stamp_icon:biz.stamp_icon||"coffee",stamp_image_url:biz.stamp_image_url||null
    }).eq("id",selected);
@@ -241,7 +243,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    const {data:uploaded,error}=await db().storage.from("business-assets").upload(key,file,{contentType:file.type,upsert:false});
    if(error){setError(error.message);return}
    const {data}=db().storage.from("business-assets").getPublicUrl(uploaded?.path||key);
-   setBiz(old=>old&&old.id===selected?{...old,[field]:data.publicUrl}:old);
+   setBiz(old=>old&&old.id===selected?{...old,[field]:data.publicUrl,...(field==="card_background"?{card_photo_url:undefined}:{})}:old);
    setNotice("Imagen preparada. Pulsa Guardar diseño para aplicar los cambios.");
   }finally{setBusy(false)}
  }
@@ -254,15 +256,16 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   const {error}=await db().rpc("set_staff_active",{p_business:selected,p_user:user_id,p_active:active});
   setBusy(false);if(error){setError(error.message);return}success("Acceso actualizado.");await reload()
  }
+ function chooseLocation(location:Location){locationRef.current=location.id;setLocationId(location.id);setLocationName(location.name);setAddress(location.address);setCity(location.city);setCountry(location.country);setLat(location.lat==null?"":String(location.lat));setLng(location.lng==null?"":String(location.lng));setLocationHours(location.published_hours||"");setLocationVisible(location.visible!==false);}
  async function saveLocation(e:React.FormEvent){
   e.preventDefault();setError("");setNotice("");
-  const location=locations[0];
-  if(!lat||!lng){setError("Marca la posición de tu local en el mapa.");return}
+  const location=locations.find(x=>x.id===locationId)||locations[0];
+  if((!lat||!lng)&&(!adminMode||!location)){setError("Marca la posición de tu local en el mapa.");return}
   if(!location&&!adminMode){setError("KREYVI tiene que activar primero la dirección de este establecimiento.");return;}
   setBusy(true);
-  const fields={name:locationName,address,city,country,lat:Number(lat),lng:Number(lng)};
+  const fields={name:locationName,address,city,country,lat:lat?Number(lat):null,lng:lng?Number(lng):null,published_hours:locationHours.trim()||null,visible:locationVisible};
   try{
-   if(adminMode){
+   if(adminMode&&!location){
     const {error}=await db().rpc("admin_set_business_location",{p_business:selected,p_name:fields.name,p_address:fields.address,p_city:fields.city,p_country:fields.country,p_lat:fields.lat,p_lng:fields.lng});
     if(error){setError(error.message);return}
    }else if(location){
@@ -382,8 +385,11 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
     {(locations.length>0||adminMode)?<form className="panel-card integrated-address-card" onSubmit={saveLocation}>
      <BusinessSectionHeading icon={<MapPin size={22}/>} title="Ubicación del establecimiento" description="Ajusta la dirección y el punto del mapa de tu local."/>
      <div className="form-stack">
+      {locations.length>1&&<label>Establecimiento ({locations.length})<select value={locationId} onChange={e=>{const next=locations.find(x=>x.id===e.target.value);if(next)chooseLocation(next)}}>{locations.map(l=><option key={l.id} value={l.id}>{l.name} · {l.city}</option>)}</select></label>}
       <AddressPicker mapFirst address={address} city={city} country={country} lat={lat} lng={lng} onAddressChange={setAddress} onCityChange={setCity} onCountryChange={setCountry} onCoordinatesChange={(lat,lng)=>{setLat(lat);setLng(lng)}}/>
       <label>Nombre del establecimiento<input required minLength={2} value={locationName} placeholder={biz.name} onChange={e=>setLocationName(e.target.value)}/></label>
+      {<label>Horario de este local<input value={locationHours} maxLength={500} placeholder="Ej. Diario 10:00–22:00" onChange={e=>setLocationHours(e.target.value)}/></label>}
+      {locationId&&<label className="check-control"><input type="checkbox" checked={locationVisible} onChange={e=>setLocationVisible(e.target.checked)}/> Mostrar este establecimiento en el mapa</label>}
       <button type="submit" className="button button-dark" disabled={busy}>{busy?"Guardando...":"Guardar dirección"}</button>
      </div>
     </form>:<section className="panel-card integrated-address-card"><BusinessSectionHeading icon={<MapPin size={22}/>} title="Ubicación del establecimiento"/><div className="info-callout">Este establecimiento todavía no tiene dirección asignada. Nuestro equipo puede activarla.</div></section>}
@@ -411,8 +417,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       <section className="card-editor-block" aria-label="Fondo de la tarjeta">
        <h3>2. Fondo de la tarjeta</h3><p className="muted">Elige un color liso o una imagen de fondo. Puedes utilizar nuestros diseños o subir tu propia imagen.</p>
        <div className="card-editor-modes" role="group" aria-label="Tipo de fondo">
-        <button type="button" aria-pressed={!biz.card_background} disabled={busy} onClick={()=>setBiz(old=>old?{...old,card_background:null}:old)}><span className="card-mode-color" style={{background:biz.accent_color}}/> <strong>Color liso</strong><small>Un solo color</small></button>
-        <button type="button" aria-pressed={!!biz.card_background} disabled={busy} onClick={()=>{if(!biz.card_background){const design=CARD_BACKGROUNDS[0];setBiz(old=>old?{...old,card_background:design.url,accent_color:design.color,card_text_color:design.textColor}:old);setBackgroundGroup("Todos");}}}><ImagePlus size={21}/><strong>Imagen de fondo</strong><small>Galería o imagen propia</small></button>
+        <button type="button" aria-pressed={!biz.card_background} disabled={busy} onClick={()=>setBiz(old=>old?{...old,card_background:null,card_photo_url:undefined}:old)}><span className="card-mode-color" style={{background:biz.accent_color}}/> <strong>Color liso</strong><small>Un solo color</small></button>
+        <button type="button" aria-pressed={!!biz.card_background} disabled={busy} onClick={()=>{if(!biz.card_background){const design=CARD_BACKGROUNDS[0];setBiz(old=>old?{...old,card_background:design.url,card_photo_url:undefined,accent_color:design.color,card_text_color:design.textColor}:old);setBackgroundGroup("Todos");}}}><ImagePlus size={21}/><strong>Imagen de fondo</strong><small>Galería o imagen propia</small></button>
        </div>
        {!biz.card_background?<div className="card-color-picker">
         <strong>Colores sugeridos</strong><div className="card-color-swatches" role="group" aria-label="Colores sugeridos del fondo">{COLOR_PRESETS.map(color=><button type="button" key={color} disabled={busy} title={color} aria-label={"Elegir color de fondo "+color} aria-pressed={biz.accent_color.toLowerCase()===color} onClick={()=>setBiz(old=>old?{...old,accent_color:color}:old)} style={{background:color}}>{biz.accent_color.toLowerCase()===color&&<Check size={15}/>}</button>)}</div>
@@ -420,7 +426,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
        </div>:<div className="card-background-library">
         <div className="card-gallery-heading"><strong>Galería de fondos</strong><small>{CARD_BACKGROUNDS.length} diseños</small></div>
         <div className="card-gallery-filters" role="group" aria-label="Estilos de fondo">{CARD_BACKGROUND_GROUPS.map(group=><button key={group} type="button" aria-pressed={group===backgroundGroup} onClick={()=>setBackgroundGroup(group)}>{group}</button>)}</div>
-        <div className="card-gallery-grid">{CARD_BACKGROUNDS.filter(d=>backgroundGroup==="Todos"||d.group===backgroundGroup).map(design=><button type="button" key={design.id} disabled={busy} aria-pressed={biz.card_background===design.url} onClick={()=>setBiz(old=>old?{...old,accent_color:design.color,card_background:design.url,card_text_color:design.textColor}:old)}><span className="card-gallery-art"><img src={design.url} alt="" loading="lazy" draggable={false}/>{biz.card_background===design.url&&<span className="card-gallery-check"><Check size={15}/></span>}</span><span className="card-gallery-label">{design.label}</span></button>)}</div>
+        <div className="card-gallery-grid">{CARD_BACKGROUNDS.filter(d=>backgroundGroup==="Todos"||d.group===backgroundGroup).map(design=><button type="button" key={design.id} disabled={busy} aria-pressed={biz.card_background===design.url} onClick={()=>setBiz(old=>old?{...old,accent_color:design.color,card_background:design.url,card_text_color:design.textColor,card_photo_url:undefined}:old)}><span className="card-gallery-art"><img src={design.url} alt="" loading="lazy" draggable={false}/>{biz.card_background===design.url&&<span className="card-gallery-check"><Check size={15}/></span>}</span><span className="card-gallery-label">{design.label}</span></button>)}</div>
         <div className="card-upload-choice">
          <div className="card-upload-thumb"><img src={cardBackgroundUrl(biz.card_background)} alt="Fondo seleccionado" loading="lazy"/></div><div><strong>{CARD_BACKGROUNDS.find(d=>d.url===biz.card_background)?.label||"Imagen personalizada"}</strong><small>Fondo seleccionado</small></div>
         </div>

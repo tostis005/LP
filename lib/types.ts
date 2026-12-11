@@ -13,5 +13,5 @@ export type Program = {
 export type Membership = { id: string; customer_id: string; business_id: string; card_token: string;
   balance: number; total_earned: number; created_at: string; customer_favorite?: boolean; customer_hidden?: boolean; businesses?: Business; };
 export type Location = { id: string; business_id: string; name: string; address: string; city: string;
-  country: string; lat: number; lng: number; businesses?: Business; };
+  country: string; lat: number; lng: number; published_hours?:string|null; coordinate_precision?:string|null; visible?:boolean; businesses?: Business; };
 export type Role = "owner" | "manager" | "employee";
