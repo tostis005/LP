@@ -4,6 +4,7 @@ import type {CSSProperties} from "react";
 import {cardTitleFont} from "@/lib/card-fonts";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {logoImageUrl} from "@/lib/asset-images";
+import {qualityCardPhoto} from "@/lib/catalog-photo-quality";
 import {showcaseCardPhoto} from "@/lib/card-images";
 import {cardProgramLabel,displayRewardLabel} from "@/lib/program-presentation";
 import {CardArtwork} from "@/components/CardArtwork";
@@ -13,7 +14,7 @@ import type {Business,Program} from "@/lib/types";
 import type {MilestoneRule} from "@/lib/milestones";
 type Props={business:Business;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;favorite?:boolean;milestones?:MilestoneRule[];priority?:boolean;critical?:boolean;animate?:boolean};
 export function walletCardAppearance(b:Business){
- const color=b.accent_color||"#5e1a2b",original=b.card_background||undefined,showcase=b.card_photo_url||showcaseCardPhoto(b.slug,b.card_background),photo=showcase||original,hasPhoto=!!photo&&!/^\/brand\/card-designs\//.test(photo);
+ const color=b.accent_color||"#5e1a2b",original=b.card_background||undefined,showcase=qualityCardPhoto(b.slug,b.card_photo_url||showcaseCardPhoto(b.slug,b.card_background)),photo=showcase||original,hasPhoto=!!photo&&!/^\/brand\/card-designs\//.test(photo);
  return {color,original,showcase,photo,hasPhoto,text:readableCardText(color,b.card_text_color||"#fff",hasPhoto)};
 }
 export function WalletCardFace({business:b,program:p,balance,favorite=false,milestones=[],priority=false,critical=false,animate=false}:Props){
