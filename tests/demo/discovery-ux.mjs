@@ -124,4 +124,6 @@ assert.match(readFileSync(new URL("../../app/unirse/[slug]/page.tsx",import.meta
 
 assert.doesNotMatch(readFileSync(new URL("../../lib/program-presentation.ts",import.meta.url),"utf8"),/Recompensa prevista/);
 assert.doesNotMatch(discover,/Sujeta a confirmación del comercio/);
-assert.match(discover,/hasIllustrativeRewards&&/);
+assert.doesNotMatch(discover,/hasIllustrativeRewards|Algunas recompensas son ilustrativas y no tienen validez comercial/);
+assert.match(discover,/isPreviewReward\(selectedProgram.reward_label\)&&/);
+assert.match(discover,/isPreviewReward\(program.reward_label\)&&/);
