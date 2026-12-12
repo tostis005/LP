@@ -23,7 +23,7 @@ export async function GET(request:Request,{params}:{params:Promise<{path:string[
    catch{throw new ApiError("Archivo no encontrado.",404)}
   }
   const query=new URL(request.url).searchParams;
-  const width=Number(query.get("w")||0),card=query.get("fit")==="card"&&[360,540,720,960].includes(width);
+  const width=Number(query.get("w")||0),card=query.get("fit")==="card"&&[360,540,720,960,1200,1440].includes(width);
   // Variantes de ancho predefinidas para tarjeta, ofertas, logotipo y sellos.
   // Los iconos nunca se recortan y las fotos mantienen su tratamiento actual.
   let contentType=mime[ext];
@@ -34,7 +34,7 @@ export async function GET(request:Request,{params}:{params:Promise<{path:string[
       card?Math.round(width/1.586):[96,192,256,512].includes(width)?width:width===480||width===960?Math.round(width*.75):Math.round(width/1.586),
       {fit:card?"cover":[96,192,256,512,480,960].includes(width)?"inside":"cover",
        position:"attention",withoutEnlargement:true})
-     .webp({quality:76,effort:3}).toBuffer();
+     .webp({quality:card?86:82,effort:3}).toBuffer();
     contentType="image/webp";
    }catch{throw new ApiError("Imagen no disponible.",404)}
   }
