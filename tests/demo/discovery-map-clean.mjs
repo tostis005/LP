@@ -101,11 +101,12 @@ console.log("OK: 100 individualized card designs, integrated menu and gallery, s
 
 const {cardProgramLabel}=await import("../../lib/program-presentation.ts");
 assert.deepEqual(["stamps","points","cashback"].map(t=>cardProgramLabel(t)),["Sellos","Puntos","Cashback"]);
+assert.deepEqual(["stamps","points","cashback"].map(t=>cardProgramLabel(t,"en")),["Stamps","Points","Cashback"]);
 assert.match(adapter,/card_preview_type:previewType\(index\)/);
 assert.match(adapter,/const type=previewType\(index\)/);
 assert.match(read("components/StampCard.tsx"),/programType=\{program\?\.type\|\|business.card_preview_type\}/);
 assert.match(read("components/StampCard.tsx"),/data-program-type=\{programType\}/);
-assert.match(read("components/WalletCardFace.tsx"),/cardProgramLabel\(p\?\.type\|\|b.card_preview_type\)/);
+assert.match(read("components/WalletCardFace.tsx"),/cardProgramLabel\(p\?\.type\|\|b.card_preview_type,locale\)/);
 assert.ok(rows.filter(v=>v.photos?.length).length>=68,"Expanded venue photography");
 assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.alt)));
 console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
