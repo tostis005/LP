@@ -1,0 +1,21 @@
+{
+  "showcase-arturos": {
+    "primary": "https://api.arturos.com.ve/images/1767379275073.jpeg",
+    "alternates": [
+      "https://delivery.arturos.com.ve/_next/image?q=85&url=https%3A%2F%2Fnyc3.digitaloceanspaces.com%2Farmi%2Farmi%2Fdev%2FEiFeHo_fiesta-iconico-%282%29.jpg&w=3840",
+      "https://api.arturos.com.ve/images/1767379585648.jpeg"
+    ],
+    "page": "https://www.arturos.com.ve/",
+    "description": "Fotografía comercial publicada por Arturos: combo de pollo frito, papas, ensalada y pan. No generada por Kreyvi."
+  },
+  "showcase-el-pollo-loco": {
+    "primary": "https://web.didiglobal.com/_next/image/?q=75&url=https%3A%2F%2Fimg0.didiglobal.com%2Fstatic%2Fsoda_public%2Fdo1_idFFlGAd5ZP5CNSJi3x7&w=3840",
+    "alternates": [
+      "https://img0.didiglobal.com/static/soda_public/do1_idFFlGAd5ZP5CNSJi3x7",
+      "https://tb-static.uber.com/prod/image-proc/processed_images/70427e54fd5b357e3915e17816187178/5283d81c664b43c5f57a3a186d273063.jpeg",
+      "https://www.elpolloloco.com.mx/wp-content/uploads/2022/03/12.png"
+    ],
+    "page": "https://web.didiglobal.com/mx/food/monterrey-nle/el-pollo-loco-lincoln/5764607757261734319/",
+    "description": "Fotografía del menú de El Pollo Loco Lincoln, Monterrey: pollo asado con complementos. Alternativas publicadas por la cadena en México y sus plataformas de pedidos."
+  }
+}

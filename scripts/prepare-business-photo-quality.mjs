@@ -14,9 +14,14 @@ if(!Array.isArray(seed))throw Error("Missing native catalogue");
 const caracas=await data("_caracas_catalog_completion.sql")||[];
 const arturos=await data("_arturos_caracas_franchise.sql");
 const monterrey=JSON.parse(await readFile(resolve(root,"assets/monterrey-card-art/manifest.json"),"utf8"));
+const franchiseCovers=JSON.parse(await readFile(resolve(root,"lib/franchise-card-photos.json"),"utf8"));
 const venues=seed.map(v=>({slug:v.slug,cover:v.card_photo_url,gallery:v.profile?.gallery||[],sources:[v.card_photo_url,monterrey[v.slug]].filter(Boolean)}));
 for(const p of caracas){const v=venues.find(v=>v.slug===p.slug);if(v){v.sources.push(p.cover);v.gallery.push(...p.gallery);}}
 if(arturos)venues.push({slug:"showcase-arturos",cover:arturos.profile.gallery[2].url,gallery:arturos.profile.gallery,sources:[arturos.profile.gallery[2].url]});
+for(const v of venues){
+ const selected=franchiseCovers[v.slug];
+ if(selected){v.cover=selected.primary;v.sources.push(selected.primary,...selected.alternates);}
+}
 const urls=[...new Set(venues.flatMap(v=>[...v.sources,...v.gallery.map(p=>p.url)]).filter(u=>typeof u==="string"&&(/^https:\/\//.test(u)||/^\/(catalog|brand)\//.test(u))))];
 const images={},cards={},dimensions={},results={};
 const timeout=Number(process.env.PHOTO_AUDIT_TIMEOUT_MS||6500);
@@ -68,6 +73,14 @@ const cardScore=r=>r&&!r.error?Math.min(r.width,r.height*1.6):0;
 for(const v of venues){
  // Only substitute a known seeded photo; independently uploaded artwork is never overridden.
  const sources=[...new Set(v.sources)];
+ const selected=franchiseCovers[v.slug];
+ if(selected){
+  // Respect the selected picture even if a different old gallery image scores higher.
+  // Cache an authentic alternate if a third-party host is unavailable at build time.
+  const available=[selected.primary,...selected.alternates].find(url=>results[url]&&!results[url].error);
+  if(available)images[selected.primary]=results[available].display;
+  continue;
+ }
  const real=v.gallery.filter(p=>!p.alt?.startsWith("Imagen gastronómica ilustrativa")).map(p=>p.url);
  const best=[v.cover,...real].filter(Boolean).map(u=>({u,r:results[u]})).filter(x=>cardScore(x.r)>=480).sort((a,b)=>cardScore(b.r)-cardScore(a.r))[0];
  if(best){const replace=sources.filter(u=>cardScore(results[u])<720&&cardScore(best.r)>cardScore(results[u])*1.15);if(replace.length)cards[v.slug]={sources:replace,url:best.r.display};}

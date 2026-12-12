@@ -1,3 +1,4 @@
+import franchiseCardPhotos from "./franchise-card-photos.json";
 /** Optimized width for card backgrounds, preserving existing external URLs. */
 export function cardBackgroundUrl(url:string|null|undefined,width:720|1200=720):string|undefined{
  if(!url)return undefined;
@@ -44,4 +45,9 @@ export function cardArtworkSrcSet(url:string){
  const widths=url.includes("/api/assets/business-assets/")?[...CARD_ARTWORK_WIDTHS,1200,1440]:CARD_ARTWORK_WIDTHS;
  const variants=widths.map(w=>({w,url:cardArtworkUrl(url,w as CardArtworkWidth)!}));
  return new Set(variants.map(v=>v.url)).size>1?variants.map(v=>v.url+" "+v.w+"w").join(", "):undefined;
+}
+
+/** Known, genuine alternative photos only for the two curated chain card covers. */
+export function cardArtworkAlternates(source:string):string[]{
+ return Object.values(franchiseCardPhotos).find(photo=>photo.primary===source)?.alternates||[];
 }

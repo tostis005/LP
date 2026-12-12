@@ -55,6 +55,7 @@ page /brand/public-examples/lumora.svg lumora_logo
 page /brand/public-examples/nivela.svg nivela_logo
 page /brand/public-examples/nopal.svg nopal_logo
 page /brand/card-photos/cafe-noma-latte-w540.webp coffee_photo
+page /brand/card-photos/nivela-gelato-w540.webp gelato_photo
 page /brand/card-designs/coffee.svg coffee_art
 page /brand/card-designs/icecream.svg icecream_art
 page /manifest.webmanifest manifest

@@ -13,3 +13,9 @@ Ten internal examples only, including Café Noma. The existing Noma artwork rema
 Rollback: revert this single commit; prior main is 15de731d4746908596136b63ab2d233b396ac72f.
 
 Café Noma refresh: [Fajar Imani Firdaus — coffee and croissant](https://unsplash.com/photos/a-cup-of-coffee-and-a-croissant-on-a-wooden-table-fCUHx-iVGBE), Unsplash License. New filename avoids stale cached artwork. The original business design remains a fallback.
+
+## Public landing and shared chain cards
+- Nivela Gelato: the previously approved original image, versioned in `assets/public-example-photos/nivela-gelato-original.png`; responsive WebP output is made locally, not downloaded or regenerated.
+- Arturos: [official brand catalogue](https://www.arturos.com.ve/), exact product photo and authentic alternatives recorded in `lib/franchise-card-photos.json`.
+- El Pollo Loco (Mexico): [Lincoln, Monterrey delivery listing](https://web.didiglobal.com/mx/food/monterrey-nle/el-pollo-loco-lincoln/5764607757261734319/); alternate photos are from the Mexican chain or its delivery listings. No American-chain or generated chicken photograph is used.
+Third-party photos remain subject to the source owners' terms. The catalogue audit caches the selected photo or its available real alternate. The shared renderer always uses cover cropping; no inline thumbnail sizing or letterboxing.

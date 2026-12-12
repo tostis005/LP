@@ -10,7 +10,11 @@ await Promise.all(Object.entries(manifest).map(async ([slug,photo])=>{
  try{
   let original;
   // The approved Café Noma image is a versioned local asset.
-  if(slug==="cafe-noma-latte")original=await readFile(file);
+  if(photo.local){
+   const input=await readFile(new URL("../"+photo.local,import.meta.url));
+   original=await sharp(input).rotate().resize(1440,908,{fit:"cover",position:"centre",withoutEnlargement:true}).webp({quality:89}).toBuffer();
+   await writeFile(file,original);
+  }else if(slug==="cafe-noma-latte")original=await readFile(file);
   else{
    try{
     const response=await fetch(photo.source,{signal:AbortSignal.timeout(15000),redirect:"error"});
@@ -26,5 +30,5 @@ await Promise.all(Object.entries(manifest).map(async ([slug,photo])=>{
    await writeFile(new URL(slug+"-w"+width+".webp",dir),output);
   }));
   console.log("Showcase photo variants ready:",slug);
- }catch(error){console.warn("Showcase photo unavailable; fallback only on image error:",slug,error.message);if(slug==="cafe-noma-latte")throw error;}
+ }catch(error){console.warn("Showcase photo unavailable; fallback only on image error:",slug,error.message);if(slug==="cafe-noma-latte"||photo.local)throw error;}
 }));

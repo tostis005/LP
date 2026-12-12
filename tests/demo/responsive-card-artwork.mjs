@@ -17,6 +17,20 @@ assert.match(read("scripts/prepare-business-photo-quality.mjs"),/withoutEnlargem
 assert.match(read("scripts/prepare-business-photo-quality.mjs"),/metadata\(bytes\)/);
 assert.match(read("scripts/prepare-business-photo-quality.mjs"),/cardReplacements/);
 assert.match(read("components/VenueGallery.tsx"),/naturalWidth\/density/);
-assert.match(art,/w\/density/);
+assert.doesNotMatch(art,/objectFit\s*=\s*["']contain|image\.style\.(?:width|height|left|top|transform)/,"A low-resolution card image must still cover the entire card");
 assert.match(read("lib/catalog-photo-quality.ts"),/replacement\?\.sources\.includes\(source\)/);
 assert.match(read("package.json"),/prepare-business-photo-quality\.mjs/);
+
+assert.match(read("app/kreyvi-visual-refresh.css"),/\.card-artwork \.card-artwork-image\{[^}]*width:100%;height:100%;[^}]*object-fit:cover/);
+assert.match(art,/cardArtworkAlternates\(source\)/);
+const covers=JSON.parse(read("lib/franchise-card-photos.json"));
+assert.match(covers["showcase-arturos"].primary,/^https:\/\/api\.arturos\.com\.ve\/images\//);
+assert.match(covers["showcase-el-pollo-loco"].page,/didiglobal\.com\/mx\/food\/monterrey/);
+assert.match(read("lib/showcase-directory.ts"),/card_photo_url:franchiseCardPhotos/);
+const gelato=JSON.parse(read("lib/showcase-photos.json"))["nivela-gelato"];
+assert.equal(gelato.local,"assets/public-example-photos/nivela-gelato-original.png");
+assert.equal(readFileSync(new URL("../../"+gelato.local,import.meta.url)).subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+assert.match(read("components/PublicExampleCard.tsx"),/photo:"\/brand\/card-photos\/nivela-gelato\.webp"/);
+assert.doesNotMatch(read("components/PublicExampleCard.tsx"),/photo:"\/brand\/card-photos\/dulce-frontera\.webp"/);
+assert.match(read("scripts/prepare-showcase-photos.mjs"),/photo\.local/);
+console.log("OK: full-bleed card photos, curated genuine chain images and the approved local gelato photo.");

@@ -53,5 +53,9 @@
     "source": "https://images.unsplash.com/photo-1721277000438-488066df7ac8?auto=format&fit=crop&w=1200&h=720&q=85",
     "page": "https://unsplash.com/photos/a-cup-of-coffee-and-a-croissant-on-a-wooden-table-fCUHx-iVGBE",
     "author": "Fajar Imani Firdaus"
+  },
+  "nivela-gelato": {
+    "local": "assets/public-example-photos/nivela-gelato-original.png",
+    "author": "Kreyvi — imagen existente aprobada por el usuario"
   }
 }
