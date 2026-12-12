@@ -89,7 +89,7 @@ assert.match(installUi,/mi-loyally\?instalar=1/,"Installation leads to customer 
 assert.match(installUi,/QRCodeSVG/,"QR code opens the customer-first app");
 for(const copy of [/"APK"/,/sin App Store/i,/sin Google Play/i,/sin coste/i,/PWA/i,/No APK/i,/gratis/i,/una aplicación web/i]){
  // A free coffee is a reward on the sample card, not a claim about app installation.
- const installationCopy=installUi.replace(/<StampCard[^>]*\/>/g,"");
+ const installationCopy=installUi.replace(/<PublicExampleCard[^>]*\/>/g,"");
  assert.doesNotMatch(installationCopy,copy,"Technical/commercial language must not appear in consumer installation copy");
 }
 assert.match(appEntry,/display-mode: standalone/,"Installed app must detect standalone mode");
@@ -119,8 +119,6 @@ assert.doesNotMatch(rootLayout,/<InstallLoyally\/>/,"Remove the old floating ins
 assert.match(landingCss,/@media\(max-width:650px\)\{\s*\.loi-site \.loi-feature-grid\{grid-template-columns:minmax\(0,1fr\)/,"Mobile benefits use a compact single column");
 assert.match(landingCss,/\.loi-site \.loi-feature\{display:grid;[^}]*min-height:0/,"Mobile feature height follows content");
 assert.match(landingCss,/\.loi-site \.loi-showcase-caption\{position:relative/,"Preview caption has a separate row");
-assert.match(landingUi,/stampColor="#5E1A2B"/,"Coffee stamps use the wine palette");
-assert.match(landingCss,/\.loi-site \.loi-marketing-card-noma \.stamp-slot\.is-filled\{background:#e9f2f4;border-color:#c8e1e7\}/,"Café Noma stamps have high contrast");
 const brandText=readFileSync(new URL("../../components/BrandText.tsx",import.meta.url),"utf8");
 assert.match(brandText,/className="loi-brand-text"/,"Brand copy has its own inline text wrapper");
 assert.doesNotMatch(landingCss,/\.loi-audience-strip\s+span(?:[:\s{])/,"Category styles must never apply to spans inside body copy");
@@ -132,10 +130,6 @@ assert.match(landingCss,/\.loi-site \.loi-feature\{display:grid;grid-template-co
 assert.match(landingCss,/\.loi-site \.loi-feature \.loi-feature-icon\{grid-column:1;grid-row:1 \/ 3;width:44px;height:44px/,"Mobile icon fits its 44px grid column");
 console.log("Commercial landing: ES/EN copy parity, filled business icon collection and KREYVI mark verified.");
 
-assert.match(landingCss,/\.loi-site \.loi-marketing-card\{[^}]*aspect-ratio:85\.6\/54/,"Every commercial preview uses credit card proportions");
-assert.match(landingCss,/\.loi-site \.loi-marketing-card \.stamp-visual-main\{[^}]*grid-template-rows:10cqw minmax\(0,1fr\) auto auto[^}]*overflow:visible/,"The card content adapts to its fixed proportions");
-assert.match(landingCss,/\.loi-site \.loi-marketing-card \.stamp-grid\{[^}]*grid-template-columns:repeat\(var\(--stamp-columns\),minmax\(0,10\.4cqw\)\)/,"Stamps scale proportionally to the card");
-assert.match(landingCss,/\.loi-site \.loi-marketing-card \.stamp-visual-footer \.stamp-reward-name\{[^}]*white-space:normal[^}]*overflow:visible/,"Reward text wraps and remains readable");
 assert.match(landingCss,/\.loi-site \.loi-showcase-phone\{\s*display:flex;flex-direction:column;align-items:stretch;\s*width:min\(340px,100%\);max-width:100%;height:auto;min-height:0/,"Phone height follows its content");
 
 const posterUi=readFileSync(new URL("../../components/CounterPoster.tsx",import.meta.url),"utf8");
@@ -184,18 +178,10 @@ const customerCard=readFileSync(new URL("../../components/LoyaltyCard.tsx",impor
 assert.match(customerCard,/<MerchantCard business=\{business\}/);
 console.log("Shared cards: KREYVI brand capsule on a translucent neutral background.");
 
-assert.match(landingUi,/loi-marketing-card-wine/);
-assert.match(landingUi,/loi-marketing-card-noma/);
-assert.match(installUi,/loi-marketing-card-blush/);
 assert.doesNotMatch(installUi,/name="Café Noma"/);
-assert.match(installUi,/name="Studio Blush"/);
-assert.match(installUi,/studio-blush-stamp\.svg/);
-assert.match(landingCss,/studio-blush-background\.svg/);
 assert.match(es.benefits.items[3].title,/sin conexión/i);
 assert.match(en.benefits.items[3].title,/offline/i);
-assert.match(landingUi,/name="Café Noma"/);
 assert.doesNotMatch(landingUi,/loi-hero-spark|✦/);
-assert.match(landingCss,/cafe-noma-beans\.svg/);
 
 const contactUi=readFileSync(new URL("../../components/SupportForm.tsx",import.meta.url),"utf8");
 const contactPage=readFileSync(new URL("../../app/contacto/page.tsx",import.meta.url),"utf8");
@@ -238,3 +224,17 @@ const deployWorkflow=readFileSync(new URL("../../.github/workflows/deploy.yml",i
 assert.doesNotMatch(deployWorkflow,/curl[^\n]*\|\s*grep\s+[^\n]*q/,"No premature pipe closure under pipefail");
 assert.match(deployWorkflow,/bash scripts\/check-public-pages\.sh "http:\/\/127\.0\.0\.1:3100"/,"Production uses the same public checks as the candidate image");
 assert.match(deployWorkflow,/push_config="\$\(curl/,"Web Push response is fully read before checking");
+
+// The public site must use the exact same card renderer as the merchant designer.
+const exampleUi=readFileSync(new URL("../../components/PublicExampleCard.tsx",import.meta.url),"utf8");
+for(const ui of [rootPage,landingUi,installUi]){assert.match(ui,/<PublicExampleCard /);assert.doesNotMatch(ui,/<StampCard /);}
+assert.match(ownerUi,/<MerchantCard business=\{biz\}/);
+assert.match(exampleUi,/<MerchantCard business=\{business\} program=\{program\}/);
+assert.match(exampleUi,/active:false,public_listing:false/);
+assert.match(exampleUi,/card_photo_url:ex\.photo/);
+assert.match(exampleUi,/logo_url:ex\.logo/);
+assert.match(exampleUi,/card_background:ex\.fallback/);
+assert.doesNotMatch(exampleUi,/qrValue|fetch\(|\.rpc\(/);
+for(const kind of ["coffee","gelato","tacos","beauty"])assert.ok(exampleUi.includes(kind+":{"));
+for(const file of ["lumora.svg","nivela.svg","nopal.svg"])assert.match(readFileSync(new URL("../../public/brand/public-examples/"+file,import.meta.url),"utf8"),/<svg/);
+console.log("Public examples share the merchant card, native stamp layout, independent logos and photographic backgrounds.");

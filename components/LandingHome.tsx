@@ -7,7 +7,7 @@ import {publicBusinessContactHref} from "@/lib/public-navigation";
 import {InstallGuide} from "@/components/InstallGuide";
 import {Brand} from "@/components/Brand";
 import {BrandText} from "@/components/BrandText";
-import {StampCard} from "@/components/StampCard";
+import {PublicExampleCard} from "@/components/PublicExampleCard";
 import {StampMark} from "@/components/StampMarks";
 import {KreyvIcon} from "@/components/KreyvIcon";
 import {LANDING_COPY,landingHref,type LandingLanguage} from "@/lib/landing-copy";
@@ -40,7 +40,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
        <div className="loi-phone-heading"><span>{t.hero.myCard}</span><span className="loi-phone-mini-icon"><KreyvIcon name="favoritos" size={17}/></span></div>
        <div className="loi-phone-greeting">{t.hero.hello} <span aria-hidden="true"><KreyvIcon name="recompensa" size={19}/></span></div>
        <p>{t.hero.nearReward}</p>
-       <div className="loi-marketing-card loi-marketing-card-wine"><StampCard locale={lang} name="Tu cafetería" color="#5E1A2B" stampColor="#5E1A2B" reward={t.hero.reward} total={8} earned={5} icon="coffee" message={t.hero.cardMessage}/></div>
+       <div className="loi-marketing-card loi-marketing-card-coffee"><PublicExampleCard kind="coffee" lang={lang}/></div>
        <div className="loi-phone-progress"><span><KreyvIcon name="premios" size={17}/> {t.hero.almost}</span><strong>{t.hero.progress}</strong></div>
        <div className="loi-phone-nav"><span className="active"><KreyvIcon name="mis-tarjetas" size={17}/> {t.hero.cardNav}</span><span><KreyvIcon name="comercio" size={17}/> {t.hero.businessNav}</span><span><KreyvIcon name="perfil" size={17}/> {t.hero.profileNav}</span></div>
       </div>
@@ -86,7 +86,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
     <div className="container loi-design-layout">
      <div className="loi-design-preview">
       <div className="loi-design-preview-label">{t.design.previewLabel}</div>
-      <div className="loi-marketing-card loi-marketing-card-noma"><StampCard locale={lang} name="Café Noma" color="#183E5B" stampColor="#183E5B" reward={lang==="en"?"A coffee on us":"Un café gratis"} total={8} earned={5} icon="coffee" message={lang==="en"?"THANKS FOR COMING BACK":"GRACIAS POR VOLVER"}/></div>
+      <div className="loi-marketing-card loi-marketing-card-tacos"><PublicExampleCard kind="tacos" lang={lang}/></div>
       <div className="loi-stamp-library"><span>{t.design.iconsLabel}</span><div>{["cafeteria","hamburgueseria","restaurante","barberia","peluqueria","pizzeria","panaderia","taqueria","gimnasio","mascotas","floristeria","spa"].map(kind=><span key={kind}><StampMark kind={kind} size={25} color="#5E1A2B"/></span>)}</div></div>
      </div>
      <div className="loi-design-copy"><span className="loi-overline">{t.design.eyebrow}</span><h2>{t.design.first} <em>{t.design.second}</em></h2><p>{t.design.description}</p>

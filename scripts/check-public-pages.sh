@@ -48,6 +48,13 @@ for public_file in customer customer_en business_es business_en help help_en; do
  grep -Fq 'shared-public-header' "$dir/$public_file" || { echo "PUBLIC_FAIL header $public_file"; exit 1; }
  grep -Fq 'shared-public-footer' "$dir/$public_file" || { echo "PUBLIC_FAIL footer $public_file"; exit 1; }
 done
+for public_file in customer customer_en business_es business_en; do
+ grep -Fq 'customer-wallet-tab wallet-card-static' "$dir/$public_file" || { echo "PUBLIC_FAIL shared card renderer $public_file"; exit 1; }
+done
+page /brand/public-examples/lumora.svg lumora_logo
+page /brand/public-examples/nivela.svg nivela_logo
+page /brand/public-examples/nopal.svg nopal_logo
+page /brand/card-photos/cafe-noma-latte-w540.webp coffee_photo
 page /brand/card-designs/coffee.svg coffee_art
 page /brand/card-designs/icecream.svg icecream_art
 page /manifest.webmanifest manifest

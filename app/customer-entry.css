@@ -263,3 +263,9 @@ input[type=datetime-local]::-webkit-date-and-time-value{
 .mty-source-link{display:inline-flex;align-items:center;gap:5px;color:var(--color-brand);font-weight:650;font-size:12px;overflow-wrap:anywhere}
 .mty-hours{display:flex;align-items:flex-start;gap:5px}.mty-hours svg{flex:none}
 @media(max-width:360px){.mty-menu-grid{grid-template-columns:1fr}.mty-card-preview{padding:12px}}
+
+/* Let the shared card's own layout and proportions determine its height. */
+.customer-public-card{border:0;overflow:visible;box-shadow:none;width:min(370px,94%)}
+.customer-public-art .card-one{transform:rotate(-3deg);margin-left:0}
+.customer-public-art .card-two{transform:rotate(3deg);margin:10px 0 0 6%}
+.customer-public-art-tag{margin-top:15px}

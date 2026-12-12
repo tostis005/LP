@@ -50,10 +50,10 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
 }
 
 /** All business-facing and customer-facing cards use the same saved appearance. */
-export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false,informational=false}:{business:Business;informational?:boolean;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
- if(!qrValue&&!informational)return <WalletCardPreview business={business} program={program} balance={balance} milestones={milestones} animate={animateEarned}/>;
+export function MerchantCard({business,program,balance,qrValue,expandableQr=false,milestones,animateEarned=false,informational=false,locale="es",priority=false}:{business:Business;locale?:"es"|"en";priority?:boolean;informational?:boolean;program?:Pick<Program,"type"|"reward_label"|"reward_cost">;balance:number;qrValue?:string;expandableQr?:boolean;milestones?:MilestoneRule[];animateEarned?:boolean}){
+ if(!qrValue&&!informational)return <WalletCardPreview business={business} program={program} balance={balance} milestones={milestones} animate={animateEarned} locale={locale} priority={priority}/>;
  const isStamps=program?.type==="stamps";
- return <StampCard informational={informational} programType={program?.type||business.card_preview_type} unconfirmed={!!business.card_preview_type} name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
+ return <StampCard locale={locale} informational={informational} programType={program?.type||business.card_preview_type} unconfirmed={!!business.card_preview_type} name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
   balanceLabel={isStamps?undefined:units(balance,program?.type,business.currency)} icon={business.stamp_icon} imageUrl={business.stamp_image_url} logoUrl={business.logo_url} logoScale={business.card_logo_scale} logoX={business.card_logo_x} logoY={business.card_logo_y}
   backgroundUrl={business.card_background} showcasePhoto={business.card_photo_url||showcaseCardPhoto(business.slug,business.card_background)} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} expandableQr={expandableQr} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
 }
