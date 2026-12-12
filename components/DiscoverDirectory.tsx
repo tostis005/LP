@@ -16,6 +16,7 @@ import {MerchantCard} from "@/components/StampCard";
 import {LoyaltyCard} from "@/components/LoyaltyCard";
 import {PublicJoinCard} from "@/components/PublicJoinCard";
 import {logoImageUrl} from "@/lib/asset-images";
+import {qualityCardPhoto} from "@/lib/catalog-photo-quality";
 import {cardBackgroundUrl,showcaseCardPhoto} from "@/lib/card-images";
 import {BUSINESS_CATEGORIES,PROGRAM_TYPES,categoryStampKind} from "@/lib/business-categories";
 import {programPromise,isPreviewReward} from "@/lib/program-presentation";
@@ -96,7 +97,7 @@ export function DiscoverDirectory({account}:{account:Account}){
  const searchAcross=!hasLocation&&!filter.trim()&&category==="Todos"&&rewardType==="Todos";
  const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:searchAcross?[25.6866,-100.3161]:firstLocated?[firstLocated.lat,firstLocated.lng]:[25.6866,-100.3161],[hasLocation,center,searchAcross,firstLocated?.lat,firstLocated?.lng]);
  const selected=selectedId?filtered.find(entry=>entry.id===selectedId)||null:null;
- const selectedPhoto=selected?(selected.businesses.card_photo_url||showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background)):undefined;
+ const selectedPhoto=selected?qualityCardPhoto(selected.businesses.slug,selected.businesses.card_photo_url||showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background)):undefined;
  const selectedCard=selected?myCards[selected.business_id]:null;
  const selectedProgram=selected?(programByBusiness.get(selected.business_id)):undefined;
  const viewingMembership=openCardId?membersById[openCardId]:undefined;
