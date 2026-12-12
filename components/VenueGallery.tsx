@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState,type SyntheticEvent} from "react";
 import {ChevronLeft,ChevronRight,Images,Maximize2,X} from "lucide-react";
-import {qualityPhotoUrl} from "@/lib/catalog-photo-quality";
+import {qualityPhotoUrl,qualityPhotoDimensions} from "@/lib/catalog-photo-quality";
 import "./venue-gallery-viewer.css";
 export type VenuePhoto={url:string;alt:string};
 const photoAlt=(p:VenuePhoto)=>p.alt.split(" · ")[0]||"Foto del establecimiento";
@@ -25,7 +25,9 @@ export function VenueGallery({photos:sourcePhotos,illustrative=false,embedded=fa
  const [failed,setFailed]=useState<Set<string>>(()=>new Set());
  const sourceSignature=JSON.stringify(sourcePhotos.map(p=>p.url));
  useEffect(()=>{setFailed(new Set());},[sourceSignature]);
- const photos=sourcePhotos.filter(p=>!failed.has(p.url));
+ const available=sourcePhotos.filter(p=>!failed.has(p.url));
+ const crisp=available.filter(p=>{const d=qualityPhotoDimensions(p.url);return d&&Math.min(d.width,d.height)>=480;});
+ const photos=crisp.length>=2?available.filter(p=>{const d=qualityPhotoDimensions(p.url);return !d||Math.min(d.width,d.height)>=480;}):available;
  const signature=JSON.stringify(photos.map(p=>p.url));
  function unavailable(url:string){setFailed(old=>old.has(url)?old:new Set([...old,url]));}
  useEffect(()=>{setIndex(0);setExpanded(null);track.current?.scrollTo({left:0,behavior:"auto"});thumbs.current?.scrollTo({left:0,behavior:"auto"});},[signature]);
