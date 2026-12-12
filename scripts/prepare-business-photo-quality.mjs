@@ -1,4 +1,4 @@
-import {readFile,mkdir,writeFile,readdir,stat} from "node:fs/promises";
+import {readFile,mkdir,writeFile,readdir} from "node:fs/promises";
 import {resolve,join} from "node:path";
 import {createHash} from "node:crypto";
 import sharp from "sharp";
@@ -69,8 +69,8 @@ for(const v of venues){
  // Only substitute a known seeded photo; independently uploaded artwork is never overridden.
  const sources=[...new Set(v.sources)];
  const real=v.gallery.filter(p=>!p.alt?.startsWith("Imagen gastronómica ilustrativa")).map(p=>p.url);
- const best=[v.cover,...real].filter(Boolean).map(u=>({u,r:results[u]})).filter(x=>cardScore(x.r)>=720).sort((a,b)=>cardScore(b.r)-cardScore(a.r))[0];
- if(best){const replace=sources.filter(u=>cardScore(results[u])<720);if(replace.length)cards[v.slug]={sources:replace,url:best.r.display};}
+ const best=[v.cover,...real].filter(Boolean).map(u=>({u,r:results[u]})).filter(x=>cardScore(x.r)>=480).sort((a,b)=>cardScore(b.r)-cardScore(a.r))[0];
+ if(best){const replace=sources.filter(u=>cardScore(results[u])<720&&cardScore(best.r)>cardScore(results[u])*1.15);if(replace.length)cards[v.slug]={sources:replace,url:best.r.display};}
 }
 await writeFile(resolve(root,"lib/catalog-photo-quality.generated.json"),JSON.stringify({images,cards,dimensions})+"\n");
 const report={businesses:venues.length,uniquePhotos:urls.length,verified:urls.filter(u=>!results[u]?.error).length,unavailable:urls.filter(u=>results[u]?.error).length,cardReplacements:Object.keys(cards).length,lowResolution:urls.filter(u=>results[u]&&!results[u].error&&Math.min(results[u].width,results[u].height)<480).length,venues:venues.map(v=>({slug:v.slug,cover:v.sources.map(u=>({url:u,...results[u]})),gallery:v.gallery.map(p=>({url:p.url,...results[p.url]})),replacement:cards[v.slug]?.url||null}))};
