@@ -11,6 +11,20 @@ try{
  assert.equal((await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases WHERE business_id=$1",[chain.id])).rows[0].n,47);
  const missing=await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases a JOIN public.businesses b ON b.id=a.business_id WHERE NOT EXISTS(SELECT 1 FROM public.loyalty_programs p WHERE p.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_menus m WHERE m.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_profile_extras e WHERE e.business_id=b.id)");
  assert.equal(missing.rows[0].n,0);
+ const caracas=(await db.query(`SELECT count(DISTINCT b.id)::int AS businesses,
+   count(DISTINCT b.id) FILTER(WHERE b.card_photo_url LIKE '/%webp')::int AS covered,
+   count(DISTINCT b.id) FILTER(WHERE (SELECT count(DISTINCT g->>'url') FROM jsonb_array_elements(e.document->'gallery') g WHERE g->>'url' LIKE '/%webp')>=2)::int AS galleries
+   FROM public.businesses b JOIN public.business_profile_extras e ON e.business_id=b.id
+   WHERE b.slug LIKE 'showcase-caracas-%'`)).rows[0];
+ assert.equal(caracas.businesses,50);assert.equal(caracas.covered,50);assert.equal(caracas.galleries,50);
+ const caracasMenu=(await db.query(`SELECT count(*)::int AS dishes,
+   count(*) FILTER(WHERE (i->>'price_cents')::int>0 AND i->>'image_url' LIKE '/%webp')::int AS complete,
+   count(*) FILTER(WHERE i#>>'{translations,es,description}' LIKE '%Precio orientativo en USD%')::int AS estimated
+   FROM public.businesses b JOIN public.business_menus m ON m.business_id=b.id
+   CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') c
+   CROSS JOIN LATERAL jsonb_array_elements(c->'items') i WHERE b.slug LIKE 'showcase-caracas-%'`)).rows[0];
+ assert.equal(caracasMenu.dishes,484);assert.equal(caracasMenu.complete,484);assert.equal(caracasMenu.estimated,222);
+ assert.equal((await db.query("SELECT count(*)::int n FROM public.businesses WHERE slug='showcase-arturos'")).rows[0].n,0);
  const user=(await db.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES('unify-test@example.invalid','test','{}',now()) RETURNING id")).rows[0].id;
  await db.query("SET LOCAL ROLE authenticated");await db.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[user]);
  const oldAlias=(await db.query("SELECT public.resolve_business_slug('showcase-el-pollo-loco-nl033') AS slug")).rows[0].slug;assert.equal(oldAlias,"showcase-el-pollo-loco");
