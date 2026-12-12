@@ -9,3 +9,7 @@ out
 .DS_Store
 coverage
 backups/
+
+# Generated photo-quality build output
+/.photo-audit/
+/public/catalog/quality/

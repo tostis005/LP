@@ -3,7 +3,8 @@ export function cardBackgroundUrl(url:string|null|undefined,width:720|1200=720):
  if(!url)return undefined;
  url=url.replace(/^https?:\/\/(?:169\.58\.121\.198(?::\d+)?|(?:www\.)?kreyvi(?:app)?\.com)(?=\/api\/assets\/)/,"https://kreyviapp.com");
  if(!url.includes("/api/assets/business-assets/"))return url;
- return url+(url.includes("?")?"&":"?")+"w="+width;
+ const target=new URL(url,"https://kreyviapp.com");target.searchParams.set("w",String(width));
+ return url.startsWith("/")?target.pathname+target.search:target.href;
 }
 
 /** Internal showcase cards only. Saved designs remain available as fallbacks. */
@@ -40,6 +41,7 @@ export function cardArtworkUrl(url:string|null|undefined,width:CardArtworkWidth)
  return url.startsWith("/")?target.pathname+target.search:target.href;
 }
 export function cardArtworkSrcSet(url:string){
- const variants=CARD_ARTWORK_WIDTHS.map(w=>({w,url:cardArtworkUrl(url,w)!}));
+ const widths=url.includes("/api/assets/business-assets/")?[...CARD_ARTWORK_WIDTHS,1200,1440]:CARD_ARTWORK_WIDTHS;
+ const variants=widths.map(w=>({w,url:cardArtworkUrl(url,w as CardArtworkWidth)!}));
  return new Set(variants.map(v=>v.url)).size>1?variants.map(v=>v.url+" "+v.w+"w").join(", "):undefined;
 }

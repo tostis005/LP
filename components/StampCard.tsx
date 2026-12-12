@@ -4,6 +4,7 @@ import {WalletCardPreview} from "@/components/WalletCardFace";
 import {ExpandableQr} from "@/components/ScanCodeDialog";
 import {StampGrid,LiveBalanceValue} from "@/components/StampMarks";
 import {cardTitleFont} from "@/lib/card-fonts";
+import {qualityCardPhoto} from "@/lib/catalog-photo-quality";
 import {showcaseCardPhoto} from "@/lib/card-images";
 import {CardArtwork} from "@/components/CardArtwork";
 import {logoImageUrl} from "@/lib/asset-images";
@@ -55,5 +56,5 @@ export function MerchantCard({business,program,balance,qrValue,expandableQr=fals
  const isStamps=program?.type==="stamps";
  return <StampCard locale={locale} informational={informational} programType={program?.type||business.card_preview_type} unconfirmed={!!business.card_preview_type} name={business.name} color={business.accent_color||"#571c32"} reward={program?.reward_label||"Tu próxima recompensa"} total={isStamps?program.reward_cost:0} earned={balance}
   balanceLabel={isStamps?undefined:units(balance,program?.type,business.currency)} icon={business.stamp_icon} imageUrl={business.stamp_image_url} logoUrl={business.logo_url} logoScale={business.card_logo_scale} logoX={business.card_logo_x} logoY={business.card_logo_y}
-  backgroundUrl={business.card_background} showcasePhoto={business.card_photo_url||showcaseCardPhoto(business.slug,business.card_background)} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} expandableQr={expandableQr} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
+  backgroundUrl={business.card_background} showcasePhoto={qualityCardPhoto(business.slug,business.card_photo_url||showcaseCardPhoto(business.slug,business.card_background))} message={business.card_text} textColor={business.card_text_color} titleFont={business.card_title_font} stampColor={business.stamp_color} qrValue={qrValue} expandableQr={expandableQr} milestones={isStamps?milestones:undefined} animateEarned={animateEarned}/>;
 }

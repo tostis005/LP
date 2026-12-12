@@ -12,3 +12,11 @@ assert.match(read("app/app/page.tsx"),/saved\?\.id===account\.user\.id&&!navigat
 assert.doesNotMatch(read("lib/client/offline.ts"),/cardBackgroundUrl\([^)]*,1200\)/);
 assert.match(read("scripts/prepare-showcase-photos.mjs"),/\[360,540,720,960\]/);
 console.log("OK: current online designs, decoded responsive card artwork, compact offline assets");
+
+assert.match(read("scripts/prepare-business-photo-quality.mjs"),/withoutEnlargement:true/);
+assert.match(read("scripts/prepare-business-photo-quality.mjs"),/metadata\(bytes\)/);
+assert.match(read("scripts/prepare-business-photo-quality.mjs"),/cardReplacements/);
+assert.match(read("components/VenueGallery.tsx"),/naturalWidth\/density/);
+assert.match(art,/w\/density/);
+assert.match(read("lib/catalog-photo-quality.ts"),/replacement\?\.sources\.includes\(source\)/);
+assert.match(read("package.json"),/prepare-business-photo-quality\.mjs/);

@@ -133,6 +133,12 @@ jobs:
         run: npm run typecheck
       - name: Construir Next.js
         run: npm run build
+      - name: Guardar auditoría de resolución de fotografías
+        uses: actions/upload-artifact@v4
+        with:
+          name: business-photo-quality-report
+          path: .photo-audit/report.json
+          if-no-files-found: error
       - name: Verificar PNG y favicon Kreyv de la compilación
         run: node scripts/verify-kreyv-brand-assets.mjs
       - name: Confirmar que SMTP está incluido en la imagen standalone
