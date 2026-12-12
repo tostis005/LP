@@ -49,7 +49,7 @@ assert.match(preview,/<CardArtwork key=\{photo\} source=\{photo\}/,"Card preview
 const artwork=read("components/CardArtwork.tsx");
 assert.match(artwork,/srcSet=\{srcSet\}/);
 assert.match(artwork,/node\.clientWidth/);
-assert.match(serve,/query\.get\("fit"\)==="card"&&\[360,540,720,960\]\.includes\(width\)/);
+assert.match(serve,/query\.get\("fit"\)==="card"&&\[360,540,720,960,1200,1440\]\.includes\(width\)/);
 assert.match(css,/aspect-ratio:1\.586/);
 assert.match(css,/\.loyalty-card\.stamp-card-real/);
 assert.match(fixture,/SELECT public\.seed_cafe_noma_demo_activity\(\)/);
