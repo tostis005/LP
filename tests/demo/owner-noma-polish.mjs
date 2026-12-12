@@ -42,7 +42,7 @@ assert.match(upload,/\.webp\(\{quality:80/,"New uploads keep logos and icons in 
 assert.match(upload,/cardbg-/);
 assert.match(owner,/uploaded\?\.path\|\|key/);
 assert.match(serve,/\[96,192,256,512,480,720,960,1200\]\.includes\(width\)/,"Image endpoint supports card, offer and logo variants");
-assert.match(serve,/\.webp\(\{quality:76/);
+assert.match(serve,/\.webp\(\{quality:card\?86:82/);
 assert.match(card,/<MerchantCard business=\{business\}/);
 assert.match(preview,/backgroundUrl=\{business.card_background\}/);
 assert.match(preview,/<CardArtwork key=\{photo\} source=\{photo\}/,"Card previews use responsive artwork instead of the former fixed 1200px background");
