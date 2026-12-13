@@ -1,6 +1,6 @@
 // Published Spanish-first SEO entries. Add only finished pages to this registry.
 import type {PublicExampleKind} from "@/components/PublicExampleCard";
-export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
+export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";visual?:"menu"|"languages"|"campaign"|"games"|"franchise";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
 export const SEO_ORIGIN="https://kreyvi.com";
 export const seoLandings:SeoLanding[]=[
   {
@@ -68,9 +68,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "tarjetas-fidelizacion-digitales",
       "sistema-puntos-recompensas",
-      "programa-cashback-comercios"
+      "programa-cashback-comercios",
+      "fidelizacion-cadenas-franquicias",
+      "campanas-notificaciones-clientes"
     ]
   },
   {
@@ -208,9 +209,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "software-fidelizacion-clientes",
       "tarjetas-sellos-digitales",
-      "fidelizacion-restaurantes"
+      "fidelizacion-restaurantes",
+      "fidelizacion-tiendas-comercios",
+      "juegos-premios-negocios"
     ]
   },
   {
@@ -419,9 +421,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "programa-lealtad-negocio",
       "fidelizacion-pizzerias",
-      "fidelizacion-taquerias"
+      "fidelizacion-taquerias",
+      "menu-digital-qr",
+      "menu-digital-multidioma"
     ]
   },
   {
@@ -983,7 +986,574 @@ export const seoLandings:SeoLanding[]=[
     "related": [
       "tarjetas-sellos-digitales",
       "software-fidelizacion-clientes",
-      "programa-lealtad-negocio"
+      "programa-lealtad-negocio",
+      "fidelizacion-peluquerias-belleza"
+    ]
+  },
+  {
+    "slug": "fidelizacion-peluquerias-belleza",
+    "title": "Programas de fidelización para peluquerías y salones de belleza",
+    "description": "Premia las visitas a tu peluquería o salón de belleza con tarjetas digitales, recompensas, servicios y campañas de fidelización.",
+    "eyebrow": "Peluquerías y belleza",
+    "lead": "Un cliente que sale satisfecho puede volver durante años. Diseña recompensas que encajen con tus servicios, facilita la próxima cita y mantén visible tu trabajo.",
+    "kind": "beauty",
+    "example": "Studio Blush muestra una tarjeta de ejemplo con ocho sellos y un diseño de uñas de regalo. Adapta el premio a la especialidad de tu salón.",
+    "benefits": [
+      [
+        "Premia la continuidad",
+        "Reconoce visitas recurrentes sin descontar todos tus servicios."
+      ],
+      [
+        "Muestra tus trabajos",
+        "Completa tu ficha con fotos, servicios y enlaces de reserva."
+      ],
+      [
+        "Recupera visitas",
+        "Organiza campañas según el historial de actividad."
+      ]
+    ],
+    "sections": [
+      [
+        "Define premios que no saturen tu agenda",
+        "Un tratamiento complementario puede ser más sostenible que regalar una cita completa. Calcula el tiempo, los materiales y el margen de los servicios elegibles. Aclara si el premio requiere reserva y qué tratamientos incluye."
+      ],
+      [
+        "Adapta los sellos a cada servicio",
+        "Los clientes de manicura pueden regresar cada pocas semanas; los de coloración o tratamientos capilares, con otra frecuencia. Elige sellos cuando las visitas son comparables y puntos cuando el gasto varía. Explica las reglas al terminar la cita."
+      ],
+      [
+        "Facilita que vuelvan a encontrarte",
+        "Mantén actualizadas las fotografías, los horarios y los enlaces a tus canales de reserva. Utiliza campañas para presentar servicios o recordar una próxima visita, sin sustituir el trato personal."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige servicios elegibles",
+        "Define qué visitas acumulan recompensas."
+      ],
+      [
+        "Personaliza tu tarjeta",
+        "Usa los colores y fotografías de tu salón."
+      ],
+      [
+        "Revisa las próximas visitas",
+        "Consulta el historial y prepara campañas."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo premiar un tratamiento complementario?",
+        "Sí. Define el premio y sus condiciones."
+      ],
+      [
+        "¿Necesito cambiar de agenda?",
+        "No. Puedes añadir enlaces a tus canales de reserva actuales."
+      ],
+      [
+        "¿Puedo gestionar los permisos del equipo?",
+        "Sí. Kreyvi permite configurar empleados y permisos."
+      ]
+    ],
+    "related": [
+      "fidelizacion-barberias",
+      "tarjetas-fidelizacion-digitales",
+      "software-fidelizacion-clientes"
+    ]
+  },
+  {
+    "slug": "fidelizacion-gimnasios",
+    "title": "Programas de recompensas para gimnasios",
+    "description": "Fomenta la constancia de tus socios con programas de recompensas para gimnasios, visitas registradas y campañas de participación.",
+    "eyebrow": "Gimnasios",
+    "lead": "Premia la constancia, no solo el alta. Un programa de recompensas puede dar a tus socios un motivo adicional para mantener su rutina.",
+    "kind": "fitness",
+    "example": "Pulso Club es una tarjeta de ejemplo que recompensa ocho visitas elegibles con una sesión de cortesía. El gimnasio decide qué actividad cuenta.",
+    "benefits": [
+      [
+        "Reconoce la constancia",
+        "Configura objetivos de visitas o compras."
+      ],
+      [
+        "Presenta tu centro",
+        "Muestra instalaciones, horarios y servicios."
+      ],
+      [
+        "Activa a tus socios",
+        "Planifica campañas y experiencias con premios."
+      ]
+    ],
+    "sections": [
+      [
+        "Elige objetivos realistas",
+        "La fidelización de un gimnasio no debería animar a entrenar en exceso. Premia hábitos sostenibles o la asistencia a actividades elegibles, con reglas que eviten acumular recompensas mediante registros repetidos."
+      ],
+      [
+        "Diseña premios compatibles con tu capacidad",
+        "Una sesión de cortesía, un accesorio o una actividad especial puede encajar mejor que regalar cuotas completas. Comprueba horarios, aforo y coste del premio antes de ofrecerlo."
+      ],
+      [
+        "Complementa tu gestión de socios",
+        "Kreyvi no sustituye necesariamente el control de acceso ni las cuotas de tu gimnasio. Utiliza el programa de recompensas, la ficha digital y los informes de actividad como herramientas complementarias."
+      ]
+    ],
+    "steps": [
+      [
+        "Define qué premias",
+        "Selecciona visitas o compras elegibles."
+      ],
+      [
+        "Prepara la tarjeta",
+        "Establece el objetivo y las recompensas."
+      ],
+      [
+        "Mide la participación",
+        "Consulta la actividad y ajusta las campañas."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo premiar la asistencia?",
+        "Puedes configurar un programa basado en visitas registradas según las reglas del centro."
+      ],
+      [
+        "¿Sustituye a mi sistema de cuotas?",
+        "No es necesario. Puedes gestionar la fidelización de forma independiente."
+      ],
+      [
+        "¿Puedo ofrecer premios distintos a descuentos?",
+        "Sí. Puedes elegir productos, servicios u otras recompensas adecuadas al programa."
+      ]
+    ],
+    "related": [
+      "programa-lealtad-negocio",
+      "sistema-puntos-recompensas",
+      "juegos-premios-negocios"
+    ]
+  },
+  {
+    "slug": "fidelizacion-tiendas-comercios",
+    "title": "Fidelización de clientes para tiendas y comercios",
+    "description": "Crea un programa de lealtad para tu tienda con puntos, sellos, cashback, promociones y estadísticas de clientes frecuentes.",
+    "eyebrow": "Tiendas y comercios",
+    "lead": "Dale al cliente un motivo para elegirte la próxima vez. Premia las compras repetidas y conecta tu escaparate físico con una ficha digital.",
+    "kind": "bakery",
+    "program": "points",
+    "example": "Una tarjeta de ejemplo muestra 240 puntos acumulados y un objetivo de 300. Una tienda puede establecer otra equivalencia según sus productos y margen.",
+    "benefits": [
+      [
+        "Premia el valor de compra",
+        "Los puntos permiten adaptar el premio a importes distintos."
+      ],
+      [
+        "Haz visible tu comercio",
+        "Publica fotografías, horarios y enlaces de interés."
+      ],
+      [
+        "Mide la recurrencia",
+        "Consulta altas, compras registradas y canjes."
+      ]
+    ],
+    "sections": [
+      [
+        "Elige el programa según tu surtido",
+        "Una tienda de compras habituales puede usar sellos; otra con artículos de precios muy diferentes puede preferir puntos o cashback. Excluye del incentivo los productos que no permitan cubrir su coste y explica las condiciones de forma sencilla."
+      ],
+      [
+        "Relaciona la tarjeta con tu escaparate",
+        "Coloca el QR en caja y muestra en tu ficha las categorías de producto, fotografías y enlaces a los canales de venta que ya utilizas. Evita prometer disponibilidad en tiempo real si no la puedes mantener actualizada."
+      ],
+      [
+        "Utiliza los informes para mejorar",
+        "Revisa compras y canjes registrados, recurrencia y actividad por fechas. Compara periodos equivalentes y ten en cuenta rebajas, festivos o cambios de surtido."
+      ]
+    ],
+    "steps": [
+      [
+        "Escoge tu modelo",
+        "Sellos, puntos o cashback."
+      ],
+      [
+        "Define las recompensas",
+        "Ajusta el coste a tu margen."
+      ],
+      [
+        "Presenta el programa",
+        "Comunícalo en el mostrador y en tu ficha."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Sirve para pequeños comercios?",
+        "Sí. Puedes gestionar un programa de una sola ubicación."
+      ],
+      [
+        "¿Puedo premiar según el importe?",
+        "Sí. Los programas de puntos y cashback se basan en reglas de acumulación."
+      ],
+      [
+        "¿Puedo añadir mi tienda online?",
+        "Puedes incluir un enlace a tu web o canal de venta en la ficha."
+      ]
+    ],
+    "related": [
+      "sistema-puntos-recompensas",
+      "programa-cashback-comercios",
+      "software-fidelizacion-clientes"
+    ]
+  },
+  {
+    "slug": "fidelizacion-cadenas-franquicias",
+    "title": "Programas de fidelización para cadenas y franquicias",
+    "description": "Gestiona una tarjeta de fidelización compartida entre sucursales, empleados, recompensas e informes de actividad para cadenas y franquicias.",
+    "eyebrow": "Cadenas y franquicias",
+    "lead": "Una misma marca, una experiencia de fidelización coherente. Permite que tus clientes acumulen recompensas en los establecimientos participantes y organiza la gestión de cada local.",
+    "kind": "coffee",
+    "visual": "franchise",
+    "example": "Una cadena de cafeterías comparte una tarjeta entre tres establecimientos de ejemplo. Cada local registra sus propias visitas y el programa mantiene el progreso común.",
+    "benefits": [
+      [
+        "Una tarjeta compartida",
+        "Define los establecimientos que participan en el programa."
+      ],
+      [
+        "Gestión por local",
+        "Organiza ubicaciones, horarios, empleados y permisos."
+      ],
+      [
+        "Visión de conjunto",
+        "Consulta reportes globales y compara actividad por sucursal."
+      ]
+    ],
+    "sections": [
+      [
+        "Establece reglas comunes y responsabilidades",
+        "Acuerda qué compras acumulan recompensas, en qué establecimientos se pueden canjear y cómo se reparte el coste del premio. La tarjeta compartida debe tener condiciones consistentes, aunque los locales tengan horarios o equipos distintos."
+      ],
+      [
+        "Da autonomía a cada establecimiento",
+        "Asigna permisos según las funciones del personal y conserva los datos de ubicación, horarios y servicios de cada local. Forma a los equipos en registro de compras y validación de recompensas para evitar diferencias de criterio."
+      ],
+      [
+        "Compara los resultados con contexto",
+        "Una sucursal con más afluencia puede registrar más visitas que otra de reciente apertura. Analiza altas, recurrencia, premios y ventas registradas con periodos comparables. Los datos no sustituyen conocer las condiciones de cada establecimiento."
+      ]
+    ],
+    "steps": [
+      [
+        "Organiza la cadena",
+        "Define los locales participantes."
+      ],
+      [
+        "Configura el programa común",
+        "Acuerda recompensas, permisos y condiciones."
+      ],
+      [
+        "Revisa por sucursal",
+        "Consulta reportes y mejora el funcionamiento."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puede un cliente utilizar la misma tarjeta en varias tiendas?",
+        "Sí, cuando los establecimientos participan en el programa compartido."
+      ],
+      [
+        "¿Puedo gestionar empleados por ubicación?",
+        "Kreyvi permite gestionar equipos y permisos según la estructura del negocio."
+      ],
+      [
+        "¿Cada local puede mostrar sus horarios?",
+        "Sí. Los establecimientos pueden tener información de ubicación y horarios propios."
+      ]
+    ],
+    "related": [
+      "software-fidelizacion-clientes",
+      "fidelizacion-restaurantes",
+      "fidelizacion-cafeterias"
+    ]
+  },
+  {
+    "slug": "menu-digital-qr",
+    "title": "Cómo crear una carta digital con código QR para tu restaurante",
+    "description": "Crea un menú digital con fotos, categorías y precios, y facilita su consulta desde el móvil mediante un código QR.",
+    "eyebrow": "Carta digital QR",
+    "lead": "Deja que tus clientes consulten los platos antes de pedir. Una carta digital con fotografías y categorías facilita conocer tu oferta y mantenerla actualizada.",
+    "kind": "tacos",
+    "visual": "menu",
+    "example": "Ejemplo de menú con fotos de platos y categorías. Los nombres, precios, ingredientes y disponibilidad reales los configura cada restaurante.",
+    "benefits": [
+      [
+        "Menú visual",
+        "Organiza tus platos con fotografías y categorías."
+      ],
+      [
+        "Acceso desde el móvil",
+        "Facilita encontrar la ficha digital desde un QR."
+      ],
+      [
+        "Carta actualizada",
+        "Edita la información cuando cambien los productos."
+      ]
+    ],
+    "sections": [
+      [
+        "Prepara un menú que se lea bien",
+        "Separa entrantes, platos principales, bebidas y postres. Usa nombres claros, fotografías correspondientes al plato y precios actualizados. Indica ingredientes o alérgenos cuando proceda y revisa que la información sea correcta."
+      ],
+      [
+        "Coloca el QR donde resulte útil",
+        "Un código visible en la entrada, mesa o mostrador debe llevar al cliente al contenido esperado. Comprueba su lectura en distintos móviles y mantén una alternativa para quien no pueda escanearlo."
+      ],
+      [
+        "Integra la carta con la fidelización",
+        "La ficha digital puede reunir menú, horarios, fotos, ubicación y enlaces. Ofrece al cliente una razón para volver mediante una tarjeta de sellos o puntos, sin obligarle a registrarse solo para leer la carta."
+      ]
+    ],
+    "steps": [
+      [
+        "Organiza las categorías",
+        "Prepara textos y fotografías de cada plato."
+      ],
+      [
+        "Completa tu ficha",
+        "Añade el menú y revisa su lectura en móvil."
+      ],
+      [
+        "Comparte el acceso",
+        "Coloca el QR y mantén la carta actualizada."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo mostrar fotos de los platos?",
+        "Sí. Puedes añadir fotografías y organizar el menú en categorías."
+      ],
+      [
+        "¿Necesito imprimir otra carta al cambiar un precio?",
+        "Puedes actualizar el menú digital; comprueba que la carta física también sea coherente si la mantienes."
+      ],
+      [
+        "¿Puedo incluir enlaces de pedidos?",
+        "Sí. Añade los canales de pedido que ya utilices."
+      ]
+    ],
+    "related": [
+      "menu-digital-multidioma",
+      "fidelizacion-restaurantes",
+      "fidelizacion-taquerias"
+    ]
+  },
+  {
+    "slug": "menu-digital-multidioma",
+    "title": "Menú digital con fotografías y varios idiomas",
+    "description": "Presenta una carta digital multidioma con fotos, categorías y descripciones para facilitar la consulta a clientes locales y visitantes.",
+    "eyebrow": "Menú multidioma",
+    "lead": "Que el idioma no sea una barrera para elegir un plato. Organiza tu carta con fotografías y textos adaptados a los idiomas que necesitan tus clientes.",
+    "kind": "pizza",
+    "visual": "languages",
+    "example": "Explora una muestra de menú en español e inglés. La información del plato se mantiene, mientras el nombre y la descripción se adaptan al idioma.",
+    "benefits": [
+      [
+        "Más fácil de entender",
+        "Presenta la información en los idiomas relevantes para tu público."
+      ],
+      [
+        "Fotos reconocibles",
+        "Ayuda a identificar cada plato con imágenes adecuadas."
+      ],
+      [
+        "Una carta organizada",
+        "Mantén categorías y textos coherentes entre versiones."
+      ]
+    ],
+    "sections": [
+      [
+        "Prioriza los idiomas de tus clientes",
+        "En un negocio de zona turística puede ser útil ofrecer inglés además del español. En otros lugares pueden ser prioritarios otros idiomas. Empieza por los idiomas que tu equipo pueda revisar y mantener actualizados."
+      ],
+      [
+        "Traduce el significado, no solo las palabras",
+        "Los nombres tradicionales pueden conservarse y acompañarse de una descripción clara. Revisa ingredientes, alérgenos, tamaños y unidades en cada idioma. No confíes en una traducción sin comprobar cuando exista información alimentaria importante."
+      ],
+      [
+        "Mantén todas las versiones sincronizadas",
+        "Cuando cambie un ingrediente, una categoría o un precio, revisa los textos correspondientes. Las fotografías deben mostrar el plato real y la información debe coincidir con lo que ofrece el establecimiento."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige idiomas",
+        "Identifica las necesidades de tu clientela."
+      ],
+      [
+        "Prepara cada versión",
+        "Traduce y revisa nombres y descripciones."
+      ],
+      [
+        "Prueba la carta",
+        "Comprueba el cambio de idioma y la lectura en móvil."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo tener la carta en español e inglés?",
+        "Sí. Kreyvi permite gestionar contenido de menú en varios idiomas."
+      ],
+      [
+        "¿Las fotografías tienen que cambiar con el idioma?",
+        "No. Usa imágenes representativas y revisa los textos de cada versión."
+      ],
+      [
+        "¿Quién comprueba los ingredientes y traducciones?",
+        "El negocio debe revisar y mantener la información publicada."
+      ]
+    ],
+    "related": [
+      "menu-digital-qr",
+      "fidelizacion-restaurantes",
+      "fidelizacion-pizzerias"
+    ]
+  },
+  {
+    "slug": "campanas-notificaciones-clientes",
+    "title": "Cómo enviar promociones y notificaciones a tus clientes",
+    "description": "Organiza campañas de fidelización, promociones, avisos y recordatorios para clientes frecuentes y mide la actividad posterior.",
+    "eyebrow": "Campañas y notificaciones",
+    "lead": "Una buena campaña llega con un motivo para volver: una novedad, una recompensa cercana o una promoción relevante. Organiza tus comunicaciones desde Kreyvi.",
+    "kind": "coffee",
+    "visual": "campaign",
+    "example": "Prueba ejemplos de avisos de recompensa, novedades y visitas. La demostración no envía mensajes ni utiliza datos de clientes.",
+    "benefits": [
+      [
+        "Comunica novedades",
+        "Presenta ofertas, productos y recompensas."
+      ],
+      [
+        "Elige el público adecuado",
+        "Segmenta campañas según los datos disponibles."
+      ],
+      [
+        "Revisa la respuesta",
+        "Consulta avisos y visitas posteriores a las campañas."
+      ]
+    ],
+    "sections": [
+      [
+        "Define un objetivo para cada envío",
+        "Una campaña de producto nuevo necesita un mensaje distinto a un recordatorio de recompensa. Elige una acción sencilla, explica las condiciones y evita enviar mensajes demasiado frecuentes."
+      ],
+      [
+        "Selecciona canales y destinatarios",
+        "Usa los canales habilitados para tu negocio y respeta las preferencias de comunicación y la normativa aplicable. Selecciona los clientes relevantes para la campaña en vez de comunicar siempre a toda la base."
+      ],
+      [
+        "Mide la actividad sin confundir coincidencia con causalidad",
+        "Consulta los envíos y las visitas posteriores. Compara periodos similares y considera promociones simultáneas. Una compra después de recibir un aviso no demuestra por sí sola que se haya producido gracias a ese mensaje."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige un objetivo",
+        "Novedad, recompensa o próxima visita."
+      ],
+      [
+        "Redacta el aviso",
+        "Explica el beneficio y las condiciones."
+      ],
+      [
+        "Revisa resultados",
+        "Consulta la actividad posterior."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Qué canales puedo usar?",
+        "Depende de los canales de comunicación habilitados y de las preferencias del cliente."
+      ],
+      [
+        "¿Puedo segmentar las campañas?",
+        "Sí. Utiliza los criterios de segmentación disponibles para tu negocio."
+      ],
+      [
+        "¿Puedo saber qué ventas causó una campaña?",
+        "Los reportes muestran actividad y coincidencias temporales; por sí solos no prueban causalidad."
+      ]
+    ],
+    "related": [
+      "software-fidelizacion-clientes",
+      "juegos-premios-negocios",
+      "fidelizacion-cafeterias"
+    ]
+  },
+  {
+    "slug": "juegos-premios-negocios",
+    "title": "Juegos con premios para atraer clientes a tu negocio",
+    "description": "Descubre cómo utilizar ruletas, rascas y cajas sorpresa con premios para complementar tu programa de fidelización y fomentar visitas.",
+    "eyebrow": "Juegos y premios",
+    "lead": "Convierte una recompensa en una experiencia divertida. Añade juegos promocionales con premios que encajen con tu negocio y tus objetivos de fidelización.",
+    "kind": "gelato",
+    "visual": "games",
+    "example": "Explora tres formatos de juego y un posible premio. La muestra es visual, no un sorteo real ni una participación con valor comercial.",
+    "benefits": [
+      [
+        "Más variedad",
+        "Combina ruletas, rascas y cajas sorpresa."
+      ],
+      [
+        "Premios a medida",
+        "Define recompensas asumibles y reglas claras."
+      ],
+      [
+        "Un motivo para volver",
+        "Relaciona la experiencia con tu programa de fidelización."
+      ]
+    ],
+    "sections": [
+      [
+        "Elige el formato según tu objetivo",
+        "Una ruleta muestra posibilidades de premio, una rasca crea una revelación y una caja sorpresa añade un elemento de descubrimiento. Elige un formato sencillo y evita que el juego complique el cobro o el canje."
+      ],
+      [
+        "Controla el presupuesto de los premios",
+        "Define qué premios existen, cuántos puedes entregar y las condiciones de participación. Calcula el coste máximo y prepara al equipo para validar las recompensas. No anuncies premios que no puedas entregar."
+      ],
+      [
+        "Diseña promociones responsables",
+        "Comunica las reglas, las restricciones y la disponibilidad antes de participar. Comprueba la normativa local sobre promociones y sorteos, especialmente si interviene el azar o existe una condición de compra. Evita incentivar gasto compulsivo."
+      ]
+    ],
+    "steps": [
+      [
+        "Escoge un formato",
+        "Ruleta, rasca o caja sorpresa."
+      ],
+      [
+        "Define los premios",
+        "Fija disponibilidad, condiciones y presupuesto."
+      ],
+      [
+        "Lanza la experiencia",
+        "Mide participación y canjes registrados."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo crear distintos juegos?",
+        "Kreyvi incorpora experiencias promocionales como ruleta, rasca y caja sorpresa."
+      ],
+      [
+        "¿Puedo definir mis propios premios?",
+        "Sí. Configura los premios y las condiciones de la experiencia."
+      ],
+      [
+        "¿La demostración entrega un premio real?",
+        "No. Es una muestra visual de las posibilidades del producto."
+      ]
+    ],
+    "related": [
+      "campanas-notificaciones-clientes",
+      "programa-lealtad-negocio",
+      "fidelizacion-heladerias-pastelerias"
     ]
   }
 ];
