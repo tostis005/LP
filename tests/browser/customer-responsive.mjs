@@ -109,9 +109,19 @@ try{
   await demoPage.locator(".seo-check-progress").getByText("1 de 10",{exact:true}).waitFor();
   await demoPage.goto(origin+"/recursos/aumentar-ventas-negocio-local",{waitUntil:"load",timeout:90000});
   await demoPage.getByLabel("Clientes que regresan",{exact:true}).fill("100");
-  await demoPage.getByLabel("Moneda",{exact:true}).selectOption("MXN");
-  await demoPage.waitForFunction(()=>document.querySelector(".seo-sales-result strong")?.textContent?.includes("1000")||document.querySelector(".seo-sales-result strong")?.textContent?.includes("1.000")||document.querySelector(".seo-sales-result strong")?.textContent?.includes("1,000"));
+  await demoPage.locator(".seo-sales-fields select").selectOption("MXN");
+  await demoPage.waitForFunction(()=>document.querySelector(".seo-sales-result strong")?.textContent===new Intl.NumberFormat("es",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(1000));
   assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"SEO guide fits mobile width");
+  await demoPage.goto(origin+"/recursos/rentabilidad-programa-fidelizacion",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-feature").getByLabel("Ventas adicionales",{exact:true}).fill("2000");
+  await demoPage.waitForFunction(()=>document.querySelector(".seo-sales-result strong")?.textContent===new Intl.NumberFormat("es",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(650));
+  await demoPage.goto(origin+"/recursos/sellos-puntos-cashback",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-feature").getByRole("button",{name:"Puntos",exact:true}).click();
+  await demoPage.locator(".seo-feature .seo-profile-tab").getByText("Un punto por unidad monetaria elegible. Objetivo de 300 puntos.",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/recursos/errores-programa-recompensas",{waitUntil:"load",timeout:90000});
+  await demoPage.getByRole("checkbox",{name:"Compras elegibles definidas",exact:true}).check();
+  await demoPage.locator(".seo-check-progress").getByText("1 de 9",{exact:true}).waitFor();
+  assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Final SEO guide fits mobile width");
   assert.deepEqual(demoErrors,[],"Public demo client errors");
   console.log("OK: public demo background, stamp selection, purchase, redemption and responsive controls.");
  }finally{await demoContext.close();}
