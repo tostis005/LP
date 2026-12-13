@@ -1,6 +1,6 @@
 // Published Spanish-first SEO entries. Add only finished pages to this registry.
 import type {PublicExampleKind} from "@/components/PublicExampleCard";
-export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";visual?:"menu"|"languages"|"campaign"|"games"|"franchise";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
+export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";category?:"guide";visual?:"menu"|"languages"|"campaign"|"games"|"franchise"|"automation"|"analytics"|"customers"|"profile"|"wifi"|"checklist"|"sales"|"coffeeplan";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
 export const SEO_ORIGIN="https://kreyvi.com";
 export const seoLandings:SeoLanding[]=[
   {
@@ -68,10 +68,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "sistema-puntos-recompensas",
-      "programa-cashback-comercios",
       "fidelizacion-cadenas-franquicias",
-      "campanas-notificaciones-clientes"
+      "campanas-notificaciones-clientes",
+      "medir-visitas-fidelidad-clientes",
+      "estrategias-para-fidelizar-clientes"
     ]
   },
   {
@@ -209,10 +209,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "tarjetas-sellos-digitales",
       "fidelizacion-restaurantes",
       "fidelizacion-tiendas-comercios",
-      "juegos-premios-negocios"
+      "juegos-premios-negocios",
+      "aumentar-ventas-negocio-local"
     ]
   },
   {
@@ -351,9 +351,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "tarjetas-sellos-digitales",
       "fidelizacion-panaderias",
-      "fidelizacion-heladerias-pastelerias"
+      "fidelizacion-heladerias-pastelerias",
+      "conseguir-mas-clientes-cafeteria",
+      "wifi-clientes-negocio"
     ]
   },
   {
@@ -1340,7 +1341,8 @@ export const seoLandings:SeoLanding[]=[
     "related": [
       "menu-digital-multidioma",
       "fidelizacion-restaurantes",
-      "fidelizacion-taquerias"
+      "fidelizacion-taquerias",
+      "ficha-digital-comercio"
     ]
   },
   {
@@ -1480,9 +1482,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "software-fidelizacion-clientes",
       "juegos-premios-negocios",
-      "fidelizacion-cafeterias"
+      "fidelizacion-cafeterias",
+      "automatizar-campanas-fidelizacion",
+      "base-datos-clientes-negocio"
     ]
   },
   {
@@ -1555,7 +1558,578 @@ export const seoLandings:SeoLanding[]=[
       "programa-lealtad-negocio",
       "fidelizacion-heladerias-pastelerias"
     ]
+  },
+  {
+    "slug": "automatizar-campanas-fidelizacion",
+    "title": "Cómo automatizar campañas de fidelización",
+    "description": "Crea automatizaciones de bienvenida, visitas, objetivos y recuperación de clientes para comunicarte en el momento oportuno.",
+    "eyebrow": "Automatizaciones",
+    "lead": "Deja de preparar cada recordatorio desde cero. Define qué comportamiento activa una campaña y qué mensaje recibe el cliente cuando cumple las condiciones.",
+    "kind": "coffee",
+    "visual": "automation",
+    "example": "Selecciona un ejemplo de activador y comprueba el mensaje asociado. No se envían comunicaciones reales.",
+    "benefits": [
+      [
+        "Bienvenida",
+        "Presenta el programa cuando un cliente guarda su tarjeta."
+      ],
+      [
+        "Objetivos",
+        "Reconoce visitas, sellos y primeros canjes."
+      ],
+      [
+        "Recuperación",
+        "Prepara recordatorios cuando un cliente deja de volver."
+      ]
+    ],
+    "sections": [
+      [
+        "Define un activador útil",
+        "Un cliente nuevo necesita conocer las reglas; otro que lleva tiempo sin visitar el negocio puede necesitar un motivo para regresar. Kreyvi permite configurar reglas según registros, primeras visitas pendientes, visitas, objetivos, primer canje e inactividad."
+      ],
+      [
+        "Configura condiciones y recompensas",
+        "Elige los plazos, el mensaje y el incentivo si corresponde. Una cafetería puede recordar la tarjeta tras varios días sin una primera compra; una barbería puede utilizar un plazo mayor acorde con sus visitas habituales. Respeta las preferencias y los canales habilitados."
+      ],
+      [
+        "Controla y revisa tus reglas",
+        "Comprueba el público, evita campañas duplicadas y revisa los mensajes antes de activar la automatización. Analiza las visitas posteriores, el coste de los incentivos y los canjes. Ajusta la regla cuando cambien los hábitos de compra."
+      ]
+    ],
+    "steps": [
+      [
+        "Selecciona un activador",
+        "Alta, visitas, objetivo, canje o inactividad."
+      ],
+      [
+        "Prepara la campaña",
+        "Define condiciones, mensaje y posible incentivo."
+      ],
+      [
+        "Revisa la actividad",
+        "Comprueba resultados y ajusta las reglas."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo recuperar clientes inactivos?",
+        "Sí. Puedes configurar una regla para clientes que han dejado de volver."
+      ],
+      [
+        "¿Puedo premiar la primera visita?",
+        "Puedes configurar reglas por visitas y asociar incentivos según las opciones disponibles."
+      ],
+      [
+        "¿Una automatización envía mensajes a todos?",
+        "No. Depende de sus condiciones, los canales habilitados y las preferencias de comunicación."
+      ]
+    ],
+    "related": [
+      "campanas-notificaciones-clientes",
+      "fidelizacion-cafeterias",
+      "software-fidelizacion-clientes"
+    ]
+  },
+  {
+    "slug": "medir-visitas-fidelidad-clientes",
+    "title": "Cómo medir las visitas y la fidelidad de tus clientes",
+    "description": "Aprende a interpretar altas, visitas, clientes habituales, canjes y ventas registradas para mejorar tu programa de fidelización.",
+    "eyebrow": "Analítica y reportes",
+    "lead": "No te quedes solo con el número de tarjetas entregadas. Entiende cuántos clientes vuelven, cómo usan sus recompensas y cuándo se concentra la actividad.",
+    "kind": "coffee",
+    "visual": "analytics",
+    "example": "Cambia el periodo para comparar indicadores ficticios de altas, visitas y clientes habituales. Las cifras no corresponden a negocios reales.",
+    "benefits": [
+      [
+        "Altas y visitas",
+        "Distingue nuevos registros de compras y visitas."
+      ],
+      [
+        "Recurrencia",
+        "Observa la evolución de los clientes habituales."
+      ],
+      [
+        "Canjes y ventas",
+        "Consulta la actividad registrada y los premios utilizados."
+      ]
+    ],
+    "sections": [
+      [
+        "Define qué mide cada indicador",
+        "Un alta identifica una nueva tarjeta, pero no garantiza una compra. Las visitas registradas reflejan la actividad capturada por el programa. Un cliente habitual debe evaluarse con un criterio consistente. No mezcles visitantes anónimos con miembros identificados."
+      ],
+      [
+        "Compara periodos equivalentes",
+        "Compara semanas completas o meses de duración similar. Considera cierres, festivos, promociones y cambios de horario. Si gestionas varias sucursales, analiza también las diferencias de afluencia y antigüedad."
+      ],
+      [
+        "Convierte los informes en decisiones",
+        "Si crecen las altas pero no las visitas, revisa la presentación del programa. Si los clientes acumulan saldo sin canjear, revisa si la recompensa resulta alcanzable. Si hay visitas tras una campaña, investiga si el patrón se repite antes de atribuirle ventas."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige indicadores",
+        "Altas, visitas, recurrencia y canjes."
+      ],
+      [
+        "Define un periodo",
+        "Utiliza fechas comparables."
+      ],
+      [
+        "Toma una decisión",
+        "Prueba un cambio y revisa la evolución."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Una tarjeta registrada equivale a una venta?",
+        "No. Son indicadores distintos."
+      ],
+      [
+        "¿Puedo comparar locales?",
+        "Sí. Los reportes de cadenas permiten analizar establecimientos según los permisos y configuración."
+      ],
+      [
+        "¿Las ventas posteriores a un aviso prueban su eficacia?",
+        "No por sí solas. La coincidencia temporal no demuestra causalidad."
+      ]
+    ],
+    "related": [
+      "fidelizacion-cadenas-franquicias",
+      "campanas-notificaciones-clientes",
+      "aumentar-ventas-negocio-local"
+    ]
+  },
+  {
+    "slug": "base-datos-clientes-negocio",
+    "title": "Cómo crear una base de datos de clientes para tu negocio",
+    "description": "Organiza los clientes de tu programa de fidelización, consulta su actividad y segmenta campañas de forma responsable.",
+    "eyebrow": "Gestión de clientes",
+    "lead": "Conoce mejor a quienes vuelven a tu negocio sin depender de listas de contactos dispersas. Centraliza la actividad del programa y utiliza la información necesaria para gestionar recompensas.",
+    "kind": "beauty",
+    "visual": "customers",
+    "example": "Filtra perfiles ficticios por actividad para ver cómo se puede distinguir entre clientes nuevos, habituales e inactivos. No hay datos personales reales.",
+    "benefits": [
+      [
+        "Historial organizado",
+        "Consulta la actividad de las tarjetas."
+      ],
+      [
+        "Segmentación",
+        "Diferencia públicos según su relación con el negocio."
+      ],
+      [
+        "Permisos",
+        "Gestiona el acceso a la información por funciones."
+      ]
+    ],
+    "sections": [
+      [
+        "Capta clientes a través de un beneficio real",
+        "Invita a guardar la tarjeta del negocio mediante un QR y explica qué recompensas ofrece. Recoge únicamente los datos necesarios y evita incorporar contactos ajenos sin una base válida. El registro de una tarjeta no implica por sí mismo aceptar publicidad."
+      ],
+      [
+        "Organiza la información que necesitas",
+        "El historial de visitas, sellos, puntos y canjes ayuda a atender al cliente. Utiliza criterios consistentes para distinguir altas recientes, clientes recurrentes y personas que llevan tiempo sin visitar. Limita la información accesible al equipo según sus funciones."
+      ],
+      [
+        "Comunícate con responsabilidad",
+        "Respeta las preferencias de comunicación, las solicitudes de privacidad y los requisitos aplicables en cada mercado. No exportes ni compartas listas sin necesidad. Evalúa la respuesta de las campañas sin convertir la base de clientes en una fuente de mensajes indiscriminados."
+      ]
+    ],
+    "steps": [
+      [
+        "Presenta tu programa",
+        "Explica el beneficio y comparte el QR."
+      ],
+      [
+        "Consulta el historial",
+        "Organiza los clientes según su actividad."
+      ],
+      [
+        "Prepara comunicaciones",
+        "Selecciona públicos y canales adecuados."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo ver las visitas de un cliente?",
+        "Kreyvi permite consultar el historial del programa según los permisos."
+      ],
+      [
+        "¿Guardar una tarjeta equivale a aceptar publicidad?",
+        "No. Las preferencias de comunicación se gestionan por separado."
+      ],
+      [
+        "¿Puedo segmentar por actividad?",
+        "Sí, mediante los criterios de segmentación disponibles."
+      ]
+    ],
+    "related": [
+      "automatizar-campanas-fidelizacion",
+      "medir-visitas-fidelidad-clientes",
+      "campanas-notificaciones-clientes"
+    ]
+  },
+  {
+    "slug": "ficha-digital-comercio",
+    "title": "Cómo crear una página web digital para tu comercio",
+    "description": "Presenta tu negocio con una ficha digital, fotos, horarios, ubicaciones, menú y enlaces de contacto o reserva.",
+    "eyebrow": "Ficha digital",
+    "lead": "Haz que tus clientes encuentren la información que necesitan antes de visitar tu negocio. Reúne tu escaparate, tus enlaces y tu programa de recompensas en una ficha digital.",
+    "kind": "coffee",
+    "visual": "profile",
+    "example": "Vista de ejemplo de una cafetería ficticia con fotografía, horario orientativo y secciones de información. No es una ficha comercial activa.",
+    "benefits": [
+      [
+        "Información a mano",
+        "Muestra horarios, ubicación y descripción."
+      ],
+      [
+        "Escaparate visual",
+        "Presenta fotografías y menú o servicios."
+      ],
+      [
+        "Conecta tus canales",
+        "Añade enlaces a la web, redes, pedidos y reservas existentes."
+      ]
+    ],
+    "sections": [
+      [
+        "Prepara una ficha que responda las preguntas habituales",
+        "Incluye una descripción breve y concreta, horarios actualizados, dirección y fotografías representativas. Si tienes varios establecimientos, diferencia sus datos para evitar visitas al local equivocado."
+      ],
+      [
+        "Muestra productos y servicios",
+        "Una cafetería puede destacar su carta; un salón de belleza, sus tratamientos; una tienda, las categorías que vende. Utiliza fotografías coherentes y enlaces útiles. Una ficha digital complementa tu web o tienda online, no tiene por qué sustituirlas."
+      ],
+      [
+        "Conecta el descubrimiento con la fidelización",
+        "Cuando una persona encuentra el negocio, puede consultar su información y descubrir su tarjeta de recompensas. Facilita el acceso a la tarjeta en el mostrador y revisa las interacciones con la ficha para detectar qué contenidos necesitan actualizarse."
+      ]
+    ],
+    "steps": [
+      [
+        "Completa la información",
+        "Descripción, fotografías, dirección y horarios."
+      ],
+      [
+        "Añade enlaces",
+        "Redes, web y canales que realmente utilices."
+      ],
+      [
+        "Conecta tu tarjeta",
+        "Define las recompensas y presenta el programa."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Necesito tener una web propia?",
+        "Puedes utilizar la ficha de Kreyvi para mostrar información del negocio y complementar otros canales."
+      ],
+      [
+        "¿Puedo enlazar mis redes o reservas?",
+        "Sí. Puedes añadir enlaces a los canales que utilices."
+      ],
+      [
+        "¿Cada sucursal tiene su información?",
+        "Puedes gestionar ubicaciones y horarios por establecimiento."
+      ]
+    ],
+    "related": [
+      "menu-digital-qr",
+      "fidelizacion-tiendas-comercios",
+      "fidelizacion-cadenas-franquicias"
+    ]
+  },
+  {
+    "slug": "wifi-clientes-negocio",
+    "title": "Cómo ofrecer WiFi a tus clientes y mejorar su experiencia",
+    "description": "Facilita el acceso a una red WiFi de invitados desde la ficha digital de tu comercio, con información por establecimiento.",
+    "eyebrow": "WiFi para clientes",
+    "lead": "Evita que el equipo tenga que repetir la contraseña en cada visita. Muestra los datos de la red de invitados en la ficha de tu negocio.",
+    "kind": "coffee",
+    "visual": "wifi",
+    "example": "Pulsa para mostrar una contraseña ficticia de una red de ejemplo. La demostración no conecta tu dispositivo ni revela credenciales reales.",
+    "benefits": [
+      [
+        "Menos interrupciones",
+        "Facilita consultar el nombre y la contraseña de invitados."
+      ],
+      [
+        "Información por local",
+        "Configura la red correspondiente a cada establecimiento."
+      ],
+      [
+        "Experiencia integrada",
+        "Reúne la información junto a la ficha y las recompensas."
+      ]
+    ],
+    "sections": [
+      [
+        "Utiliza una red separada para invitados",
+        "Configura la red de invitados en tu router o infraestructura de red. No compartas la contraseña de la red interna donde funcionan la caja o los dispositivos de trabajo. Revisa la seguridad con quien administra tu conexión."
+      ],
+      [
+        "Publica únicamente las credenciales de invitados",
+        "Kreyvi permite configurar el nombre de red y la contraseña de invitados por establecimiento y mostrarlos en la ficha cuando está habilitado. El cliente puede consultar los datos y seleccionar la red desde los ajustes de su dispositivo."
+      ],
+      [
+        "Mantén la información actualizada",
+        "Si cambias la contraseña en el router, actualiza la ficha. Kreyvi facilita compartir los datos, pero no crea una red, no administra el router ni garantiza cobertura. Evita condicionar el acceso a aceptar comunicaciones comerciales."
+      ]
+    ],
+    "steps": [
+      [
+        "Configura tu red",
+        "Utiliza una red de invitados independiente."
+      ],
+      [
+        "Añade los datos",
+        "Introduce el nombre y la contraseña en Kreyvi."
+      ],
+      [
+        "Comprueba el acceso",
+        "Revisa la información desde la ficha del local."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Kreyvi instala o administra el router?",
+        "No. Facilita mostrar los datos de la red de invitados existente."
+      ],
+      [
+        "¿Puedo configurar distintas redes por sucursal?",
+        "Sí. La configuración se gestiona por establecimiento."
+      ],
+      [
+        "¿El cliente se conecta automáticamente?",
+        "Consulta los datos y elige la red en los ajustes del dispositivo."
+      ]
+    ],
+    "related": [
+      "ficha-digital-comercio",
+      "fidelizacion-cafeterias",
+      "fidelizacion-cadenas-franquicias"
+    ]
+  },
+  {
+    "slug": "estrategias-para-fidelizar-clientes",
+    "category": "guide",
+    "title": "10 estrategias para conseguir que tus clientes vuelvan",
+    "description": "Descubre diez estrategias prácticas para aumentar la recurrencia, desde recompensas claras hasta atención, comunicación y medición.",
+    "eyebrow": "Guía de fidelización",
+    "lead": "La recurrencia se construye con una buena experiencia y razones concretas para volver. Elige acciones que puedas mantener y medir, en vez de lanzar descuentos sin un objetivo.",
+    "kind": "coffee",
+    "visual": "checklist",
+    "example": "Marca las acciones que ya aplicas. La lista es una herramienta de planificación local y no se guarda en tu cuenta.",
+    "benefits": [
+      [
+        "Experiencia",
+        "Facilita cada visita, desde encontrar el negocio hasta pagar."
+      ],
+      [
+        "Recompensas",
+        "Reconoce la repetición sin comprometer el margen."
+      ],
+      [
+        "Seguimiento",
+        "Aprende de los resultados y mejora las acciones."
+      ]
+    ],
+    "sections": [
+      [
+        "1–4. Construye la base",
+        "1. Mantén una calidad constante. 2. Atiende con rapidez y resuelve las incidencias. 3. Actualiza horarios, ubicación y carta. 4. Facilita que el cliente recuerde tu marca mediante una tarjeta reconocible. Estas acciones reducen la fricción antes de ofrecer incentivos."
+      ],
+      [
+        "5–7. Crea razones concretas para volver",
+        "5. Establece un premio alcanzable y rentable. 6. Reconoce las visitas o el gasto con reglas sencillas. 7. Presenta novedades y recompensas relevantes en el momento adecuado. Explica las condiciones y evita premiar siempre con descuentos."
+      ],
+      [
+        "8–10. Aprende y mejora",
+        "8. Segmenta las comunicaciones según la actividad. 9. Escucha las sugerencias de tus clientes y corrige problemas recurrentes. 10. Mide altas, visitas, recurrencia y canjes. Escoge primero dos o tres acciones y revisa su evolución en periodos comparables."
+      ]
+    ],
+    "steps": [
+      [
+        "Evalúa tu situación",
+        "Marca qué estrategias ya aplicas."
+      ],
+      [
+        "Prioriza dos acciones",
+        "Elige mejoras alcanzables para las próximas semanas."
+      ],
+      [
+        "Mide y ajusta",
+        "Revisa la respuesta antes de añadir más acciones."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Necesito aplicar las diez estrategias a la vez?",
+        "No. Empieza por las que resuelvan los problemas principales de tu negocio."
+      ],
+      [
+        "¿Fidelizar significa ofrecer descuentos?",
+        "No. También influyen la experiencia, el servicio, las recompensas y la comodidad."
+      ],
+      [
+        "¿Cómo sé si funciona?",
+        "Define indicadores antes de actuar y compara periodos similares."
+      ]
+    ],
+    "related": [
+      "aumentar-ventas-negocio-local",
+      "programa-lealtad-negocio",
+      "medir-visitas-fidelidad-clientes"
+    ]
+  },
+  {
+    "slug": "aumentar-ventas-negocio-local",
+    "category": "guide",
+    "title": "Cómo aumentar las ventas de un negocio local",
+    "description": "Explora estrategias para mejorar la captación, la frecuencia de compra y el ticket medio, con un simulador de ventas adicionales.",
+    "eyebrow": "Crecimiento del negocio",
+    "lead": "Vender más no significa necesariamente atraer siempre a más personas. También puedes mejorar la frecuencia de visita, el valor de cada compra y la experiencia que convierte una primera visita en otra.",
+    "kind": "burger",
+    "visual": "sales",
+    "example": "Calcula ventas adicionales hipotéticas con clientes que regresan, visitas extra y ticket medio. El resultado no es beneficio ni una previsión.",
+    "benefits": [
+      [
+        "Captación",
+        "Mejora la visibilidad y la información del negocio."
+      ],
+      [
+        "Recurrencia",
+        "Crea motivos para que tus clientes regresen."
+      ],
+      [
+        "Ticket medio",
+        "Presenta complementos y productos relevantes."
+      ]
+    ],
+    "sections": [
+      [
+        "Identifica dónde pierdes oportunidades",
+        "Comprueba si las personas encuentran tu negocio, si los horarios y enlaces están actualizados y si la oferta se entiende. Observa si llegan nuevos clientes pero no regresan. No inviertas en más captación antes de corregir problemas básicos de atención."
+      ],
+      [
+        "Trabaja tres palancas de ventas",
+        "Aumenta las visitas de nuevos clientes, mejora la recurrencia de quienes ya compran y ofrece complementos que aporten valor. Un programa de sellos puede incentivar otra visita; una carta clara puede facilitar descubrir productos adicionales. Evita descuentos que erosionen el margen."
+      ],
+      [
+        "Calcula ventas y rentabilidad por separado",
+        "Las ventas adicionales estimadas son clientes que regresan por visitas extra por importe medio. Para estimar el beneficio, resta el coste de los productos, recompensas, promociones y otros gastos incrementales. No presupongas que todos los clientes responderán a una campaña."
+      ]
+    ],
+    "steps": [
+      [
+        "Mide tu punto de partida",
+        "Clientes, visitas y ticket medio."
+      ],
+      [
+        "Prueba una acción",
+        "Mejora captación, recurrencia o valor de compra."
+      ],
+      [
+        "Evalúa el margen",
+        "Compara ingresos y costes adicionales."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Más ventas significan más beneficio?",
+        "No necesariamente. También debes considerar los costes y el margen."
+      ],
+      [
+        "¿Cuánto puedo aumentar mis ventas?",
+        "Depende de tu punto de partida y de la respuesta de los clientes; el simulador utiliza hipótesis."
+      ],
+      [
+        "¿Por dónde empiezo?",
+        "Por identificar el mayor problema de captación, experiencia o recurrencia."
+      ]
+    ],
+    "related": [
+      "estrategias-para-fidelizar-clientes",
+      "medir-visitas-fidelidad-clientes",
+      "software-fidelizacion-clientes"
+    ]
+  },
+  {
+    "slug": "conseguir-mas-clientes-cafeteria",
+    "category": "guide",
+    "title": "Cómo conseguir más clientes para una cafetería",
+    "description": "Ideas prácticas para dar visibilidad a tu cafetería, atraer primeras visitas y convertirlas en clientes frecuentes.",
+    "eyebrow": "Captación para cafeterías",
+    "lead": "Una buena taza de café necesita una buena primera impresión. Combina visibilidad local, una carta atractiva y motivos para convertir una visita ocasional en una costumbre.",
+    "kind": "coffee",
+    "visual": "coffeeplan",
+    "example": "Explora acciones de captación, primera visita y recurrencia. Adapta el plan a tu zona, horarios y tipo de clientela.",
+    "benefits": [
+      [
+        "Que te encuentren",
+        "Muestra fotos, ubicación, horarios y especialidades."
+      ],
+      [
+        "Que te elijan",
+        "Presenta una carta clara y una experiencia memorable."
+      ],
+      [
+        "Que regresen",
+        "Ofrece un programa de recompensas y novedades relevantes."
+      ]
+    ],
+    "sections": [
+      [
+        "Haz visible lo que te diferencia",
+        "Publica fotografías reales de tus cafés, desayunos y ambiente. Mantén actualizados horarios y ubicación en tus canales. Explica si ofreces café de especialidad, desayunos, opciones para llevar o un espacio para trabajar, sin prometer servicios que no tienes."
+      ],
+      [
+        "Convierte el interés en una primera visita",
+        "Asegúrate de que la carta se consulta fácilmente desde el móvil. Cuida la señalización, la limpieza, la rapidez y la consistencia del servicio. Una degustación o una novedad de temporada puede atraer visitas, pero debe tener un coste razonable."
+      ],
+      [
+        "Construye una rutina de clientes frecuentes",
+        "Presenta la tarjeta digital al cobrar y explica el premio en una frase. Si tienes horas tranquilas, prueba acciones específicas en esas franjas. Compara las altas, visitas y canjes antes de aumentar el presupuesto de captación."
+      ]
+    ],
+    "steps": [
+      [
+        "Revisa tu presencia local",
+        "Fotos, carta, ubicación y horarios."
+      ],
+      [
+        "Mejora la primera visita",
+        "Haz que elegir y comprar resulte fácil."
+      ],
+      [
+        "Fomenta la siguiente visita",
+        "Presenta una recompensa y mide recurrencia."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Necesito hacer publicidad de pago?",
+        "No siempre. Primero revisa visibilidad, recomendaciones, servicio y recurrencia."
+      ],
+      [
+        "¿Qué premio puede funcionar en una cafetería?",
+        "Una bebida o producto de coste asumible y condiciones claras puede encajar."
+      ],
+      [
+        "¿Cómo puedo medir si llegan más clientes?",
+        "Compara altas, visitas y compras registradas en periodos similares."
+      ]
+    ],
+    "related": [
+      "fidelizacion-cafeterias",
+      "menu-digital-qr",
+      "estrategias-para-fidelizar-clientes"
+    ]
   }
 ];
-export const seoPath=(slug:string)=>"/soluciones/"+slug;
+export const seoPath=(slug:string)=>(seoLandings.find(item=>item.slug===slug)?.category==="guide"?"/recursos/":"/soluciones/")+slug;
 export const getSeoLanding=(slug:string)=>seoLandings.find(item=>item.slug===slug);
