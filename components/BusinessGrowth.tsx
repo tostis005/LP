@@ -36,8 +36,8 @@ export function BusinessGrowth({lang="es",section}:{lang?:LandingLanguage;sectio
   ] as const},
   {title:tr("Campañas, promociones y juegos","Campaigns, promotions and games"),rows:[
    [tr("Campañas y promociones para clientes","Customer campaigns and promotions"),0,2,1],
-   [tr("Avisos en la aplicación y push (según configuración)","In-app and push alerts (when configured)"),0,2,1],
-   [tr("Email y WhatsApp (canales habilitados y consentimiento)","Email and WhatsApp (enabled channels and consent)"),0,2,1],
+   [tr("Avisos en la aplicación y notificaciones push","In-app and push notifications"),0,2,1],
+   [tr("Email y WhatsApp","Email and WhatsApp"),0,2,1],
    [tr("Segmentación de clientes y públicos de campaña","Customer segmentation and campaign audiences"),0,2,1],
    [tr("Automatizaciones por visitas, inactividad y objetivos","Automations by visits, inactivity and milestones"),0,2,1],
    [tr("Ofertas, cupones y premios adicionales","Offers, vouchers and bonus rewards"),2,2,1],
