@@ -95,6 +95,23 @@ try{
   await demoPage.locator(".seo-feature").getByRole("button",{name:"Caja sorpresa",exact:true}).click();
   await demoPage.locator(".seo-game-preview").getByText("Caja sorpresa",{exact:true}).waitFor();
   assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"SEO feature fits mobile width");
+  await demoPage.goto(origin+"/soluciones/automatizar-campanas-fidelizacion",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-feature").getByRole("button",{name:"Inactividad",exact:true}).click();
+  await demoPage.locator(".seo-mini-flow").getByText("Tras 30 días sin volver",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/soluciones/medir-visitas-fidelidad-clientes",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-feature").getByRole("button",{name:"30 días",exact:true}).click();
+  await demoPage.locator(".seo-metric-grid").getByText("340",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/soluciones/wifi-clientes-negocio",{waitUntil:"load",timeout:90000});
+  await demoPage.getByRole("button",{name:"Mostrar contraseña de ejemplo",exact:true}).click();
+  await demoPage.locator(".seo-feature").getByText("Ejemplo-1234",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/recursos/estrategias-para-fidelizar-clientes",{waitUntil:"load",timeout:90000});
+  await demoPage.getByRole("checkbox",{name:"Calidad constante",exact:true}).check();
+  await demoPage.locator(".seo-check-progress").getByText("1 de 10",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/recursos/aumentar-ventas-negocio-local",{waitUntil:"load",timeout:90000});
+  await demoPage.getByLabel("Clientes que regresan",{exact:true}).fill("100");
+  await demoPage.getByLabel("Moneda",{exact:true}).selectOption("MXN");
+  await demoPage.waitForFunction(()=>document.querySelector(".seo-sales-result strong")?.textContent?.includes("1000")||document.querySelector(".seo-sales-result strong")?.textContent?.includes("1.000")||document.querySelector(".seo-sales-result strong")?.textContent?.includes("1,000"));
+  assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"SEO guide fits mobile width");
   assert.deepEqual(demoErrors,[],"Public demo client errors");
   console.log("OK: public demo background, stamp selection, purchase, redemption and responsive controls.");
  }finally{await demoContext.close();}
