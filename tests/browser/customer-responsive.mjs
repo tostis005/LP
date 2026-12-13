@@ -76,6 +76,25 @@ try{
    }
    assert.ok(await demoPage.locator('a[href*="topic=business_demo"]').count()>=2,"SEO demo CTA");
   }
+  await demoPage.setViewportSize({width:390,height:900});
+  await demoPage.goto(origin+"/soluciones/menu-digital-multidioma",{waitUntil:"load",timeout:90000});
+  const menu=demoPage.locator(".seo-feature");
+  await menu.getByRole("button",{name:"English",exact:true}).click();
+  await menu.getByText("Margherita pizza",{exact:true}).waitFor();
+  await menu.getByRole("button",{name:"Español",exact:true}).click();
+  await menu.getByText("Pizza margarita",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/soluciones/campanas-notificaciones-clientes",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-feature").getByRole("button",{name:"Novedades",exact:true}).click();
+  await demoPage.locator(".seo-notification").getByText("Descubre algo nuevo",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/soluciones/fidelizacion-cadenas-franquicias",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-location-list").getByRole("button",{name:"+1 visita",exact:true}).first().click();
+  await demoPage.locator(".seo-franchise-count").getByText("5 / 8",{exact:true}).waitFor();
+  await demoPage.getByRole("button",{name:"Reiniciar ejemplo",exact:true}).click();
+  await demoPage.locator(".seo-franchise-count").getByText("4 / 8",{exact:true}).waitFor();
+  await demoPage.goto(origin+"/soluciones/juegos-premios-negocios",{waitUntil:"load",timeout:90000});
+  await demoPage.locator(".seo-feature").getByRole("button",{name:"Caja sorpresa",exact:true}).click();
+  await demoPage.locator(".seo-game-preview").getByText("Caja sorpresa",{exact:true}).waitFor();
+  assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"SEO feature fits mobile width");
   assert.deepEqual(demoErrors,[],"Public demo client errors");
   console.log("OK: public demo background, stamp selection, purchase, redemption and responsive controls.");
  }finally{await demoContext.close();}
