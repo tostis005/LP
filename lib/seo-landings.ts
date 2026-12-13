@@ -1,6 +1,6 @@
 // Published Spanish-first SEO entries. Add only finished pages to this registry.
 import type {PublicExampleKind} from "@/components/PublicExampleCard";
-export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";category?:"guide";visual?:"menu"|"languages"|"campaign"|"games"|"franchise"|"automation"|"analytics"|"customers"|"profile"|"wifi"|"checklist"|"sales"|"coffeeplan";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
+export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";category?:"guide";visual?:"menu"|"languages"|"campaign"|"games"|"franchise"|"automation"|"analytics"|"customers"|"profile"|"wifi"|"checklist"|"sales"|"coffeeplan"|"rewards"|"paperdigital"|"frequency"|"models"|"quietdays"|"profit"|"audit"|"localplan";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
 export const SEO_ORIGIN="https://kreyvi.com";
 export const seoLandings:SeoLanding[]=[
   {
@@ -209,10 +209,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "fidelizacion-restaurantes",
-      "fidelizacion-tiendas-comercios",
       "juegos-premios-negocios",
-      "aumentar-ventas-negocio-local"
+      "aumentar-ventas-negocio-local",
+      "sellos-puntos-cashback",
+      "errores-programa-recompensas"
     ]
   },
   {
@@ -283,7 +283,8 @@ export const seoLandings:SeoLanding[]=[
     "related": [
       "tarjetas-fidelizacion-digitales",
       "fidelizacion-barberias",
-      "fidelizacion-hamburgueserias"
+      "fidelizacion-hamburgueserias",
+      "tarjetas-papel-vs-digitales"
     ]
   },
   {
@@ -1199,7 +1200,8 @@ export const seoLandings:SeoLanding[]=[
     "related": [
       "sistema-puntos-recompensas",
       "programa-cashback-comercios",
-      "software-fidelizacion-clientes"
+      "software-fidelizacion-clientes",
+      "competir-grandes-cadenas-comercio"
     ]
   },
   {
@@ -1482,10 +1484,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "juegos-premios-negocios",
       "fidelizacion-cafeterias",
       "automatizar-campanas-fidelizacion",
-      "base-datos-clientes-negocio"
+      "base-datos-clientes-negocio",
+      "promociones-dias-poca-actividad"
     ]
   },
   {
@@ -1627,7 +1629,8 @@ export const seoLandings:SeoLanding[]=[
     "related": [
       "campanas-notificaciones-clientes",
       "fidelizacion-cafeterias",
-      "software-fidelizacion-clientes"
+      "software-fidelizacion-clientes",
+      "recuperar-clientes-inactivos"
     ]
   },
   {
@@ -1981,9 +1984,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "aumentar-ventas-negocio-local",
       "programa-lealtad-negocio",
-      "medir-visitas-fidelidad-clientes"
+      "medir-visitas-fidelidad-clientes",
+      "ideas-recompensas-clientes-frecuentes",
+      "fidelizar-sin-descuentos"
     ]
   },
   {
@@ -2053,9 +2057,10 @@ export const seoLandings:SeoLanding[]=[
       ]
     ],
     "related": [
-      "estrategias-para-fidelizar-clientes",
       "medir-visitas-fidelidad-clientes",
-      "software-fidelizacion-clientes"
+      "software-fidelizacion-clientes",
+      "rentabilidad-programa-fidelizacion",
+      "aumentar-frecuencia-compra"
     ]
   },
   {
@@ -2129,6 +2134,726 @@ export const seoLandings:SeoLanding[]=[
       "menu-digital-qr",
       "estrategias-para-fidelizar-clientes"
     ]
+  },
+  {
+    "slug": "ideas-recompensas-clientes-frecuentes",
+    "title": "15 ideas de recompensas para clientes frecuentes",
+    "description": "Descubre 15 ideas de premios para programas de fidelización, adaptadas a cafeterías, restaurantes, tiendas y negocios de servicios.",
+    "eyebrow": "Ideas de recompensas",
+    "lead": "Un buen premio tiene valor para el cliente y un coste sostenible para el negocio. Inspírate con estas quince opciones antes de diseñar tu programa.",
+    "kind": "gelato",
+    "visual": "rewards",
+    "example": "Explora ejemplos de premios por tipo de negocio y selecciona los que podrían encajar con tu programa.",
+    "benefits": [
+      [
+        "Premios de producto",
+        "Haz que los clientes descubran tus especialidades."
+      ],
+      [
+        "Experiencias",
+        "Reconoce la recurrencia con servicios y ventajas."
+      ],
+      [
+        "Flexibilidad",
+        "Adapta los premios a tu margen y frecuencia de visita."
+      ]
+    ],
+    "sections": [
+      [
+        "1–5. Premios de producto",
+        "1. Un café. 2. Una bola de helado. 3. Un postre individual. 4. Un complemento de menú. 5. Una muestra de un nuevo producto. Define el tamaño, las variedades elegibles y las condiciones de entrega. Calcula el coste real, no solo el precio de venta."
+      ],
+      [
+        "6–10. Premios de servicio y experiencia",
+        "6. Un arreglo de barba. 7. Un tratamiento complementario. 8. Una mejora de tamaño. 9. Acceso a una actividad especial. 10. Una degustación. Comprueba el tiempo, las plazas y los materiales necesarios antes de incorporarlos."
+      ],
+      [
+        "11–15. Ventajas y saldo",
+        "11. Un cupón para una futura compra. 12. Puntos adicionales. 13. Saldo cashback para compras elegibles. 14. Una recompensa de bienvenida. 15. Un premio al alcanzar un objetivo de visitas. Establece límites y evita combinar ventajas sin conocer el coste total."
+      ]
+    ],
+    "steps": [
+      [
+        "Selecciona un premio",
+        "Elige algo que el cliente realmente valore."
+      ],
+      [
+        "Calcula su coste",
+        "Incluye producto, tiempo y otros gastos."
+      ],
+      [
+        "Define el objetivo",
+        "Comunica cuántas compras o puntos hacen falta."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Es mejor regalar un producto o aplicar un descuento?",
+        "Depende del coste, el margen y lo que valore tu clientela."
+      ],
+      [
+        "¿Puedo ofrecer varios premios?",
+        "Puedes configurar opciones de recompensa según las posibilidades de tu programa."
+      ],
+      [
+        "¿Cuándo conviene cambiar el premio?",
+        "Revisa su disponibilidad, coste y canjes; comunica cualquier cambio con claridad."
+      ]
+    ],
+    "related": [
+      "programa-lealtad-negocio",
+      "fidelizar-sin-descuentos",
+      "rentabilidad-programa-fidelizacion"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "recuperar-clientes-inactivos",
+    "title": "Cómo recuperar clientes que han dejado de visitar tu negocio",
+    "description": "Diseña campañas de reactivación con segmentos de inactividad, mensajes relevantes y recompensas que animen a regresar.",
+    "eyebrow": "Recuperación de clientes",
+    "lead": "No todos los clientes que dejan de volver se han perdido. Identifica cuándo una ausencia es inusual y prepara una comunicación que aporte un motivo para regresar.",
+    "kind": "coffee",
+    "visual": "automation",
+    "example": "Elige el activador de inactividad para explorar cómo se prepara un recordatorio de ejemplo sin enviar ningún mensaje.",
+    "benefits": [
+      [
+        "Detecta cambios de hábito",
+        "Utiliza el historial de visitas registradas."
+      ],
+      [
+        "Personaliza el momento",
+        "Adapta el plazo a la frecuencia típica de tu negocio."
+      ],
+      [
+        "Mide el regreso",
+        "Consulta la actividad posterior sin atribuir automáticamente las ventas."
+      ]
+    ],
+    "sections": [
+      [
+        "Define qué significa inactividad",
+        "Treinta días pueden ser mucho para un cliente de café diario y poco para una persona que visita un salón cada dos meses. Estudia los intervalos habituales entre visitas. Distingue a quien guardó una tarjeta sin comprar de quien compraba y dejó de venir."
+      ],
+      [
+        "Prepara un mensaje relevante",
+        "Presenta novedades, recuerda una recompensa pendiente o pregunta por la experiencia del cliente mediante tus canales habituales. Evita mensajes que parezcan reproches. Segmenta las comunicaciones y respeta las preferencias de quienes las reciben."
+      ],
+      [
+        "Evalúa el coste de recuperar una visita",
+        "Compara una campaña sin incentivo con una recompensa de producto cuando tenga sentido. Analiza las visitas posteriores, los costes y los canjes. Un grupo comparable que no reciba la campaña puede ayudarte a interpretar mejor los resultados, si puedes organizarlo de forma adecuada."
+      ]
+    ],
+    "steps": [
+      [
+        "Detecta la inactividad",
+        "Define un plazo acorde al hábito de compra."
+      ],
+      [
+        "Crea una campaña",
+        "Prepara una novedad o incentivo relevante."
+      ],
+      [
+        "Revisa las visitas",
+        "Evalúa el regreso y ajusta la regla."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Todos los clientes inactivos deben recibir una oferta?",
+        "No. El mensaje y el incentivo deben ajustarse a su actividad y a tus objetivos."
+      ],
+      [
+        "¿Puedo automatizar el recordatorio?",
+        "Sí. Kreyvi incorpora reglas basadas en inactividad."
+      ],
+      [
+        "¿Cómo evito saturar a mis clientes?",
+        "Revisa la frecuencia, los públicos y las preferencias de comunicación."
+      ]
+    ],
+    "related": [
+      "automatizar-campanas-fidelizacion",
+      "campanas-notificaciones-clientes",
+      "medir-visitas-fidelidad-clientes"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "tarjetas-papel-vs-digitales",
+    "title": "Tarjetas de papel vs. tarjetas de fidelización digitales",
+    "description": "Compara las tarjetas de sellos de papel con las digitales: diseño, registro de visitas, gestión de canjes, costes y comunicación.",
+    "eyebrow": "Comparativa de tarjetas",
+    "lead": "La tarjeta de papel es fácil de entregar. La digital añade nuevas posibilidades de gestión y comunicación. Decide cuál encaja con tu operación y cómo realizar la transición.",
+    "kind": "gelato",
+    "visual": "paperdigital",
+    "example": "Explora las diferencias entre los dos formatos. Las posibilidades de una tarjeta digital dependen de la plataforma utilizada.",
+    "benefits": [
+      [
+        "Progreso accesible",
+        "El cliente puede consultar su tarjeta digital desde el móvil."
+      ],
+      [
+        "Gestión centralizada",
+        "Registra movimientos y canjes según los permisos."
+      ],
+      [
+        "Menos trabajo manual",
+        "Actualiza el diseño y las reglas sin imprimir nuevas tarjetas."
+      ]
+    ],
+    "sections": [
+      [
+        "Qué aporta el papel",
+        "Una tarjeta física funciona sin móvil ni internet y es fácil de explicar. Sin embargo, puede perderse, olvidarse o deteriorarse. Un sello en papel no crea por sí mismo un historial digital de visitas ni permite medir recurrencia."
+      ],
+      [
+        "Qué aporta una tarjeta digital",
+        "Kreyvi combina una tarjeta personalizada con registro de compras, recompensas, informes y comunicación. El cliente necesita acceder a su cuenta y el negocio debe preparar el flujo de registro. También es importante ofrecer ayuda a las personas con dificultades de acceso digital."
+      ],
+      [
+        "Cómo hacer la transición sin perder confianza",
+        "Anuncia cuándo empieza el nuevo programa. Decide cómo reconocerás los sellos de papel pendientes y qué alternativas ofrecerás a quienes necesiten ayuda. Forma al equipo y prueba el proceso en caja antes de retirar el formato anterior."
+      ]
+    ],
+    "steps": [
+      [
+        "Evalúa el formato actual",
+        "Identifica pérdidas, dudas y tiempo de gestión."
+      ],
+      [
+        "Configura tu tarjeta digital",
+        "Conserva una recompensa fácil de entender."
+      ],
+      [
+        "Comunica la transición",
+        "Aclara cómo se reconocen los sellos anteriores."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Tengo que eliminar el papel de golpe?",
+        "No. Puedes planificar una transición según tus clientes y operación."
+      ],
+      [
+        "¿Puedo mantener el diseño de mi marca?",
+        "Sí. Kreyvi permite personalizar fondos, colores y sellos."
+      ],
+      [
+        "¿La tarjeta digital funciona siempre sin internet?",
+        "El registro sin conexión está disponible en flujos compatibles; otras funciones requieren conexión."
+      ]
+    ],
+    "related": [
+      "tarjetas-sellos-digitales",
+      "tarjetas-fidelizacion-digitales",
+      "errores-programa-recompensas"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "aumentar-frecuencia-compra",
+    "title": "Cómo aumentar la frecuencia de compra de tus clientes",
+    "description": "Descubre cómo medir el intervalo entre visitas y diseñar recompensas, novedades y recordatorios para fomentar compras recurrentes.",
+    "eyebrow": "Frecuencia de compra",
+    "lead": "No necesitas que todos compren más de una vez por semana. Necesitas entender cuándo tiene sentido que regresen y facilitar esa próxima compra.",
+    "kind": "bakery",
+    "visual": "frequency",
+    "example": "Compara la frecuencia media hipotética antes y después de una acción cambiando las compras y el número de clientes activos.",
+    "benefits": [
+      [
+        "Identifica hábitos",
+        "Analiza la frecuencia por periodos comparables."
+      ],
+      [
+        "Objetivos alcanzables",
+        "Define recompensas acordes con el ciclo de compra."
+      ],
+      [
+        "Acciones oportunas",
+        "Planifica campañas para momentos relevantes."
+      ]
+    ],
+    "sections": [
+      [
+        "Calcula una frecuencia comparable",
+        "Divide las compras registradas entre los clientes activos del periodo. Define qué significa activo y utiliza el mismo criterio al comparar. La media no muestra por sí sola las diferencias entre clientes diarios y ocasionales."
+      ],
+      [
+        "Adapta la recompensa al ciclo de compra",
+        "En una panadería puede ser razonable premiar compras habituales; en una peluquería, el ciclo depende del servicio. No fomentes compras innecesarias ni objetivos inalcanzables. Ofrece novedades y comodidad que aporten valor entre visitas."
+      ],
+      [
+        "Comprueba si cambia el comportamiento",
+        "Compara la frecuencia antes y después utilizando periodos semejantes. Revisa cambios de temporada, mezcla de clientes y volumen de altas. Si aumenta la recurrencia, calcula también el coste de las recompensas y las campañas."
+      ]
+    ],
+    "steps": [
+      [
+        "Mide compras y clientes",
+        "Calcula una frecuencia inicial."
+      ],
+      [
+        "Diseña una acción",
+        "Elige una recompensa o recordatorio relevante."
+      ],
+      [
+        "Compara los resultados",
+        "Revisa frecuencia, margen y contexto."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Qué frecuencia es buena?",
+        "Depende del producto, sector y hábito habitual de compra."
+      ],
+      [
+        "¿Más visitas siempre son rentables?",
+        "No. Considera el margen y el coste de los incentivos."
+      ],
+      [
+        "¿Cómo puedo incentivar una nueva visita?",
+        "Mediante una recompensa alcanzable, una novedad o un recordatorio relevante."
+      ]
+    ],
+    "related": [
+      "medir-visitas-fidelidad-clientes",
+      "recuperar-clientes-inactivos",
+      "aumentar-ventas-negocio-local"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "sellos-puntos-cashback",
+    "title": "Sellos, puntos o cashback: ¿qué programa elegir?",
+    "description": "Compara tres modelos de fidelización y elige según el ticket medio, la frecuencia de compra y el coste de las recompensas.",
+    "eyebrow": "Modelos de fidelización",
+    "lead": "El mejor programa es el que tus clientes entienden y tu negocio puede mantener. Compara sellos, puntos y cashback antes de decidir.",
+    "kind": "coffee",
+    "visual": "models",
+    "example": "Selecciona un modelo y explora una regla de acumulación y recompensa de ejemplo. Los valores son ilustrativos.",
+    "benefits": [
+      [
+        "Sellos",
+        "Sencillos para compras habituales de importes parecidos."
+      ],
+      [
+        "Puntos",
+        "Flexibles para premiar importes diferentes."
+      ],
+      [
+        "Cashback",
+        "Saldo de recompensa calculado sobre compras elegibles."
+      ]
+    ],
+    "sections": [
+      [
+        "Sellos: premia compras o visitas",
+        "Funcionan bien cuando las compras son relativamente similares. Una cafetería puede entregar un sello por bebida elegible y premiar al completar una tarjeta. Aclara si cuentan visitas, productos o tickets para evitar duplicidades."
+      ],
+      [
+        "Puntos: premia el importe",
+        "Un comercio con productos de distinto valor puede asignar puntos por unidad monetaria. Define la equivalencia de acumulación y los puntos necesarios para obtener el premio. Los puntos no son dinero retirables."
+      ],
+      [
+        "Cashback: saldo para una próxima compra",
+        "Establece un porcentaje sobre el importe elegible y las condiciones de uso del saldo. Calcula el coste máximo del incentivo cuando se canjee. Compara los tres modelos con el margen real y la facilidad de explicar las reglas en caja."
+      ]
+    ],
+    "steps": [
+      [
+        "Analiza tus compras",
+        "Comprueba si son frecuentes y de importe similar."
+      ],
+      [
+        "Compara el coste",
+        "Calcula la recompensa de cada modelo."
+      ],
+      [
+        "Elige y prueba",
+        "Lanza una regla clara y revisa los canjes."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Cuál es más sencillo para el cliente?",
+        "Los sellos suelen ser fáciles de entender en compras recurrentes similares."
+      ],
+      [
+        "¿Cuál encaja con compras de distinto importe?",
+        "Los puntos o cashback pueden reflejar mejor el gasto."
+      ],
+      [
+        "¿Puedo configurar el programa en Kreyvi?",
+        "Sí. Kreyvi permite gestionar sellos, puntos y cashback."
+      ]
+    ],
+    "related": [
+      "tarjetas-sellos-digitales",
+      "sistema-puntos-recompensas",
+      "programa-cashback-comercios"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "fidelizar-sin-descuentos",
+    "title": "Cómo fidelizar clientes sin recurrir siempre a descuentos",
+    "description": "Ideas para construir relaciones duraderas mediante calidad, atención, recompensas de producto, comodidad y experiencias.",
+    "eyebrow": "Fidelización rentable",
+    "lead": "No conviertas el descuento en la única razón para elegirte. La calidad, la comodidad y un reconocimiento bien diseñado también pueden hacer que tus clientes vuelvan.",
+    "kind": "beauty",
+    "visual": "rewards",
+    "example": "Explora alternativas al descuento directo, como productos de recompensa, servicios complementarios y experiencias.",
+    "benefits": [
+      [
+        "Valor percibido",
+        "Ofrece algo que el cliente aprecie."
+      ],
+      [
+        "Margen protegido",
+        "Calcula el coste real de cada incentivo."
+      ],
+      [
+        "Relación duradera",
+        "Refuerza la experiencia en lugar de competir solo por precio."
+      ]
+    ],
+    "sections": [
+      [
+        "Cuida el valor que ya ofreces",
+        "La consistencia, la atención y la facilidad de compra son motivos para regresar. Mantén actualizada tu información y resuelve las incidencias con rapidez. Una promoción no compensa de forma duradera una mala experiencia."
+      ],
+      [
+        "Reconoce la recurrencia con otros beneficios",
+        "Un complemento de servicio, un producto de degustación o un premio tras varias compras puede ser más sostenible que rebajar cada visita. Calcula los materiales y el tiempo del premio, y comprueba que sea realmente atractivo para el cliente."
+      ],
+      [
+        "Combina novedades y reconocimiento",
+        "Utiliza tu ficha para mostrar nuevos productos y prepara campañas relevantes. Reconoce los hitos de clientes habituales con reglas claras. Mide recurrencia y coste antes de decidir si mantener la acción."
+      ]
+    ],
+    "steps": [
+      [
+        "Identifica tu valor",
+        "Define qué distingue tu negocio."
+      ],
+      [
+        "Elige una alternativa",
+        "Premio, servicio o experiencia de coste asumible."
+      ],
+      [
+        "Mide el efecto",
+        "Comprueba visitas y rentabilidad."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Los descuentos son siempre negativos?",
+        "No. Pueden ser útiles cuando tienen un objetivo y un coste controlado."
+      ],
+      [
+        "¿Qué puedo ofrecer sin bajar precios?",
+        "Productos, complementos, experiencias o recompensas por recurrencia."
+      ],
+      [
+        "¿Cómo sé si el premio es sostenible?",
+        "Calcula su coste y compáralo con el margen de las compras elegibles."
+      ]
+    ],
+    "related": [
+      "ideas-recompensas-clientes-frecuentes",
+      "rentabilidad-programa-fidelizacion",
+      "estrategias-para-fidelizar-clientes"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "promociones-dias-poca-actividad",
+    "title": "Ideas de promociones para días de poca actividad",
+    "description": "Planifica promociones por días y franjas horarias, con recompensas, novedades y campañas para aprovechar capacidad disponible.",
+    "eyebrow": "Promociones por horario",
+    "lead": "Si conoces tus momentos tranquilos, puedes preparar una acción específica sin tener que descontar durante toda la semana.",
+    "kind": "coffee",
+    "visual": "quietdays",
+    "example": "Explora una semana ficticia y selecciona un día tranquilo para consultar una posible acción. Los datos no son previsiones.",
+    "benefits": [
+      [
+        "Identifica oportunidades",
+        "Consulta patrones de actividad y horarios."
+      ],
+      [
+        "Limita el incentivo",
+        "Acota la campaña a fechas y condiciones concretas."
+      ],
+      [
+        "Aprovecha la capacidad",
+        "Planifica acciones compatibles con el equipo y los productos."
+      ]
+    ],
+    "sections": [
+      [
+        "Localiza los periodos de menor actividad",
+        "Compara varias semanas y distingue días normales de festivos o cierres. Una cafetería puede tener tardes tranquilas mientras un restaurante tiene menos demanda entre semana. No elijas un horario únicamente por una observación aislada."
+      ],
+      [
+        "Diseña promociones concretas",
+        "Prueba una novedad de temporada, un complemento de recompensa, una experiencia con premio o una campaña para clientes habituales. Define fechas, productos, disponibilidad y coste. Evita trasladar compras que ya se producirían en momentos rentables."
+      ],
+      [
+        "Mide las visitas y el margen",
+        "Compara periodos equivalentes y revisa si la acción generó visitas adicionales o solo cambió el día de compra. Calcula costes, premios y capacidad disponible. Ajusta la promoción en lugar de repetirla automáticamente."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige una franja",
+        "Utiliza datos de actividad comparables."
+      ],
+      [
+        "Define la acción",
+        "Establece fecha, incentivo y condiciones."
+      ],
+      [
+        "Evalúa el resultado",
+        "Revisa visitas, costes y margen."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Tengo que bajar precios?",
+        "No. También puedes comunicar novedades u ofrecer recompensas de producto."
+      ],
+      [
+        "¿Puedo limitar una campaña a un periodo?",
+        "Puedes configurar las fechas y condiciones disponibles para la campaña."
+      ],
+      [
+        "¿Cómo sé si funcionó?",
+        "Compara periodos similares y analiza costes y visitas posteriores."
+      ]
+    ],
+    "related": [
+      "campanas-notificaciones-clientes",
+      "fidelizar-sin-descuentos",
+      "medir-visitas-fidelidad-clientes"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "rentabilidad-programa-fidelizacion",
+    "title": "Cómo calcular la rentabilidad de un programa de fidelización",
+    "description": "Calcula el resultado incremental de un programa de lealtad teniendo en cuenta ventas adicionales, margen, premios y otros costes.",
+    "eyebrow": "Rentabilidad y margen",
+    "lead": "Un programa de recompensas no se evalúa únicamente por las ventas. Calcula qué margen generan las compras adicionales y cuánto cuesta mantener las recompensas.",
+    "kind": "burger",
+    "visual": "profit",
+    "example": "Introduce ventas adicionales, margen de contribución y costes del programa para calcular un resultado hipotético. No es una previsión de resultados.",
+    "benefits": [
+      [
+        "Separa ventas y beneficio",
+        "Aplica el margen de contribución al ingreso adicional."
+      ],
+      [
+        "Incluye los costes",
+        "Considera premios, campañas y operación."
+      ],
+      [
+        "Decide con hipótesis claras",
+        "Comprueba cómo cambia el resultado al modificar los supuestos."
+      ]
+    ],
+    "sections": [
+      [
+        "Estima ventas realmente adicionales",
+        "Distingue compras que probablemente habrían ocurrido de las que estimas adicionales. Multiplica las visitas extra por el ticket medio. No cuentes todas las compras registradas como ingresos generados por el programa."
+      ],
+      [
+        "Calcula el margen y los costes",
+        "Aplica el margen de contribución antes de incentivos a las ventas incrementales. Resta los costes de premios, comunicación y operación que no estén ya incluidos en ese margen. Evita contar un mismo coste dos veces."
+      ],
+      [
+        "Interpreta el resultado y el punto de equilibrio",
+        "El resultado incremental aproximado es ventas adicionales por margen menos costes adicionales. Si el margen es positivo, el punto de equilibrio en ventas es costes divididos entre margen expresado como decimal. Prueba varios supuestos y contrasta con datos reales."
+      ]
+    ],
+    "steps": [
+      [
+        "Introduce hipótesis",
+        "Ventas adicionales y margen de contribución."
+      ],
+      [
+        "Suma los costes",
+        "Premios, campañas y operación."
+      ],
+      [
+        "Compara escenarios",
+        "Comprueba el resultado y el punto de equilibrio."
+      ]
+    ],
+    "faq": [
+      [
+        "¿El resultado de la calculadora está garantizado?",
+        "No. Es una simulación basada en tus hipótesis."
+      ],
+      [
+        "¿Debo incluir el coste de los productos vendidos?",
+        "Sí, mediante el margen de contribución, evitando duplicarlo."
+      ],
+      [
+        "¿Las compras registradas son todas incrementales?",
+        "No. Es necesario estimar qué compras son adicionales respecto al escenario sin el programa."
+      ]
+    ],
+    "related": [
+      "aumentar-ventas-negocio-local",
+      "ideas-recompensas-clientes-frecuentes",
+      "medir-visitas-fidelidad-clientes"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "errores-programa-recompensas",
+    "title": "Errores habituales al crear un programa de recompensas",
+    "description": "Evita errores de diseño, acumulación, premios, comunicación y medición al lanzar un programa de fidelización de clientes.",
+    "eyebrow": "Buenas prácticas",
+    "lead": "Un programa demasiado complicado puede crear dudas en lugar de fidelidad. Antes de lanzarlo, revisa las reglas, el coste y el proceso de canje.",
+    "kind": "coffee",
+    "visual": "audit",
+    "example": "Marca los controles de lanzamiento que ya tienes preparados. La lista ayuda a detectar aspectos pendientes.",
+    "benefits": [
+      [
+        "Reglas comprensibles",
+        "Evita condiciones ambiguas."
+      ],
+      [
+        "Premios sostenibles",
+        "Calcula costes y disponibilidad."
+      ],
+      [
+        "Equipo preparado",
+        "Prueba registro, canje y resolución de incidencias."
+      ]
+    ],
+    "sections": [
+      [
+        "Errores en las reglas y los premios",
+        "Un objetivo demasiado lejano, premios de coste desconocido o condiciones que cambian sin explicación dificultan la confianza. Define compras elegibles, acumulación, recompensa y canje antes de presentar la tarjeta. Comunica las reglas de forma breve y accesible."
+      ],
+      [
+        "Errores en la operación diaria",
+        "No formar al personal, registrar dos veces una compra o no saber cómo corregir una incidencia genera problemas. Asigna permisos y prueba los flujos habituales. Prepara una política para devoluciones, canjes y posibles errores de registro."
+      ],
+      [
+        "Errores en comunicación y análisis",
+        "Enviar avisos indiscriminados, medir únicamente altas o atribuir toda compra posterior a una campaña puede llevar a decisiones equivocadas. Respeta las preferencias, revisa recurrencia y costes y compara periodos similares."
+      ]
+    ],
+    "steps": [
+      [
+        "Revisa las reglas",
+        "Comprueba que se entienden en caja."
+      ],
+      [
+        "Prueba la operación",
+        "Registra una compra y simula un canje."
+      ],
+      [
+        "Define indicadores",
+        "Mide visitas, premios, costes y recurrencia."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Cuándo debo revisar las reglas?",
+        "Antes de lanzar y cuando cambien productos, márgenes o procesos."
+      ],
+      [
+        "¿Es necesario formar al equipo?",
+        "Sí. Todos deben aplicar las condiciones y gestionar incidencias de forma coherente."
+      ],
+      [
+        "¿Qué indicadores debería mirar?",
+        "Altas, visitas, recurrencia, canjes y coste de los incentivos."
+      ]
+    ],
+    "related": [
+      "programa-lealtad-negocio",
+      "tarjetas-papel-vs-digitales",
+      "rentabilidad-programa-fidelizacion"
+    ],
+    "category": "guide"
+  },
+  {
+    "slug": "competir-grandes-cadenas-comercio",
+    "title": "Cómo competir con las grandes cadenas siendo un pequeño comercio",
+    "description": "Estrategias de diferenciación, visibilidad local, servicio y fidelización para que un pequeño negocio construya relaciones duraderas.",
+    "eyebrow": "Comercio local",
+    "lead": "No necesitas copiar a una gran cadena para competir. Tu conocimiento del cliente, tu especialización y una experiencia cercana pueden convertirse en motivos para elegirte.",
+    "kind": "bakery",
+    "visual": "localplan",
+    "example": "Explora un plan de diferenciación, visibilidad y recurrencia para un comercio de barrio.",
+    "benefits": [
+      [
+        "Especialización",
+        "Haz visible lo que distingue tu oferta."
+      ],
+      [
+        "Cercanía",
+        "Reconoce a tus clientes habituales."
+      ],
+      [
+        "Herramientas digitales",
+        "Organiza tu ficha, recompensas y actividad sin perder tu identidad."
+      ]
+    ],
+    "sections": [
+      [
+        "Define una diferencia concreta",
+        "Identifica qué puedes ofrecer mejor: un producto especializado, una preparación propia, asesoramiento o un servicio cercano. Comunícalo con fotografías y descripciones verificables. No bases tu propuesta únicamente en ser más barato."
+      ],
+      [
+        "Facilita que te descubran",
+        "Mantén actualizados horarios, ubicación y canales de contacto. Una ficha digital puede mostrar tus productos y tu programa de recompensas. Invita a los clientes satisfechos a compartir su experiencia de forma voluntaria."
+      ],
+      [
+        "Conserva la relación después de cada compra",
+        "Presenta una tarjeta digital con condiciones sencillas, muestra novedades y utiliza el historial para comprender la recurrencia. Revisa resultados con un presupuesto adecuado a tu escala. Una herramienta digital debe facilitar la atención, no sustituir el trato personal."
+      ]
+    ],
+    "steps": [
+      [
+        "Define tu propuesta",
+        "Elige una diferencia que puedas demostrar."
+      ],
+      [
+        "Mejora tu presencia",
+        "Actualiza ficha, fotos y enlaces."
+      ],
+      [
+        "Fomenta la recurrencia",
+        "Configura recompensas y mide resultados."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Necesito el mismo presupuesto que una cadena?",
+        "No. Prioriza acciones sostenibles para tu escala y mide su coste."
+      ],
+      [
+        "¿Cómo puedo diferenciarme sin bajar precios?",
+        "Mediante especialización, servicio, comodidad y recompensas de valor."
+      ],
+      [
+        "¿Kreyvi sirve para una sola tienda?",
+        "Sí. Puedes gestionar un programa de fidelización para una ubicación."
+      ]
+    ],
+    "related": [
+      "fidelizacion-tiendas-comercios",
+      "ficha-digital-comercio",
+      "estrategias-para-fidelizar-clientes"
+    ],
+    "category": "guide"
   }
 ];
 export const seoPath=(slug:string)=>(seoLandings.find(item=>item.slug===slug)?.category==="guide"?"/recursos/":"/soluciones/")+slug;
