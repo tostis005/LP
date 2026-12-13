@@ -1,6 +1,7 @@
 // Procesador privado de avisos automáticos. Solo emite recibos en la
 // bandeja de KREYV cuando la persona sigue teniendo consentimiento vigente.
 import pg from "pg";
+import {demoNotifications} from "./demo-notifications.mjs";
 import {createHmac} from "node:crypto";
 const required=["PGHOST","PGDATABASE","PGUSER","PGPASSWORD"];
 for(const k of required)if(!process.env[k])throw Error("Falta la configuración de automatizaciones: "+k);
@@ -53,7 +54,7 @@ async function transactionCycle(){
 try{
  console.log("Procesador de avisos de KREYV activo");
  while(running){
-  await Promise.allSettled([cycle().catch(error=>{console.error("No se ha podido procesar el lote de automatizaciones",error?.code||"error");}),mailCycle(),externalCycle().catch(()=>console.warn("Campañas externas: error de procesamiento.")),transactionCycle().catch(()=>console.warn("Avisos de compras: reintento en el siguiente ciclo."))]);
+  await Promise.allSettled([cycle().catch(error=>{console.error("No se ha podido procesar el lote de automatizaciones",error?.code||"error");}),mailCycle(),demoNotifications(pool).catch(()=>console.warn("Demo CRM: error de procesamiento.")),externalCycle().catch(()=>console.warn("Campañas externas: error de procesamiento.")),transactionCycle().catch(()=>console.warn("Avisos de compras: reintento en el siguiente ciclo."))]);
   if(running)await pause(60_000);
  }
 }finally{await pool.end();}
