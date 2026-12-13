@@ -212,3 +212,9 @@ email y contraseña y sus recuperaciones **siguen requiriendo SMTP**.
 Las claves y secretos deben quedar solo en el entorno del servidor, nunca en
 GitHub ni en archivos `NEXT_PUBLIC_*`. Para Apple, la afiliación a
 Apple Developer tiene una cuota anual que debe presupuestarse.
+
+## Solicitudes de demo comercial
+
+La web utiliza `/contacto?topic=business_demo` y la API de solicitudes existente. La transacción guarda la solicitud, crea o vincula la ficha CRM y encola el aviso. El trabajador privado toma el destinatario principal de `crm_mailbox.email` (buzón comercial conectado), utiliza el SMTP ya configurado y añade las copias de `LP_DEMO_COPY_EMAILS` (lista de direcciones separadas por coma). Solo se añaden copias que coincidan exactamente con usuarios cuyo correo esté confirmado; no se adivinan alias. No se envía publicidad al solicitante. El email lleva Reply-To del contacto y la referencia de la ficha.
+
+La bandeja del CRM recibe el correo real mediante la sincronización de entrada habitual. Para comprobar producción: enviar una solicitud autorizada de prueba, verificar la ficha con origen «Demo web», comprobar el aviso en el buzón y ambas copias. Si falta SMTP o buzón, la solicitud permanece en la cola; los errores SMTP se reintentan hasta ocho intentos. Revisar los mensajes sin confirmar en `demo_notification_outbox` desde administración técnica autorizada, sin publicar datos ni reenviar a ciegas. La prueba de CI utiliza exclusivamente una base aislada y no envía correo.
