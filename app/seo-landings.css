@@ -48,3 +48,37 @@
 .seo-site a:focus-visible,.seo-site button:focus-visible{outline:2px solid #76283e;outline-offset:3px}
 @media(max-width:850px){.seo-hero-grid,.seo-guide{grid-template-columns:minmax(0,1fr)}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.seo-site .seo-container{width:calc(100% - 32px)}.seo-hero-grid{gap:20px}.seo-site .seo-intro h1,.seo-resource-index h1{font-size:32px}.seo-actions{margin-top:16px}.seo-demo{padding:12px}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:minmax(0,1fr);gap:9px}.seo-benefits{padding-block:18px}.seo-benefits article{padding:13px}.seo-guide{padding-block:8px 26px}.seo-guide-copy{gap:20px}.seo-site .seo-card-preview .wallet-card-static{min-height:200px}.seo-step-grid article{display:grid;grid-template-columns:35px minmax(0,1fr);gap:3px 11px;padding:13px}.seo-step-number{grid-row:1/3;margin:0}.seo-step-grid h3{margin:0}.seo-cta .seo-button{width:100%}.seo-faq{padding-block:24px}.seo-resource-index{padding-block:28px}}
+
+/* Thematic mini demos: local-only, no customer data or real prize issuance. */
+.seo-site .seo-feature{display:grid;gap:12px;min-width:0;background:#fff;border:1px solid #e8ddd7;border-radius:14px;padding:14px}
+.seo-feature-head{display:flex;align-items:center;gap:8px;color:#5e1a2b;font-size:15px;line-height:1.3}
+.seo-feature-head svg{flex:none}
+.seo-feature-head strong{flex:1}
+.seo-choice-row{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.seo-choice-row button,.seo-location-list button,.seo-reset{border:1px solid #d5bdc5;border-radius:9px;background:#fff;color:#5e1a2b;padding:8px 10px;min-height:36px;font-size:12px;font-weight:700;cursor:pointer}
+.seo-choice-row button[aria-pressed=true]{background:#5e1a2b;border-color:#5e1a2b;color:#fff}
+.seo-dishes{display:grid;gap:9px}
+.seo-dishes article{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:center;padding-bottom:9px;border-bottom:1px solid #e8ddd7}
+.seo-dishes article:last-child{padding-bottom:0;border-bottom:0}
+.seo-dishes img{width:74px;height:60px;border-radius:9px;object-fit:cover}
+.seo-dishes strong,.seo-notification strong{font-size:14px;color:#39202a;display:block;line-height:1.3}
+.seo-dishes p,.seo-notification p{font-size:12px;line-height:1.45;margin-top:3px}
+.seo-notification{display:flex;align-items:flex-start;gap:9px;background:#fcf8f5;border:1px solid #e8ddd7;border-radius:12px;padding:12px;min-width:0}
+.seo-notification>div{min-width:0}.seo-notification small{display:block;color:#604850;font-size:10px;margin-bottom:4px}
+.seo-feature-caption{text-align:center;color:#604850;font-size:11px}
+.seo-game-preview{display:grid;justify-items:center;gap:8px;text-align:center;padding:15px;background:#fcf8f5;border-radius:12px}
+.seo-game-preview>span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#f2e3e7;color:#5e1a2b}
+.seo-game-preview strong{font-size:17px;color:#39202a}
+.seo-game-preview p{font-size:13px;line-height:1.5}
+.seo-franchise-count{text-align:center;background:#fcf8f5;border-radius:12px;padding:12px}
+.seo-franchise-count>strong{display:block;font-size:24px;color:#5e1a2b}
+.seo-franchise-count>span{font-size:12px;color:#604850}
+.seo-franchise-progress{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:9px}
+.seo-franchise-progress>span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #d5bdc5;border-radius:50%;color:#fff;background:#fff;min-width:0}
+.seo-franchise-progress>span.filled{background:#5e1a2b;border-color:#5e1a2b}
+.seo-location-list{display:grid;gap:7px}.seo-location-list>div{display:flex;align-items:center;gap:8px;min-width:0;color:#5e1a2b}
+.seo-location-list>div>span{flex:1;font-size:12px;color:#39202a;min-width:0}
+.seo-location-list button:disabled{opacity:.5;cursor:default}
+.seo-aside-card{margin-top:16px;width:100%;min-width:0}
+.seo-site .seo-index-section{margin-block:28px}.seo-site .seo-index-section>h2{font-size:clamp(23px,3vw,30px);margin-bottom:14px}
+@media(max-width:600px){.seo-site .seo-feature{padding:10px;gap:10px}.seo-dishes article{grid-template-columns:64px minmax(0,1fr)}.seo-dishes img{width:64px;height:54px}.seo-choice-row button{padding:7px 9px}.seo-aside-card{max-width:380px;margin-inline:auto}}
