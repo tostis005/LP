@@ -97,3 +97,14 @@
 .seo-sales-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.seo-sales-fields label{display:grid;gap:5px;font-size:12px;color:#604850;min-width:0}.seo-sales-fields input,.seo-sales-fields select{width:100%;min-width:0;border:1px solid #d5bdc5;border-radius:8px;background:#fff;color:#39202a;padding:8px;font-size:14px;min-height:36px}
 .seo-sales-result{display:grid;gap:5px;text-align:center;background:#fcf8f5;border-radius:10px;padding:13px}.seo-sales-result strong{font-size:clamp(19px,4vw,27px);color:#5e1a2b;overflow-wrap:anywhere}.seo-sales-result small,.seo-sales-result span{font-size:11px;color:#604850}
 .seo-plan-list{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 0}.seo-plan-list li{display:flex;gap:7px;font-size:13px;align-items:center}.seo-plan-list svg{flex:none;color:#76283e}
+
+/* Practical guide components */
+.seo-paper-card{display:grid;gap:8px;background:#fff9e9;border:1px dashed #b49b81;border-radius:12px;padding:17px;color:#39202a;min-width:0}
+.seo-paper-card>strong{font-size:17px}.seo-paper-card>small{font-size:12px;color:#604850}
+.seo-day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end}
+.seo-day-grid button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0;padding:5px 2px;border:1px solid transparent;border-radius:7px;background:#fcf8f5;color:#604850;cursor:pointer}
+.seo-day-grid button[aria-pressed=true]{border-color:#5e1a2b;color:#5e1a2b;background:#f2e3e7}
+.seo-day-grid button i{display:block;width:min(22px,100%);background:#76283e;border-radius:4px 4px 0 0}.seo-day-grid button span,.seo-day-grid button small{font-size:10px;font-style:normal}
+.seo-feature .seo-metric-grid strong{overflow-wrap:anywhere;font-size:clamp(16px,3vw,21px)}
+.seo-feature .seo-card-preview{min-width:0;width:100%}
+.seo-site .seo-bar-chart{align-items:flex-end}.seo-site .seo-bar-chart>div{justify-content:flex-end}
