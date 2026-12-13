@@ -1,6 +1,6 @@
 import {PUBLIC_BUSINESS_SECTORS} from "@/lib/public-business-sectors";
 import Link from "next/link";
-import {ArrowRight,ArrowUpRight,Check,Download} from "lucide-react";
+import {ArrowRight,ArrowUpRight,Bell,Check,Download} from "lucide-react";
 import {PublicHeader} from "@/components/PublicHeader";
 import {InstallGuide} from "@/components/InstallGuide";
 import {PublicFooter} from "@/components/PublicFooter";
@@ -78,9 +78,21 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
     <div className="container">
      <div className="loi-section-lead"><div><span className="loi-overline">{lang==="en"?"ONE PLATFORM, MORE OPPORTUNITIES":"UNA PLATAFORMA, MÁS OPORTUNIDADES"}</span><h2>{lang==="en"?"Everything you need to":"Todo lo que necesitas para"} <em>{lang==="en"?"grow your business.":"hacer crecer tu negocio."}</em></h2></div><p>{lang==="en"?"From the first visit to managing a whole chain, keep your customers and your business connected.":"Desde la primera visita hasta la gestión de toda una cadena, conecta a tus clientes con tu negocio."}</p></div>
      <div className="loi-operations-grid">
-      <article id="comunidad" className="loi-operation-card"><KreyvIcon name="comercio" size={27}/><h3>{lang==="en"?"Attract and showcase":"Atrae y da visibilidad"}</h3><p>{lang==="en"?"Get discovered on the map and show your menu, photos, social links, hours and guest Wi-Fi in your business profile.":"Aparece en el mapa y muestra tu carta, fotos, redes sociales, horarios y WiFi de invitados en tu ficha."}</p><p>{lang==="en"?"Customers keep their favourite cards together in one app.":"Tus clientes reúnen las tarjetas de sus negocios favoritos en una sola app."}</p></article>
-      <article className="loi-operation-card"><KreyvIcon name="premios" size={27}/><h3>{lang==="en"?"Connect and reward":"Conecta y premia"}</h3><p>{lang==="en"?"Reach opted-in customers through campaigns, reminders and offers. Create prize wheels, scratch cards and surprise boxes to encourage repeat visits.":"Crea campañas, recordatorios y ofertas para clientes que acepten recibirlos. Configura ruletas, rascas y cajas sorpresa con premios para incentivar las visitas."}</p><div className="loi-message-example"><small>{lang==="en"?"Example notification":"Ejemplo de aviso"}</small><strong>{lang==="en"?"You're one stamp away from your reward!":"¡Te falta un sello para conseguir tu premio!"}</strong></div></article>
-      <article id="franquicias" className="loi-operation-card"><KreyvIcon name="perfil" size={27}/><h3>{lang==="en"?"Manage and measure":"Gestiona y mide"}</h3><p>{lang==="en"?"Review customer history, visits, sales and campaign results. Manage employees and permissions from your dashboard.":"Consulta el historial de clientes, visitas, ventas y rendimiento de campañas. Gestiona empleados y permisos desde tu panel."}</p><p>{lang==="en"?"For chains: shared loyalty cards, location-specific management and consolidated reports.":"Para cadenas: tarjeta compartida, gestión por establecimiento y reportes consolidados."}</p></article>
+      <article id="comunidad" className="loi-operation-card">
+       <div className="loi-operation-heading"><span className="loi-operation-icon"><KreyvIcon name="comercio" size={23}/></span><h3>{lang==="en"?"Attract and showcase":"Atrae y da visibilidad"}</h3></div>
+       <p>{lang==="en"?"Get discovered on the map. Show your menu, photos, social links, hours and guest Wi-Fi in your profile.":"Gana visibilidad en el mapa y muestra tu carta, fotos, redes sociales, horarios y WiFi."}</p>
+       <div className="loi-operation-detail">{lang==="en"?"All your customers' favourite cards in one app.":"Las tarjetas de tus clientes, en una sola app."}</div>
+      </article>
+      <article className="loi-operation-card">
+       <div className="loi-operation-heading"><span className="loi-operation-icon"><KreyvIcon name="premios" size={23}/></span><h3>{lang==="en"?"Connect and reward":"Conecta y premia"}</h3></div>
+       <p>{lang==="en"?"Send campaigns, reminders and offers to your customers. Encourage visits with prize wheels, scratch cards and surprise boxes.":"Envía campañas, recordatorios y ofertas a tus clientes. Incentiva sus visitas con ruletas, rascas y cajas sorpresa con premios."}</p>
+       <div className="loi-message-example"><span className="loi-message-icon"><Bell size={17}/></span><div><small>{lang==="en"?"Kreyvi · Notification":"Kreyvi · Notificación"}</small><strong>{lang==="en"?"You're one stamp away from your reward!":"¡Te falta un sello para conseguir tu premio!"}</strong></div></div>
+      </article>
+      <article id="franquicias" className="loi-operation-card">
+       <div className="loi-operation-heading"><span className="loi-operation-icon"><KreyvIcon name="perfil" size={23}/></span><h3>{lang==="en"?"Manage and measure":"Gestiona y mide"}</h3></div>
+       <p>{lang==="en"?"Track customers, visits, sales and campaign results. Manage employees and permissions from one dashboard.":"Consulta clientes, visitas, ventas y resultados de campañas. Gestiona empleados y permisos desde un único panel."}</p>
+       <div className="loi-operation-detail"><strong>{lang==="en"?"Chains and franchises:":"Cadenas y franquicias:"}</strong> {lang==="en"?"shared cards, location management and consolidated reports.":"tarjeta compartida, gestión por local y reportes consolidados."}</div>
+      </article>
      </div>
      <div className="loi-sector-compact"><div><strong>{lang==="en"?"For every kind of business":"Para todo tipo de negocios"}</strong><p>{lang==="en"?"From a neighbourhood shop to a chain.":"Desde un comercio de barrio hasta una cadena."}</p></div><div className="loi-sector-chips">{PUBLIC_BUSINESS_SECTORS.map(sector=><span key={sector.value}><StampMark kind={sector.icon} size={18}/>{sector[lang]}</span>)}</div></div>
     </div>
