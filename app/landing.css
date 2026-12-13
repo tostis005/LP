@@ -869,3 +869,31 @@
  .loi-site .kg-growth .kg-form,.loi-site .kg-growth .kg-results{grid-template-columns:minmax(0,1fr)}
  .loi-site .loi-marketing-card .wallet-card-static{min-height:205px}
 }
+
+
+/* Compact installation help on the business landing. Retain the native install
+   flow and QR, without repeating a third full-size loyalty-card demonstration. */
+.loi-site .loi-business-install .loi-install-section{padding-block:42px}
+.loi-site .loi-business-install .loi-install-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:30px}
+.loi-site .loi-business-install .loi-install-intro,.loi-site .loi-business-install .loi-install-app-preview{min-width:0;max-width:100%}
+.loi-site .loi-business-install .loi-install-intro h2{font-size:clamp(28px,3.2vw,40px);margin:10px 0 14px;line-height:1.13}
+.loi-site .loi-business-install .loi-install-intro>p{font-size:13px;margin-bottom:12px}
+.loi-site .loi-business-install .loi-install-benefits,.loi-site .loi-business-install .loi-install-app-top,.loi-site .loi-business-install .loi-install-app-caption,.loi-site .loi-business-install .loi-marketing-card,.loi-site .loi-business-install .loi-install-app-nav{display:none}
+.loi-site .loi-business-install .loi-install-app-preview{width:100%;padding:20px;min-height:0;max-width:420px;justify-self:center}
+.loi-site .loi-business-install .loi-install-qr{margin:0;min-width:0;max-width:100%;gap:12px}
+.loi-site .loi-business-install .loi-install-qr>div{min-width:0;overflow-wrap:break-word}
+.loi-site .loi-business-install .loi-qr-box{flex:0 0 auto;max-width:100%}
+.loi-site .loi-business-install .loi-install-actions{margin-top:16px;flex-wrap:wrap}
+@media(max-width:900px){
+ .loi-site .loi-business-install .loi-install-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .loi-site .loi-business-install .loi-install-intro{text-align:left}
+ .loi-site .loi-business-install .loi-install-intro>p{margin-left:0;margin-right:0}
+ .loi-site .loi-business-install .loi-install-actions{justify-content:flex-start}
+ .loi-site .loi-business-install .loi-install-app-preview{justify-self:start}
+}
+@media(max-width:650px){
+ .loi-site .loi-business-install .loi-install-section{padding-block:32px}
+ .loi-site .loi-business-install .loi-install-app-preview{padding:14px}
+ .loi-site .loi-business-install .loi-install-qr{flex-wrap:wrap}
+ .loi-site .loi-business-install .loi-install-qr>div:first-child{flex:1 1 130px}
+}
