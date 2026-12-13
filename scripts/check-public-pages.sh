@@ -60,6 +60,22 @@ page /catalog/monterrey-card-art/mty-demo-bread-arboleda.webp builder_bakery
 page /catalog/monterrey-card-art/mty-demo-valo-smash-burgers.webp builder_burger
 page /brand/card-designs/coffee.svg coffee_art
 page /brand/card-designs/icecream.svg icecream_art
+# SEO landing pages: rendered content, unique canonical links, and real public routes.
+page /sitemap.xml seo_sitemap
+page /robots.txt seo_robots
+page /recursos seo_index
+grep -Fq 'Ideas para que tus clientes vuelvan' "$dir/seo_index" || { echo 'PUBLIC_FAIL SEO resource index'; exit 1; }
+grep -Fq 'https://kreyvi.com/sitemap.xml' "$dir/seo_robots" || { echo 'PUBLIC_FAIL SEO sitemap discovery'; exit 1; }
+for slug in software-fidelizacion-clientes tarjetas-fidelizacion-digitales programa-lealtad-negocio tarjetas-sellos-digitales fidelizacion-cafeterias fidelizacion-restaurantes; do
+ path="/soluciones/$slug"
+ page "$path" "$slug"
+ grep -Fq 'class="seo-main"' "$dir/$slug" || { echo "PUBLIC_FAIL landing $slug"; exit 1; }
+ grep -Fq "https://kreyvi.com$path" "$dir/$slug" || { echo "PUBLIC_FAIL canonical $slug"; exit 1; }
+ grep -Fq "https://kreyvi.com$path" "$dir/seo_sitemap" || { echo "PUBLIC_FAIL sitemap $slug"; exit 1; }
+ grep -Fq 'customer-wallet-tab wallet-card-static' "$dir/$slug" || { echo "PUBLIC_FAIL card preview $slug"; exit 1; }
+ grep -Fq 'topic=business_demo' "$dir/$slug" || { echo "PUBLIC_FAIL demo CTA $slug"; exit 1; }
+ grep -Fq "href=\"$path\"" "$dir/seo_index" || { echo "PUBLIC_FAIL resource link $slug"; exit 1; }
+done
 page /manifest.webmanifest manifest
 grep -Eq '"start_url"[[:space:]]*:[[:space:]]*"/entrar"' "$dir/manifest" || { echo 'PUBLIC_FAIL app start URL'; exit 1; }
 echo "PUBLIC_OK $base: customer landing, business ES/EN, help ES/EN and app startup"
