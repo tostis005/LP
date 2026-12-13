@@ -77,9 +77,15 @@ jobs:
       - name: Build production public pages and artwork
         run: |
           npm run build
-          cp -a public .next/standalone/public
-          mkdir -p .next/standalone/.next
-          cp -a .next/static .next/standalone/.next/static
+          # Next file tracing may already have created these directories.
+          # Copy their contents, not a second nested public/ or static/ directory.
+          mkdir -p .next/standalone/public .next/standalone/.next/static
+          cp -a public/. .next/standalone/public/
+          cp -a .next/static/. .next/standalone/.next/static/
+          for asset in brand/card-photos/cafe-noma-latte-w360.webp brand/card-photos/nivela-gelato-w540.webp catalog/monterrey-card-art/mty-demo-bread-arboleda.webp catalog/monterrey-card-art/mty-demo-valo-smash-burgers.webp; do
+            test -s ".next/standalone/public/$asset"
+            cmp "public/$asset" ".next/standalone/public/$asset"
+          done
       - name: Check every SEO landing and capture screenshots
         env:
           SEO_AUDIT_BROWSER: ${{ matrix.browser }}
@@ -90,6 +96,11 @@ jobs:
           for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:3000/recursos >/dev/null; then break; fi
             sleep 2
+          done
+          # Fail with a precise packaging error before launching hundreds of layout checks.
+          for asset in brand/card-photos/cafe-noma-latte-w360.webp brand/card-photos/nivela-gelato-w540.webp catalog/monterrey-card-art/mty-demo-bread-arboleda.webp catalog/monterrey-card-art/mty-demo-valo-smash-burgers.webp; do
+            curl -fsS "http://127.0.0.1:3000/$asset" -o /tmp/seo-artwork.webp
+            cmp "public/$asset" /tmp/seo-artwork.webp
           done
           node tests/browser/seo-responsive.mjs || { tail -100 /tmp/seo-next.log; exit 1; }
       - uses: actions/upload-artifact@v4
