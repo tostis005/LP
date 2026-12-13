@@ -41,6 +41,6 @@ assert.match(form,/optgroup label=\{en\?"For businesses":"Para negocios"\}/);
 assert.match(form,/business_name:data.business_name/);
 assert.match(form,/consent_contact:data.consent==="on"/);
 assert.match(form,/PUBLIC_BUSINESS_SECTORS/);
-const topics=read("lib/contact-topics.ts"),migration=read("db/migrations/999_zzzzzzzzzzzzzzzzzzz_unified_contact_topics.sql");
+const migration=read("db/migrations/999_zzzzzzzzzzzzzzzzzzz_unified_contact_topics.sql");
 for(const topic of ["business_info","business_design","business_management","business_marketing","business_technical"]){assert.ok(topics.includes(topic));assert.ok(api.includes(topic));assert.ok(migration.includes(topic));}
 assert.doesNotMatch(read("lib/public-navigation.ts"),/Help & support|Ayuda y soporte/);
