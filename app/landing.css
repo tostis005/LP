@@ -1119,3 +1119,43 @@
  .loi-site #panel-negocio .loi-operation-card>p{font-size:13px;line-height:1.5}
  .loi-site .loi-operation-detail{padding-top:8px;font-size:12px}
 }
+
+/* The compact business install panel contains only a desktop QR on its right.
+   Hide the entire panel, not just its SVG, when viewing on a phone. */
+.loi-site .loi-business-install .loi-install-app-preview{padding:18px;border-radius:16px;box-shadow:none}
+.loi-site .loi-business-install .loi-install-qr{padding:0;border:0;margin:0}
+.loi-site .loi-business-install .loi-install-qr strong{font-size:14px;line-height:1.35}
+.loi-site .loi-business-install .loi-install-qr p{font-size:12px;line-height:1.5}
+.loi-site .loi-business-install .loi-install-intro .loi-install-note{font-size:12px;line-height:1.5;margin:12px 0 0;color:#604850}
+.loi-site .loi-business-install .loi-install-actions{gap:9px}
+.loi-site .loi-business-install .loi-install-actions .loi-button{min-height:44px;padding:12px 16px}
+.loi-site #empezar.loi-final-section{padding-block:clamp(28px,4vw,48px)}
+.loi-site #empezar .loi-final-card{padding:clamp(26px,4vw,52px);border-radius:22px}
+.loi-site #empezar .loi-final-card h2{font-size:clamp(30px,4.2vw,52px);line-height:1.12;margin:12px 0 14px;max-width:760px;text-wrap:balance}
+.loi-site #empezar .loi-final-card h2 em{display:inline}
+.loi-site #empezar .loi-final-actions{gap:14px;margin-top:20px}
+.loi-site #empezar .loi-final-card p{color:#f7e9e9;line-height:1.6}
+@media(max-width:900px){
+ .loi-site .loi-business-install .loi-install-layout{gap:14px}
+ .loi-site #empezar .loi-final-deco{display:none}
+}
+@media(max-width:650px),(max-width:900px) and (pointer:coarse){
+ .loi-site .loi-business-install .loi-install-app-preview{display:none}
+ .loi-site .loi-business-install .loi-install-layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .loi-site .loi-get-started .loi-business-install .loi-install-section{padding-block:20px}
+ .loi-site .loi-business-install .loi-install-intro{text-align:left}
+ .loi-site .loi-business-install .loi-install-intro h2{font-size:28px;line-height:1.15;margin:8px 0 10px}
+ .loi-site .loi-business-install .loi-install-actions{flex-direction:column;align-items:stretch;margin-top:12px;gap:8px}
+ .loi-site .loi-business-install .loi-install-actions .loi-button{width:100%;font-size:14px}
+ .loi-site .loi-business-install .loi-install-intro .loi-install-note{text-align:center;margin:10px auto 0}
+ .loi-site #empezar.loi-final-section{padding-block:20px}
+ .loi-site #empezar .loi-final-card{padding:22px 18px;border-radius:17px}
+ .loi-site #empezar .loi-final-card h2{font-size:clamp(28px,7vw,34px);line-height:1.15;margin:10px 0 12px}
+ .loi-site #empezar .loi-final-card h2 br{display:none}
+ .loi-site #empezar .loi-final-card h2 em::before{content:" "}
+ .loi-site #empezar .loi-final-card p{font-size:13px}
+ .loi-site #empezar .loi-final-card::before{display:none}
+ .loi-site #empezar .loi-final-actions{margin-top:16px;gap:12px;align-items:stretch}
+ .loi-site #empezar .loi-final-actions>.loi-button{width:100%;justify-content:center;min-height:44px}
+ .loi-site #empezar .loi-final-secondary{justify-content:center;min-height:36px}
+}
