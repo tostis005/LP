@@ -4,7 +4,7 @@ import {ArrowRight,ArrowUpRight,Check,Download} from "lucide-react";
 import {PublicHeader} from "@/components/PublicHeader";
 import {InstallGuide} from "@/components/InstallGuide";
 import {PublicFooter} from "@/components/PublicFooter";
-import {publicBusinessDemoHref} from "@/lib/public-navigation";
+import {publicBusinessContactHref,publicBusinessDemoHref} from "@/lib/public-navigation";
 import {BrandText} from "@/components/BrandText";
 import {PublicExampleCard} from "@/components/PublicExampleCard";
 import {BusinessGrowth,BusinessDemo} from "@/components/BusinessGrowth";
@@ -90,7 +90,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
     <div className="loi-business-install"><InstallGuide lang={lang}/></div>
    </div>
 
-   <section className="loi-final-section" id="empezar"><div className="container"><div className="loi-final-card"><div><span className="loi-overline">{t.final.eyebrow}</span><h2>{t.final.first}<br/><em>{t.final.second}</em></h2><p>{lang==="en"?"Tell us about your business and discover how Kreyvi can help you attract customers and keep them coming back.":"Cuéntanos cómo es tu negocio y descubre cómo Kreyvi puede ayudarte a captar clientes y conseguir que vuelvan."}</p><div className="loi-final-actions"><Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-cream">{lang==="en"?"Request a demo":"Solicitar demo"} <ArrowUpRight size={19}/></Link><Link href="/acceder" className="loi-final-secondary">{t.final.secondary} <ArrowRight size={17}/></Link></div></div><div className="loi-final-deco" aria-hidden="true"><KreyvIcon name="premios" size={170}/><KreyvIcon name="recompensa" size={58}/></div></div></div></section>
+   <section className="loi-final-section" id="empezar"><div className="container"><div className="loi-final-card"><div><span className="loi-overline">{t.final.eyebrow}</span><h2>{t.final.first}<br/><em>{t.final.second}</em></h2><p>{lang==="en"?"Tell us about your business and discover how Kreyvi can help you attract customers and keep them coming back.":"Cuéntanos cómo es tu negocio y descubre cómo Kreyvi puede ayudarte a captar clientes y conseguir que vuelvan."}</p><div className="loi-final-actions"><Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-cream">{lang==="en"?"Request a demo":"Solicitar demo"} <ArrowUpRight size={19}/></Link><Link href={publicBusinessContactHref(lang)} className="loi-final-secondary">{lang==="en"?"Request access":"Solicitar acceso"} <ArrowRight size={17}/></Link><Link href="/acceder" className="loi-final-secondary">{t.final.secondary} <ArrowRight size={17}/></Link></div></div><div className="loi-final-deco" aria-hidden="true"><KreyvIcon name="premios" size={170}/><KreyvIcon name="recompensa" size={58}/></div></div></div></section>
   </main>
   <PublicFooter lang={lang} page="business"/>
  </div>;
