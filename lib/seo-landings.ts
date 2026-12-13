@@ -1,6 +1,6 @@
 // Published Spanish-first SEO entries. Add only finished pages to this registry.
 import type {PublicExampleKind} from "@/components/PublicExampleCard";
-export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
+export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
 export const SEO_ORIGIN="https://kreyvi.com";
 export const seoLandings:SeoLanding[]=[
   {
@@ -69,8 +69,8 @@ export const seoLandings:SeoLanding[]=[
     ],
     "related": [
       "tarjetas-fidelizacion-digitales",
-      "programa-lealtad-negocio",
-      "fidelizacion-cafeterias"
+      "sistema-puntos-recompensas",
+      "programa-cashback-comercios"
     ]
   },
   {
@@ -280,8 +280,8 @@ export const seoLandings:SeoLanding[]=[
     ],
     "related": [
       "tarjetas-fidelizacion-digitales",
-      "fidelizacion-cafeterias",
-      "programa-lealtad-negocio"
+      "fidelizacion-barberias",
+      "fidelizacion-hamburgueserias"
     ]
   },
   {
@@ -350,8 +350,8 @@ export const seoLandings:SeoLanding[]=[
     ],
     "related": [
       "tarjetas-sellos-digitales",
-      "fidelizacion-restaurantes",
-      "tarjetas-fidelizacion-digitales"
+      "fidelizacion-panaderias",
+      "fidelizacion-heladerias-pastelerias"
     ]
   },
   {
@@ -420,8 +420,570 @@ export const seoLandings:SeoLanding[]=[
     ],
     "related": [
       "programa-lealtad-negocio",
-      "fidelizacion-cafeterias",
+      "fidelizacion-pizzerias",
+      "fidelizacion-taquerias"
+    ]
+  },
+  {
+    "slug": "sistema-puntos-recompensas",
+    "title": "Sistema de puntos y recompensas para clientes",
+    "description": "Diseña un programa de puntos por compras y recompensas para tus clientes frecuentes. Descubre cómo gestionar saldos y canjes.",
+    "eyebrow": "Puntos y recompensas",
+    "lead": "Premia el valor de cada compra, no solo el número de visitas. Un sistema de puntos permite que tus clientes acumulen saldo y lo utilicen para conseguir recompensas.",
+    "kind": "burger",
+    "program": "points",
+    "example": "Ejemplo: con una regla de un punto por unidad monetaria de compra, tres compras elegibles de 50, 70 y 120 unidades suman 240 puntos. El objetivo ilustrado es de 300 puntos.",
+    "benefits": [
+      [
+        "Premia el gasto",
+        "Adapta la acumulación al valor de las compras elegibles."
+      ],
+      [
+        "Saldo fácil de consultar",
+        "Muestra los puntos acumulados dentro de la tarjeta."
+      ],
+      [
+        "Recompensas claras",
+        "Define los puntos necesarios y las condiciones del canje."
+      ]
+    ],
+    "sections": [
+      [
+        "Cuándo elegir puntos en lugar de sellos",
+        "Si vendes productos de importes muy distintos, un sello por compra puede premiar igual una compra pequeña y una grande. Los puntos permiten relacionar el premio con el importe registrado. Decide si excluyes descuentos, devoluciones o productos de margen reducido."
+      ],
+      [
+        "Define el valor de los puntos",
+        "Establece cuántos puntos se obtienen por unidad monetaria y cuántos hacen falta para cada recompensa. Calcula el coste del premio frente a las compras necesarias para conseguirlo. No confundas el saldo de puntos con dinero disponible para retirar."
+      ],
+      [
+        "Revisa la acumulación y el canje",
+        "Utiliza el historial para detectar errores, revisar premios pendientes y entender el ritmo de acumulación. Comunica las reglas a tu equipo y a tus clientes antes de cambiar la equivalencia de los puntos."
+      ]
+    ],
+    "steps": [
+      [
+        "Establece la acumulación",
+        "Define puntos por importe elegible."
+      ],
+      [
+        "Elige un premio",
+        "Fija el objetivo de puntos y sus condiciones."
+      ],
+      [
+        "Controla los movimientos",
+        "Registra las compras y valida los canjes."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Los puntos son dinero?",
+        "No. Son unidades de recompensa según las reglas del programa."
+      ],
+      [
+        "¿Qué diferencia hay con los sellos?",
+        "Los sellos suelen premiar visitas o compras; los puntos permiten premiar el importe de compra."
+      ],
+      [
+        "¿Puedo consultar el saldo del cliente?",
+        "Kreyvi permite consultar el saldo y la actividad del programa mediante los permisos correspondientes."
+      ]
+    ],
+    "related": [
+      "programa-lealtad-negocio",
+      "programa-cashback-comercios",
       "software-fidelizacion-clientes"
+    ]
+  },
+  {
+    "slug": "programa-cashback-comercios",
+    "title": "Programa de cashback para comercios",
+    "description": "Descubre cómo ofrecer saldo de recompensa por compras, calcular el coste del cashback y fomentar próximas visitas a tu comercio.",
+    "eyebrow": "Cashback",
+    "lead": "Devuelve una parte del valor de las compras elegibles como saldo de recompensa para utilizar según las condiciones de tu comercio.",
+    "kind": "coffee",
+    "program": "cashback",
+    "example": "Ejemplo en euros: con un cashback del 5%, una compra elegible de 30 € genera 1,50 € de saldo. No es una tarifa de Kreyvi ni una devolución bancaria.",
+    "benefits": [
+      [
+        "Premia compras elegibles",
+        "Define el porcentaje de acumulación del programa."
+      ],
+      [
+        "Fomenta otra visita",
+        "El saldo acumulado ofrece un motivo para regresar."
+      ],
+      [
+        "Controla el coste",
+        "Calcula cuánto supone la recompensa respecto al margen."
+      ]
+    ],
+    "sections": [
+      [
+        "Qué es el cashback de un comercio",
+        "Es una recompensa calculada sobre el importe elegible de una compra. El saldo se acumula en el programa y se utiliza según sus reglas. A diferencia de una rebaja inmediata, la recompensa puede incentivar una próxima compra. No debe presentarse como una cuenta bancaria o dinero retirable."
+      ],
+      [
+        "Calcula un porcentaje sostenible",
+        "Si una venta de 100 unidades genera 5 unidades de saldo, el coste máximo de ese incentivo es 5 unidades cuando se utiliza íntegramente. Considera el margen, otras promociones y el tratamiento de devoluciones antes de elegir el porcentaje."
+      ],
+      [
+        "Explica las condiciones del saldo",
+        "Indica qué compras acumulan cashback, cómo se utiliza y si existen límites de canje. La moneda debe corresponder al programa de tu negocio. Revisa periódicamente el saldo acumulado y las recompensas utilizadas."
+      ]
+    ],
+    "steps": [
+      [
+        "Define el porcentaje",
+        "Calcula la recompensa compatible con tu margen."
+      ],
+      [
+        "Configura el programa",
+        "Establece condiciones de acumulación y canje."
+      ],
+      [
+        "Mide las visitas",
+        "Consulta el historial y revisa el coste del incentivo."
+      ]
+    ],
+    "faq": [
+      [
+        "¿El cashback es una transferencia a la cuenta bancaria?",
+        "No. En este programa es saldo de recompensa para utilizar según las condiciones del negocio."
+      ],
+      [
+        "¿Debo ofrecer siempre el mismo porcentaje?",
+        "Elige la regla de tu programa y comunica cualquier cambio antes de aplicarlo."
+      ],
+      [
+        "¿Es mejor que los puntos?",
+        "Depende de tu margen y de cómo quieras que el cliente entienda la recompensa."
+      ]
+    ],
+    "related": [
+      "sistema-puntos-recompensas",
+      "programa-lealtad-negocio",
+      "software-fidelizacion-clientes"
+    ]
+  },
+  {
+    "slug": "fidelizacion-hamburgueserias",
+    "title": "Tarjetas de fidelización para hamburgueserías",
+    "description": "Crea una tarjeta de cliente frecuente para tu hamburguesería y combina recompensas, menú digital y campañas para fomentar próximas compras.",
+    "eyebrow": "Hamburgueserías",
+    "lead": "Haz que tu próxima hamburguesa sea la que tus clientes tengan en mente. Premia pedidos frecuentes con una recompensa fácil de entender.",
+    "kind": "burger",
+    "example": "Bun & Co. muestra una tarjeta ficticia con ocho sellos y una hamburguesa de regalo. Puedes definir qué pedidos o productos cuentan.",
+    "benefits": [
+      [
+        "Premia pedidos recurrentes",
+        "Elige una hamburguesa, un complemento o un producto de recompensa."
+      ],
+      [
+        "Muestra tus especialidades",
+        "Publica fotos de burgers, combos y novedades en tu menú."
+      ],
+      [
+        "Incentiva horas tranquilas",
+        "Prepara campañas para días o franjas de menor demanda."
+      ]
+    ],
+    "sections": [
+      [
+        "Crea una recompensa con margen",
+        "Diferencia entre hamburguesas individuales, combos y extras. Un premio que incluya todos los complementos puede costar más de lo previsto. Calcula el coste del producto y define qué pedido suma un sello antes de imprimir tu QR."
+      ],
+      [
+        "Integra el programa en los pedidos",
+        "Explica el programa junto a la caja y en tu ficha digital. Si también vendes para llevar, decide cómo se registran esos pedidos y evita contar dos veces una misma compra. Mantén visibles los enlaces de pedidos que ya utilices."
+      ],
+      [
+        "Promociona sin saturar",
+        "Presenta una nueva receta o un premio adicional durante una semana tranquila. Revisa las visitas registradas, el coste y el canje, en vez de enviar ofertas generales continuamente."
+      ]
+    ],
+    "steps": [
+      [
+        "Diseña tu tarjeta",
+        "Utiliza una foto atractiva de tus hamburguesas."
+      ],
+      [
+        "Configura las reglas",
+        "Define pedidos elegibles y recompensa."
+      ],
+      [
+        "Invita a regresar",
+        "Presenta novedades y revisa la recurrencia."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo premiar combos?",
+        "Sí. Define las compras que cuentan en las condiciones del programa."
+      ],
+      [
+        "¿Puedo incluir mi menú?",
+        "Sí. La ficha admite carta con fotografías, categorías e idiomas."
+      ],
+      [
+        "¿Sirve para varias hamburgueserías?",
+        "Puedes configurar programas compartidos entre establecimientos participantes."
+      ]
+    ],
+    "related": [
+      "fidelizacion-restaurantes",
+      "tarjetas-sellos-digitales",
+      "fidelizacion-pizzerias"
+    ]
+  },
+  {
+    "slug": "fidelizacion-pizzerias",
+    "title": "Programas de recompensas para pizzerías",
+    "description": "Crea un programa de lealtad para tu pizzería, con tarjetas de sellos o puntos, carta digital y promociones para próximas visitas.",
+    "eyebrow": "Pizzerías",
+    "lead": "Una cena de viernes puede ser el comienzo de muchas más. Premia pedidos frecuentes y mantén tus pizzas favoritas al alcance del cliente.",
+    "kind": "pizza",
+    "example": "Forno & Masa ilustra una tarjeta de ocho sellos con una pizza de recompensa. El tamaño, los ingredientes y los pedidos elegibles los define el negocio.",
+    "benefits": [
+      [
+        "Premia pedidos repetidos",
+        "Escoge una recompensa adecuada para pedidos individuales o familiares."
+      ],
+      [
+        "Carta siempre disponible",
+        "Muestra tamaños, ingredientes, especialidades y fotografías."
+      ],
+      [
+        "Refuerza días de menor demanda",
+        "Planifica campañas para equilibrar la actividad semanal."
+      ]
+    ],
+    "sections": [
+      [
+        "Sellos por pedido o puntos por gasto",
+        "Si vendes principalmente pizzas de tamaño similar, un sello por pedido elegible puede ser sencillo. Si los pedidos familiares tienen importes muy superiores, considera los puntos. Define si los complementos y las bebidas cuentan para el programa."
+      ],
+      [
+        "Elige un premio fácil de entregar",
+        "Una pizza de tamaño concreto o un complemento puede ser una recompensa asumible. Aclara si los ingredientes extra se cobran aparte y si el premio se puede combinar con otras promociones. Evita prometer productos sin disponibilidad."
+      ],
+      [
+        "Conecta el menú con el siguiente pedido",
+        "Mantén actualizadas las fotografías, las opciones de la carta y los horarios. Incluye los enlaces de pedido que ya utilices. Una campaña de temporada puede dirigir al cliente a descubrir nuevas especialidades."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige tu modelo",
+        "Sellos para pedidos parecidos o puntos por gasto."
+      ],
+      [
+        "Completa tu ficha",
+        "Añade carta, fotos y enlaces."
+      ],
+      [
+        "Lanza una campaña",
+        "Presenta novedades y mide visitas posteriores."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo premiar pedidos para llevar?",
+        "Puedes definirlos como elegibles y registrar las compras conforme a las reglas."
+      ],
+      [
+        "¿Kreyvi sustituye mi sistema de pedidos?",
+        "No es necesario. Puedes incluir enlaces a los canales que ya utilices."
+      ],
+      [
+        "¿Puedo limitar el premio a una pizza concreta?",
+        "Sí. Define y comunica las condiciones de recompensa."
+      ]
+    ],
+    "related": [
+      "fidelizacion-restaurantes",
+      "fidelizacion-hamburgueserias",
+      "sistema-puntos-recompensas"
+    ]
+  },
+  {
+    "slug": "fidelizacion-taquerias",
+    "title": "Cómo fidelizar clientes en una taquería",
+    "description": "Ideas de tarjetas de cliente frecuente y programas de lealtad para taquerías, con recompensas, promociones y menú digital.",
+    "eyebrow": "Taquerías",
+    "lead": "Premia a quienes regresan por sus tacos favoritos. Crea un programa de lealtad claro para el cliente y rápido de gestionar en el mostrador.",
+    "kind": "tacos",
+    "example": "Nopal & Brasa muestra un programa de ocho sellos con tres tacos de recompensa. Es un diseño de ejemplo, no un comercio participante.",
+    "benefits": [
+      [
+        "Reconoce al cliente frecuente",
+        "Define compras elegibles y recompensas alcanzables."
+      ],
+      [
+        "Muestra tu especialidad",
+        "Publica fotos de tacos, salsas y otros platos."
+      ],
+      [
+        "Promociona nuevos sabores",
+        "Usa campañas y juegos con premios para dar motivos para regresar."
+      ]
+    ],
+    "sections": [
+      [
+        "Define qué cuenta como una compra",
+        "Una orden de tacos y un pedido para un grupo pueden ser muy diferentes. Decide si entregas sellos por orden elegible o si conviene un modelo por gasto. Explica las reglas en caja para evitar discusiones."
+      ],
+      [
+        "Premia con productos que representen tu taquería",
+        "Puedes elegir una orden de tacos, una bebida o un complemento de coste controlado. Aclara las variedades incluidas y qué sucede si el cliente quiere un ingrediente adicional. El premio debe ser sencillo de preparar durante las horas de mayor actividad."
+      ],
+      [
+        "Promociona sin frenar la atención",
+        "Coloca el QR en un lugar accesible. Presenta el programa al cobrar y facilita que el equipo registre los movimientos rápidamente. Revisa las visitas en días tranquilos para decidir dónde concentrar las campañas."
+      ]
+    ],
+    "steps": [
+      [
+        "Diseña una tarjeta reconocible",
+        "Incluye tu marca y tus colores."
+      ],
+      [
+        "Establece el premio",
+        "Define el número de compras y el producto."
+      ],
+      [
+        "Presenta tu programa",
+        "Comparte el QR y revisa las visitas."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo dar un sello por una orden?",
+        "Sí, si esa es la regla que estableces para el programa."
+      ],
+      [
+        "¿Puedo publicar fotos de mi menú?",
+        "Sí. Puedes gestionar platos y categorías en la ficha digital."
+      ],
+      [
+        "¿Funciona si se interrumpe internet?",
+        "El registro sin conexión está disponible en los flujos compatibles y se sincroniza al recuperar conectividad."
+      ]
+    ],
+    "related": [
+      "fidelizacion-restaurantes",
+      "tarjetas-sellos-digitales",
+      "programa-lealtad-negocio"
+    ]
+  },
+  {
+    "slug": "fidelizacion-heladerias-pastelerias",
+    "title": "Tarjetas de fidelidad para heladerías y pastelerías",
+    "description": "Premia compras frecuentes en tu heladería o pastelería con tarjetas digitales, fotografías de productos y campañas de temporada.",
+    "eyebrow": "Heladerías y pastelerías",
+    "lead": "Convierte un pequeño capricho en una próxima visita. Una tarjeta de sellos con tus mejores fotografías ayuda a que el cliente recuerde su recompensa.",
+    "kind": "gelato",
+    "example": "Nivela Gelato muestra una tarjeta de seis sellos con una bola de helado de regalo. Una pastelería puede adaptar el mismo modelo a su producto estrella.",
+    "benefits": [
+      [
+        "Recompensas visuales",
+        "Elige un producto que el cliente reconozca y quiera probar."
+      ],
+      [
+        "Diseño con fotografías",
+        "Presenta sabores, dulces y novedades de temporada."
+      ],
+      [
+        "Motiva las siguientes visitas",
+        "Combina sellos con campañas y promociones."
+      ]
+    ],
+    "sections": [
+      [
+        "Adapta el objetivo a tu frecuencia de compra",
+        "Un helado individual puede comprarse con frecuencia, mientras que una tarta de celebración se pide de manera ocasional. Usa sellos cuando las compras son similares y valora los puntos si el importe varía mucho."
+      ],
+      [
+        "Elige una recompensa fácil de gestionar",
+        "Una bola, un dulce individual o una bebida pueden ser premios claros. Especifica el tamaño y las opciones incluidas. Calcula su coste y evita depender de productos que no puedas ofrecer todo el año."
+      ],
+      [
+        "Aprovecha la temporada",
+        "Presenta sabores nuevos, especialidades de fiestas o productos recién preparados. Mantén tu menú actualizado y revisa cuándo vuelven los clientes. No compares directamente la actividad de verano con la de invierno sin tener en cuenta el contexto."
+      ]
+    ],
+    "steps": [
+      [
+        "Elige una fotografía",
+        "Destaca un producto representativo."
+      ],
+      [
+        "Crea tu programa",
+        "Define sellos, puntos y recompensa."
+      ],
+      [
+        "Comunica novedades",
+        "Muestra tu carta y prepara campañas de temporada."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo tener diferentes fotos en la ficha y en la tarjeta?",
+        "Sí. La ficha y el diseño de la tarjeta tienen sus propios recursos visuales."
+      ],
+      [
+        "¿Puedo premiar con un dulce o helado?",
+        "Sí. Establece el producto y las condiciones."
+      ],
+      [
+        "¿Puedo publicar la carta en distintos idiomas?",
+        "Sí. Kreyvi permite gestionar el menú en varios idiomas."
+      ]
+    ],
+    "related": [
+      "tarjetas-fidelizacion-digitales",
+      "fidelizacion-panaderias",
+      "fidelizacion-cafeterias"
+    ]
+  },
+  {
+    "slug": "fidelizacion-panaderias",
+    "title": "Fidelización de clientes para panaderías",
+    "description": "Crea un programa de cliente frecuente para tu panadería con sellos digitales, productos de recompensa y una ficha con fotos y horarios.",
+    "eyebrow": "Panaderías",
+    "lead": "El pan de cada día es una oportunidad para construir una relación duradera. Premia las compras habituales y muestra tus especialidades artesanales.",
+    "kind": "bakery",
+    "example": "Maison Dorée ilustra una tarjeta digital de ocho sellos con un dulce de regalo. El negocio puede elegir una recompensa distinta para sus compras frecuentes.",
+    "benefits": [
+      [
+        "Premia hábitos diarios",
+        "Diseña una tarjeta para compras habituales."
+      ],
+      [
+        "Da visibilidad a tus productos",
+        "Muestra pan, bollería y horarios en tu ficha."
+      ],
+      [
+        "Cuida el margen",
+        "Escoge una recompensa proporcionada al importe de las compras."
+      ]
+    ],
+    "sections": [
+      [
+        "Elige el comportamiento que quieres premiar",
+        "Un cliente que compra una barra diaria tiene un hábito distinto al de quien compra varias piezas para una reunión. Decide si tu programa busca premiar visitas o gasto. Evita que una compra de importe mínimo genere un coste excesivo."
+      ],
+      [
+        "Aprovecha el momento del pago",
+        "Presenta la tarjeta digital con un QR cerca de caja. La explicación debe ser breve para no generar colas. Acuerda con el equipo qué compras cuentan y cómo se valida cada premio."
+      ],
+      [
+        "Comunica productos y horarios útiles",
+        "Actualiza los horarios y muestra especialidades de temporada. Una campaña puede anunciar pan recién hecho o novedades del fin de semana sin necesidad de ofrecer siempre descuentos. Revisa la actividad de los clientes antes de repetirla."
+      ]
+    ],
+    "steps": [
+      [
+        "Define las compras",
+        "Elige visitas o gasto como regla de acumulación."
+      ],
+      [
+        "Personaliza tu tarjeta",
+        "Usa una imagen de tus productos."
+      ],
+      [
+        "Revisa la recurrencia",
+        "Consulta la actividad y los canjes."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Sirve para panaderías de barrio?",
+        "Sí. Un programa sencillo puede adaptarse a comercios de una sola ubicación."
+      ],
+      [
+        "¿Puedo mostrar productos y horarios?",
+        "Sí. Puedes completar la ficha con fotos, carta y horarios."
+      ],
+      [
+        "¿Puedo usar un QR en caja?",
+        "Sí. Kreyvi ofrece material para facilitar el acceso a la tarjeta."
+      ]
+    ],
+    "related": [
+      "fidelizacion-cafeterias",
+      "fidelizacion-heladerias-pastelerias",
+      "tarjetas-sellos-digitales"
+    ]
+  },
+  {
+    "slug": "fidelizacion-barberias",
+    "title": "Tarjetas de cliente frecuente para barberías",
+    "description": "Diseña un programa de fidelización para barberías con visitas, recompensas, ficha de servicios y campañas para incentivar el regreso.",
+    "eyebrow": "Barberías",
+    "lead": "Un buen corte merece una próxima visita. Premia a tus clientes habituales y facilita que encuentren tus servicios y tus canales de reserva.",
+    "kind": "barber",
+    "example": "Barba & Estilo muestra una tarjeta de ocho sellos con un arreglo de barba como recompensa. El servicio y las condiciones se adaptan a cada barbería.",
+    "benefits": [
+      [
+        "Premia servicios habituales",
+        "Define qué cortes y servicios suman sellos."
+      ],
+      [
+        "Muestra tu trabajo",
+        "Publica fotografías, horarios y servicios."
+      ],
+      [
+        "Recupera visitas",
+        "Prepara recordatorios y campañas según tu actividad."
+      ]
+    ],
+    "sections": [
+      [
+        "Elige una recompensa que encaje con tu agenda",
+        "Un arreglo de barba o un complemento puede tener menos coste de tiempo que un corte completo. Calcula los minutos necesarios y el margen de los servicios elegibles antes de elegir el premio. Establece cómo se reserva el canje."
+      ],
+      [
+        "Adapta el programa al ritmo de cada cliente",
+        "Algunos clientes vuelven cada dos semanas y otros cada dos meses. No todos necesitan el mismo recordatorio. Consulta el historial de visitas y organiza las campañas en función de hábitos y disponibilidad."
+      ],
+      [
+        "Haz que tu ficha facilite la próxima cita",
+        "Incluye fotos de trabajos, horarios, ubicación y enlaces a los canales de contacto o reserva que ya uses. La ficha digital complementa tu agenda habitual; no necesitas cambiar de sistema de reservas."
+      ]
+    ],
+    "steps": [
+      [
+        "Configura los servicios",
+        "Define cortes y arreglos elegibles."
+      ],
+      [
+        "Presenta la tarjeta",
+        "Comparte el QR al terminar el servicio."
+      ],
+      [
+        "Anima a regresar",
+        "Revisa visitas y comunica novedades."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puedo ofrecer un arreglo de barba como premio?",
+        "Sí. Define el servicio y sus condiciones."
+      ],
+      [
+        "¿Tengo que cambiar mi agenda?",
+        "No. Puedes añadir enlaces a tu canal de reservas existente."
+      ],
+      [
+        "¿Puedo gestionar los accesos del equipo?",
+        "Sí. Kreyvi permite gestionar empleados y permisos."
+      ]
+    ],
+    "related": [
+      "tarjetas-sellos-digitales",
+      "software-fidelizacion-clientes",
+      "programa-lealtad-negocio"
     ]
   }
 ];
