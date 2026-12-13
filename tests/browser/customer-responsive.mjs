@@ -64,6 +64,24 @@ try{
    if(width<=900)assert.ok(style.ordered,"Mobile intro, interactive card and instructions follow reading order");
    await product.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
   }
+  // The business installation section must not render a QR-only empty card on mobile.
+  for(const width of [1440,390,320]){
+   await demoPage.setViewportSize({width,height:900});
+   const install=demoPage.locator(".loi-business-install"),finalCard=demoPage.locator("#empezar .loi-final-card");
+   await install.locator(".loi-install-primary").waitFor({state:"visible"});
+   if(width<=650){
+    assert.equal(await install.locator(".loi-install-app-preview").isVisible(),false,"No empty desktop QR panel on mobile");
+    assert.equal(await finalCard.locator(".loi-final-deco").isVisible(),false,"No decorative overlay over mobile CTA");
+    const spacing=await demoPage.evaluate(()=>{const a=document.querySelector(".loi-business-install .loi-install-intro").getBoundingClientRect(),b=document.querySelector("#empezar .loi-final-card").getBoundingClientRect();return b.top-a.bottom;});
+    assert.ok(spacing<=48,"Compact space between installation and final CTA: "+spacing);
+   }else{
+    await install.locator(".loi-qr-box svg").waitFor({state:"visible"});
+   }
+   assert.ok(await finalCard.locator('a[href*="topic=business_demo"]').isVisible(),"Final demo CTA retained");
+   assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Install and CTA fit viewport");
+   await install.screenshot({path:"artifacts/customer-responsive/business-install-"+width+".png"});
+   await finalCard.screenshot({path:"artifacts/customer-responsive/business-final-"+width+".png"});
+  }
   // SEO pages share the real card renderer and responsive public visual system.
   for(const slug of ["fidelizacion-cafeterias","tarjetas-sellos-digitales"]){
    await demoPage.goto(origin+"/soluciones/"+slug,{waitUntil:"domcontentloaded",timeout:90000});
