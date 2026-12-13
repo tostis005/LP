@@ -82,3 +82,18 @@
 .seo-aside-card{margin-top:16px;width:100%;min-width:0}
 .seo-site .seo-index-section{margin-block:28px}.seo-site .seo-index-section>h2{font-size:clamp(23px,3vw,30px);margin-bottom:14px}
 @media(max-width:600px){.seo-site .seo-feature{padding:10px;gap:10px}.seo-dishes article{grid-template-columns:64px minmax(0,1fr)}.seo-dishes img{width:64px;height:54px}.seo-choice-row button{padding:7px 9px}.seo-aside-card{max-width:380px;margin-inline:auto}}
+
+/* Additional previews for practical business topics. */
+.seo-mini-flow{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:8px;color:#5e1a2b}
+.seo-mini-flow>div,.seo-profile-tab{background:#fcf8f5;border:1px solid #e8ddd7;border-radius:11px;padding:12px;min-width:0}
+.seo-mini-flow small,.seo-profile-tab small{display:block;color:#604850;font-size:10px;margin-bottom:4px}
+.seo-mini-flow strong,.seo-profile-tab strong{display:block;font-size:13px;overflow-wrap:anywhere;line-height:1.4;color:#39202a}
+.seo-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.seo-metric-grid>div{background:#fcf8f5;border-radius:10px;padding:9px;min-width:0}.seo-metric-grid small{display:block;font-size:10px;color:#604850}.seo-metric-grid strong{font-size:21px;color:#5e1a2b}
+.seo-bar-chart{display:flex;align-items:end;gap:8px;height:110px;padding:15px 3px 0}.seo-bar-chart>div{height:100%;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:3px}.seo-bar-chart span{font-size:10px;color:#604850}.seo-bar-chart i{display:block;width:min(34px,100%);background:#76283e;border-radius:5px 5px 0 0;max-height:calc(100% - 14px)}
+.seo-people{display:grid;gap:8px}.seo-people article{display:flex;gap:8px;align-items:center;border-bottom:1px solid #e8ddd7;padding:7px 0;min-width:0}.seo-people article>div{min-width:0;flex:1}.seo-people strong{font-size:13px}.seo-people p,.seo-people article>small{font-size:11px;line-height:1.4}.seo-people article>small{color:#76283e}
+.seo-profile-photo{width:100%;height:130px;object-fit:cover;border-radius:10px}.seo-profile-details{display:grid;gap:6px;color:#604850;font-size:12px}.seo-profile-details span{display:flex;align-items:center;gap:6px}
+.seo-reset{display:flex;align-items:center;justify-content:center;gap:6px}.seo-check-progress{text-align:center;background:#fcf8f5;padding:12px;border-radius:10px}.seo-check-progress>strong{display:block;font-size:23px;color:#5e1a2b}.seo-check-progress>span{font-size:12px;color:#604850}.seo-check-progress>div{height:6px;background:#eadde0;border-radius:10px;margin-top:8px;overflow:hidden}.seo-check-progress i{display:block;height:100%;background:#76283e}
+.seo-checklist{display:grid;gap:6px}.seo-checklist label{display:flex;align-items:center;gap:8px;font-size:12px;color:#39202a;cursor:pointer}.seo-checklist input{flex:0 0 16px;width:16px;height:16px;accent-color:#5e1a2b}
+.seo-sales-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.seo-sales-fields label{display:grid;gap:5px;font-size:12px;color:#604850;min-width:0}.seo-sales-fields input,.seo-sales-fields select{width:100%;min-width:0;border:1px solid #d5bdc5;border-radius:8px;background:#fff;color:#39202a;padding:8px;font-size:14px;min-height:36px}
+.seo-sales-result{display:grid;gap:5px;text-align:center;background:#fcf8f5;border-radius:10px;padding:13px}.seo-sales-result strong{font-size:clamp(19px,4vw,27px);color:#5e1a2b;overflow-wrap:anywhere}.seo-sales-result small,.seo-sales-result span{font-size:11px;color:#604850}
+.seo-plan-list{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 0}.seo-plan-list li{display:flex;gap:7px;font-size:13px;align-items:center}.seo-plan-list svg{flex:none;color:#76283e}
