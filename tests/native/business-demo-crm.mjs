@@ -30,7 +30,10 @@ try{
  // All three public forms must queue independent copies for the connected
  // inbox and the two operator-designated addresses, regardless of app accounts.
  await c.query("SET LOCAL ROLE lp_auth");
- const accessId=(await c.query("SELECT public.submit_business_lead($1,$2,$3,$4,$5,$6,true) AS id",["Access "+tag,"Test contact","access-"+email,"Cafetería","Test city","Access requested"])).rows[0].id;
+ await c.query("SELECT public.submit_business_lead($1,$2,$3,$4,$5,$6,true)",["Access "+tag,"Test contact","access-"+email,"Cafetería","Test city","Access requested"]);
+ await c.query("RESET ROLE");
+ const accessId=(await c.query("SELECT id FROM public.business_leads WHERE contact_email=$1",["access-"+email])).rows[0].id;
+ await c.query("SET LOCAL ROLE lp_auth");
  const supportId=(await c.query("SELECT public.submit_support_request($1,$2,$3,$4) AS id",["Test contact","support-"+email,"other","A test contact request"])).rows[0].id;
  const copies=["jose@example.test","dasha@example.test"];
  const rows=[];
