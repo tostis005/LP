@@ -248,3 +248,12 @@ assert.match(landingUi,/loi-operations-grid/);
 assert.match(landingUi,/publicBusinessDemoHref\(lang\)/);
 assert.ok(landingUi.indexOf('section="comparativa"')<landingUi.indexOf('section="crecimiento"'));
 console.log("Public comparison: grouped capabilities, consolidated sections and demo CTAs verified.");
+
+// The public mini-builder must keep the actual merchant card renderer and local-only controls.
+assert.match(growthUi,/PUBLIC_DEMO_BACKGROUNDS\.map/);
+assert.match(growthUi,/DEMO_STAMPS\.map/);
+assert.match(growthUi,/<PublicExampleCard kind=\{selected.kind\}[^>]*stampKind=\{stamp\}/);
+assert.match(growthUi,/Math\.max\(0,Math\.min\(DEMO_TOTAL,n\+delta\)\)/);
+assert.match(exampleUi,/stamp_icon:stampKind\?\?ex.icon/);
+assert.doesNotMatch(growthUi,/fetch\(|\.rpc\(/,"Public card simulation does not alter real accounts");
+console.log("Compact card builder uses native card rendering, local artwork and bounded stamp simulation.");
