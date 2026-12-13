@@ -61,7 +61,6 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
-      LP_DEMO_COPY_EMAILS: ${LP_DEMO_COPY_EMAILS:-jose.fraga@gmail.com,dasaromero@gmail.com}
     networks: [lp_private]
 
 
@@ -97,6 +96,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      LP_DEMO_COPY_EMAILS: ${LP_DEMO_COPY_EMAILS:-jose.fraga@gmail.com,dasaromero@gmail.com}
       LP_ENABLE_QA_ACCESS: ${LP_ENABLE_QA_ACCESS:-true}
       LP_QA_OWNER_EMAIL: ${LP_QA_OWNER_EMAIL:-}
       LP_QA_COPY_EMAIL: ${LP_QA_COPY_EMAIL:-daksharomero@gmail.com}
