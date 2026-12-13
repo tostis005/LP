@@ -26,3 +26,5 @@ try{
 
 // Keep the global email dedup regression in the existing CRM PostgreSQL test suite.
 await import("./crm-email-dedup.mjs");
+
+await import("./business-demo-crm.mjs");
