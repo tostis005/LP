@@ -1,0 +1,50 @@
+/* Spanish commercial landing pages; scoped to avoid changing app surfaces. */
+.seo-site{--seo-ink:#39202a;--seo-muted:#604850;--seo-brand:#5e1a2b;--seo-line:#e8ddd7;color:var(--seo-ink);background:#fff}
+.seo-site .seo-container{width:min(1120px,calc(100% - 48px));margin-inline:auto;min-width:0}
+.seo-site h1,.seo-site h2,.seo-site h3{color:var(--seo-ink);letter-spacing:-.035em;line-height:1.17;margin:0;overflow-wrap:break-word}
+.seo-site p{color:var(--seo-muted);line-height:1.65;margin:0}
+.seo-site .seo-kicker{display:block;color:#76283e;font-size:12px;font-weight:800;letter-spacing:.085em;text-transform:uppercase}
+.seo-breadcrumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--seo-muted);padding-block:14px}
+.seo-breadcrumb a{color:var(--seo-brand);text-decoration:underline;text-underline-offset:3px}
+.seo-breadcrumb svg{flex:none}
+.seo-hero{background:#fcf8f5;border-block:1px solid var(--seo-line);padding:clamp(28px,5vw,68px) 0}
+.seo-hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,64px);align-items:center}
+.seo-site .seo-intro h1,.seo-resource-index h1{font-size:clamp(32px,4.4vw,54px);margin:12px 0 16px}
+.seo-intro>p{font-size:clamp(15px,1.5vw,18px);max-width:620px}
+.seo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.seo-button,.seo-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 18px;font-size:14px;font-weight:750;border-radius:12px;text-decoration:none}
+.seo-site .seo-button{background:#5e1a2b;color:#fff;border:1px solid #5e1a2b}
+.seo-site .seo-outline{border:1px solid #d5bdc5;color:#5e1a2b;background:#fff}
+.seo-demo{min-width:0;max-width:480px;width:100%;margin-inline:auto;display:grid;gap:10px;background:#f3eade;border:1px solid #e8ddd7;padding:18px;border-radius:20px}
+.seo-demo-label{font-size:14px;font-weight:750;text-align:center}
+.seo-demo>p{font-size:12px;line-height:1.5;text-align:center}
+.seo-site .seo-card-preview .wallet-card-static{min-height:220px;aspect-ratio:1.586;height:auto;width:100%;max-width:100%;position:relative;transform:none}
+.seo-site .seo-card-preview .customer-wallet-card-body{flex:1 0 90px;min-height:90px}
+.seo-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:28px}
+.seo-benefits article{display:flex;align-items:flex-start;gap:12px;min-width:0;border:1px solid var(--seo-line);border-radius:16px;padding:16px;background:#fff}
+.seo-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:11px;color:#5e1a2b;background:#f2e3e7}
+.seo-benefits h2{font-size:17px;margin-bottom:6px}.seo-benefits p{font-size:13px}
+.seo-guide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start;padding-block:12px 36px}
+.seo-guide-copy{display:grid;gap:24px}.seo-guide h2{font-size:clamp(21px,2.4vw,28px);margin-bottom:10px}
+.seo-guide p{font-size:15px}.seo-aside{background:#f8f4ed;border:1px solid var(--seo-line);border-radius:18px;padding:22px;min-width:0}
+.seo-aside h2{font-size:22px;margin-top:9px}.seo-aside ul{list-style:none;padding:0;display:grid;gap:11px;margin:17px 0}
+.seo-aside li{display:flex;align-items:flex-start;gap:8px;color:var(--seo-muted);font-size:14px}.seo-aside li svg{color:#5e1a2b;flex-shrink:0}
+.seo-text-link{display:inline-flex;gap:6px;align-items:center;color:#76283e;font-weight:750;font-size:13px}
+.seo-steps{background:#fcf8f5;border-block:1px solid var(--seo-line);padding-block:32px;scroll-margin-top:125px}
+.seo-steps h2,.seo-faq h2,.seo-related h2{font-size:clamp(23px,3vw,34px);margin:9px 0 18px}
+.seo-step-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seo-step-grid article{border:1px solid var(--seo-line);background:#fff;padding:17px;border-radius:14px;min-width:0}
+.seo-step-number{display:inline-grid;place-items:center;background:#f2e3e7;color:#681b32;border-radius:10px;width:35px;height:35px;font-size:13px;font-weight:800;margin-bottom:10px}
+.seo-step-grid h3{font-size:17px;margin-bottom:6px}.seo-step-grid p{font-size:13px}
+.seo-faq{padding-block:34px}.seo-faq details{border-bottom:1px solid var(--seo-line);padding:13px 0}
+.seo-faq summary{font-weight:750;font-size:15px;cursor:pointer;line-height:1.5}.seo-faq details p{margin:8px 0 0;font-size:14px}
+.seo-cta-wrap{padding-block:0 32px}.seo-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:#481525;border-radius:20px;padding:clamp(20px,4vw,38px)}
+.seo-site .seo-cta h2{color:#fff;font-size:clamp(24px,3vw,36px);margin:8px 0}.seo-site .seo-cta p{color:#f7e9e9;font-size:14px}.seo-site .seo-cta .seo-kicker{color:#f2ca7e}
+.seo-site .seo-cta .seo-button{background:#fff4df;color:#481525;border-color:#fff4df}
+.seo-related{padding-bottom:38px}.seo-related>div,.seo-index-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.seo-related>div>a,.seo-index-grid>a{border:1px solid var(--seo-line);border-radius:14px;padding:16px;background:#fff;color:var(--seo-ink);min-width:0}
+.seo-related>div>a{display:flex;align-items:center;justify-content:space-between;gap:9px}.seo-related small{display:block;color:#76283e;margin-bottom:5px;font-size:11px}.seo-related strong{font-size:14px}.seo-related svg{flex:none}
+.seo-resource-index{padding-block:42px}.seo-resource-index>p{max-width:600px;margin-bottom:26px}.seo-index-grid>a{display:grid;gap:10px}.seo-index-grid h2{font-size:20px}.seo-index-grid p{font-size:13px}
+.seo-site a:focus-visible,.seo-site button:focus-visible{outline:2px solid #76283e;outline-offset:3px}
+@media(max-width:850px){.seo-hero-grid,.seo-guide{grid-template-columns:minmax(0,1fr)}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.seo-site .seo-container{width:calc(100% - 32px)}.seo-hero-grid{gap:20px}.seo-site .seo-intro h1,.seo-resource-index h1{font-size:32px}.seo-actions{margin-top:16px}.seo-demo{padding:12px}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:minmax(0,1fr);gap:9px}.seo-benefits{padding-block:18px}.seo-benefits article{padding:13px}.seo-guide{padding-block:8px 26px}.seo-guide-copy{gap:20px}.seo-site .seo-card-preview .wallet-card-static{min-height:200px}.seo-step-grid article{display:grid;grid-template-columns:35px minmax(0,1fr);gap:3px 11px;padding:13px}.seo-step-number{grid-row:1/3;margin:0}.seo-step-grid h3{margin:0}.seo-cta .seo-button{width:100%}.seo-faq{padding-block:24px}.seo-resource-index{padding-block:28px}}
