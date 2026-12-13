@@ -2,6 +2,7 @@ import {PUBLIC_BUSINESS_SECTORS} from "@/lib/public-business-sectors";
 import Link from "next/link";
 import {ArrowRight,ArrowUpRight,Check,Download} from "lucide-react";
 import {PublicHeader} from "@/components/PublicHeader";
+import {InstallGuide} from "@/components/InstallGuide";
 import {PublicFooter} from "@/components/PublicFooter";
 import {publicBusinessContactHref} from "@/lib/public-navigation";
 import {BrandText} from "@/components/BrandText";
@@ -97,6 +98,8 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
    </section>
 
    <BusinessGrowth lang={lang}/>
+
+   <div className="loi-business-install"><InstallGuide lang={lang}/></div>
 
    <section className="loi-final-section" id="empezar"><div className="container"><div className="loi-final-card"><div><span className="loi-overline">{t.final.eyebrow}</span><h2>{t.final.first}<br/><em>{t.final.second}</em></h2><p>{t.final.description}</p><div className="loi-final-actions"><Link href={publicBusinessContactHref(lang)} className="loi-button loi-button-cream">{t.final.primary} <ArrowUpRight size={19}/></Link><Link href="/acceder" className="loi-final-secondary">{t.final.secondary} <ArrowRight size={17}/></Link></div></div><div className="loi-final-deco" aria-hidden="true"><KreyvIcon name="premios" size={170}/><KreyvIcon name="recompensa" size={58}/></div></div></div></section>
   </main>
