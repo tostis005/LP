@@ -17,6 +17,15 @@ on:
       - 'components/LoyaltyCard.tsx'
       - 'components/BusinessMenu.tsx'
       - 'components/ScanCodeDialog.tsx'
+      - 'app/seo-landings.css'
+      - 'app/landing.css'
+      - 'app/soluciones/**'
+      - 'app/recursos/**'
+      - 'lib/seo-landings.ts'
+      - 'components/Seo*.tsx'
+      - 'components/PublicExampleCard.tsx'
+      - 'components/WalletCardFace.tsx'
+      - 'tests/browser/seo-responsive.mjs'
       - 'tests/browser/customer-responsive.mjs'
       - '.github/workflows/customer-responsive.yml'
   workflow_dispatch:
@@ -49,3 +58,38 @@ jobs:
         with:
           name: customer-responsive-screenshots
           path: artifacts/customer-responsive/
+
+  seo:
+    name: SEO responsive audit (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Prepare real public artwork
+        run: npm run prebuild
+      - name: Check every SEO landing and capture screenshots
+        env:
+          SEO_AUDIT_BROWSER: ${{ matrix.browser }}
+        run: |
+          npm run dev -- --hostname 127.0.0.1 > /tmp/seo-next.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3000/recursos >/dev/null; then break; fi
+            sleep 2
+          done
+          node tests/browser/seo-responsive.mjs || { tail -100 /tmp/seo-next.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-responsive-${{ matrix.browser }}
+          path: artifacts/seo-responsive/
