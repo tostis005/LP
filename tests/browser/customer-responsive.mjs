@@ -17,6 +17,42 @@ let publicCardTest=false;
 const browser=await chromium.launch({headless:true});
 await mkdir("artifacts/customer-responsive",{recursive:true});
 try{
+ // Exercise the real public card builder, not just static source strings.
+ const demoContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
+ try{
+  const demoPage=await demoContext.newPage(),demoErrors=[];
+  demoPage.on("pageerror",error=>demoErrors.push(error.message));
+  await demoPage.goto(origin+"/para-negocios?lang=es",{waitUntil:"load",timeout:90000});
+  const demo=demoPage.locator("#demo"),preview=demo.locator(".kg-builder-preview"),backgrounds=demo.locator(".kg-builder-backgrounds"),stamps=demo.locator(".kg-builder-stamps");
+  await demo.waitFor({state:"visible",timeout:45000});
+  await demoPage.waitForFunction(()=>!!document.querySelector("#demo .card-artwork-image"),null,{timeout:45000});
+  assert.equal(await backgrounds.getByRole("button").count(),4);
+  assert.equal(await stamps.getByRole("button").count(),6);
+  assert.equal(await preview.locator(".stamp-slot.is-filled").count(),2);
+  await backgrounds.getByRole("button",{name:"Café",exact:true}).click();
+  await preview.getByText("Lúmora Café",{exact:true}).waitFor();
+  assert.equal(await backgrounds.getByRole("button",{name:"Café",exact:true}).getAttribute("aria-pressed"),"true");
+  await stamps.getByRole("button",{name:"Estrella",exact:true}).click();
+  assert.equal(await stamps.getByRole("button",{name:"Estrella",exact:true}).getAttribute("aria-pressed"),"true");
+  await demo.getByRole("button",{name:"Añadir sello",exact:true}).click();
+  await demoPage.waitForFunction(()=>document.querySelectorAll("#demo .stamp-slot.is-filled").length===3);
+  await demo.getByRole("button",{name:"Quitar sello",exact:true}).click();
+  await demoPage.waitForFunction(()=>document.querySelectorAll("#demo .stamp-slot.is-filled").length===2);
+  for(let n=2;n<8;n++)await demo.getByRole("button",{name:"Añadir sello",exact:true}).click();
+  await demo.getByText("¡Premio conseguido!",{exact:true}).waitFor();
+  assert.equal(await preview.locator(".stamp-slot.is-filled").count(),8);
+  await demo.getByRole("button",{name:"Simular canje",exact:true}).click();
+  await demoPage.waitForFunction(()=>document.querySelectorAll("#demo .stamp-slot.is-filled").length===0);
+  assert.ok(await demo.getByRole("button",{name:"Quitar sello",exact:true}).isDisabled());
+  for(const width of [1440,390,320]){
+   await demoPage.setViewportSize({width,height:900});
+   const layout=await demo.evaluate(el=>{const frame=el.getBoundingClientRect();return {left:frame.left,right:frame.right,viewport:innerWidth,controls:[...el.querySelectorAll("button")].every(b=>{const r=b.getBoundingClientRect();return r.left>=frame.left-1&&r.right<=frame.right+1;})}});
+   assert.ok(layout.left>=-1&&layout.right<=width+1&&layout.controls,"Card builder overflow: "+JSON.stringify(layout));
+   await demo.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
+  }
+  assert.deepEqual(demoErrors,[],"Public demo client errors");
+  console.log("OK: public demo background, stamp selection, purchase, redemption and responsive controls.");
+ }finally{await demoContext.close();}
  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
  await context.route("**/api/local/**",async route=>{
   const url=new URL(route.request().url()),path=url.pathname;
