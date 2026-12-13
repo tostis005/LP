@@ -734,3 +734,138 @@
  .loi-site #panel-negocio,.loi-site #personalizacion,.loi-site #instalar,.loi-site #empezar{padding-block:54px}
 }
 
+
+
+/* Business landing: consolidated sections, responsive cards and bounded content. */
+
+ .kg-growth{color:var(--color-text);background:var(--color-bg)}
+ .kg-growth section{padding:76px 0;scroll-margin-top:100px}
+ .kg-growth section:nth-of-type(even){background:var(--color-bg-2)}
+ .kg-growth h2{font-size:clamp(32px,4vw,51px);line-height:1.12;margin:12px 0 16px;max-width:780px}
+ .kg-growth h3{font-size:19px;line-height:1.25;margin:12px 0 8px}
+ .kg-growth p{font-size:15px;line-height:1.7;color:var(--color-text-2);margin:0 0 16px}
+ .kg-growth .kg-intro{max-width:700px}
+ .kg-growth .kg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 0}
+ .kg-growth .kg-panel{background:white;border:1px solid var(--color-brand-100);border-radius:24px;padding:24px;min-width:0}
+ .kg-growth .kg-panel p:last-child{margin-bottom:0}
+ .kg-growth .kg-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--color-brand-100);color:var(--color-brand)}
+ .kg-growth .kg-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center}
+ .kg-growth .kg-demo .stamp-visual-card{width:100%;margin:12px auto;max-width:520px}
+ .kg-growth .kg-demo{display:grid;gap:12px}
+ .kg-growth .kg-demo .loi-button{justify-content:center;white-space:normal;text-align:center}
+ .kg-growth .kg-muted{font-size:12px;line-height:1.5;color:var(--color-text-2);margin:12px 0 0}
+ .kg-growth .kg-table-wrap{overflow-x:auto;border:1px solid var(--color-brand-100);border-radius:20px;margin-top:24px;background:white}
+ .kg-growth table{border-collapse:collapse;width:100%;font-size:14px}
+ .kg-growth th,.kg-growth td{padding:15px 12px;border-bottom:1px solid var(--color-bg-2);text-align:center}
+ .kg-growth th:first-child,.kg-growth td:first-child{text-align:left;padding-left:22px;width:44%}
+ .kg-growth th:last-child,.kg-growth td:last-child{background:var(--color-brand-100);color:var(--color-brand-900);font-weight:800}
+ .kg-growth td svg{vertical-align:middle}
+ .kg-growth .kg-yes{color:var(--color-brand)}
+ .kg-growth .kg-no{color:var(--color-text-2)}
+ .kg-growth .kg-form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+ .kg-growth .kg-form label{display:grid;gap:7px;min-width:0;font-size:13px;font-weight:700}
+ .kg-growth .kg-form input:not([type=range]),.kg-growth select{width:100%;min-width:0;border:1px solid var(--color-brand-300);border-radius:10px;padding:11px;background:white;color:var(--color-text)}
+ .kg-growth input[type=range]{width:100%;accent-color:var(--color-brand)}
+ .kg-growth .kg-wide{grid-column:1/-1}
+ .kg-growth .kg-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 0}
+ .kg-growth .kg-result{background:var(--color-brand-100);border-radius:15px;padding:16px;overflow-wrap:anywhere}
+ .kg-growth .kg-result small{display:block;font-size:12px;line-height:1.4;margin-bottom:8px}
+ .kg-growth .kg-result strong{font-size:clamp(20px,3vw,34px);color:var(--color-brand-900);letter-spacing:-.04em}
+    .kg-growth .kg-branch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:15px 0}
+ .kg-growth .kg-branch span{display:grid;gap:6px;justify-items:center;background:var(--color-brand-100);padding:13px 5px;border-radius:12px;font-size:12px;font-weight:700;color:var(--color-brand-900)}
+ .kg-growth .kg-shared{margin:auto;max-width:400px}
+ .kg-growth .kg-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+ .kg-growth .kg-actions a{white-space:normal;text-align:center}
+ .kg-growth details{padding:16px 0;border-bottom:1px solid var(--color-brand-100)}
+ .kg-growth summary{cursor:pointer;font-weight:800;line-height:1.4}
+ .kg-growth details p{margin:12px 0 0}
+     @media(max-width:850px){.kg-growth .kg-split{grid-template-columns:1fr;gap:24px}.kg-growth .kg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:560px){.kg-growth section{padding:48px 0}.kg-growth .kg-grid{grid-template-columns:1fr}.kg-growth .kg-panel{padding:18px}.kg-growth table{font-size:11px}.kg-growth th,.kg-growth td{padding:11px 5px}.kg-growth th:first-child,.kg-growth td:first-child{padding-left:9px}.kg-growth .kg-form{gap:12px}.kg-growth .kg-result{padding:11px}.kg-growth .kg-actions a{width:100%;justify-content:center}}
+ 
+/* Keep the layout's real content within the shared container, not just clipped by the root. */
+.loi-site .container{width:min(1190px,calc(100% - 48px));min-width:0;max-width:100%}
+.loi-site main>section,.loi-site .kg-growth>section{min-width:0;max-width:100%}
+.loi-site .loi-hero-layout,.loi-site .loi-process-layout,.loi-site .loi-design-layout,.loi-site .loi-audience-expanded-inner,.loi-site .loi-section-lead,.loi-site .kg-split{min-width:0}
+.loi-site .loi-process-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.loi-site .loi-design-layout{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)}
+.loi-site .loi-hero-layout>*,.loi-site .loi-process-layout>*,.loi-site .loi-design-layout>*,.loi-site .loi-section-lead>*,.loi-site .loi-audience-expanded-inner>*,.loi-site .kg-split>*{min-width:0;max-width:100%}
+.loi-site .loi-hero-copy h1,.loi-site .loi-hero-copy h1 em,.loi-site h2,.loi-site h3{white-space:normal;overflow-wrap:break-word}
+.loi-site .loi-hero-copy h1 em{max-width:100%}
+.loi-site .loi-hero-copy h1{font-size:clamp(39px,5vw,71px)}
+.loi-site .loi-hero-actions,.loi-site .loi-final-actions{flex-wrap:wrap}
+.loi-site .loi-button{white-space:normal;text-align:center;max-width:100%;min-width:0;line-height:1.35}
+.loi-site .loi-button svg,.loi-site .loi-text-link svg{flex-shrink:0}
+.loi-site .loi-hero-orbit.orbit-b{width:min(100%,510px)}
+.loi-site .loi-hero-orbit.orbit-a{max-width:100%}
+.loi-site .loi-hero-showcase{max-width:100%;min-height:0}
+.loi-site .loi-hero-callouts{width:min(430px,100%);max-width:100%}
+.loi-site .loi-hero-callout{min-width:0;transform:none}
+.loi-site .loi-hero-callout>div{min-width:0;overflow-wrap:anywhere}
+.loi-site .loi-design-preview{width:100%;max-width:100%;min-width:0}
+.loi-site .loi-stamp-library{width:100%;max-width:420px;min-width:0;box-sizing:border-box}
+.loi-site .loi-stamp-library>div{grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
+.loi-site .loi-stamp-library>div>span{max-width:100%;min-width:0}
+.loi-site .loi-audience-list,.loi-site .loi-audience-list>span,.loi-site .loi-feature,.loi-site .loi-process-steps,.loi-site .loi-step>div{min-width:0;max-width:100%;overflow-wrap:break-word}
+.loi-site .loi-marketing-card,.loi-site .loi-marketing-card .wallet-card-static{min-width:0;max-width:100%;width:100%}
+.loi-site .loi-marketing-card{max-width:420px}
+.loi-site .loi-marketing-card .wallet-card-static{position:relative;inset:auto;transform:none;min-height:198px;height:auto;aspect-ratio:1.72}
+.loi-site .loi-marketing-card .wallet-face-title,.loi-site .loi-marketing-card .customer-wallet-card-foot>span{min-width:0;overflow-wrap:anywhere}
+.loi-site .loi-marketing-card .customer-wallet-card-head,.loi-site .loi-marketing-card .customer-wallet-card-foot{min-width:0;max-width:100%}
+.loi-site .loi-marketing-card .customer-wallet-card-foot>img{max-width:25%;flex-shrink:0}
+.loi-site .loi-marketing-card .customer-wallet-card-body{min-width:0;max-width:100%}
+.loi-site .kg-demo-card{scroll-margin-top:135px}
+.loi-site .kg-demo-controls{display:grid;gap:9px;margin-top:12px;min-width:0}
+.loi-site .kg-demo-controls strong{font-size:14px;color:var(--color-brand-900)}
+.loi-site .kg-demo-controls small{font-size:11px;color:var(--color-text-2)}
+.loi-site .kg-demo-controls button{width:100%;min-height:43px;padding:10px 15px}
+.loi-site .kg-campaign-examples{background:transparent;margin-top:25px}
+.loi-site .kg-campaign-examples .kg-grid{margin-top:13px}
+.loi-site .kg-campaign-examples .kg-panel{display:flex;align-items:flex-start;gap:11px;padding:16px;border-radius:16px}
+.loi-site .kg-campaign-examples .kg-icon{width:36px;height:36px;flex:0 0 36px}
+.loi-site .kg-campaign-examples .kg-panel>div{min-width:0}
+.loi-site .kg-campaign-examples h4{font-size:14px;line-height:1.4;margin:0 0 5px}
+.loi-site .kg-campaign-examples .kg-panel p{font-size:12px;line-height:1.5}
+.loi-site .kg-growth .kg-table-wrap{max-width:100%;width:100%;min-width:0;overflow-x:auto}
+.loi-site .kg-growth table{table-layout:fixed;width:100%;min-width:0}
+.loi-site .kg-growth th,.loi-site .kg-growth td{overflow-wrap:anywhere;white-space:normal}
+.loi-site .kg-growth tbody th{font-weight:600}
+.loi-site .kg-growth th:first-child,.loi-site .kg-growth td:first-child{width:43%}
+.loi-site .kg-growth .kg-form,.loi-site .kg-growth .kg-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+.loi-site .kg-growth .kg-result{min-width:0}
+.loi-site .kg-growth .kg-result strong{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.loi-site .kg-growth .kg-branch{grid-template-columns:repeat(3,minmax(0,1fr))}
+.loi-site .kg-growth .kg-branch span{min-width:0;overflow-wrap:break-word}
+.loi-site .kg-growth .kg-shared{max-width:400px}
+.loi-site .kg-growth .kg-panel{max-width:100%}
+.loi-site .loi-final-card{max-width:100%;min-width:0}
+.loi-site .loi-final-card h2{overflow-wrap:break-word}
+@media(max-width:900px){
+ .loi-site .loi-process-layout,.loi-site .loi-design-layout,.loi-site .loi-audience-expanded-inner,.loi-site .loi-section-lead,.loi-site .kg-split{grid-template-columns:minmax(0,1fr);gap:22px}
+ .loi-site .loi-hero-copy h1{font-size:clamp(39px,7vw,64px)}
+ .loi-site .loi-design-preview{order:2}
+ .loi-site .loi-design-copy{order:1}
+ .loi-site .kg-campaign-examples .kg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .loi-site .container{width:calc(100% - 32px);max-width:520px}
+ .loi-site .loi-hero-layout{grid-template-columns:minmax(0,1fr)}
+ .loi-site .loi-hero-copy h1{font-size:clamp(35px,9vw,50px)}
+ .loi-site .loi-hero-showcase .loi-showcase-phone{max-width:100%;transform:none}
+ .loi-site .loi-hero-callouts{display:none}
+ .loi-site .loi-stamp-library>div{gap:5px}
+ .loi-site .loi-stamp-library>div>span{width:clamp(25px,7vw,32px);height:clamp(25px,7vw,32px)}
+ .loi-site .kg-campaign-examples .kg-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .loi-site .kg-growth section{padding-block:48px}
+ .loi-site .kg-growth th,.loi-site .kg-growth td{padding-inline:5px;font-size:11px;hyphens:auto}
+ .loi-site .kg-growth th:first-child,.loi-site .kg-growth td:first-child{padding-left:8px;width:40%}
+ .loi-site .kg-growth .kg-panel{padding:16px}
+ .loi-site .kg-growth .kg-results{gap:8px}
+ .loi-site .kg-growth .kg-result strong{font-size:clamp(18px,5.5vw,25px)}
+ .loi-site .kg-growth .kg-actions a{width:100%}
+ .loi-site .loi-final-card{padding:34px 20px}
+ .loi-site .loi-final-actions{align-items:flex-start;flex-direction:column;gap:14px}
+}
+@media(max-width:360px){
+ .loi-site .kg-growth .kg-form,.loi-site .kg-growth .kg-results{grid-template-columns:minmax(0,1fr)}
+ .loi-site .loi-marketing-card .wallet-card-static{min-height:205px}
+}
