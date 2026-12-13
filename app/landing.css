@@ -1159,3 +1159,8 @@
  .loi-site #empezar .loi-final-actions>.loi-button{width:100%;justify-content:center;min-height:44px}
  .loi-site #empezar .loi-final-secondary{justify-content:center;min-height:36px}
 }
+
+/* Override the earlier #instalar section padding with equal ID specificity. */
+@media(max-width:650px),(max-width:900px) and (pointer:coarse){
+ .loi-site .loi-get-started .loi-business-install #instalar.loi-install-section{padding-block:20px}
+}
