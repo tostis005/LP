@@ -238,3 +238,13 @@ assert.doesNotMatch(exampleUi,/qrValue|fetch\(|\.rpc\(/);
 for(const kind of ["coffee","gelato","tacos","beauty"])assert.ok(exampleUi.includes(kind+":{"));
 for(const file of ["lumora.svg","nivela.svg","nopal.svg"])assert.match(readFileSync(new URL("../../public/brand/public-examples/"+file,import.meta.url),"utf8"),/<svg/);
 console.log("Public examples share the merchant card, native stamp layout, independent logos and photographic backgrounds.");
+
+// Commercial capability matrix: all features remain visible in compact groups.
+const growthUi=readFileSync(new URL("../../components/BusinessGrowth.tsx",import.meta.url),"utf8");
+assert.doesNotMatch(growthUi,/Comparativa orientativa con tarjetas de papel/);
+for(const label of ["Fidelización y recompensas","Tu escaparate digital","Campañas, promociones y juegos","Clientes, analítica y reportes","Equipos, cadenas y franquicias","Carta disponible en varios idiomas","WiFi de invitados con control de acceso","Juegos con premios","Rendimiento de campañas","Reportes globales y comparativas por sucursal"])assert.ok(growthUi.includes(label),label+" must remain in the public comparison");
+assert.match(growthUi,/groups\.map\(group=>/);
+assert.match(landingUi,/loi-operations-grid/);
+assert.match(landingUi,/publicBusinessDemoHref\(lang\)/);
+assert.ok(landingUi.indexOf('section="comparativa"')<landingUi.indexOf('section="crecimiento"'));
+console.log("Public comparison: grouped capabilities, consolidated sections and demo CTAs verified.");
