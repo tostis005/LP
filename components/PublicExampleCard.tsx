@@ -11,9 +11,9 @@ const examples={
  beauty:{name:"Studio Blush",category:"Belleza",logo:"/brand/studio-blush-logo.svg",photo:"/brand/card-photos/studio-verde.webp",fallback:"/brand/studio-blush-background.svg",color:"#63405c",ink:"#7d3859",font:"editorial",icon:"nails",stampImage:"/brand/studio-blush-stamp.svg",total:8,earned:5,es:{message:"Tu momento de cuidado",reward:"Diseño de uñas de regalo"},en:{message:"A moment just for you",reward:"Complimentary nail art"}}
 } as const;
 export type PublicExampleKind=keyof typeof examples;
-export function PublicExampleCard({kind,lang="es"}:{kind:PublicExampleKind;lang?:LandingLanguage}){
+export function PublicExampleCard({kind,lang="es",balance}:{kind:PublicExampleKind;lang?:LandingLanguage;balance?:number}){
  const ex=examples[kind],copy=ex[lang],id="public-example-"+kind;
  const business:Business={id,slug:id,name:ex.name,description:null,category:ex.category,currency:"EUR",active:false,public_listing:false,logo_url:ex.logo,card_logo_scale:100,card_logo_x:0,card_logo_y:0,accent_color:ex.color,card_text_color:"#ffffff",card_title_font:ex.font,stamp_color:ex.ink,stamp_icon:ex.icon,stamp_image_url:"stampImage" in ex?ex.stampImage:null,card_background:ex.fallback,card_photo_url:ex.photo,card_text:copy.message};
  const program:Pick<Program,"type"|"reward_label"|"reward_cost">={type:"stamps",reward_label:copy.reward,reward_cost:ex.total};
- return <MerchantCard business={business} program={program} balance={ex.earned} locale={lang} priority/>;
+ return <MerchantCard business={business} program={program} balance={balance??ex.earned} locale={lang} priority/>;
 }
