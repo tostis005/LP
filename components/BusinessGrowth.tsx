@@ -22,7 +22,7 @@ export function BusinessGrowth({lang="es",section}:{lang?:LandingLanguage;sectio
    [tr("Premios por etapas y opciones de recompensa","Milestone rewards and reward choices"),2,2,1],
    [tr("Registro de compras por QR y control de canjes","QR purchase logging and redemption controls"),0,2,1],
    [tr("Registro de sellos sin conexión","Offline stamp logging"),1,2,1],
-   [tr("Tarjetas en una app y pases Wallet compatibles","Cards in one app and compatible Wallet passes"),0,2,1],
+   [tr("Todas tus tarjetas en una sola app","All your cards in one app"),0,1,1],
    [tr("Material de mostrador y QR para captar clientes","Counter displays and customer sign-up QR"),2,2,1]
   ] as const},
   {title:tr("Tu escaparate digital","Your digital storefront"),rows:[
