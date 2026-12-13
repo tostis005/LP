@@ -18,6 +18,12 @@ export async function POST(request:Request){
      city.length<2||city.length>120||!validEmail.test(email)||email.length>254||
      message.length>1000||data.consent_contact!==true)throw new ApiError("Revisa los campos del formulario.");
   if(category&&!validCategories.has(category))throw new ApiError("Categoría no válida.");
+  if(data.request_kind==="demo"){
+   const country=text(data.country_code).toUpperCase(),phone=text(data.contact_phone);
+   if(!/^[A-Z]{2}$/.test(country)||phone.length>50||/[\r\n]/.test(phone))throw new ApiError("Revisa el país y el teléfono.");
+   await authPool.query("SELECT public.submit_business_demo($1,$2,$3,$4,$5,$6,$7,$8,$9)",[name,contact,email,category||null,city,country,phone,message||null,true]);
+   return Response.json({ok:true},{status:201});
+  }
   try{
    await authPool.query("SELECT public.submit_business_lead($1,$2,$3,$4,$5,$6,$7)",[name,contact,email,category||null,city,message||null,true]);
   }catch(e){
