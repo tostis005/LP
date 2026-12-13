@@ -1,9 +1,10 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
-import {ArrowUpRight,Check,Minus} from "lucide-react";
-import {PublicExampleCard} from "@/components/PublicExampleCard";
+import {ArrowUpRight,Check,Minus,Plus,RotateCcw} from "lucide-react";
+import {PublicExampleCard,PUBLIC_DEMO_BACKGROUNDS} from "@/components/PublicExampleCard";
 import {publicBusinessDemoHref} from "@/lib/public-navigation";
+import {StampMark} from "@/components/StampMarks";
 import type {LandingLanguage} from "@/lib/landing-copy";
 
 export function BusinessGrowth({lang="es",section}:{lang?:LandingLanguage;section:"comparativa"|"crecimiento"|"preguntas"}){
@@ -68,16 +69,31 @@ export function BusinessGrowth({lang="es",section}:{lang?:LandingLanguage;sectio
  </div>;
 }
 
+const DEMO_STAMPS=[
+ {kind:"heladeria",es:"Helado",en:"Ice cream"},
+ {kind:"cafeteria",es:"Café",en:"Coffee"},
+ {kind:"pasteleria",es:"Dulce",en:"Pastry"},
+ {kind:"hamburgueseria",es:"Hamburguesa",en:"Burger"},
+ {kind:"favoritos",es:"Estrella",en:"Star"},
+ {kind:"premios",es:"Regalo",en:"Gift"}
+] as const;
+const DEMO_TOTAL=8;
 export function BusinessDemo({lang="es"}:{lang?:LandingLanguage}){
- const en=lang==="en";
- const [stamps,setStamps]=useState(2);
- return <div className="loi-marketing-card kg-demo-card" id="demo">
-  <PublicExampleCard kind="gelato" lang={lang} balance={stamps}/>
-  <div className="kg-demo-controls">
-   <strong aria-live="polite">{stamps===6?(en?"Reward earned!":"¡Recompensa conseguida!"):(en?`${6-stamps} stamps to your reward`:`Te faltan ${6-stamps} sellos`)}</strong>
-   <button type="button" className="loi-button loi-button-main" onClick={()=>setStamps(n=>n===6?0:n+1)}>{stamps===6?(en?"Simulate redemption":"Simular canje"):(en?"Simulate a purchase":"Simular una compra")}</button>
-   
+ const en=lang==="en",tr=(es:string,english:string)=>en?english:es;
+ const [background,setBackground]=useState(0),[stamp,setStamp]=useState<string>("heladeria"),[stamps,setStamps]=useState(2);
+ const selected=PUBLIC_DEMO_BACKGROUNDS[background],complete=stamps===DEMO_TOTAL;
+ const adjust=(delta:number)=>setStamps(n=>Math.max(0,Math.min(DEMO_TOTAL,n+delta)));
+ return <div className="kg-demo-card kg-card-builder" id="demo">
+  <div className="kg-builder-preview loi-marketing-card"><PublicExampleCard kind={selected.kind} lang={lang} balance={stamps} stampKind={stamp} total={DEMO_TOTAL} animateEarned/></div>
+  <div className="kg-builder-options">
+   <fieldset><legend>{tr("1. Fondo","1. Background")}</legend><div className="kg-builder-backgrounds">{PUBLIC_DEMO_BACKGROUNDS.map((item,i)=><button type="button" className="kg-builder-thumb" key={item.kind} aria-pressed={background===i} onClick={()=>{setBackground(i);setStamp(item.stamp);}}><img src={item.photo} alt="" draggable={false} onError={e=>{if(e.currentTarget.getAttribute("src")!==item.fallback)e.currentTarget.src=item.fallback;}}/><span>{item[lang]}</span>{background===i&&<span className="kg-builder-selected"><Check size={12}/></span>}</button>)}</div></fieldset>
+   <fieldset><legend>{tr("2. Sello","2. Stamp")}</legend><div className="kg-builder-stamps">{DEMO_STAMPS.map(item=><button type="button" key={item.kind} aria-label={item[lang]} title={item[lang]} aria-pressed={stamp===item.kind} onClick={()=>setStamp(item.kind)}><StampMark kind={item.kind} size={23}/></button>)}</div></fieldset>
+   <fieldset><legend>{tr("3. Simula los sellos","3. Simulate stamps")}</legend><div className="kg-builder-progress">
+    <button type="button" className="kg-builder-step" aria-label={tr("Quitar sello","Remove stamp")} disabled={stamps===0} onClick={()=>adjust(-1)}><Minus size={19}/></button>
+    <div className="kg-builder-count" aria-live="polite"><strong>{stamps} / {DEMO_TOTAL}</strong><small>{complete?tr("¡Premio conseguido!","Reward earned!"):tr("Te faltan "+(DEMO_TOTAL-stamps)+" sellos",(DEMO_TOTAL-stamps)+" stamps to go")}</small></div>
+    <button type="button" className="kg-builder-add" aria-label={complete?tr("Simular canje","Simulate redemption"):tr("Añadir sello","Add stamp")} onClick={()=>complete?setStamps(0):adjust(1)}>{complete?<RotateCcw size={17}/>:<Plus size={19}/>}<span>{complete?tr("Canjear","Redeem"):tr("Compra","Purchase")}</span></button>
+    <button type="button" className="kg-builder-reset" aria-label={tr("Reiniciar simulación","Reset simulation")} title={tr("Reiniciar","Reset")} onClick={()=>setStamps(0)} disabled={stamps===0}><RotateCcw size={16}/></button>
+   </div></fieldset>
   </div>
  </div>;
 }
-
