@@ -56,14 +56,16 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
 
    <section className="loi-design-section loi-product-section" id="personalizacion">
     <div className="container loi-design-layout">
+     <div className="loi-design-copy loi-product-intro" id="como-funciona">
+      <span className="loi-overline">{lang==="en"?"TRY KREYVI":"PRUEBA KREYVI"}</span>
+      <h2>{lang==="en"?"Your business. Your brand.":"Tu negocio. Tu marca."} <em>{lang==="en"?"Your rewards.":"Tus recompensas."}</em></h2>
+      <p>{lang==="en"?"Choose a background and a stamp. Simulate a purchase and watch your card fill up.":"Elige un fondo y un sello. Simula una compra y comprueba cómo se llena tu tarjeta."}</p>
+     </div>
      <div className="loi-design-preview">
       <div className="loi-design-preview-label">{lang==="en"?"Create a card in seconds":"Crea una tarjeta en segundos"}</div>
       <BusinessDemo lang={lang}/>
      </div>
-     <div className="loi-design-copy" id="como-funciona">
-      <span className="loi-overline">{lang==="en"?"READY IN THREE STEPS":"EN TRES PASOS"}</span>
-      <h2>{lang==="en"?"Your business. Your brand.":"Tu negocio. Tu marca."} <em>{lang==="en"?"Your rewards.":"Tus recompensas."}</em></h2>
-      <p>{t.design.description} {lang==="en"?"Choose a background and stamp, then simulate a purchase.":"Elige un fondo y un sello y simula una compra."}</p>
+     <div className="loi-product-actions">
       <div className="loi-compact-steps">{t.how.items.map((step,i)=><article key={step.title}><span>0{i+1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div>
       <Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-main">{lang==="en"?"Request a demo":"Solicitar demo"} <ArrowUpRight size={18}/></Link>
      </div>
