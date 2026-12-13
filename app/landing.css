@@ -705,7 +705,7 @@
  background:linear-gradient(125deg,#35111e,#5e1a2b);
  border-block:1px solid #541b2c;
 }
-.loi-site #comunidad{
+.loi-site section#comunidad{
  background:linear-gradient(120deg,#fbf7ee,#f3e9d8);
  border-bottom:1px solid #e9dfcf;
 }
@@ -717,20 +717,20 @@
 .loi-site #panel-negocio .loi-process-copy .loi-overline{color:var(--color-brand-500)}
 .loi-site #panel-negocio .loi-process-copy>p{color:var(--color-text-2)}
 .loi-site #panel-negocio .loi-text-link{color:var(--color-brand);border-color:var(--color-brand)}
-.loi-site #comunidad .loi-process-steps,.loi-site #panel-negocio .loi-process-steps{
+.loi-site section#comunidad .loi-process-steps,.loi-site #panel-negocio .loi-process-steps{
  box-shadow:0 12px 35px #3d0f1b0d;border-color:#e8e0d5;
 }
 .loi-site #personalizacion{background:#f8f4ed;border-bottom:1px solid #e8e0d4}
 .loi-site .loi-install-section{background:#fff;border-top:0;border-bottom:1px solid #ede5dc}
 .loi-site .loi-final-section{background:#f4eadb}
-.loi-site #beneficios,.loi-site section.loi-process#como-funciona,.loi-site #comunidad,
+.loi-site #beneficios,.loi-site section.loi-process#como-funciona,.loi-site section#comunidad,
 .loi-site #panel-negocio,.loi-site #personalizacion,.loi-site #instalar,.loi-site #empezar{
  padding-block:clamp(60px,7vw,100px);
 }
 @media(max-width:650px){
  .loi-site .loi-design-preview{padding:17px 12px;gap:13px}
  .loi-site .loi-stamp-library{padding:12px 8px}
- .loi-site #beneficios,.loi-site section.loi-process#como-funciona,.loi-site #comunidad,
+ .loi-site #beneficios,.loi-site section.loi-process#como-funciona,.loi-site section#comunidad,
  .loi-site #panel-negocio,.loi-site #personalizacion,.loi-site #instalar,.loi-site #empezar{padding-block:54px}
 }
 
@@ -932,7 +932,7 @@
 .loi-site .kg-growth #crecimiento{background:#f4eadb;border-block:1px solid #e8e0d4}
 .loi-site .kg-growth #franquicias{background:#f8f4ed}
 .loi-site .kg-growth #preguntas{background:#fff}
-.loi-site #beneficios,.loi-site #personalizacion,.loi-site #comunidad,.loi-site #panel-negocio,.loi-site section.loi-process#como-funciona,.loi-site .kg-growth>section{padding-block:clamp(42px,5.5vw,76px)}
+.loi-site #beneficios,.loi-site #personalizacion,.loi-site section#comunidad,.loi-site #panel-negocio,.loi-site section.loi-process#como-funciona,.loi-site .kg-growth>section{padding-block:clamp(42px,5.5vw,76px)}
 .loi-site .loi-audience-expanded{padding-block:38px}
 .loi-site .kg-growth #comparativa h2{max-width:730px}
 .loi-site .kg-growth #crecimiento .kg-result strong{font-size:clamp(19px,2.7vw,33px)}
@@ -951,7 +951,7 @@
  .loi-site .loi-marketing-card-coffee .customer-wallet-logo{width:32px;height:32px;flex-basis:32px}
  .loi-site .loi-marketing-card-coffee .wallet-face-title strong{font-size:17px}
  .loi-site .loi-hero-showcase{gap:8px;padding:0}
- .loi-site #beneficios,.loi-site #personalizacion,.loi-site #comunidad,.loi-site #panel-negocio,.loi-site section.loi-process#como-funciona,.loi-site .kg-growth>section{padding-block:40px}
+ .loi-site #beneficios,.loi-site #personalizacion,.loi-site section#comunidad,.loi-site #panel-negocio,.loi-site section.loi-process#como-funciona,.loi-site .kg-growth>section{padding-block:40px}
 }
 
 /* Compact commercial structure: one feature matrix and grouped product stories. */
@@ -1094,4 +1094,28 @@
  .loi-site .loi-product-section .loi-compact-steps{gap:10px;margin-bottom:14px}
  .loi-site .loi-product-section .loi-compact-steps article{gap:10px}
  .loi-site .loi-product-section .loi-product-actions>.loi-button{width:100%;justify-content:center}
+}
+
+/* The community anchor now belongs to a card, not a standalone section. */
+.loi-site #panel-negocio .loi-operations-grid{gap:12px;margin-top:20px;align-items:stretch}
+.loi-site #panel-negocio .loi-operation-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #e8ddd7;border-radius:16px;background:#fcf8f5;min-width:0}
+.loi-site .loi-operation-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.loi-site .loi-operation-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#f1e2e6;color:#5e1a2b}
+.loi-site .loi-operation-heading h3{margin:0;color:#39202a;font-size:19px;line-height:1.25;min-width:0}
+.loi-site #panel-negocio .loi-operation-card>p{margin:0;color:#604850;font-size:14px;line-height:1.55}
+.loi-site .loi-operation-detail{margin-top:auto;border-top:1px solid #e8ddd7;padding-top:10px;color:#604850;font-size:12px;line-height:1.5}
+.loi-site .loi-operation-detail strong{color:#5e1a2b}
+.loi-site #panel-negocio .loi-message-example{display:flex;align-items:center;gap:9px;margin-top:auto;padding:10px;border:1px solid #e8ddd7;border-radius:11px;background:white}
+.loi-site .loi-message-icon{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:9px;background:#f1e2e6;color:#5e1a2b}
+.loi-site .loi-message-example>div{min-width:0}
+.loi-site .loi-message-example small{color:#604850;margin:0 0 3px;font-size:10px}
+.loi-site .loi-message-example strong{color:#39202a;line-height:1.4;font-size:12px}
+@media(min-width:651px) and (max-width:900px){.loi-site #panel-negocio .loi-operations-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.loi-site #panel-negocio .loi-operation-card:last-child{grid-column:auto}.loi-site #panel-negocio .loi-operation-card{padding:13px}.loi-site .loi-operation-heading h3{font-size:16px}}
+@media(max-width:650px){
+ .loi-site #panel-negocio .loi-operations-grid{gap:10px;margin-top:16px}
+ .loi-site #panel-negocio .loi-operation-card{gap:10px;padding:14px;border-radius:14px}
+ .loi-site .loi-operation-icon{flex-basis:36px;height:36px;border-radius:10px}
+ .loi-site .loi-operation-heading h3{font-size:17px}
+ .loi-site #panel-negocio .loi-operation-card>p{font-size:13px;line-height:1.5}
+ .loi-site .loi-operation-detail{padding-top:8px;font-size:12px}
 }
