@@ -11,3 +11,5 @@ export function publicLinks(lang:LandingLanguage){
 
 /** Commercial CTAs keep their intent while opening the single public form. */
 export function publicBusinessContactHref(lang:LandingLanguage){return "/contacto?topic=business_access"+(lang==="en"?"&lang=en":"")+"#contact";}
+
+export function publicBusinessDemoHref(lang:LandingLanguage){return "/contacto?topic=business_demo"+(lang==="en"?"&lang=en":"")+"#contact";}
