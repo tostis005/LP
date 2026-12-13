@@ -4,11 +4,9 @@ import {ArrowRight,ArrowUpRight,Check,Download} from "lucide-react";
 import {PublicHeader} from "@/components/PublicHeader";
 import {PublicFooter} from "@/components/PublicFooter";
 import {publicBusinessContactHref} from "@/lib/public-navigation";
-import {InstallGuide} from "@/components/InstallGuide";
-import {Brand} from "@/components/Brand";
 import {BrandText} from "@/components/BrandText";
 import {PublicExampleCard} from "@/components/PublicExampleCard";
-import {BusinessGrowth} from "@/components/BusinessGrowth";
+import {BusinessGrowth,BusinessDemo,BusinessCampaigns} from "@/components/BusinessGrowth";
 import {StampMark} from "@/components/StampMarks";
 import {KreyvIcon} from "@/components/KreyvIcon";
 import {LANDING_COPY,type LandingLanguage} from "@/lib/landing-copy";
@@ -45,7 +43,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
        <div className="loi-phone-progress"><span><KreyvIcon name="premios" size={17}/> {t.hero.almost}</span><strong>{t.hero.progress}</strong></div>
        <div className="loi-phone-nav"><span className="active"><KreyvIcon name="mis-tarjetas" size={17}/> {t.hero.cardNav}</span><span><KreyvIcon name="comercio" size={17}/> {t.hero.businessNav}</span><span><KreyvIcon name="perfil" size={17}/> {t.hero.profileNav}</span></div>
       </div>
-      <div className="loi-hero-callouts">
+      <div className="loi-hero-callouts" aria-hidden="true">
        <div className="loi-hero-callout loi-hero-callout-discover"><span className="loi-floating-icon"><KreyvIcon name="comercio" size={22}/></span><div><strong>{lang==="en"?"Discover local":"Descubre cerca de ti"}</strong><small>{lang==="en"?"More ways to find your business":"Más visibilidad para tu negocio"}</small></div></div>
        <div className="loi-hero-callout loi-hero-callout-reward"><span className="loi-floating-icon"><KreyvIcon name="premios" size={22}/></span><div><strong>{lang==="en"?"Reasons to return":"Motivos para volver"}</strong><small>{lang==="en"?"Every visit counts":"Cada visita cuenta"}</small></div></div>
       </div>
@@ -57,7 +55,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
 
    <section className="loi-section" id="beneficios">
     <div className="container">
-     <div className="loi-section-lead"><div><span className="loi-overline">{t.benefits.eyebrow}</span><h2>{t.benefits.first}<br/><em><BrandText value={t.benefits.second}/></em></h2></div><p>{t.benefits.intro}</p></div>
+     <div className="loi-section-lead"><div><span className="loi-overline">{t.benefits.eyebrow}</span><h2>{lang==="en"?"Make every sale the start of":"Que cada venta sea el comienzo de"}<br/><em>{lang==="en"?"a lasting relationship.":"una relación duradera."}</em></h2></div><p>{lang==="en"?"Give customers a reason to choose you again and make the most of each visit.":"Dale a tus clientes motivos para elegirte de nuevo y aprovecha mejor cada visita."}</p></div>
      <div className="loi-feature-grid">{t.benefits.items.map((f,i)=>{const Icon=BENEFIT_ICONS[i];return <article className="loi-feature" key={f.title}><div className="loi-feature-icon"><KreyvIcon name={Icon} size={23}/></div><span className="loi-feature-index">0{i+1}</span><h3>{f.title}</h3><p>{f.text}</p></article>})}</div>
     </div>
    </section>
@@ -81,16 +79,17 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      <div className="loi-process-copy"><span className="loi-overline">{t.dashboard.eyebrow}</span><h2>{t.dashboard.first} <em>{t.dashboard.second}</em></h2><p>{t.dashboard.intro}</p><Link href={publicBusinessContactHref(lang)} className="loi-text-link">{t.hero.primary} <ArrowUpRight size={18}/></Link></div>
      <div className="loi-process-steps">{t.dashboard.items.map((item,i)=><article className="loi-step" key={item.title}><span><KreyvIcon name={BENEFIT_ICONS[(i+2)%BENEFIT_ICONS.length]} size={25}/></span><div><h3>{item.title}</h3><p>{item.text}</p></div><Check size={19}/></article>)}</div>
     </div>
+    <BusinessCampaigns lang={lang}/>
    </section>
 
    <section className="loi-design-section" id="personalizacion">
     <div className="container loi-design-layout">
      <div className="loi-design-preview">
       <div className="loi-design-preview-label">{t.design.previewLabel}</div>
-      <div className="loi-marketing-card loi-marketing-card-tacos"><PublicExampleCard kind="tacos" lang={lang}/></div>
+      <BusinessDemo lang={lang}/>
       <div className="loi-stamp-library"><span>{t.design.iconsLabel}</span><div>{["cafeteria","hamburgueseria","restaurante","barberia","peluqueria","pizzeria","panaderia","taqueria","gimnasio","mascotas","floristeria","spa"].map(kind=><span key={kind}><StampMark kind={kind} size={25} color="#5E1A2B"/></span>)}</div></div>
      </div>
-     <div className="loi-design-copy"><span className="loi-overline">{t.design.eyebrow}</span><h2>{t.design.first} <em>{t.design.second}</em></h2><p>{t.design.description}</p>
+     <div className="loi-design-copy"><span className="loi-overline">{t.design.eyebrow}</span><h2>{t.design.first} <em>{t.design.second}</em></h2><p>{t.design.description} {lang==="en"?"Try the card and see how rewards work.":"Prueba la tarjeta y comprueba cómo funcionan las recompensas."}</p>
       <div className="loi-design-points">{t.design.points.map(point=><div key={point}><Check size={17}/> {point}</div>)}</div>
       <Link href={publicBusinessContactHref(lang)} className="loi-button loi-button-main">{t.design.cta} <ArrowUpRight size={18}/></Link>
      </div>
@@ -98,8 +97,6 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
    </section>
 
    <BusinessGrowth lang={lang}/>
-
-   <InstallGuide lang={lang}/>
 
    <section className="loi-final-section" id="empezar"><div className="container"><div className="loi-final-card"><div><span className="loi-overline">{t.final.eyebrow}</span><h2>{t.final.first}<br/><em>{t.final.second}</em></h2><p>{t.final.description}</p><div className="loi-final-actions"><Link href={publicBusinessContactHref(lang)} className="loi-button loi-button-cream">{t.final.primary} <ArrowUpRight size={19}/></Link><Link href="/acceder" className="loi-final-secondary">{t.final.secondary} <ArrowRight size={17}/></Link></div></div><div className="loi-final-deco" aria-hidden="true"><KreyvIcon name="premios" size={170}/><KreyvIcon name="recompensa" size={58}/></div></div></div></section>
   </main>
