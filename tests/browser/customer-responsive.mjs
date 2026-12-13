@@ -48,7 +48,21 @@ try{
    await demoPage.setViewportSize({width,height:900});
    const layout=await demo.evaluate(el=>{const frame=el.getBoundingClientRect();return {left:frame.left,right:frame.right,viewport:innerWidth,controls:[...el.querySelectorAll("button")].every(b=>{const r=b.getBoundingClientRect();return r.left>=frame.left-1&&r.right<=frame.right+1;})}});
    assert.ok(layout.left>=-1&&layout.right<=width+1&&layout.controls,"Card builder overflow: "+JSON.stringify(layout));
-   await demo.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
+   const product=demoPage.locator("#personalizacion");
+   const style=await product.evaluate(el=>{
+    const intro=el.querySelector(".loi-product-intro"),preview=el.querySelector(".loi-design-preview"),actions=el.querySelector(".loi-product-actions");
+    const lum=color=>{const [r,g,b]=color.match(/[\d.]+/g).slice(0,3).map(v=>{const s=Number(v)/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};
+    const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+    const bg=getComputedStyle(el).backgroundColor;
+    const texts=[...el.querySelectorAll(".loi-product-intro h2,.loi-product-intro h2 em,.loi-product-intro>p,.loi-compact-steps h3,.loi-compact-steps p")];
+    const cta=actions.querySelector(".loi-button"),ctaStyle=getComputedStyle(cta);
+    return {introBg:getComputedStyle(intro).backgroundImage,introPadding:parseFloat(getComputedStyle(intro).paddingTop),minContrast:Math.min(...texts.map(t=>contrast(getComputedStyle(t).color,bg))),ctaContrast:contrast(ctaStyle.color,ctaStyle.backgroundColor),ordered:intro.getBoundingClientRect().bottom<=preview.getBoundingClientRect().top+1&&preview.getBoundingClientRect().bottom<=actions.getBoundingClientRect().top+1};
+   });
+   assert.equal(style.introBg,"none","No legacy dark background on the introduction");
+   assert.equal(style.introPadding,0,"No duplicated section padding");
+   assert.ok(style.minContrast>=4.5&&style.ctaContrast>=4.5,"Readable public product text and CTA: "+JSON.stringify(style));
+   if(width<=900)assert.ok(style.ordered,"Mobile intro, interactive card and instructions follow reading order");
+   await product.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
   }
   assert.deepEqual(demoErrors,[],"Public demo client errors");
   console.log("OK: public demo background, stamp selection, purchase, redemption and responsive controls.");
