@@ -49,7 +49,7 @@ async function inspect(){
    const sections=[...card.querySelectorAll(".customer-wallet-card-head,.customer-wallet-progress,.customer-wallet-card-body,.customer-wallet-card-foot")];
    for(let i=0;i<sections.length;i++){
     const section=sections[i],r=rect(section);
-    if(!within(r,box))problems.push("Cut card section: "+section.className);
+    if(!within(r,box)||!visible(section))problems.push("Cut or hidden card section: "+section.className);
     if(i>0&&rect(sections[i-1]).bottom>r.top+tolerance)problems.push("Overlapping card sections: "+section.className);
    }
    for(const node of card.querySelectorAll(".wallet-face-title strong,.wallet-face-title small,.customer-wallet-progress strong,.customer-wallet-progress small,.customer-wallet-card-foot>span,.customer-wallet-card-foot>img,.customer-wallet-balance,.stamp-slot")){
@@ -74,7 +74,7 @@ async function readyCards(){
  for(let i=0;i<await cards.count();i++){
   const card=cards.nth(i);await card.scrollIntoViewIfNeeded();
   const artwork=card.locator(".card-artwork");
-  if(await artwork.count())await artwork.locator("..").locator('.card-artwork[data-artwork-state="ready"],.card-artwork[data-artwork-state="error"]').waitFor({state:"attached",timeout:20000});
+  if(await artwork.count())await card.locator('.card-artwork[data-artwork-state="ready"],.card-artwork[data-artwork-state="error"]').waitFor({state:"attached",timeout:30000});
  }
  await page.evaluate(()=>window.scrollTo(0,0));await settle();
 }
@@ -99,7 +99,7 @@ try{
     await page.setViewportSize(viewport);await settle();
     const result=await check(entry.path,viewport.width);
     if(!result.cards)result.problems.push("Missing loyalty card demonstration");
-    // Three complete screenshots per page plus any additional viewport with a defect.
+    // Capture mobile, tablet and desktop screenshots plus any viewport with a defect.
     if([320,390,768,1440].includes(viewport.width)||result.problems.length)
      await page.screenshot({path:out+"/"+entry.slug+"-"+viewport.width+".png",fullPage:true,animations:"disabled",timeout:30000});
    }
