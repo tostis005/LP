@@ -8,9 +8,10 @@ import {InstallGuide} from "@/components/InstallGuide";
 import {Brand} from "@/components/Brand";
 import {BrandText} from "@/components/BrandText";
 import {PublicExampleCard} from "@/components/PublicExampleCard";
+import {BusinessGrowth} from "@/components/BusinessGrowth";
 import {StampMark} from "@/components/StampMarks";
 import {KreyvIcon} from "@/components/KreyvIcon";
-import {LANDING_COPY,landingHref,type LandingLanguage} from "@/lib/landing-copy";
+import {LANDING_COPY,type LandingLanguage} from "@/lib/landing-copy";
 
 const BENEFIT_ICONS=["premios","comercio","perfil","favoritos"] as const;
 
@@ -24,10 +25,10 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      <div className="loi-hero-copy">
       <span className="loi-overline">{t.hero.eyebrow}</span>
       <h1>{t.hero.title} <em>{t.hero.accent}<svg className="loi-hero-underline" viewBox="0 0 300 16" fill="none" aria-hidden="true" preserveAspectRatio="none"><path d="M3 12 Q145 -3 297 8" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"/></svg></em></h1>
-      <p>{t.hero.description}</p>
+      <p>{lang==="en"?"Give every customer a reason to return. Create your branded loyalty card, reward repeat visits and reach people discovering businesses near them.":"Dale a cada cliente un motivo para volver. Crea tu tarjeta de fidelización, recompensa las visitas y llega a personas que descubren negocios cerca de ellas."}</p>
       <div className="loi-hero-actions">
        <Link href={publicBusinessContactHref(lang)} className="loi-button loi-button-main">{t.hero.primary} <ArrowUpRight size={19}/></Link>
-       <Link href={landingHref(lang,"como-funciona")} className="loi-button loi-button-light">{t.hero.secondary} <ArrowRight size={18}/></Link>
+       <Link href="#demo" className="loi-button loi-button-light">{lang==="en"?"Try a loyalty card":"Prueba una tarjeta"} <ArrowRight size={18}/></Link>
        <a href="/mi-loyally?instalar=1" className="loi-button loi-button-install"><Download size={18}/><BrandText value={lang==="en"?"Kreyvi on my phone":"Kreyvi en mi móvil"}/></a>
       </div>
       <div className="loi-hero-foot"><div className="loi-hero-foot-icons"><span><KreyvIcon name="favoritos" size={17}/></span><span><KreyvIcon name="cafeteria" size={17}/></span><span><KreyvIcon name="premios" size={17}/></span></div><span>{t.hero.foot}<br/><strong>{t.hero.footBold}</strong></span></div>
@@ -95,6 +96,8 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      </div>
     </div>
    </section>
+
+   <BusinessGrowth lang={lang}/>
 
    <InstallGuide lang={lang}/>
 
