@@ -18,8 +18,6 @@
 .seo-demo{min-width:0;max-width:480px;width:100%;margin-inline:auto;display:grid;gap:10px;background:#f3eade;border:1px solid #e8ddd7;padding:18px;border-radius:20px}
 .seo-demo-label{font-size:14px;font-weight:750;text-align:center}
 .seo-demo>p{font-size:12px;line-height:1.5;text-align:center}
-.seo-site .seo-card-preview .wallet-card-static{min-height:220px;aspect-ratio:1.586;height:auto;width:100%;max-width:100%;position:relative;transform:none}
-.seo-site .seo-card-preview .customer-wallet-card-body{flex:1 0 90px;min-height:90px}
 .seo-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:28px}
 .seo-benefits article{display:flex;align-items:flex-start;gap:12px;min-width:0;border:1px solid var(--seo-line);border-radius:16px;padding:16px;background:#fff}
 .seo-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:11px;color:#5e1a2b;background:#f2e3e7}
@@ -47,7 +45,7 @@
 .seo-resource-index{padding-block:42px}.seo-resource-index>p{max-width:600px;margin-bottom:26px}.seo-index-grid>a{display:grid;gap:10px}.seo-index-grid h2{font-size:20px}.seo-index-grid p{font-size:13px}
 .seo-site a:focus-visible,.seo-site button:focus-visible{outline:2px solid #76283e;outline-offset:3px}
 @media(max-width:850px){.seo-hero-grid,.seo-guide{grid-template-columns:minmax(0,1fr)}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.seo-site .seo-container{width:calc(100% - 32px)}.seo-hero-grid{gap:20px}.seo-site .seo-intro h1,.seo-resource-index h1{font-size:32px}.seo-actions{margin-top:16px}.seo-demo{padding:12px}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:minmax(0,1fr);gap:9px}.seo-benefits{padding-block:18px}.seo-benefits article{padding:13px}.seo-guide{padding-block:8px 26px}.seo-guide-copy{gap:20px}.seo-site .seo-card-preview .wallet-card-static{min-height:200px}.seo-step-grid article{display:grid;grid-template-columns:35px minmax(0,1fr);gap:3px 11px;padding:13px}.seo-step-number{grid-row:1/3;margin:0}.seo-step-grid h3{margin:0}.seo-cta .seo-button{width:100%}.seo-faq{padding-block:24px}.seo-resource-index{padding-block:28px}}
+@media(max-width:600px){.seo-site .seo-container{width:calc(100% - 32px)}.seo-hero-grid{gap:20px}.seo-site .seo-intro h1,.seo-resource-index h1{font-size:32px}.seo-actions{margin-top:16px}.seo-demo{padding:12px}.seo-benefits,.seo-step-grid,.seo-related>div,.seo-index-grid{grid-template-columns:minmax(0,1fr);gap:9px}.seo-benefits{padding-block:18px}.seo-benefits article{padding:13px}.seo-guide{padding-block:8px 26px}.seo-guide-copy{gap:20px}.seo-step-grid article{display:grid;grid-template-columns:35px minmax(0,1fr);gap:3px 11px;padding:13px}.seo-step-number{grid-row:1/3;margin:0}.seo-step-grid h3{margin:0}.seo-cta .seo-button{width:100%}.seo-faq{padding-block:24px}.seo-resource-index{padding-block:28px}}
 
 /* Thematic mini demos: local-only, no customer data or real prize issuance. */
 .seo-site .seo-feature{display:grid;gap:12px;min-width:0;background:#fff;border:1px solid #e8ddd7;border-radius:14px;padding:14px}
@@ -108,3 +106,100 @@
 .seo-feature .seo-metric-grid strong{overflow-wrap:anywhere;font-size:clamp(16px,3vw,21px)}
 .seo-feature .seo-card-preview{min-width:0;width:100%}
 .seo-site .seo-bar-chart{align-items:flex-end}.seo-site .seo-bar-chart>div{justify-content:flex-end}
+
+/* Editorial cards are static examples, not fixed-height swipe-deck slides.
+   Let each face grow with its text and stamp rows, even in narrow nested demos. */
+.loi-site.seo-site .seo-main,.loi-site.seo-site .seo-resource-index{min-width:0;max-width:100%}
+.loi-site.seo-site :is(.seo-intro,.seo-guide-copy,.seo-guide-copy>article,.seo-benefits article>div:last-child,.seo-related>div>a>span,.seo-cta>div,.seo-index-grid>a,.seo-feature>*,.seo-dishes article>div,.seo-notification>div){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.loi-site.seo-site .seo-demo,.loi-site.seo-site .seo-aside,.loi-site.seo-site .seo-feature{box-sizing:border-box;min-width:0}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview){width:100%;max-width:420px;min-width:0;margin-inline:auto;container-type:inline-size}
+.loi-site.seo-site .seo-aside-card{margin-top:16px}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .customer-wallet-tab.wallet-card-static{
+ display:flex;flex-direction:column;position:relative;inset:auto;transform:none;
+ box-sizing:border-box;width:100%;max-width:100%;height:auto;max-height:none;min-height:220px;
+ aspect-ratio:auto;gap:8px;padding:12px;border-radius:17px;overflow:hidden;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .card-artwork{position:absolute;inset:0;width:100%;height:100%}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .card-artwork-image{width:100%;height:100%;object-fit:cover;object-position:center}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-head{
+ flex:0 0 auto;min-width:0;width:100%;max-width:100%;padding:7px;gap:8px;align-items:center;
+ background:rgba(38,19,25,.76);border:0;border-radius:10px;color:#fff;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-logo{flex:0 0 34px;width:34px;height:34px}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-face-title{display:flex;flex:1 1 0;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-face-title strong,
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-face-title small{
+ display:block;flex:none;width:auto;max-width:100%;min-width:0;height:auto;max-height:none;
+ white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+ color:#fff;background:none;padding:0;opacity:1;line-height:1.25;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-face-title strong{font-size:clamp(15px,4.7cqw,20px)}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-face-title small{font-size:11px}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-head>svg{flex:0 0 20px;width:20px;height:20px;margin:0;padding:3px;border-radius:50%}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-progress{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:5px;padding:0;min-width:0}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-progress strong,
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-progress small{font-size:11px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-progress strong{color:#fff;background:rgba(38,19,25,.76);border-radius:7px;padding:3px 6px}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-body{
+ flex:1 0 auto;width:100%;min-width:0;min-height:80px;height:auto;max-height:none;container-type:inline-size;
+ display:grid;align-content:center;justify-items:center;overflow:visible;padding:3px 0;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps{
+ --wallet-stamp-gap:5px;display:grid;grid-template-columns:repeat(var(--stamp-columns),minmax(0,44px));
+ grid-auto-rows:auto;gap:var(--wallet-stamp-gap);width:100%;max-width:100%;min-height:0;
+ margin:0;padding:0;justify-content:center;align-content:center;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-fitted-stamps .stamp-slot{
+ box-sizing:border-box;width:100%;height:auto;max-width:44px;max-height:none;min-width:0;min-height:0;aspect-ratio:1;transform:none;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-fitted-stamps .stamp-slot>svg,
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-fitted-stamps .stamp-slot>img{width:82%;height:82%;max-width:100%;max-height:100%;object-fit:contain}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-balance{display:block;width:auto;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(22px,7cqw,32px);line-height:1.2;color:#fff;background:rgba(38,19,25,.76);padding:8px 10px;border-radius:9px}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-foot{
+ display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;padding:7px;width:100%;min-width:0;max-width:100%;height:auto;
+ background:rgba(38,19,25,.76);border:0;border-radius:10px;color:#fff;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-foot>span{
+ flex:1 1 0;display:block;width:auto;max-width:100%;min-width:0;height:auto;max-height:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+ padding:0;background:none;color:#fff;font-size:12px;line-height:1.35;
+}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .wallet-program-label{display:block;margin:0 0 3px;color:#fff;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-foot>img{flex:0 0 auto;width:60px;max-width:27%;height:auto;object-fit:contain}
+.loi-site.seo-site .seo-related>div,.loi-site.seo-site .seo-index-grid{grid-auto-rows:auto}
+.loi-site.seo-site .seo-feature .seo-choice-row button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.loi-site.seo-site .seo-feature :is(.seo-location-list button,.seo-reset,.seo-sales-fields input,.seo-sales-fields select){min-height:44px}
+.loi-site.seo-site .seo-feature :is(.seo-choice-row,.seo-mini-flow,.seo-location-list,.seo-people,.seo-sales-fields,.seo-plan-list,.seo-franchise-progress,.seo-day-grid){min-width:0;max-width:100%}
+.loi-site.seo-site .seo-feature .seo-checklist label{min-height:30px}
+.loi-site.seo-site .seo-feature .seo-checklist label input{flex-shrink:0}
+.loi-site.seo-site .seo-feature .seo-day-grid button{min-height:44px}
+.loi-site.seo-site .seo-button,.loi-site.seo-site .seo-outline{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.loi-site.seo-site .seo-button svg{flex:none}
+@media(min-width:851px) and (max-width:1100px){
+ .loi-site.seo-site .seo-hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px}
+ .loi-site.seo-site .seo-guide{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+ .loi-site.seo-site .seo-aside{padding:16px}
+}
+@media(max-width:850px){
+ .loi-site.seo-site .seo-aside{width:100%;max-width:none}
+ .loi-site.seo-site .seo-aside-card{max-width:420px}
+}
+@media(max-width:600px){
+ .loi-site.seo-site .seo-container{width:calc(100% - 28px)}
+ .loi-site.seo-site .seo-demo{padding:10px}
+ .loi-site.seo-site .seo-aside{padding:14px}
+ .loi-site.seo-site .seo-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .loi-site.seo-site .seo-actions a{width:100%}
+ .loi-site.seo-site .seo-feature{padding:10px;gap:10px}
+ .loi-site.seo-site .seo-feature .seo-sales-fields input,.loi-site.seo-site .seo-feature .seo-sales-fields select{font-size:16px}
+ .loi-site.seo-site .seo-benefits article{gap:9px}
+ .loi-site.seo-site .seo-resource-index h1,.loi-site.seo-site .seo-intro h1{font-size:clamp(28px,7.8vw,32px);line-height:1.15}
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .customer-wallet-tab.wallet-card-static{padding:9px;gap:7px;min-height:210px}
+}
+@container(max-width:260px){
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-logo{width:28px;height:28px;flex-basis:28px}
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-head{padding:5px;gap:5px}
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-head>svg{flex-basis:17px;width:17px;height:17px}
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-foot{gap:5px;padding:6px}
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-foot>img{width:48px}
+ .loi-site.seo-site :is(.seo-card-preview,.kg-builder-preview) .wallet-card-static .customer-wallet-card-body .stamp-grid.wallet-fitted-stamps{--wallet-stamp-gap:3px}
+}
