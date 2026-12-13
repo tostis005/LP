@@ -64,6 +64,18 @@ try{
    if(width<=900)assert.ok(style.ordered,"Mobile intro, interactive card and instructions follow reading order");
    await product.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
   }
+  // SEO pages share the real card renderer and responsive public visual system.
+  for(const slug of ["fidelizacion-cafeterias","tarjetas-sellos-digitales"]){
+   await demoPage.goto(origin+"/soluciones/"+slug,{waitUntil:"domcontentloaded",timeout:90000});
+   await demoPage.locator(".seo-main h1").waitFor({state:"visible",timeout:45000});
+   for(const width of [1440,390,320]){
+    await demoPage.setViewportSize({width,height:900});
+    const measure=await demoPage.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,hero:document.querySelector(".seo-hero-grid").getBoundingClientRect().right}));
+    assert.ok(measure.scroll<=width+2&&measure.hero<=width+1,"SEO landing overflow: "+slug+" "+JSON.stringify(measure));
+    await demoPage.screenshot({path:"artifacts/customer-responsive/seo-"+slug+"-"+width+".png",fullPage:true});
+   }
+   assert.ok(await demoPage.locator('a[href*="topic=business_demo"]').count()>=2,"SEO demo CTA");
+  }
   assert.deepEqual(demoErrors,[],"Public demo client errors");
   console.log("OK: public demo background, stamp selection, purchase, redemption and responsive controls.");
  }finally{await demoContext.close();}
