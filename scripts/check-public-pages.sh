@@ -66,7 +66,7 @@ page /robots.txt seo_robots
 page /recursos seo_index
 grep -Fq 'Ideas para que tus clientes vuelvan' "$dir/seo_index" || { echo 'PUBLIC_FAIL SEO resource index'; exit 1; }
 grep -Fq 'https://kreyvi.com/sitemap.xml' "$dir/seo_robots" || { echo 'PUBLIC_FAIL SEO sitemap discovery'; exit 1; }
-for slug in software-fidelizacion-clientes tarjetas-fidelizacion-digitales programa-lealtad-negocio tarjetas-sellos-digitales fidelizacion-cafeterias fidelizacion-restaurantes; do
+for slug in software-fidelizacion-clientes tarjetas-fidelizacion-digitales programa-lealtad-negocio tarjetas-sellos-digitales fidelizacion-cafeterias fidelizacion-restaurantes sistema-puntos-recompensas programa-cashback-comercios fidelizacion-hamburgueserias fidelizacion-pizzerias fidelizacion-taquerias fidelizacion-heladerias-pastelerias fidelizacion-panaderias fidelizacion-barberias; do
  path="/soluciones/$slug"
  page "$path" "$slug"
  grep -Fq 'class="seo-main"' "$dir/$slug" || { echo "PUBLIC_FAIL landing $slug"; exit 1; }
