@@ -71,7 +71,7 @@ for route in demo nosotros preguntas-frecuentes privacidad terminos mi-loyally k
  grep -Fq '<h1' "$dir/launch_$route" || { echo "PUBLIC_FAIL missing H1 $route"; exit 1; }
 done
 grep -Fq 'Agenda tu demo de 20 minutos' "$dir/launch_demo"
-grep -Fq 'Datos de ejemplo' "$dir/business_es"
+grep -Fq 'data-owner-preview' "$dir/business_es"
 grep -Fq 'FAQPage' "$dir/launch_preguntas-frecuentes"
 if [[ "${PUBLIC_SMOKE_MODE:-full}" == quick ]]; then
  page /manifest.webmanifest manifest

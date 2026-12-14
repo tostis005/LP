@@ -36,7 +36,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      </div>
      <div className="loi-hero-showcase" aria-label={t.hero.previewLabel}>
       <div className="loi-hero-orbit orbit-a" aria-hidden="true"/><div className="loi-hero-orbit orbit-b" aria-hidden="true"/>
-      <div className="loi-showcase-caption">{lang==="en"?"Example data":"Datos de ejemplo"}</div>
+      <div className="loi-showcase-caption">{lang==="en"?"Loyalty card preview":"Vista de la tarjeta"}</div>
       <div className="loi-showcase-phone">
        <div className="loi-phone-status"><span>9:41</span><span>●●●</span></div>
        <div className="loi-phone-heading"><span>{t.hero.myCard}</span><span className="loi-phone-mini-icon"><KreyvIcon name="favoritos" size={17}/></span></div>
