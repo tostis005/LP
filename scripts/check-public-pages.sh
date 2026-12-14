@@ -66,6 +66,19 @@ page /robots.txt seo_robots
 page /recursos seo_index
 grep -Fq 'Ideas para que tus clientes vuelvan' "$dir/seo_index" || { echo 'PUBLIC_FAIL SEO resource index'; exit 1; }
 grep -Fq 'https://kreyviapp.com/sitemap.xml' "$dir/seo_robots" || { echo 'PUBLIC_FAIL SEO sitemap discovery'; exit 1; }
+for route in demo nosotros preguntas-frecuentes privacidad terminos mi-loyally kreyvi-vs-tarjeta-de-carton kreyvi-vs-tarjeta-en-wallet; do
+ page "/$route" "launch_$route"
+ grep -Fq '<h1' "$dir/launch_$route" || { echo "PUBLIC_FAIL missing H1 $route"; exit 1; }
+done
+grep -Fq 'Agenda tu demo de 20 minutos' "$dir/launch_demo"
+grep -Fq 'Datos de ejemplo' "$dir/business_es"
+grep -Fq 'FAQPage' "$dir/launch_preguntas-frecuentes"
+if [[ "${PUBLIC_SMOKE_MODE:-full}" == quick ]]; then
+ page /manifest.webmanifest manifest
+ grep -Eq '"start_url"[[:space:]]*:[[:space:]]*"/entrar"' "$dir/manifest" || { echo 'PUBLIC_FAIL app start URL'; exit 1; }
+ echo "PUBLIC_OK $base: critical public routes, artwork, sitemap and app startup"
+ exit 0
+fi
 for slug in software-fidelizacion-clientes tarjetas-fidelizacion-digitales programa-lealtad-negocio tarjetas-sellos-digitales fidelizacion-cafeterias fidelizacion-restaurantes sistema-puntos-recompensas programa-cashback-comercios fidelizacion-hamburgueserias fidelizacion-pizzerias fidelizacion-taquerias fidelizacion-heladerias-pastelerias fidelizacion-panaderias fidelizacion-barberias fidelizacion-peluquerias-belleza fidelizacion-gimnasios fidelizacion-tiendas-comercios fidelizacion-cadenas-franquicias menu-digital-qr menu-digital-multidioma campanas-notificaciones-clientes juegos-premios-negocios automatizar-campanas-fidelizacion medir-visitas-fidelidad-clientes base-datos-clientes-negocio ficha-digital-comercio wifi-clientes-negocio recursos/estrategias-para-fidelizar-clientes recursos/aumentar-ventas-negocio-local recursos/conseguir-mas-clientes-cafeteria recursos/ideas-recompensas-clientes-frecuentes recursos/recuperar-clientes-inactivos recursos/tarjetas-papel-vs-digitales recursos/aumentar-frecuencia-compra recursos/sellos-puntos-cashback recursos/fidelizar-sin-descuentos recursos/promociones-dias-poca-actividad recursos/rentabilidad-programa-fidelizacion recursos/errores-programa-recompensas recursos/competir-grandes-cadenas-comercio; do
  if [[ "$slug" == recursos/* ]]; then path="/$slug"; slug="${slug#recursos/}"; else path="/soluciones/$slug"; fi
  page "$path" "$slug"
@@ -78,11 +91,4 @@ for slug in software-fidelizacion-clientes tarjetas-fidelizacion-digitales progr
 done
 page /manifest.webmanifest manifest
 grep -Eq '"start_url"[[:space:]]*:[[:space:]]*"/entrar"' "$dir/manifest" || { echo 'PUBLIC_FAIL app start URL'; exit 1; }
-for route in demo nosotros preguntas-frecuentes privacidad terminos mi-loyally kreyvi-vs-tarjeta-de-carton kreyvi-vs-tarjeta-en-wallet; do
- page "/$route" "launch_$route"
- grep -Fq '<h1' "$dir/launch_$route" || { echo "PUBLIC_FAIL missing H1 $route"; exit 1; }
-done
-grep -Fq 'Agenda tu demo de 20 minutos' "$dir/launch_demo"
-grep -Fq 'Datos de ejemplo' "$dir/business_es"
-grep -Fq 'FAQPage' "$dir/launch_preguntas-frecuentes"
 echo "PUBLIC_OK $base: customer landing, business ES/EN, help ES/EN and app startup"

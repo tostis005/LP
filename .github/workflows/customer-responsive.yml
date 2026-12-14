@@ -19,6 +19,17 @@ on:
       - 'components/ScanCodeDialog.tsx'
       - 'app/seo-landings.css'
       - 'app/landing.css'
+      - 'app/public-pages.css'
+      - 'app/page.tsx'
+      - 'app/para-negocios/**'
+      - 'app/mi-loyally/**'
+      - 'app/demo/**'
+      - 'app/contacto/**'
+      - 'components/PublicHeader.tsx'
+      - 'components/PublicFooter.tsx'
+      - 'components/BusinessGrowth.tsx'
+      - 'components/*Launch*.tsx'
+      - 'next.config.ts'
       - 'app/soluciones/**'
       - 'app/recursos/**'
       - 'lib/seo-landings.ts'
@@ -28,8 +39,14 @@ on:
       - 'tests/browser/seo-responsive.mjs'
       - 'tests/browser/customer-responsive.mjs'
       - '.github/workflows/customer-responsive.yml'
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: full
 permissions:
   contents: read
 jobs:
@@ -66,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: ${{ fromJSON(inputs.mode == 'quick' && '["chromium"]' || '["chromium","webkit"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,6 +106,7 @@ jobs:
       - name: Check every SEO landing and capture screenshots
         env:
           SEO_AUDIT_BROWSER: ${{ matrix.browser }}
+          SEO_AUDIT_MODE: ${{ inputs.mode == 'quick' && 'quick' || 'full' }}
         run: |
           PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/seo-next.log 2>&1 &
           server=$!

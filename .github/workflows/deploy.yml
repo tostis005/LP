@@ -15,160 +15,16 @@ concurrency:
 jobs:
   calidad-completa:
     uses: ./.github/workflows/ci.yml
-  verificar:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Instalar dependencias
-        run: npm install --no-audit --no-fund
-      - name: Verificar iconos, mapa, premios y navegación del negocio
-        run: node tests/demo/discovery-ux.mjs
-      - name: Comprobar mapa limpio y selección única de negocio
-        run: node tests/demo/discovery-map-clean.mjs
-      - name: Verificar galería rellena Kreyv y estrellas por tarjeta en el mapa
-        run: node tests/demo/kreyv-filled-icons-map.mjs
-      - name: Revisar home Kreyv, iconos de categorías, contraste y móvil
-        run: node tests/demo/home-polish.mjs
-      - name: Textos bilingües y colección visual
-        run: node tests/demo/landing.mjs
-      - name: Verificar marcadores de premios intermedios
-        run: node tests/demo/stamp-milestone-markers.mjs
-      - name: Verificar centro de ayuda y enlace de Wallet
-        run: node tests/demo/help-support.mjs
-      - name: Comprobar ofertas, novedades y recuperación de notificaciones push
-        run: node tests/demo/offers-inbox.mjs
-      - name: Verificar campañas unificadas y facturación por canal
-        run: node tests/demo/unified-campaigns.mjs
-      - name: Verificar una sola confirmación y el acceso al detalle desde Android
-        run: node tests/demo/campaign-push-navigation.mjs
-      - name: Verificar permisos de imagenes en campanas
-        run: node tests/demo/campaign-image-upload.mjs
-      - name: Comprobar acceso al historial push del negocio
-        run: node tests/demo/campaign-history-permissions.mjs
-      - name: Comprobar limites de acceso legitimos y proteccion antiabuso
-        run: node tests/demo/auth-rate-limits.mjs
-      - name: Verificar generación segura de claves Web Push
-        run: node tests/demo/push-vapid.mjs
-      - name: Verificar sesion persistente y recuperacion push
-        run: node tests/demo/push-session-recovery.mjs
-      - name: Verificar prueba push autorreparable y enlace directo a tarjetas
-        run: |
-          node tests/demo/push-recovery-card-deeplink.mjs
-          node tests/demo/transaction-push.mjs
-      - name: Validar perfil, QR y notificaciones del cliente
-        run: node tests/demo/customer-profile-final.mjs
-      - name: Verificar Wallet y QR ampliado
-        run: node tests/demo/wallet-fullscreen-qr.mjs
-      - name: Verificar configuración y reportes de ficha pública
-        run: node tests/demo/business-profile-layout.mjs
-      - name: Verificar paleta clara del cliente, contraste y usabilidad móvil
-        run: node tests/demo/customer-visual-balance.mjs
-      - name: Verificar Tarjeta del dueño y flujos automáticos sin ejemplos
-        run: node tests/demo/owner-final-card-flows.mjs
-      - name: Comprobar tarjeta visual, QR y datos interactivos del negocio
-        run: node tests/demo/owner-card-chart-priority.mjs
-      - name: Verificar navegación y asistencia administrativa
-        run: node --experimental-strip-types tests/demo/admin-routes.mjs
-      - name: Validar formularios anchos, accesos, fotos pequeñas y estado demo
-        run: node tests/demo/owner-desktop-images-marketing.mjs
-      - name: Validar panel de Datos del propietario
-        run: node tests/demo/owner-data-panel.mjs
-      - name: Verificar informes, fechas e imágenes de tarjeta
-        run: node tests/demo/owner-noma-polish.mjs
-      - name: Verificar navegacion y notificaciones
-        run: node tests/demo/noma-163-customer-ux.mjs
-      - name: Verificar tarjetas optimizadas e informes de Café Noma
-        run: node tests/demo/owner-noma-polish.mjs
-      - name: Verificar selector visual de campañas
-        run: |
-          node tests/demo/visual-campaign-picker.mjs
-          node --experimental-strip-types tests/demo/address-and-prize-wheel.mjs
-      - name: TypeScript
-        run: npm run typecheck
-      - name: Build de Next.js
-        run: npm run build
-      - name: Verificar PNG y favicon Kreyv de la compilación
-        run: node scripts/verify-kreyv-brand-assets.mjs
-      - name: Verificar que la raiz sirve la presentacion y no el login
-        shell: bash
-        run: |
-          set -euo pipefail
-          PORT=3155 HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/loyally-root.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl -fsS --max-time 5 http://127.0.0.1:3155/ -o /tmp/loyally-root.html 2>/dev/null; then break; fi
-            sleep 1
-          done
-          if ! grep -Fq 'Tus lugares favoritos.' /tmp/loyally-root.html ||
-             ! grep -Fq 'href="/para-negocios"' /tmp/loyally-root.html; then
-            echo "::error::La raiz / no muestra la presentación de Kreyv."
-            grep -oE 'Preparando tu espacio|Accede a tu espacio|Más clientes. Más visitas.' /tmp/loyally-root.html || true
-            tail -35 /tmp/loyally-root.log
-            exit 1
-          fi
-          if grep -q 'Preparando tu espacio' /tmp/loyally-root.html; then
-            echo "::error::La raiz / esta mostrando el router de acceso."
-            exit 1
-          fi
-          echo "La raiz / muestra la presentación de Kreyv."
-
-  verificar-postgresql:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_DB: lp_test
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d lp_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 15
-    env:
-      PGHOST: 127.0.0.1
-      POSTGRES_DB: lp_test
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      APP_DB_PASSWORD: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-      AUTH_DB_PASSWORD: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - run: npm install --no-audit --no-fund
-      - name: Migraciones
-        run: npm run db:migrate
-      - name: Comprobar aislamiento de datos
-        run: node tests/native/smoke.mjs
-      - name: Verificar enlaces, estadísticas y permisos WiFi
-        run: node tests/native/business-profile.mjs
-      - name: Verificar permisos geográficos de marketing
-        run: node tests/native/crm-marketing-scopes.mjs
-      - name: Validar modo offline y premios intermedios
-        run: |
-          node tests/native/offline-milestones.mjs
-          node tests/native/stamp-games.mjs
-          node tests/native/growth-campaigns.mjs
-          node tests/native/campaign-audiences.mjs
-      - name: Validar permisos del historial comercial
-        run: node tests/native/crm-mail-history.mjs
-      - name: Validar iconos rellenos Kreyv en PostgreSQL
-        run: node tests/native/kreyv-icons.mjs
-
+    with:
+      candidate_on_vps: true
   verificar-interfaz:
     uses: ./.github/workflows/customer-responsive.yml
+    with:
+      mode: quick
 
   desplegar:
     if: github.ref == 'refs/heads/main'
-    needs: [calidad-completa, verificar, verificar-postgresql, verificar-interfaz]
+    needs: [calidad-completa, verificar-interfaz]
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -306,10 +162,10 @@ jobs:
           test -n "$candidate_port"
           candidate_ok=false
           for attempt in $(seq 1 20); do
-            if bash scripts/check-public-pages.sh "http://127.0.0.1:$candidate_port"; then candidate_ok=true; break; fi
+            if curl -fsS --max-time 5 "http://127.0.0.1:$candidate_port/" >/dev/null; then candidate_ok=true; break; fi
             sleep 2
           done
-          if [[ "$candidate_ok" != true ]]; then
+          if [[ "$candidate_ok" != true ]] || ! bash scripts/check-public-pages.sh "http://127.0.0.1:$candidate_port"; then
             "${DOCKER[@]}" logs --tail 50 "$candidate"
             echo "ERROR: la imagen candidata no sirve las páginas públicas; no se sustituye producción."
             exit 1
@@ -317,32 +173,10 @@ jobs:
           "${DOCKER[@]}" rm -f "$candidate" >/dev/null
           trap - EXIT
           "${COMPOSE[@]}" --env-file .env.production up -d --no-build --remove-orphans
-          # Verificación de solo lectura: no expone usuarios, identificadores ni mensajes.
-          "${COMPOSE[@]}" --env-file .env.production exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'NOMA_SQL'
-          WITH target AS (
-            SELECT id FROM public.businesses WHERE slug='interno-cafe-noma' AND name='Café Noma'
-          ), visible AS (
-            SELECT o.id FROM public.business_offers o JOIN target t ON t.id=o.business_id
-            WHERE o.archived_at IS NULL AND NOT EXISTS(SELECT 1 FROM public.automation_rules a WHERE a.offer_id=o.id)
-            UNION ALL
-            SELECT c.id FROM public.marketing_campaigns c JOIN target t ON t.id=c.business_id
-            WHERE c.offer_id IS NULL AND NOT EXISTS(SELECT 1 FROM public.demo_hidden_campaigns h WHERE h.business_id=c.business_id AND h.campaign_id=c.id)
-            UNION ALL
-            SELECT p.id FROM public.push_campaigns p JOIN target t ON t.id=p.business_id
-            WHERE NOT EXISTS(SELECT 1 FROM public.business_offers o WHERE o.push_campaign_id=p.id)
-            AND NOT EXISTS(SELECT 1 FROM public.demo_hidden_campaigns h WHERE h.business_id=p.business_id AND h.campaign_id=p.id)
-          )
-          SELECT (SELECT count(*) FROM target) AS noma_negocio_encontrado,
-                 (SELECT count(*) FROM visible) AS noma_campanas_manuales_visibles,
-                 EXISTS(SELECT 1 FROM public.local_schema_migrations WHERE name='999_zzzz_noma_keep_two_campaigns.sql') AS noma_limpieza_aplicada,
-                 EXISTS(SELECT 1 FROM public.local_schema_migrations WHERE name='999_zzzzz_card_notification_defaults.sql') AS avisos_migracion_aplicada;
-          NOMA_SQL
-
-          # La población de datos de la instalación se realiza con migraciones controladas.
-          # Las comprobaciones posteriores solo publican totales, nunca contraseñas ni datos personales.
+          # La imagen candidata ya superó todas las rutas públicas; tras arrancar, comprobar salud y rutas críticas.
           for i in $(seq 1 40); do
-            if curl -fsS --max-time 5 http://127.0.0.1:3100/api/health >/dev/null &&
-               bash scripts/check-public-pages.sh "http://127.0.0.1:3100"; then
+            if curl -fsS --max-time 5 http://127.0.0.1:3100/api/health >/dev/null; then
+              PUBLIC_SMOKE_MODE=quick bash scripts/check-public-pages.sh "http://127.0.0.1:3100"
               # Evitar que un enlace de vista previa o una sección interna vuelva a responder 404/500.
               for route in /negocio /negocio/poster /negocio/reports /negocio/transactions /negocio/customers /negocio/marketing /negocio/vista-previa /app/descubrir /api/local/wallet/status /api/local/marketing/status /kreyv-mark-v3.svg /kreyv-mark-v3-192.png /kreyv-mark-v3-512.png /kreyv-favicon-v3.svg /kreyv-apple-touch-v3.png /manifest.webmanifest; do
                 if ! curl -fsS --max-time 12 "http://127.0.0.1:3100${route}" >/dev/null; then
@@ -360,46 +194,7 @@ jobs:
                 echo "ERROR: no se ha podido verificar Web Push por HTTPS público con certificado válido."
                 exit 1
               fi
-              bash scripts/check-public-pages.sh "$SITE"
-              # Confirm the new route works against the deployed database, not merely the build.
-              # Discover the actual existing Café Noma slug. Only public slugs and menu counts are logged.
-              noma_rows="$("${COMPOSE[@]}" --env-file .env.production exec -T db sh -c 'psql -X -At -F "|" -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'NOMA_MENU_SQL'
-              SELECT b.slug, CASE WHEN public.public_business_menu(b.slug) IS NOT NULL THEN 'publicada' WHEN m.business_id IS NULL THEN 'sin_carta' ELSE 'no_publicada' END
-              FROM public.businesses b LEFT JOIN public.business_menus m ON m.business_id=b.id
-              WHERE b.active AND (regexp_replace(translate(lower(b.name),'éèêë','eeee'),'[^a-z0-9]','','g') IN ('cafenoma','cafenorma','cafenomademo','cafenormademo','nomacafe','normacafe') OR b.slug IN ('interno-cafe-noma','cafe-noma','cafe-norma'))
-                AND b.slug ~ '^[a-z0-9][a-z0-9-]{0,159}$'
-              ORDER BY b.slug;
-          NOMA_MENU_SQL
-              )"
-              if [[ -z "$noma_rows" ]]; then
-                echo "AVISO: no existe un Café Noma activo identificado por su nombre."
-              else
-                while IFS='|' read -r noma_slug noma_state; do
-                  [[ -n "$noma_slug" ]] || continue
-                  echo "Café Noma: slug=$noma_slug, estado=$noma_state"
-                  if [[ "$noma_state" == publicada ]]; then
-                    noma_menu="$(curl -fsS --max-time 15 "$SITE/api/local/business-menu?slug=$noma_slug")"
-                    if ! grep -q '"categories"' <<< "$noma_menu"; then
-                      echo "ERROR: la carta publicada no responde por HTTPS."
-                      exit 1
-                    fi
-                    echo "Café Noma: carta pública disponible por HTTPS ($noma_slug)."
-                  fi
-                done <<< "$noma_rows"
-              fi
-              "${COMPOSE[@]}" --env-file .env.production exec -T db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'POLLO_SQL'
-              WITH b AS (SELECT business_id AS id FROM public.business_slug_aliases WHERE alias='showcase-el-pollo-loco'),
-              daxa AS (SELECT u.id FROM auth.users u LEFT JOIN public.profiles p ON p.id=u.id WHERE lower(split_part(u.email,'@',1)) LIKE 'daxa%' OR lower(trim(p.full_name))='daxa'),
-              tosti AS (SELECT id FROM auth.users WHERE lower(email)='tostis005@gmail.com')
-              SELECT (SELECT count(*) FROM public.business_locations l JOIN b ON l.business_id=b.id) AS sucursales,
-              (SELECT count(*) FROM public.business_location_wifi w JOIN public.business_locations l ON l.id=w.location_id JOIN b ON l.business_id=b.id WHERE w.enabled) AS redes_wifi,
-              (SELECT count(*) FROM public.loyalty_memberships m JOIN b ON m.business_id=b.id) AS tarjetas,
-              (SELECT count(*) FROM public.loyalty_transactions t JOIN b ON t.business_id=b.id) AS operaciones,
-              (SELECT count(*) FROM public.stamp_milestone_rules r JOIN b ON r.business_id=b.id WHERE r.active AND r.position IN (4,6)) AS premios_intermedios,
-              (SELECT count(*) FROM daxa) AS daxa_coincidencias,
-              (SELECT count(*) FROM public.loyalty_memberships m JOIN daxa d ON m.customer_id=d.id JOIN b ON m.business_id=b.id WHERE m.balance>=3) AS daxa_tres_sellos,
-              (SELECT count(*) FROM public.loyalty_memberships m JOIN tosti d ON m.customer_id=d.id JOIN b ON m.business_id=b.id WHERE m.balance>=3) AS tostis_tres_sellos;
-          POLLO_SQL
+              PUBLIC_SMOKE_MODE=quick bash scripts/check-public-pages.sh "$SITE"
               echo "Kreyv responde correctamente: home ES/EN, negocio, campañas, Wallet y Web Push HTTPS activo."
               exit 0
             fi

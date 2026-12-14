@@ -10,8 +10,12 @@ const entries=JSON.parse(source.slice(start,source.indexOf(";\nexport const seoP
 const routes=entries.map(e=>({path:(e.category==="guide"?"/recursos/":"/soluciones/")+e.slug,...e}));
 assert.equal(routes.length,40,"Expected all forty SEO landings");
 assert.equal(new Set(routes.map(e=>e.path)).size,routes.length);
+const quick=process.env.SEO_AUDIT_MODE==="quick";
+const smokeSlugs=new Set(["tarjetas-sellos-digitales","sistema-puntos-recompensas","programa-cashback-comercios","fidelizacion-cafeterias","menu-digital-qr","campanas-notificaciones-clientes","tarjetas-papel-vs-digitales","sellos-puntos-cashback","wifi-clientes-negocio"]);
+const checkedRoutes=quick?routes.filter(e=>smokeSlugs.has(e.slug)):routes;
+if(quick)assert.equal(checkedRoutes.length,smokeSlugs.size,"All representative SEO routes must exist");
 const engine=process.env.SEO_AUDIT_BROWSER==="webkit"?"webkit":"chromium";
-const viewports=engine==="webkit"?[{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]:[{width:320,height:640},{width:390,height:844},{width:600,height:900},{width:768,height:1024},{width:844,height:390},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080}];
+const viewports=quick?[{width:320,height:640},{width:390,height:844},{width:1440,height:900}]:engine==="webkit"?[{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]:[{width:320,height:640},{width:390,height:844},{width:600,height:900},{width:768,height:1024},{width:844,height:390},{width:1024,height:768},{width:1440,height:900},{width:1920,height:1080}];
 const out="artifacts/seo-responsive/"+engine;
 await mkdir(out,{recursive:true});
 const browser=await (engine==="webkit"?webkit:chromium).launch({headless:true});
@@ -84,7 +88,7 @@ async function check(path,width,variant="default"){
  return result;
 }
 try{
- for(const entry of routes){
+ for(const entry of checkedRoutes){
   currentPath=entry.path;
   try{
    await page.setViewportSize(viewports[0]);
@@ -100,7 +104,7 @@ try{
     const result=await check(entry.path,viewport.width);
     if(!result.cards)result.problems.push("Missing loyalty card demonstration");
     // Capture mobile, tablet and desktop screenshots plus any viewport with a defect.
-    if([320,390,768,1440].includes(viewport.width)||result.problems.length)
+    if((!quick&&[320,390,768,1440].includes(viewport.width))||result.problems.length)
      await page.screenshot({path:out+"/"+entry.slug+"-"+viewport.width+".png",fullPage:true,animations:"disabled",timeout:30000});
    }
    // The two comparison pages and the stamp configurator contain alternate card faces.
@@ -109,7 +113,7 @@ try{
    for(const variant of variants){
     await page.locator(".seo-feature").getByRole("button",{name:variant,exact:true}).click();
     await readyCards();await check(entry.path,320,variant);
-    await page.screenshot({path:out+"/"+entry.slug+"-320-"+variant+".png",fullPage:true,animations:"disabled"});
+    if(!quick)await page.screenshot({path:out+"/"+entry.slug+"-320-"+variant+".png",fullPage:true,animations:"disabled"});
    }
    if(entry.interactive){
     for(const variant of ["Café","Pastelería","Burgers","Helados"]){
@@ -126,10 +130,10 @@ try{
  assert.equal(await page.locator(".seo-index-grid>a").count(),40);
  for(const viewport of viewports){await page.setViewportSize(viewport);await settle();await check(currentPath,viewport.width);}
 }finally{
- await writeFile(out+"/report.json",JSON.stringify({engine,routeCount:routes.length,viewports,results,errors},null,2));
+ await writeFile(out+"/report.json",JSON.stringify({engine,routeCount:checkedRoutes.length,totalPublishedRoutes:routes.length,quick,viewports,results,errors},null,2));
  await browser.close();
 }
 const failed=results.filter(r=>r.problems.length);
-console.log("SEO_LAYOUT_SUMMARY",JSON.stringify({engine,pages:routes.length,checks:results.length,failed:failed.length,clientErrors:errors.length}));
+console.log("SEO_LAYOUT_SUMMARY",JSON.stringify({engine,pages:checkedRoutes.length,quick,checks:results.length,failed:failed.length,clientErrors:errors.length}));
 assert.equal(errors.length,0,"SEO client errors: "+JSON.stringify(errors));
 assert.equal(failed.length,0,"SEO layout failures: "+JSON.stringify(failed));

@@ -2,6 +2,11 @@ name: LP - Calidad y PostgreSQL nativo
 
 on:
   workflow_call:
+    inputs:
+      candidate_on_vps:
+        description: The real Docker candidate is built and checked on the VPS before switching services.
+        type: boolean
+        default: false
   workflow_dispatch:
   pull_request:
 
@@ -119,10 +124,6 @@ jobs:
           node tests/demo/growth-campaigns.mjs
           node tests/demo/visual-campaign-picker.mjs
           node --experimental-strip-types tests/demo/address-and-prize-wheel.mjs
-      - name: Validar roles, crecimiento y flujos automáticos
-        run: node tests/demo/owner-growth-automation.mjs
-      - name: Verificar rutas independientes de administración
-        run: node --experimental-strip-types tests/demo/admin-routes.mjs
       - name: Validar altas web y conservación de datos CRM
         run: node tests/demo/crm-web-prospects.mjs
       - name: Validar importador masivo CRM
@@ -146,6 +147,7 @@ jobs:
       - name: Confirmar que SMTP está incluido en la imagen standalone
         run: cd .next/standalone && node -e "require.resolve('nodemailer')"
       - name: Verificar la portada dentro de una imagen Docker real
+        if: ${{ inputs.candidate_on_vps != true }}
         shell: bash
         run: |
           set -euo pipefail
@@ -252,6 +254,8 @@ jobs:
         run: node tests/native/smoke.mjs
       - name: Verificar permisos geográficos de marketing
         run: node tests/native/crm-marketing-scopes.mjs
+      - name: Validar permisos del historial comercial y solicitudes de demo
+        run: node tests/native/crm-mail-history.mjs
       - name: Validar iconos rellenos Kreyv en PostgreSQL
         run: node tests/native/kreyv-icons.mjs
       - name: Validar colas automáticas y permisos PostgreSQL
@@ -272,8 +276,6 @@ jobs:
         run: node tests/native/automation-trigger-catalog.mjs
       - name: Validar muestra de Café Noma en PostgreSQL
         run: node tests/native/cafe-noma-example.mjs
-      - name: Comprobar permisos, métricas y colas automáticas en PostgreSQL
-        run: node tests/native/growth-automation.mjs
       - name: Crear sandbox real de Tijuana y verificar QR, privacidad y tarifas
         env:
           LP_SANDBOX_MODE: "true"

@@ -1,8 +1,6 @@
 name: Diagnosticar entrada publica de Loyally
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
