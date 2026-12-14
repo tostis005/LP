@@ -331,3 +331,52 @@ assert.equal(geo.cityLocations("GB","Test"),null);
 assert.equal(geo.cityLocations("ZZ","Santiago"),null);
 assert.equal(geo.cityLocations("CL",""),null);
 console.log("CRM international geography: translated countries, no initial category restriction, city fallback and ambiguous locations remain unplaced.");
+
+
+// Country-neutral campaign CSV: preview, explicit membership and recipient isolation.
+const campaign=load(read("lib/server/crm-campaign-csv.ts"),{"./denue":denue,"./db":{ApiError:class extends Error{}}});
+const campHeader="Empresa,Correo,Fuente_correo,Lote_importacion,ID_externo,Instagram,Sector,Zona\n";
+const campRow=(name,ig,email="",batch="Campaign-A")=>[name,email,email?"https://example.com/contact":"",batch,"ig:"+ig,"https://www.instagram.com/"+ig+"/","Cafetería",""].join(",")+"\n";
+const campText=campHeader+campRow("Cafe A","cafetest","test@example.com")+campRow("Cafe B","cafetestb")+campRow("Cafe C","cafetestc","blocked@example.com")+campRow("Cafe D","cafetestd","test@example.com");
+const campEntries=campaign.parseCampaignCsv(campText);
+assert.equal(campEntries.length,4);
+assert.equal(campEntries[1].email,"");
+assert.throws(()=>campaign.parseCampaignCsv(campHeader+campRow("Cafe A","cafetest")+campRow("Cafe B","cafetestb","","Campaign-B")),/único Lote/);
+const oldCamp={id:"11111111-1111-4111-8111-111111111111",name:"Cafe A",source:"WEB",source_id:"ig:cafetest",instagram:"@cafetest",status:"pending_review",closed_at:null,email:null,public_email:null};
+const campDecisions=campaign.decideCampaign(campEntries,[oldCamp],new Set(["blocked@example.com"]));
+assert.deepEqual(Array.from(campDecisions,d=>d.action),["update","create","skip","skip"]);
+assert.equal(campDecisions[0].id,oldCamp.id);
+const campaignCalls=[];
+const memberId="22222222-2222-4222-8222-222222222222",runId="33333333-3333-4333-8333-333333333333";
+const campClient={query:async(sql,params=[])=>{
+ campaignCalls.push({sql,params:Array.from(params)});
+ if(sql.startsWith("SELECT id,name,source,source_id"))return {rows:[oldCamp]};
+ if(sql.startsWith("SELECT email FROM public.crm_email_exclusions"))return {rows:[{email:"blocked@example.com"}]};
+ if(sql.startsWith("INSERT INTO public.crm_prospects"))return {rows:[{id:memberId}]};
+ if(sql.startsWith("INSERT INTO public.crm_import_runs"))return {rows:[{id:runId}]};
+ return {rows:[]};
+}};
+const campPreview=await campaign.campaignCsv(campClient,campText,"preview",undefined,undefined);
+assert.ok(!campaignCalls.some(q=>q.sql.startsWith("INSERT")));
+const campSelection=Array.from(campPreview.decisions.filter(d=>d.action!=="skip"),({row,action,id})=>({row,action,id}));
+await assert.rejects(()=>campaign.campaignCsv(campClient,campText,"apply",campSelection,"bad-plan"),/Vuelve a analizar/);
+const importedCampaign=await campaign.campaignCsv(campClient,campText,"apply",campSelection,campPreview.plan);
+assert.equal(importedCampaign.batchId,runId);
+assert.equal(importedCampaign.created,1);
+assert.equal(importedCampaign.updated,1);
+assert.equal(importedCampaign.skipped,2);
+assert.deepEqual(Array.from(importedCampaign.prospect_ids),[oldCamp.id,memberId]);
+const insertedCampaign=campaignCalls.find(q=>q.sql.startsWith("INSERT INTO public.crm_prospects"));
+assert.match(insertedCampaign.sql,/'ZZ'/);
+assert.equal(insertedCampaign.params[5],null);
+for(const view of ["rows","metrics","batch_preview"]){
+ queries.length=0;
+ await crm.GET({url:"https://example.com/api/local/admin/crm?view="+view+"&campaign_batch="+runId+"&limit=100"});
+ const scoped=queries.find(q=>q.sql.includes("jsonb_array_elements_text"));
+ assert.ok(scoped,"missing exact campaign predicate for "+view);
+ assert.equal(scoped.params[0],runId);
+ assert.match(scoped.sql,/r\.id=\$1::uuid/);
+}
+assert.match(crmUi,/Importación CSV/);
+assert.match(crmUi,/setColumnFilters\(\{campaign_batch:id\}\)/);
+console.log("CRM campaign CSV: optional country/email, duplicate and exclusion handling, exact persisted membership shared by rows, metrics and batch preview.");

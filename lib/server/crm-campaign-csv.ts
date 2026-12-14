@@ -50,7 +50,7 @@ export function decideCampaign(entries:Entry[],existing:Existing[],excluded:Set<
    if(p.closed_at||["do_not_contact","discarded","converted"].includes(p.status))return skip("Ficha protegida por su estado");
    const saved=(p.public_email||p.email||"").trim().toLowerCase();
    if(saved&&v.email&&saved!==v.email)return skip("La ficha tiene otro correo; revisar antes de asociar");
-   return {...base,action:"update",id:p.id,email:saved||v.email,reason:saved?"Asociar ficha existente al lote; conservar sus datos":v.email&&excluded.has(v.email)?"Asociar ficha sin añadir correo excluido":"Asociar ficha existente al lote"};
+   return {...base,action:"update",id:p.id,email:saved||(excluded.has(v.email)?"":v.email),reason:saved?"Asociar ficha existente al lote; conservar sus datos":v.email&&excluded.has(v.email)?"Asociar ficha sin añadir correo excluido":"Asociar ficha existente al lote"};
   }
   if(v.email&&excluded.has(v.email))return skip("Correo excluido");
   return {...base,action:"create",id:v.id,reason:v.email?"Nueva ficha con correo publicado":"Nueva ficha sin correo; no se enviará"};
