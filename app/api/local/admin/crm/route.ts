@@ -24,7 +24,7 @@ const pageSizes=[25,50,100,200];
 // Cache compact aggregate data, not prospect rows. Expire quickly to pick up external imports.
 type Aggregate=CrmDirectoryCount;
 const countCache=new Map<string,{expires:number;data:Aggregate}>();
-let optionsCache:{expires:number;data:{regions:Record<string,unknown>[];categories:Record<string,unknown>[];officialImports:unknown[];closedCount:number}}|undefined;
+let optionsCache:{expires:number;data:{regions:Record<string,unknown>[];categories:Record<string,unknown>[];officialImports:unknown[];closedCount:number;campaignBatches:{id:string;filename:string;created_at:string}[]}}|undefined;
 function clearCounts(){countCache.clear();optionsCache=undefined;}
 
 async function admin<T>(request:Request,fn:(c:PoolClient,actor:Actor)=>Promise<T>){
@@ -57,9 +57,17 @@ export async function GET(request:Request){
     const closedCount=Number((await c.query("SELECT count(*)::int AS n FROM public.crm_prospects WHERE closed_at IS NOT NULL")).rows[0].n);
     const leon={country_code:"MX",state_code:"11",state:"Guanajuato",municipality_code:"020",municipality:"León",locality_code:"0001",city:"León de los Aldama",total:0};
     if(!regions.some(r=>r.country_code==="MX"&&r.state_code==="11"&&r.municipality_code==="020"&&r.locality_code==="0001")&&(!restricted||(await c.query("SELECT public.crm_marketing_can_choose_region('MX','11','020','0001') AS allowed")).rows[0].allowed))regions.push(leon);
-    const options={regions,categories,officialImports,closedCount};if(!restricted)optionsCache={expires:Date.now()+60000,data:options};return options;
+    const campaignBatches=restricted?[]:(await c.query("SELECT id,filename,created_at FROM public.crm_import_runs WHERE report->>'kind'='csv_campaign' ORDER BY created_at DESC")).rows;
+    const options={regions,categories,officialImports,closedCount,campaignBatches};if(!restricted)optionsCache={expires:Date.now()+60000,data:options};return options;
    }
    const where:string[]=[],args:unknown[]=[];
+   const batchId=p.get("campaign_batch");
+   if(batchId){
+    if(restricted)throw new ApiError("Solo administración.",403);
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(batchId))throw new ApiError("Lote inválido.");
+    args.push(batchId);
+    where.push("crm_prospects.id IN (SELECT x.prospect_id::uuid FROM public.crm_import_runs r CROSS JOIN LATERAL jsonb_array_elements_text(COALESCE(r.report->'prospect_ids','[]'::jsonb)) AS x(prospect_id) WHERE r.id=$"+args.length+"::uuid AND r.report->>'kind'='csv_campaign')");
+   }
    if(p.get("show_closed")!=="1")where.push("closed_at IS NULL");
    const add=(column:string,value:string)=>{args.push(value);where.push(column+"=$"+args.length);};
    for(const col of ["country_code","state_code","municipality_code","locality_code","category","status"]){
