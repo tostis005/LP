@@ -3,7 +3,7 @@ import bwipjs from "@bwip-js/browser";
 import {BrowserMultiFormatReader} from "@zxing/browser";
 import {BarcodeFormat,type Result} from "@zxing/library";
 import {readPlainCode128,plainCode128Runs} from "@/lib/external-code128";
-import {decodePixels,grayscale,thoroughHints} from "@/lib/external-barcode-pixels";
+import {decodePixels,decodeQuickPixels,grayscale,thoroughHints} from "@/lib/external-barcode-pixels";
 import type {ExternalCode,ExternalFormat} from "@/lib/external-card-types";
 const formats:Partial<Record<BarcodeFormat,ExternalFormat>>={
  [BarcodeFormat.QR_CODE]:"qrcode",[BarcodeFormat.EAN_13]:"ean13",[BarcodeFormat.EAN_8]:"ean8",[BarcodeFormat.UPC_A]:"upca",[BarcodeFormat.UPC_E]:"upce",[BarcodeFormat.CODE_128]:"code128",[BarcodeFormat.CODE_39]:"code39",[BarcodeFormat.CODE_93]:"code93",[BarcodeFormat.ITF]:"itf",[BarcodeFormat.CODABAR]:"codabar",[BarcodeFormat.DATA_MATRIX]:"datamatrix",[BarcodeFormat.AZTEC]:"azteccode",[BarcodeFormat.PDF_417]:"pdf417",[BarcodeFormat.RSS_14]:"databaromni",[BarcodeFormat.RSS_EXPANDED]:"databarexpanded"
@@ -60,9 +60,27 @@ function verifyCode(code:ExternalCode):ExternalCode{
  catch{throw Error(regenerationFailed)}
  finally{canvas.width=0;canvas.height=0}
 }
-// A single still-image pipeline for imported photos and snapshots from live video.
- // Yield between attempts so the preview stays responsive on mobile.
-export async function scanExternalImage(source:CanvasImageSource,width:number,height:number,active=()=>true):Promise<ExternalCode>{
+// Direct live preview reading. A centered crop preserves detail while a second
+// full-frame pass also finds codes outside the guide. Never run the exhaustive
+// row/contrast search here: the next fresh camera frame is more valuable.
+export function scanExternalQuick(source:CanvasImageSource,width:number,height:number,canvas:HTMLCanvasElement):ExternalCode|undefined{
+ if(!width||!height)return;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return;
+ const regions=[{w:Math.round(width*.94),h:Math.round(height*.60)},{w:width,h:height}];
+ for(const r of regions){
+  const w=Math.max(1,r.w),h=Math.max(1,r.h);
+  const scale=Math.min(1,1100/Math.max(w,h));
+  canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  ctx.drawImage(source,Math.floor((width-w)/2),Math.floor((height-h)/2),w,h,0,0,canvas.width,canvas.height);
+  try{
+   const gray=grayscale(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+   return verifiedExternalCode(decodeQuickPixels(gray,canvas.width,canvas.height));
+  }catch(e){if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e}
+ }
+}
+// Imported photos retain the full recovery pipeline. Live video can request
+// just one recovery region and then return to the newest camera frame.
+export async function scanExternalImage(source:CanvasImageSource,width:number,height:number,active=()=>true,liveRegion?:number):Promise<ExternalCode>{
  if(!width||!height)throw Error(incompatible);
  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
  if(!ctx)throw Error(incompatible);
@@ -88,9 +106,11 @@ export async function scanExternalImage(source:CanvasImageSource,width:number,he
   {...full,enhance:true,limit:2000,upscale:true}
  ];
  try{
-  for(const r of regions){
+  const selected=liveRegion===undefined?regions:[regions[liveRegion%regions.length]];
+  for(const r of selected){
    if(!active())throw Error(incompatible);
-   const scale=Math.min(r.upscale?2:1,(r.limit||1800)/Math.max(r.w,r.h));
+   const limit=liveRegion===undefined?(r.limit||1800):Math.min(r.limit||1800,1800);
+   const scale=Math.min(r.upscale?2:1,limit/Math.max(r.w,r.h));
    const cw=Math.max(1,Math.round(r.w*scale)),ch=Math.max(1,Math.round(r.h*scale));
    canvas.width=r.rotate?ch:cw;canvas.height=r.rotate?cw:ch;
    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -105,12 +125,12 @@ export async function scanExternalImage(source:CanvasImageSource,width:number,he
      while(lo<255&&(total+=histogram[lo])<tail)lo++;
      total=0;while(hi>0&&(total+=histogram[hi])<tail)hi--;
      if(hi-lo>=16)for(let i=0;i<gray.length;i++)gray[i]=Math.max(0,Math.min(255,Math.round((gray[i]-lo)*255/(hi-lo))));
-     try{decoded=decodeGray(gray,canvas.width,canvas.height,true)}catch(e){
+     try{decoded=decodeGray(gray,canvas.width,canvas.height,liveRegion===undefined)}catch(e){
       if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e;
       for(let i=0;i<gray.length;i++)gray[i]=255-gray[i];
-      decoded=decodeGray(gray,canvas.width,canvas.height,true);
+      decoded=decodeGray(gray,canvas.width,canvas.height,liveRegion===undefined);
      }
-    }else decoded=decodeCanvas(canvas,true);
+    }else decoded=decodeCanvas(canvas,liveRegion===undefined);
     try{return verifyCode(decoded)}catch{failedVerification=true}
    }catch(e){if(e instanceof Error&&e.message.startsWith("Esta es una tarjeta"))throw e}
    await new Promise<void>(resolve=>setTimeout(resolve,0));

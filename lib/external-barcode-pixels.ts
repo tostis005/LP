@@ -7,6 +7,11 @@ export function grayscale(data:Uint8ClampedArray,width:number,height:number){
 const supportedFormats=[BarcodeFormat.QR_CODE,BarcodeFormat.EAN_13,BarcodeFormat.EAN_8,BarcodeFormat.UPC_A,BarcodeFormat.UPC_E,BarcodeFormat.CODE_128,BarcodeFormat.CODE_39,BarcodeFormat.CODE_93,BarcodeFormat.ITF,BarcodeFormat.CODABAR,BarcodeFormat.DATA_MATRIX,BarcodeFormat.AZTEC,BarcodeFormat.PDF_417,BarcodeFormat.RSS_14,BarcodeFormat.RSS_EXPANDED];
 const linearFormats=[BarcodeFormat.EAN_13,BarcodeFormat.EAN_8,BarcodeFormat.UPC_A,BarcodeFormat.UPC_E,BarcodeFormat.CODE_128,BarcodeFormat.CODE_39,BarcodeFormat.CODE_93,BarcodeFormat.ITF,BarcodeFormat.CODABAR,BarcodeFormat.RSS_14,BarcodeFormat.RSS_EXPANDED];
 export const thoroughHints=(expected?:BarcodeFormat)=>new Map<DecodeHintType,unknown>([[DecodeHintType.TRY_HARDER,true],[DecodeHintType.POSSIBLE_FORMATS,expected===undefined?supportedFormats:[expected]],[DecodeHintType.ALLOWED_LENGTHS,Array.from({length:49},(_,i)=>4+i*2)],[DecodeHintType.RETURN_CODABAR_START_END,true]]);
+// Fast path for a focused live frame: no exhaustive row recovery or TRY_HARDER.
+export function decodeQuickPixels(gray:Uint8ClampedArray,width:number,height:number,expected?:BarcodeFormat):Result{
+ const hints=thoroughHints(expected);hints.delete(DecodeHintType.TRY_HARDER);
+ return new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(gray,width,height))),hints);
+}
 export function decodePixels(gray:Uint8ClampedArray,width:number,height:number,expected?:BarcodeFormat):Result{
  const hints=thoroughHints(expected);
  // First use the normal multi-format reader with exhaustive row selection.

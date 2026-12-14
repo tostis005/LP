@@ -2,7 +2,7 @@
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {Barcode,Camera,ImagePlus,Star,X,Pencil,Trash2,Pipette,Maximize2,ArrowUpRight,SwitchCamera,Flashlight,ScanLine} from "lucide-react";
 import {externalFormats,externalColors,type ExternalCard,type ExternalCode} from "@/lib/external-card-types";
-import {verifiedDetectedCode,scanExternalImage,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
+import {verifiedDetectedCode,scanExternalQuick,scanExternalImage,scanExternalPhoto,renderExternalCode,incompatible,regenerationFailed} from "@/lib/client/external-barcode";
 import {readableCardText} from "@/lib/customer-card-contrast";
 import {externalCards} from "@/lib/client/external-cards";
 import {ScanCodeDialog} from "@/components/ScanCodeDialog";
@@ -78,7 +78,7 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
   if(mode!=="camera"||!video.current)return;
   let cancelled=false,accepted=false;
   let recoveryTimer:number|undefined,stream:MediaStream|undefined;
-  let frameLoopStarted=false,nativePending=false;
+  let frameLoopStarted=false,nativePending=false,missedFrames=0,recoveryRegion=0;
   const nativeDetector=deviceBarcodeDetector();
   const element=video.current,canvas=document.createElement("canvas");
   captureOpening.current=false;setCameraReady(false);setScanHint(false);setTorchAvailable(false);setTorchOn(false);
@@ -106,21 +106,32 @@ export function ExternalCardAdd({user,onClose,onSaved}:{user:string;onClose:()=>
       }
      }).catch(()=>{}).finally(()=>{nativePending=false});
     }
-    // Freeze a complete frame at the camera's actual resolution. Every crop
-    // comes from the same image, not from moving or refocusing video frames.
+    // Prefer a cheap read of the current frame to an exhaustive search of an
+    // outdated snapshot. Native detection can finish while we yield below.
     try{
-     const w=element.videoWidth,h=element.videoHeight,scale=Math.min(1,3200/Math.max(w,h));
-     canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
-     const ctx=canvas.getContext("2d",{willReadFrequently:true});
-     if(ctx){
-      ctx.drawImage(element,0,0,canvas.width,canvas.height);
-      const next=await scanExternalImage(canvas,canvas.width,canvas.height,()=>!abandoned());
-      if(!abandoned())accept(next);
-     }
+     const quick=scanExternalQuick(element,element.videoWidth,element.videoHeight,canvas);
+     if(quick){accept(quick);return}
     }catch(e){rejectNative(e)}
+    if(abandoned())return;
+    missedFrames++;
+    if(missedFrames%3===0){
+     await new Promise<void>(resolve=>window.setTimeout(resolve,0));
+     if(abandoned())return;
+     // One difficult region at a time; each recovery starts with fresh pixels.
+     try{
+      const w=element.videoWidth,h=element.videoHeight,scale=Math.min(1,2400/Math.max(w,h));
+      canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+      const ctx=canvas.getContext("2d",{willReadFrequently:true});
+      if(ctx){
+       ctx.drawImage(element,0,0,canvas.width,canvas.height);
+       const next=await scanExternalImage(canvas,canvas.width,canvas.height,()=>!abandoned(),recoveryRegion++);
+       if(!abandoned())accept(next);
+      }
+     }catch(e){rejectNative(e)}
+    }
    }
-   // Never overlap heavy image scans: schedule the next one after completion.
-   if(!abandoned())recoveryTimer=window.setTimeout(recover,180);
+   // Keep the quick lane frequent, with no overlapping heavy scans.
+   if(!abandoned())recoveryTimer=window.setTimeout(recover,80);
   }
   function startFrameLoop(){
    if(abandoned()||element.readyState<2||!element.videoWidth||element.paused)return;
