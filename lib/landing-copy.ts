@@ -8,7 +8,7 @@ export const LANDING_COPY = {
     },
     hero: {
       eyebrow:"FIDELIZACIÓN PARA NEGOCIOS LOCALES",
-      title:"Más clientes. Más visitas.", accent:"Más ventas.",
+      title:"Convierte visitas en", accent:"clientes frecuentes.",
       description:"Fideliza a tus clientes, haz que nuevas personas descubran tu negocio y conecta con ellas desde una única plataforma de recompensas.",
       primary:"Solicitar acceso", secondary:"Descubre cómo funciona",
       foot:"Tu tarjeta de lealtad, lista en minutos.", footBold:"Sin tarjetas de papel ni cambiar tu sistema de caja.",
@@ -18,7 +18,7 @@ export const LANDING_COPY = {
       reward:"Tu próximo café gratis", cardMessage:"NOS ENCANTA VERTE",
       almost:"¡Ya queda poco!", progress:"3 visitas para tu premio",
       cardNav:"Tarjetas", businessNav:"Lugares", profileNav:"Perfil",
-      floatingTitle:"Tus sellos, al día", floatingDetail:"Consulta tu progreso desde el móvil",
+      floatingTitle:"Tus sellos, al día", floatingDetail:"Consulta tu progreso desde el celular",
       disclaimer:"VISTA ILUSTRATIVA · NEGOCIOS FICTICIOS",
     },
     audience: {
@@ -32,7 +32,7 @@ export const LANDING_COPY = {
         {title:"Haz que vuelvan",text:"Premia cada compra y convierte las visitas ocasionales en clientes habituales."},
         {title:"Atrae nuevos clientes",text:"Gana visibilidad entre los usuarios que descubren negocios y recompensas cerca de ellos."},
         {title:"Conoce y conecta",text:"Consulta la actividad de quienes tienen tu tarjeta y prepara promociones para tus clientes."},
-        {title:"Funciona sin conexión",text:"Que nada frene tu negocio. Sigue sumando sellos a tus clientes, incluso cuando no tengas internet."},
+        {title:"Sin conectar tu POS",text:"Registra las compras con un QR y el celular de tu equipo."},
       ],
     },
     how: {
@@ -42,7 +42,7 @@ export const LANDING_COPY = {
       cta:"Descubre cómo empezar",
       items:[
         {title:"Crea tu tarjeta",text:"Elige sellos, puntos o cashback y define el premio."},
-        {title:"Registra las visitas",text:"Premia cada visita de forma rápida y sencilla, incluso cuando falle la conexión a internet."},
+        {title:"Registra las visitas",text:"Tu equipo escanea el QR del cliente en cada compra."},
         {title:"Entrega las recompensas",text:"Cuando cumplan las condiciones, podrán canjear su premio."},
       ],
     },
@@ -89,7 +89,7 @@ export const LANDING_COPY = {
     },
     footer: {
       tagline:"Atrae, fideliza y conecta con tus clientes.",
-      description:"Sellos, puntos y recompensas en el móvil.",
+      description:"Sellos, puntos y recompensas en el celular.",
       benefits:"Ventajas",how:"Cómo funciona",contact:"Contacto",access:"Acceder",
       goodbye:"Tarjetas digitales Kreyvi.",
     },
@@ -101,7 +101,7 @@ export const LANDING_COPY = {
     },
     hero: {
       eyebrow:"LOYALTY TOOLS FOR LOCAL BUSINESSES",
-      title:"More customers. More visits.", accent:"More sales.",
+      title:"Turn visits into", accent:"regular customers.",
       description:"Build customer loyalty, help new people discover your business and connect with them through one rewards platform.",
       primary:"Request access", secondary:"See how it works",
       foot:"Your loyalty card, ready in minutes.", footBold:"No paper cards or changes to your point of sale.",
@@ -125,7 +125,7 @@ export const LANDING_COPY = {
         {title:"Keep them coming back",text:"Reward purchases and turn occasional visits into lasting customer relationships."},
         {title:"Attract new customers",text:"Gain visibility among users discovering nearby businesses and rewards."},
         {title:"Know and connect",text:"Review cardholders' activity and prepare promotions for your customers."},
-        {title:"Works offline",text:"Keep your business moving. Give customers stamps even when your internet connection goes down."},
+        {title:"No POS integration",text:"Record purchases with a QR code and your team’s phone."},
       ],
     },
     how: {
@@ -135,7 +135,7 @@ export const LANDING_COPY = {
       cta:"See how to get started",
       items:[
         {title:"Create your card",text:"Choose stamps, points or cashback and set your rewards."},
-        {title:"Record visits",text:"Reward every visit quickly and easily, even when your internet connection goes down."},
+        {title:"Record visits",text:"Your team scans the customer’s QR code with each purchase."},
         {title:"Redeem rewards",text:"Customers can redeem rewards when they meet the conditions."},
       ],
     },

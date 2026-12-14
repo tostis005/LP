@@ -1,7 +1,7 @@
 // Published Spanish-first SEO entries. Add only finished pages to this registry.
 import type {PublicExampleKind} from "@/components/PublicExampleCard";
 export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";category?:"guide";visual?:"menu"|"languages"|"campaign"|"games"|"franchise"|"automation"|"analytics"|"customers"|"profile"|"wifi"|"checklist"|"sales"|"coffeeplan"|"rewards"|"paperdigital"|"frequency"|"models"|"quietdays"|"profit"|"audit"|"localplan";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
-export const SEO_ORIGIN="https://kreyvi.com";
+export const SEO_ORIGIN="https://kreyviapp.com";
 export const seoLandings:SeoLanding[]=[
   {
     "slug": "software-fidelizacion-clientes",
