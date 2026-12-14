@@ -64,6 +64,28 @@ try{
    if(width<=900)assert.ok(style.ordered,"Mobile intro, interactive card and instructions follow reading order");
    await product.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
   }
+  // Public merchant workspace: every tab is usable, filters work and no panels leave the viewport.
+  const owner=demoPage.locator("[data-owner-preview]");
+  await owner.waitFor({state:"visible"});
+  await owner.getByLabel("Periodo",{exact:true}).selectOption("7");
+  await owner.locator(".klp-kpi").filter({hasText:"Compras registradas"}).getByText("315",{exact:true}).waitFor();
+  await owner.getByLabel("Periodo",{exact:true}).selectOption("30");
+  await owner.locator(".klp-kpi").filter({hasText:"Compras registradas"}).getByText("1,286",{exact:true}).waitFor();
+  for(const width of [1440,390,320]){
+   await demoPage.setViewportSize({width,height:900});
+   for(const name of ["Resumen","Clientes","Horas y visitas","Campañas","Informes","Equipo","Sucursales"]){
+    await owner.getByRole("tab",{name,exact:true}).click();
+    const fit=await owner.evaluate(el=>{const box=el.getBoundingClientRect();return box.left>=-1&&box.right<=innerWidth+1&&[...el.querySelectorAll(".klp-content,.klp-panel,.klp-kpi")].every(p=>{const r=p.getBoundingClientRect();return r.left>=box.left-1&&r.right<=box.right+1;});});
+    assert.ok(fit,"Merchant preview panel fits "+name+" at "+width);
+   }
+   await owner.getByRole("tab",{name:"Clientes",exact:true}).click();
+   await owner.getByRole("button",{name:"En riesgo",exact:true}).click();
+   await owner.getByRole("button",{name:/Diego V\./}).click();
+   await owner.locator(".klp-profile").getByText("Diego V.",{exact:true}).waitFor();
+   await owner.getByRole("button",{name:"En riesgo",exact:true}).click();
+   await owner.getByRole("tab",{name:"Resumen",exact:true}).click();
+   await owner.screenshot({path:"artifacts/customer-responsive/owner-preview-"+width+".png"});
+  }
   // The business installation section must not render a QR-only empty card on mobile.
   for(const width of [1440,390,320]){
    await demoPage.setViewportSize({width,height:900});
