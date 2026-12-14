@@ -255,7 +255,7 @@ export function ExternalCardDetail({card,user,onClose,onChanged,offline=false,tr
  useEffect(()=>{const onEscape=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(expanded)closeExpanded();else closeCard()}};window.addEventListener("keydown",onEscape);return()=>window.removeEventListener("keydown",onEscape)},[expanded,busy,card.id]);
  async function change(action:"update"|"delete",input:Partial<ExternalCard>){setBusy(true);setError("");try{const result=await externalCards(user,action,{id:card.id,...input});onChanged?.(result.cards);setEditing(false);if(action==="delete")finishClose()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  const visual=editing?{...card,name:name.trim()||card.name,color}:card;
- const linear=["ean13","ean8","upca","upce","code128","code39","code93","itf","codabar"].includes(card.format);
+ const linear=["ean13","ean8","upca","upce","code128","code39","code93","itf","codabar","databaromni","databarexpanded"].includes(card.format);
  return <>
  <div className={"modal-backdrop qr-modal-backdrop customer-card-detail-backdrop"+(closing?" is-closing":"")} onMouseDown={closeCard}>
  <div className="modal-card qr-modal customer-card-detail-panel external-card-detail-panel" role="dialog" aria-modal={!expanded} aria-label={"Tarjeta y código de "+card.name} onMouseDown={e=>e.stopPropagation()} inert={expanded}>

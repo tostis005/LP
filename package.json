@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
+    "test:external-cards": "node tests/demo/external-barcode-formats.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:admin": "node scripts/bootstrap-admin.mjs",
     "db:seed:tijuana": "node scripts/seed-tijuana-demo.mjs",
