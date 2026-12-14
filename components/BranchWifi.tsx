@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {Wifi,ChevronDown,Copy,Eye,EyeOff} from "lucide-react";
+import {Wifi,ChevronDown,Copy,Eye,EyeOff,MapPin} from "lucide-react";
 import {db} from "@/lib/supabase";
 import "./business-profile.css";
 type Store={location_id:string;name:string;city:string;ssid:string};
@@ -14,7 +14,7 @@ export function BranchWifi({slug,preferredLocation}:{slug:string;preferredLocati
  async function reveal(){setBusy(true);setError("");try{const r=await db().rpc("public_location_wifi_password",{p_slug:slug,p_location:id});if(r.error||!r.data)throw Error(r.error?.message||"Red no disponible.");setSecret(r.data as {ssid:string;password:string});}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function copy(){if(!secret)return;try{await navigator.clipboard.writeText(secret.password);setCopied(true)}catch{setShow(true)}}
  return <details className="customer-card-accordion customer-card-profile" onToggle={e=>{if(!e.currentTarget.open){setSecret(null);setShow(false);setCopied(false)}}}><summary><span className="panel-icon"><Wifi size={21}/></span><span className="customer-card-accordion-title">WiFi para clientes</span><ChevronDown className="customer-card-accordion-chevron" size={19}/></summary><div className="customer-card-accordion-content profile-wifi">
- {rows.length>1&&<label>Establecimiento<select value={id} disabled={busy} onChange={e=>{setId(e.target.value);setSecret(null);setShow(false);setCopied(false);setError("")}}>{rows.map(l=><option key={l.location_id} value={l.location_id}>{l.name} · {l.city}</option>)}</select></label>}
+ {rows.length>1&&<label className="profile-branch-field"><span className="profile-branch-label">Establecimiento</span><span className="profile-branch-picker"><span className="profile-branch-picker-icon" aria-hidden="true"><MapPin size={18}/></span><span className="profile-branch-picker-copy" aria-hidden="true"><strong>{chosen.name}</strong>{chosen.city&&<small>{chosen.city}</small>}</span><ChevronDown size={18} aria-hidden="true"/><select aria-label="Establecimiento" value={id} disabled={busy} onChange={e=>{setId(e.target.value);setSecret(null);setShow(false);setCopied(false);setError("")}}>{rows.map(l=><option key={l.location_id} value={l.location_id}>{l.name}{l.city?" · "+l.city:""}</option>)}</select></span></label>}
  <div className="profile-wifi-network"><small>Nombre de la red</small><strong>{chosen.ssid}</strong></div>
  {!secret?<button className="button button-dark button-full" type="button" disabled={busy} onClick={()=>void reveal()}>{busy?"Cargando…":"Obtener contraseña"}</button>:<><div className="profile-secret"><div><small>Contraseña de invitados</small><strong>{show?secret.password:"••••••••"}</strong></div><button className="profile-icon-button" type="button" onClick={()=>setShow(v=>!v)} aria-label={show?"Ocultar contraseña":"Mostrar contraseña"}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div><button className="button button-dark button-full" type="button" onClick={()=>void copy()}><Copy size={17}/>{copied?"Contraseña copiada":"Copiar contraseña"}</button><small>Selecciona esta red en los ajustes WiFi de tu dispositivo.</small></>}
  {error&&<p role="alert" className="alert error">{error}</p>}</div></details>;
