@@ -29,13 +29,15 @@ export async function POST(request:Request){
   const actor=await worker(request);
   // Fixed, operator-configured destinations, never taken from public form input.
   // The explicitly designated recipients do not need a customer account.
-  const raw=process.env.LP_DEMO_COPY_EMAILS||"jose.fraga@gmail.com,dasaromero@gmail.com";
-  const copies=[...new Set(raw.split(",").map(x=>x.trim().toLowerCase()))];
+  const raw=process.env.LP_DEMO_COPY_EMAILS||"jose.fraga@gmail.com,daksharomero@gmail.com";
+  const copies=[...new Set(raw.split(",").map(x=>x.trim().toLowerCase()).map(x=>x==="dasaromero@gmail.com"?"daksharomero@gmail.com":x))];
   if(copies.length<2||copies.some(x=>!address.test(x)))throw new ApiError("Revisa los destinatarios internos de formularios.",503);
   let queued=0,retry=0,unknown=0,failed=0;
   for(let i=0;i<3;i++){
    const row=(await authPool.query("SELECT * FROM public.claim_public_request_delivery($1::text[])",[copies])).rows[0];
    if(!row)break;
+   // Never deliver to the previously mistyped copy address, even for an old queued job.
+   if(row.recipient==="dasaromero@gmail.com"){await authPool.query("SELECT public.finish_public_request_delivery($1,$2,$3,$4,$5)",[row.delivery_id,row.lease,"failed","RECIPIENT_CORRECTED",null]);failed++;continue;}
    let status="retry",reason:string|null=null,ref:string|null=null;
    try{
     const data=await callMailbox(actor,{command:"send_email",args:{to:row.recipient,...message(row),track_opens:false,track_clicks:false}},row.mailbox);
