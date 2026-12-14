@@ -78,7 +78,11 @@ assert.match(landingUi,/<a href="\/mi-loyally\?instalar=1" className="loi-button
 assert.match(publicNav,/\?instalar=1/,"Header opens the installation sheet directly");
 const publicFooter=readFileSync(new URL("../../components/PublicFooter.tsx",import.meta.url),"utf8");
 assert.match(headerUi,/publicLinks\(lang\)\.map/);
-assert.match(publicFooter,/publicLinks\(lang\)\.map/);
+assert.match(publicFooter,/publicLinks\(lang\)\.filter\(item=>item.page!=="customer"\)\.map/,"Brand links to home; footer does not duplicate it");
+assert.match(publicFooter,/shared-public-footer-legal/,"Legal links have their own compact row");
+assert.doesNotMatch(publicFooter,/kreyvi-vs-tarjeta|preguntas-frecuentes/,"Secondary links live in Resources instead");
+const resourceIndex=readFileSync(new URL("../../app/recursos/page.tsx",import.meta.url),"utf8");
+for(const href of ["/preguntas-frecuentes","/kreyvi-vs-tarjeta-de-carton","/kreyvi-vs-tarjeta-en-wallet"])assert.ok(resourceIndex.includes('href="'+href+'"'),"Keep secondary pages reachable from Resources");
 assert.match(landingUi,/<PublicFooter lang=\{lang\} page="business"\/>/);
 assert.match(publicNav,/help:"\/contacto"/);
 assert.match(publicNav,/contact:"\/contacto"/);

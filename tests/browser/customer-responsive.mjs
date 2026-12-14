@@ -64,6 +64,14 @@ try{
    if(width<=900)assert.ok(style.ordered,"Mobile intro, interactive card and instructions follow reading order");
    await product.screenshot({path:"artifacts/customer-responsive/public-demo-"+width+".png"});
   }
+  // Public footer remains compact and fits even the narrowest mobile viewport.
+  const footer=demoPage.locator(".shared-public-footer");
+  for(const width of [1440,390,320]){
+   await demoPage.setViewportSize({width,height:900});
+   assert.equal(await footer.locator(".shared-public-footer-main a").count(),5);
+   assert.equal(await footer.locator(".shared-public-footer-legal a").count(),2);
+   assert.ok(await footer.evaluate(el=>[...el.querySelectorAll("a")].every(a=>{const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1;})),"Footer links fit "+width);
+  }
   // Public merchant workspace: every tab is usable, filters work and no panels leave the viewport.
   const owner=demoPage.locator("[data-owner-preview]");
   await owner.waitFor({state:"visible"});
