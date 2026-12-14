@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {publicMetadata} from "@/lib/public-metadata";
 import {PublicHeader} from "@/components/PublicHeader";
 import {PublicFooter} from "@/components/PublicFooter";
 import {LandingLanguageSync} from "@/components/LandingLanguageSync";
@@ -6,7 +7,7 @@ import {SupportForm} from "@/components/SupportForm";
 import {LifeBuoy,ShieldCheck,ArrowUpRight} from "lucide-react";
 import "../help/help.css";
 import {validContactTopic} from "@/lib/contact-topics";
-export const metadata:Metadata={title:"Kreyvi | Contacto / Contact us",description:"Contacta con Kreyvi para consultas sobre tus tarjetas, tu cuenta, programas de lealtad o para incorporar tu negocio.",alternates:{canonical:"https://kreyviapp.com/contacto",languages:{es:"https://kreyviapp.com/contacto?lang=es",en:"https://kreyviapp.com/contacto?lang=en"}}};
+export async function generateMetadata({searchParams}:{searchParams:Promise<{lang?:string|string[]}>}):Promise<Metadata>{const en=(await searchParams).lang==="en";return publicMetadata("/contacto",en?"en":"es",en?"Contact Kreyvi":"Contacto | Kreyvi",en?"Contact us about your loyalty cards or your business.":"Contáctanos para resolver dudas sobre tus tarjetas o tu negocio.");}
 const businessFaq=[
  ["¿Cómo incorporo mi negocio a Kreyvi?","Selecciona Quiero incorporar mi negocio a Kreyvi en el formulario. Indica el nombre comercial, sector y ciudad. Nuestro equipo revisará tu solicitud de acceso.","How do I add my business to Kreyvi?","Choose I want to join Kreyvi with my business in the form. Enter your business name, industry and city. Our team will review your access request."],
  ["¿Puedo personalizar las tarjetas y las recompensas?","Sí. Kreyvi permite configurar el diseño de la tarjeta y los programas de lealtad. Si necesitas orientación, selecciona Diseño de tarjetas y programas de lealtad.","Can I customize cards and rewards?","Yes. Kreyvi allows you to configure card designs and loyalty programs. For guidance, choose Card design and loyalty programs."],

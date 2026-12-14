@@ -3,9 +3,9 @@ import {ArrowUpRight} from "lucide-react";
 import {Brand} from "@/components/Brand";
 import {LANDING_COPY,type LandingLanguage} from "@/lib/landing-copy";
 import {publicHref,publicLinks,publicBusinessDemoHref,type PublicPage} from "@/lib/public-navigation";
-export function PublicHeader({lang="es",page="business"}:{lang?:LandingLanguage;page?:PublicPage}){
+export function PublicHeader({lang="es",page="business",path}:{lang?:LandingLanguage;page?:PublicPage;path?:string}){
  const t=LANDING_COPY[lang].nav,en=lang==="en";
- const languageHref=(target:LandingLanguage)=>(page==="help"||page==="contact")?"/contacto?lang="+target:page==="business"?"/para-negocios?lang="+target:publicHref(page,target);
+ const languageHref=(target:LandingLanguage)=>path?(target==="en"?"/en":"")+path:publicHref(page,target);
  return <header className="public-header loi-public-header shared-public-header"><div className="container header-inner">
   <Brand href={publicHref("customer",lang)}/>
   <nav className="top-nav shared-public-nav" aria-label={en?"Main navigation":"Navegación principal"}>
