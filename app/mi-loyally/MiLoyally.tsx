@@ -123,7 +123,7 @@ export default function MiLoyally({initialLang="es"}:{initialLang?:LandingLangua
    <section className="loyal-app-auth" aria-labelledby="loyal-app-auth-title">
     <h2 id="loyal-app-auth-title">{intro}</h2>
     <p>{mode==="signup"?(en?"All your cards together from day one.":"Tus tarjetas estarán juntas desde el primer día."):mode==="forgot"?(en?"We will help you get back in.":"Te ayudamos a volver a entrar."):(en?"Sign in to see your cards and rewards.":"Entra para ver tus tarjetas y tus recompensas.")}</p>
-    {signedIn?<><p>{en?"You are signed in. Install Kreyvi and open your account whenever you like.":"Ya tienes una sesión iniciada. Puedes instalar Kreyvi y abrir tu espacio cuando quieras."}</p><Link className="loyal-app-submit" href="/entrar">Entrar en mi espacio <ArrowRight size={18}/></Link></>:<>
+    {!ready?<p role="status">{en?"Checking your session…":"Comprobando tu sesión…"}</p>:signedIn?<><p>{en?"You are signed in. Install Kreyvi and open your account whenever you like.":"Ya tienes una sesión iniciada. Puedes instalar Kreyvi y abrir tu espacio cuando quieras."}</p><Link className="loyal-app-submit" href="/entrar">Entrar en mi espacio <ArrowRight size={18}/></Link></>:<>
     <SocialAuthButtons next="/entrar" lang={lang}/>
     <form onSubmit={signIn} className="loyal-app-form">
      {mode==="signup"&&<label>{en?"Your name":"Tu nombre"}<input type="text" required minLength={2} value={name} onChange={e=>setName(e.target.value)} autoComplete="given-name" placeholder={en?"Your name":"¿Cómo te llamas?"}/></label>}

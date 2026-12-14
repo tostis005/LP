@@ -93,7 +93,7 @@ try{
    await page.locator(".seo-main h1").waitFor();
    assert.equal(await page.locator(".seo-main h1").innerText(),entry.title);
    assert.equal(await page.locator(".seo-main h1").count(),1);
-   assert.ok(await page.locator('.seo-main a[href*="topic=business_demo"]').count()>=2);
+   assert.ok(await page.locator('.seo-main a[href="/demo"]').count()>=2);
    await readyCards();
    for(const viewport of viewports){
     await page.setViewportSize(viewport);await settle();
