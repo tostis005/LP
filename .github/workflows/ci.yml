@@ -170,14 +170,14 @@ jobs:
             grep -oE "Preparando tu espacio|Accede a tu espacio|Tarjetas de fidelización" /tmp/lp-root-smoke.html || true
             exit 1
           fi
-          curl -fsS --max-time 8 'http://127.0.0.1:3156/para-negocios?lang=en' -o /tmp/lp-root-en.html
-          if ! grep -Fq 'More customers. More visits.' /tmp/lp-root-en.html ||
-             ! grep -Fq 'More sales.' /tmp/lp-root-en.html ||
-             grep -Fq 'Más clientes. Más visitas.' /tmp/lp-root-en.html; then
+          curl -fsS --max-time 8 'http://127.0.0.1:3156/en/para-negocios' -o /tmp/lp-root-en.html
+          if ! grep -Fq 'Turn visits into' /tmp/lp-root-en.html ||
+             ! grep -Fq 'regular customers.' /tmp/lp-root-en.html ||
+             grep -Fq 'Convierte visitas en' /tmp/lp-root-en.html; then
             echo "::error::Docker no devuelve la portada en inglés."
             exit 1
           fi
-          if ! grep -q 'href="/para-negocios?lang=es"' /tmp/lp-root-en.html; then
+          if ! grep -q 'href="/para-negocios"' /tmp/lp-root-en.html; then
             echo "::error::El selector no ofrece volver a español."
             exit 1
           fi

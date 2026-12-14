@@ -1,16 +1,16 @@
 // Published Spanish-first SEO entries. Add only finished pages to this registry.
 import type {PublicExampleKind} from "@/components/PublicExampleCard";
 export type SeoLanding={slug:string;title:string;description:string;eyebrow:string;lead:string;kind:PublicExampleKind;interactive?:boolean;program?:"points"|"cashback";category?:"guide";visual?:"menu"|"languages"|"campaign"|"games"|"franchise"|"automation"|"analytics"|"customers"|"profile"|"wifi"|"checklist"|"sales"|"coffeeplan"|"rewards"|"paperdigital"|"frequency"|"models"|"quietdays"|"profit"|"audit"|"localplan";example:string;benefits:readonly [string,string][];sections:readonly [string,string][];steps:readonly [string,string][];faq:readonly [string,string][];related:readonly string[]};
-export const SEO_ORIGIN="https://kreyvi.com";
+export const SEO_ORIGIN="https://kreyviapp.com";
 export const seoLandings:SeoLanding[]=[
   {
     "slug": "software-fidelizacion-clientes",
-    "title": "Software de fidelización de clientes para negocios",
+    "title": "Software de lealtad de clientes para negocios",
     "description": "Gestiona programas de lealtad, tarjetas digitales, campañas y recompensas para conseguir que tus clientes vuelvan a comprar.",
-    "eyebrow": "Fidelización de clientes",
-    "lead": "Una venta no tiene por qué ser el final de la relación. Conecta tus tarjetas de fidelización, la comunicación con tus clientes y la gestión de tu negocio desde una sola plataforma.",
+    "eyebrow": "Lealtad de clientes",
+    "lead": "Una venta no tiene por qué ser el final de la relación. Conecta tus tarjetas de lealtad, la comunicación con tus clientes y la gestión de tu negocio desde una sola plataforma.",
     "kind": "coffee",
-    "example": "Un comercio ofrece un premio tras ocho visitas. El cliente consulta su progreso desde el móvil y el negocio registra las visitas para entender cuándo vuelven sus clientes.",
+    "example": "Un comercio ofrece un premio tras ocho visitas. El cliente consulta su progreso desde el celular y el negocio registra las visitas para entender cuándo vuelven sus clientes.",
     "benefits": [
       [
         "Haz que vuelvan",
@@ -27,7 +27,7 @@ export const seoLandings:SeoLanding[]=[
     ],
     "sections": [
       [
-        "Qué debe incluir un software de fidelización",
+        "Qué debe incluir un software de lealtad",
         "Una tarjeta digital es el punto de partida. Para gestionar un programa de lealtad de forma continuada necesitas reglas de obtención y canje, permisos para empleados, datos de actividad y herramientas de comunicación. Kreyvi reúne estas funciones junto con la ficha pública del negocio."
       ],
       [
@@ -56,7 +56,7 @@ export const seoLandings:SeoLanding[]=[
     "faq": [
       [
         "¿Necesito cambiar mi sistema de caja?",
-        "No. El registro de fidelización puede gestionarse de forma independiente desde Kreyvi."
+        "No. El registro de lealtad puede gestionarse de forma independiente desde Kreyvi."
       ],
       [
         "¿Sirve para varios establecimientos?",
@@ -76,8 +76,8 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "tarjetas-fidelizacion-digitales",
-    "title": "Tarjetas de fidelización digitales para empresas",
-    "description": "Crea una tarjeta de fidelidad digital con tu marca, tus sellos y tus premios. Sustituye el papel por una experiencia en el móvil.",
+    "title": "Tarjetas de lealtad digitales para empresas",
+    "description": "Crea una tarjeta de fidelidad digital con tu marca, tus sellos y tus premios. Sustituye el papel por una experiencia en el celular.",
     "eyebrow": "Tarjetas de fidelidad",
     "lead": "Tu tarjeta de cliente frecuente siempre a mano. Personaliza el diseño y las recompensas para que tus clientes tengan una razón clara para regresar.",
     "kind": "gelato",
@@ -89,7 +89,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "Progreso visible",
-        "El cliente puede consultar sus sellos y recompensas en el móvil."
+        "El cliente puede consultar sus sellos y recompensas en el celular."
       ],
       [
         "Menos papel",
@@ -106,7 +106,7 @@ export const seoLandings:SeoLanding[]=[
         "La marca, el número de sellos o puntos, el premio y las condiciones deben ser fáciles de identificar. Una fotografía atractiva ayuda a reconocer el negocio, pero no debe dificultar la lectura del saldo ni de la recompensa."
       ],
       [
-        "Cómo pasar del papel al móvil",
+        "Cómo pasar del papel al celular",
         "Presenta el código QR en el mostrador y explica el programa en una frase. Si ya tienes tarjetas físicas en circulación, decide cómo gestionarás el saldo anterior y comunica esa política al equipo y a los clientes."
       ]
     ],
@@ -147,7 +147,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "programa-lealtad-negocio",
     "title": "Cómo crear un programa de lealtad para tu negocio",
-    "description": "Aprende a diseñar un programa de lealtad o fidelización con reglas, premios y objetivos adaptados a tu comercio.",
+    "description": "Aprende a diseñar un programa de lealtad o lealtad con reglas, premios y objetivos adaptados a tu comercio.",
     "eyebrow": "Programa de lealtad",
     "lead": "No necesitas complicar las recompensas para que funcionen. Crea un programa de cliente frecuente que tus clientes entiendan y tu equipo pueda gestionar todos los días.",
     "kind": "burger",
@@ -196,7 +196,7 @@ export const seoLandings:SeoLanding[]=[
     ],
     "faq": [
       [
-        "¿Cuál es la diferencia entre lealtad y fidelización?",
+        "¿Cuál es la diferencia entre lealtad y lealtad?",
         "En este contexto son formas de describir estrategias para construir una relación duradera y fomentar compras repetidas."
       ],
       [
@@ -277,7 +277,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "¿Puedo usar sellos si falla internet?",
-        "Kreyvi cuenta con registro sin conexión en los flujos compatibles; sincroniza los movimientos cuando vuelva la conectividad."
+        "Tu equipo registra las compras con el QR del cliente."
       ]
     ],
     "related": [
@@ -289,7 +289,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "fidelizacion-cafeterias",
-    "title": "Fidelización de clientes para cafeterías",
+    "title": "Lealtad de clientes para cafeterías",
     "description": "Crea una tarjeta de café digital y un programa de cliente frecuente para fomentar visitas a tu cafetería con recompensas y promociones.",
     "eyebrow": "Cafeterías",
     "lead": "El café de cada mañana puede convertirse en una costumbre. Premia las visitas, muestra tus especialidades y crea una relación que vaya más allá de la primera taza.",
@@ -354,8 +354,7 @@ export const seoLandings:SeoLanding[]=[
     "related": [
       "fidelizacion-panaderias",
       "fidelizacion-heladerias-pastelerias",
-      "conseguir-mas-clientes-cafeteria",
-      "wifi-clientes-negocio"
+      "conseguir-mas-clientes-cafeteria"
     ]
   },
   {
@@ -411,7 +410,7 @@ export const seoLandings:SeoLanding[]=[
     "faq": [
       [
         "¿Necesito integrar mi caja?",
-        "No. Kreyvi permite gestionar la fidelización de forma independiente."
+        "No. Kreyvi permite gestionar la lealtad de forma independiente."
       ],
       [
         "¿Puedo publicar una carta en varios idiomas?",
@@ -573,7 +572,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "fidelizacion-hamburgueserias",
-    "title": "Tarjetas de fidelización para hamburgueserías",
+    "title": "Tarjetas de lealtad para hamburgueserías",
     "description": "Crea una tarjeta de cliente frecuente para tu hamburguesería y combina recompensas, menú digital y campañas para fomentar próximas compras.",
     "eyebrow": "Hamburgueserías",
     "lead": "Haz que tu próxima hamburguesa sea la que tus clientes tengan en mente. Premia pedidos frecuentes con una recompensa fácil de entender.",
@@ -772,7 +771,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "¿Funciona si se interrumpe internet?",
-        "El registro sin conexión está disponible en los flujos compatibles y se sincroniza al recuperar conectividad."
+        "Tu equipo escanea el QR del cliente en cada compra."
       ]
     ],
     "related": [
@@ -853,7 +852,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "fidelizacion-panaderias",
-    "title": "Fidelización de clientes para panaderías",
+    "title": "Lealtad de clientes para panaderías",
     "description": "Crea un programa de cliente frecuente para tu panadería con sellos digitales, productos de recompensa y una ficha con fotos y horarios.",
     "eyebrow": "Panaderías",
     "lead": "El pan de cada día es una oportunidad para construir una relación duradera. Premia las compras habituales y muestra tus especialidades artesanales.",
@@ -924,7 +923,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "fidelizacion-barberias",
     "title": "Tarjetas de cliente frecuente para barberías",
-    "description": "Diseña un programa de fidelización para barberías con visitas, recompensas, ficha de servicios y campañas para incentivar el regreso.",
+    "description": "Diseña un programa de lealtad para barberías con visitas, recompensas, ficha de servicios y campañas para incentivar el regreso.",
     "eyebrow": "Barberías",
     "lead": "Un buen corte merece una próxima visita. Premia a tus clientes habituales y facilita que encuentren tus servicios y tus canales de reserva.",
     "kind": "barber",
@@ -994,8 +993,8 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "fidelizacion-peluquerias-belleza",
-    "title": "Programas de fidelización para peluquerías y salones de belleza",
-    "description": "Premia las visitas a tu peluquería o salón de belleza con tarjetas digitales, recompensas, servicios y campañas de fidelización.",
+    "title": "Programas de lealtad para peluquerías y salones de belleza",
+    "description": "Premia las visitas a tu peluquería o salón de belleza con tarjetas digitales, recompensas, servicios y campañas de lealtad.",
     "eyebrow": "Peluquerías y belleza",
     "lead": "Un cliente que sale satisfecho puede volver durante años. Diseña recompensas que encajen con tus servicios, facilita la próxima cita y mantén visible tu trabajo.",
     "kind": "beauty",
@@ -1087,7 +1086,7 @@ export const seoLandings:SeoLanding[]=[
     "sections": [
       [
         "Elige objetivos realistas",
-        "La fidelización de un gimnasio no debería animar a entrenar en exceso. Premia hábitos sostenibles o la asistencia a actividades elegibles, con reglas que eviten acumular recompensas mediante registros repetidos."
+        "La lealtad de un gimnasio no debería animar a entrenar en exceso. Premia hábitos sostenibles o la asistencia a actividades elegibles, con reglas que eviten acumular recompensas mediante registros repetidos."
       ],
       [
         "Diseña premios compatibles con tu capacidad",
@@ -1119,7 +1118,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "¿Sustituye a mi sistema de cuotas?",
-        "No es necesario. Puedes gestionar la fidelización de forma independiente."
+        "No es necesario. Puedes gestionar la lealtad de forma independiente."
       ],
       [
         "¿Puedo ofrecer premios distintos a descuentos?",
@@ -1134,7 +1133,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "fidelizacion-tiendas-comercios",
-    "title": "Fidelización de clientes para tiendas y comercios",
+    "title": "Lealtad de clientes para tiendas y comercios",
     "description": "Crea un programa de lealtad para tu tienda con puntos, sellos, cashback, promociones y estadísticas de clientes frecuentes.",
     "eyebrow": "Tiendas y comercios",
     "lead": "Dale al cliente un motivo para elegirte la próxima vez. Premia las compras repetidas y conecta tu escaparate físico con una ficha digital.",
@@ -1206,10 +1205,10 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "fidelizacion-cadenas-franquicias",
-    "title": "Programas de fidelización para cadenas y franquicias",
-    "description": "Gestiona una tarjeta de fidelización compartida entre sucursales, empleados, recompensas e informes de actividad para cadenas y franquicias.",
+    "title": "Programas de lealtad para cadenas y franquicias",
+    "description": "Gestiona una tarjeta de lealtad compartida entre sucursales, empleados, recompensas e informes de actividad para cadenas y franquicias.",
     "eyebrow": "Cadenas y franquicias",
-    "lead": "Una misma marca, una experiencia de fidelización coherente. Permite que tus clientes acumulen recompensas en los establecimientos participantes y organiza la gestión de cada local.",
+    "lead": "Una misma marca, una experiencia de lealtad coherente. Permite que tus clientes acumulen recompensas en los establecimientos participantes y organiza la gestión de cada local.",
     "kind": "coffee",
     "visual": "franchise",
     "example": "Una cadena de cafeterías comparte una tarjeta entre tres establecimientos de ejemplo. Cada local registra sus propias visitas y el programa mantiene el progreso común.",
@@ -1278,7 +1277,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "menu-digital-qr",
     "title": "Cómo crear una carta digital con código QR para tu restaurante",
-    "description": "Crea un menú digital con fotos, categorías y precios, y facilita su consulta desde el móvil mediante un código QR.",
+    "description": "Crea un menú digital con fotos, categorías y precios, y facilita su consulta desde el celular mediante un código QR.",
     "eyebrow": "Carta digital QR",
     "lead": "Deja que tus clientes consulten los platos antes de pedir. Una carta digital con fotografías y categorías facilita conocer tu oferta y mantenerla actualizada.",
     "kind": "tacos",
@@ -1290,7 +1289,7 @@ export const seoLandings:SeoLanding[]=[
         "Organiza tus platos con fotografías y categorías."
       ],
       [
-        "Acceso desde el móvil",
+        "Acceso desde el celular",
         "Facilita encontrar la ficha digital desde un QR."
       ],
       [
@@ -1305,10 +1304,10 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "Coloca el QR donde resulte útil",
-        "Un código visible en la entrada, mesa o mostrador debe llevar al cliente al contenido esperado. Comprueba su lectura en distintos móviles y mantén una alternativa para quien no pueda escanearlo."
+        "Un código visible en la entrada, mesa o mostrador debe llevar al cliente al contenido esperado. Comprueba su lectura en distintos celulares y mantén una alternativa para quien no pueda escanearlo."
       ],
       [
-        "Integra la carta con la fidelización",
+        "Integra la carta con la lealtad",
         "La ficha digital puede reunir menú, horarios, fotos, ubicación y enlaces. Ofrece al cliente una razón para volver mediante una tarjeta de sellos o puntos, sin obligarle a registrarse solo para leer la carta."
       ]
     ],
@@ -1319,7 +1318,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "Completa tu ficha",
-        "Añade el menú y revisa su lectura en móvil."
+        "Añade el menú y revisa su lectura en celular."
       ],
       [
         "Comparte el acceso",
@@ -1395,7 +1394,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "Prueba la carta",
-        "Comprueba el cambio de idioma y la lectura en móvil."
+        "Comprueba el cambio de idioma y la lectura en celular."
       ]
     ],
     "faq": [
@@ -1421,7 +1420,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "campanas-notificaciones-clientes",
     "title": "Cómo enviar promociones y notificaciones a tus clientes",
-    "description": "Organiza campañas de fidelización, promociones, avisos y recordatorios para clientes frecuentes y mide la actividad posterior.",
+    "description": "Organiza campañas de lealtad, promociones, avisos y recordatorios para clientes frecuentes y mide la actividad posterior.",
     "eyebrow": "Campañas y notificaciones",
     "lead": "Una buena campaña llega con un motivo para volver: una novedad, una recompensa cercana o una promoción relevante. Organiza tus comunicaciones desde Kreyvi.",
     "kind": "coffee",
@@ -1493,9 +1492,9 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "juegos-premios-negocios",
     "title": "Juegos con premios para atraer clientes a tu negocio",
-    "description": "Descubre cómo utilizar ruletas, rascas y cajas sorpresa con premios para complementar tu programa de fidelización y fomentar visitas.",
+    "description": "Descubre cómo utilizar ruletas, rascas y cajas sorpresa con premios para complementar tu programa de lealtad y fomentar visitas.",
     "eyebrow": "Juegos y premios",
-    "lead": "Convierte una recompensa en una experiencia divertida. Añade juegos promocionales con premios que encajen con tu negocio y tus objetivos de fidelización.",
+    "lead": "Convierte una recompensa en una experiencia divertida. Añade juegos promocionales con premios que encajen con tu negocio y tus objetivos de lealtad.",
     "kind": "gelato",
     "visual": "games",
     "example": "Explora tres formatos de juego y un posible premio. La muestra es visual, no un sorteo real ni una participación con valor comercial.",
@@ -1510,7 +1509,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "Un motivo para volver",
-        "Relaciona la experiencia con tu programa de fidelización."
+        "Relaciona la experiencia con tu programa de lealtad."
       ]
     ],
     "sections": [
@@ -1563,7 +1562,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "automatizar-campanas-fidelizacion",
-    "title": "Cómo automatizar campañas de fidelización",
+    "title": "Cómo automatizar campañas de lealtad",
     "description": "Crea automatizaciones de bienvenida, visitas, objetivos y recuperación de clientes para comunicarte en el momento oportuno.",
     "eyebrow": "Automatizaciones",
     "lead": "Deja de preparar cada recordatorio desde cero. Define qué comportamiento activa una campaña y qué mensaje recibe el cliente cuando cumple las condiciones.",
@@ -1636,7 +1635,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "medir-visitas-fidelidad-clientes",
     "title": "Cómo medir las visitas y la fidelidad de tus clientes",
-    "description": "Aprende a interpretar altas, visitas, clientes habituales, canjes y ventas registradas para mejorar tu programa de fidelización.",
+    "description": "Aprende a interpretar altas, visitas, clientes habituales, canjes y ventas registradas para mejorar tu programa de lealtad.",
     "eyebrow": "Analítica y reportes",
     "lead": "No te quedes solo con el número de tarjetas entregadas. Entiende cuántos clientes vuelven, cómo usan sus recompensas y cuándo se concentra la actividad.",
     "kind": "coffee",
@@ -1707,7 +1706,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "base-datos-clientes-negocio",
     "title": "Cómo crear una base de datos de clientes para tu negocio",
-    "description": "Organiza los clientes de tu programa de fidelización, consulta su actividad y segmenta campañas de forma responsable.",
+    "description": "Organiza los clientes de tu programa de lealtad, consulta su actividad y segmenta campañas de forma responsable.",
     "eyebrow": "Gestión de clientes",
     "lead": "Conoce mejor a quienes vuelven a tu negocio sin depender de listas de contactos dispersas. Centraliza la actividad del programa y utiliza la información necesaria para gestionar recompensas.",
     "kind": "beauty",
@@ -1808,7 +1807,7 @@ export const seoLandings:SeoLanding[]=[
         "Una cafetería puede destacar su carta; un salón de belleza, sus tratamientos; una tienda, las categorías que vende. Utiliza fotografías coherentes y enlaces útiles. Una ficha digital complementa tu web o tienda online, no tiene por qué sustituirlas."
       ],
       [
-        "Conecta el descubrimiento con la fidelización",
+        "Conecta el descubrimiento con la lealtad",
         "Cuando una persona encuentra el negocio, puede consultar su información y descubrir su tarjeta de recompensas. Facilita el acceso a la tarjeta en el mostrador y revisa las interacciones con la ficha para detectar qué contenidos necesitan actualizarse."
       ]
     ],
@@ -1922,7 +1921,7 @@ export const seoLandings:SeoLanding[]=[
     "category": "guide",
     "title": "10 estrategias para conseguir que tus clientes vuelvan",
     "description": "Descubre diez estrategias prácticas para aumentar la recurrencia, desde recompensas claras hasta atención, comunicación y medición.",
-    "eyebrow": "Guía de fidelización",
+    "eyebrow": "Guía de lealtad",
     "lead": "La recurrencia se construye con una buena experiencia y razones concretas para volver. Elige acciones que puedas mantener y medir, en vez de lanzar descuentos sin un objetivo.",
     "kind": "coffee",
     "visual": "checklist",
@@ -2094,7 +2093,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "Convierte el interés en una primera visita",
-        "Asegúrate de que la carta se consulta fácilmente desde el móvil. Cuida la señalización, la limpieza, la rapidez y la consistencia del servicio. Una degustación o una novedad de temporada puede atraer visitas, pero debe tener un coste razonable."
+        "Asegúrate de que la carta se consulta fácilmente desde el celular. Cuida la señalización, la limpieza, la rapidez y la consistencia del servicio. Una degustación o una novedad de temporada puede atraer visitas, pero debe tener un coste razonable."
       ],
       [
         "Construye una rutina de clientes frecuentes",
@@ -2138,7 +2137,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "ideas-recompensas-clientes-frecuentes",
     "title": "15 ideas de recompensas para clientes frecuentes",
-    "description": "Descubre 15 ideas de premios para programas de fidelización, adaptadas a cafeterías, restaurantes, tiendas y negocios de servicios.",
+    "description": "Descubre 15 ideas de premios para programas de lealtad, adaptadas a cafeterías, restaurantes, tiendas y negocios de servicios.",
     "eyebrow": "Ideas de recompensas",
     "lead": "Un buen premio tiene valor para el cliente y un coste sostenible para el negocio. Inspírate con estas quince opciones antes de diseñar tu programa.",
     "kind": "gelato",
@@ -2281,7 +2280,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "tarjetas-papel-vs-digitales",
-    "title": "Tarjetas de papel vs. tarjetas de fidelización digitales",
+    "title": "Tarjetas de papel vs. tarjetas de lealtad digitales",
     "description": "Compara las tarjetas de sellos de papel con las digitales: diseño, registro de visitas, gestión de canjes, costes y comunicación.",
     "eyebrow": "Comparativa de tarjetas",
     "lead": "La tarjeta de papel es fácil de entregar. La digital añade nuevas posibilidades de gestión y comunicación. Decide cuál encaja con tu operación y cómo realizar la transición.",
@@ -2291,7 +2290,7 @@ export const seoLandings:SeoLanding[]=[
     "benefits": [
       [
         "Progreso accesible",
-        "El cliente puede consultar su tarjeta digital desde el móvil."
+        "El cliente puede consultar su tarjeta digital desde el celular."
       ],
       [
         "Gestión centralizada",
@@ -2305,7 +2304,7 @@ export const seoLandings:SeoLanding[]=[
     "sections": [
       [
         "Qué aporta el papel",
-        "Una tarjeta física funciona sin móvil ni internet y es fácil de explicar. Sin embargo, puede perderse, olvidarse o deteriorarse. Un sello en papel no crea por sí mismo un historial digital de visitas ni permite medir recurrencia."
+        "Una tarjeta física funciona sin celular ni internet y es fácil de explicar. Sin embargo, puede perderse, olvidarse o deteriorarse. Un sello en papel no crea por sí mismo un historial digital de visitas ni permite medir recurrencia."
       ],
       [
         "Qué aporta una tarjeta digital",
@@ -2341,7 +2340,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "¿La tarjeta digital funciona siempre sin internet?",
-        "El registro sin conexión está disponible en flujos compatibles; otras funciones requieren conexión."
+        "Tu equipo registra las compras escaneando el QR del cliente."
       ]
     ],
     "related": [
@@ -2426,8 +2425,8 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "sellos-puntos-cashback",
     "title": "Sellos, puntos o cashback: ¿qué programa elegir?",
-    "description": "Compara tres modelos de fidelización y elige según el ticket medio, la frecuencia de compra y el coste de las recompensas.",
-    "eyebrow": "Modelos de fidelización",
+    "description": "Compara tres modelos de lealtad y elige según el ticket medio, la frecuencia de compra y el coste de las recompensas.",
+    "eyebrow": "Modelos de lealtad",
     "lead": "El mejor programa es el que tus clientes entienden y tu negocio puede mantener. Compara sellos, puntos y cashback antes de decidir.",
     "kind": "coffee",
     "visual": "models",
@@ -2499,7 +2498,7 @@ export const seoLandings:SeoLanding[]=[
     "slug": "fidelizar-sin-descuentos",
     "title": "Cómo fidelizar clientes sin recurrir siempre a descuentos",
     "description": "Ideas para construir relaciones duraderas mediante calidad, atención, recompensas de producto, comodidad y experiencias.",
-    "eyebrow": "Fidelización rentable",
+    "eyebrow": "Lealtad rentable",
     "lead": "No conviertas el descuento en la única razón para elegirte. La calidad, la comodidad y un reconocimiento bien diseñado también pueden hacer que tus clientes vuelvan.",
     "kind": "beauty",
     "visual": "rewards",
@@ -2641,7 +2640,7 @@ export const seoLandings:SeoLanding[]=[
   },
   {
     "slug": "rentabilidad-programa-fidelizacion",
-    "title": "Cómo calcular la rentabilidad de un programa de fidelización",
+    "title": "Cómo calcular la rentabilidad de un programa de lealtad",
     "description": "Calcula el resultado incremental de un programa de lealtad teniendo en cuenta ventas adicionales, margen, premios y otros costes.",
     "eyebrow": "Rentabilidad y margen",
     "lead": "Un programa de recompensas no se evalúa únicamente por las ventas. Calcula qué margen generan las compras adicionales y cuánto cuesta mantener las recompensas.",
@@ -2714,7 +2713,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "errores-programa-recompensas",
     "title": "Errores habituales al crear un programa de recompensas",
-    "description": "Evita errores de diseño, acumulación, premios, comunicación y medición al lanzar un programa de fidelización de clientes.",
+    "description": "Evita errores de diseño, acumulación, premios, comunicación y medición al lanzar un programa de lealtad de clientes.",
     "eyebrow": "Buenas prácticas",
     "lead": "Un programa demasiado complicado puede crear dudas en lugar de fidelidad. Antes de lanzarlo, revisa las reglas, el coste y el proceso de canje.",
     "kind": "coffee",
@@ -2786,7 +2785,7 @@ export const seoLandings:SeoLanding[]=[
   {
     "slug": "competir-grandes-cadenas-comercio",
     "title": "Cómo competir con las grandes cadenas siendo un pequeño comercio",
-    "description": "Estrategias de diferenciación, visibilidad local, servicio y fidelización para que un pequeño negocio construya relaciones duraderas.",
+    "description": "Estrategias de diferenciación, visibilidad local, servicio y lealtad para que un pequeño negocio construya relaciones duraderas.",
     "eyebrow": "Comercio local",
     "lead": "No necesitas copiar a una gran cadena para competir. Tu conocimiento del cliente, tu especialización y una experiencia cercana pueden convertirse en motivos para elegirte.",
     "kind": "bakery",
@@ -2845,7 +2844,7 @@ export const seoLandings:SeoLanding[]=[
       ],
       [
         "¿Kreyvi sirve para una sola tienda?",
-        "Sí. Puedes gestionar un programa de fidelización para una ubicación."
+        "Sí. Puedes gestionar un programa de lealtad para una ubicación."
       ]
     ],
     "related": [

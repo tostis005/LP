@@ -77,7 +77,7 @@ try{
    }else{
     await install.locator(".loi-qr-box svg").waitFor({state:"visible"});
    }
-   assert.ok(await finalCard.locator('a[href*="topic=business_demo"]').isVisible(),"Final demo CTA retained");
+   assert.ok(await finalCard.locator('a[href="/demo"]').isVisible(),"Final demo CTA retained");
    assert.ok(await demoPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Install and CTA fit viewport");
    await install.screenshot({path:"artifacts/customer-responsive/business-install-"+width+".png"});
    await finalCard.screenshot({path:"artifacts/customer-responsive/business-final-"+width+".png"});
@@ -92,7 +92,7 @@ try{
     assert.ok(measure.scroll<=width+2&&measure.hero<=width+1,"SEO landing overflow: "+slug+" "+JSON.stringify(measure));
     await demoPage.screenshot({path:"artifacts/customer-responsive/seo-"+slug+"-"+width+".png",fullPage:true});
    }
-   assert.ok(await demoPage.locator('a[href*="topic=business_demo"]').count()>=2,"SEO demo CTA");
+   assert.ok(await demoPage.locator('a[href="/demo"]').count()>=2,"SEO demo CTA");
   }
   await demoPage.setViewportSize({width:390,height:900});
   await demoPage.goto(origin+"/soluciones/menu-digital-multidioma",{waitUntil:"load",timeout:90000});

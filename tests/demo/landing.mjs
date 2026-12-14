@@ -25,10 +25,10 @@ function assertSameKeys(left,right,name="root"){
  for(const key of Object.keys(left))assertSameKeys(left[key],right[key],name+"."+key);
 }
 assertSameKeys(es,en);
-assert.equal(es.hero.title,"Más clientes. Más visitas.");
-assert.equal(es.hero.accent,"Más ventas.");
-assert.equal(en.hero.title,"More customers. More visits.");
-assert.equal(en.hero.accent,"More sales.");
+assert.equal(es.hero.title,"Convierte visitas en");
+assert.equal(es.hero.accent,"clientes frecuentes.");
+assert.equal(en.hero.title,"Turn visits into");
+assert.equal(en.hero.accent,"regular customers.");
 assert.match(es.hero.description,/Fideliza a tus clientes/);
 assert.match(en.hero.description,/Build customer loyalty/);
 for(const lang of [es,en]){
@@ -63,13 +63,13 @@ assert.match(landingUi,/<PublicExampleCard kind="coffee" lang=\{lang\}\/>/,"The 
 // La home vende una experiencia para personas, no instrucciones técnicas.
 const headerUi=readFileSync(new URL("../../components/PublicHeader.tsx",import.meta.url),"utf8");
 const installUi=readFileSync(new URL("../../components/InstallGuide.tsx",import.meta.url),"utf8");
-const appEntry=readFileSync(new URL("../../app/mi-loyally/page.tsx",import.meta.url),"utf8");
+const appEntry=readFileSync(new URL("../../app/mi-loyally/MiLoyally.tsx",import.meta.url),"utf8");
 const manifest=readFileSync(new URL("../../app/manifest.ts",import.meta.url),"utf8");
 const rootLayout=readFileSync(new URL("../../app/layout.tsx",import.meta.url),"utf8");
 
 assert.match(landingUi,/id="comunidad"/,"Community section stays on the landing");
 assert.match(landingUi,/id="panel-negocio"/,"Business dashboard section stays on the landing");
-assert.match(landingUi,/Kreyvi en mi móvil/,"Consumer-friendly action in the landing");
+assert.match(landingUi,/Kreyvi en mi celular/,"Consumer-friendly action in the landing");
 assert.match(landingUi,/<InstallGuide lang=\{lang\}\/>/,"The install section stays on the landing");
 const publicNav=readFileSync(new URL("../../lib/public-navigation.ts",import.meta.url),"utf8");
 assert.match(publicNav,/"La app"/,"The top navigation links to the app");
@@ -102,7 +102,7 @@ assert.match(appEntry,/<SocialAuthButtons next="\/entrar" lang=\{lang\}\/>/);
 assert.match(installUi,/if\(ios\)\{window.location.assign\("\/mi-loyally\?instalar=1"\);return;\}/,"iOS receives instructions without a native prompt");
 assert.doesNotMatch(installUi,/window.location.assign\("\/app"\)/);
 assert.match(installUi,/nativePrompt\.prompt\(\)/,"Android native install flow is retained");
-assert.match(appEntry,/Añadir a mi móvil/,"Customers can install from app entry");
+assert.match(appEntry,/Añadir a mi celular/,"Customers can install from app entry");
 assert.match(manifest,/start_url:"\/entrar"/,"The installed icon starts with session resolution");
 const entryRouter=readFileSync(new URL("../../app/entrar/page.tsx",import.meta.url),"utf8");
 assert.match(entryRouter,/KreyviLoading/);
@@ -179,8 +179,8 @@ assert.match(customerCard,/<MerchantCard business=\{business\}/);
 console.log("Shared cards: KREYVI brand capsule on a translucent neutral background.");
 
 assert.doesNotMatch(installUi,/name="Café Noma"/);
-assert.match(es.benefits.items[3].title,/sin conexión/i);
-assert.match(en.benefits.items[3].title,/offline/i);
+assert.match(es.benefits.items[3].title,/sin conectar tu POS/i);
+assert.match(en.benefits.items[3].title,/no POS integration/i);
 assert.doesNotMatch(landingUi,/loi-hero-spark|✦/);
 
 const contactUi=readFileSync(new URL("../../components/SupportForm.tsx",import.meta.url),"utf8");
@@ -208,7 +208,7 @@ assert.doesNotMatch(rootPage,/<InstalledAppEntry>/,"Never wrap public content in
 assert.doesNotMatch(installedEntry,/auth.getUser|localStorage/,"The public browser landing never depends on the session");
 assert.match(rootPage,/dynamic="force-dynamic"/);
 
-assert.match(nextConfig,/beforeFiles:\[\{source:"\/",destination:"\/inicio"\}\]/,"Root is served from a dedicated public customer route without an external redirect");
+assert.match(nextConfig,/beforeFiles:\[\{source:"\/",destination:"\/inicio"\}/,"Root is served from a dedicated public customer route without an external redirect");
 const publicAlias=readFileSync(new URL("../../app/inicio/page.tsx",import.meta.url),"utf8");
 assert.match(publicAlias,/return <CustomerHome searchParams=\{searchParams\}\/>/);
 assert.doesNotMatch(publicAlias,/redirect\(|auth.getUser/);
@@ -242,7 +242,7 @@ console.log("Public examples share the merchant card, native stamp layout, indep
 // Commercial capability matrix: all features remain visible in compact groups.
 const growthUi=readFileSync(new URL("../../components/BusinessGrowth.tsx",import.meta.url),"utf8");
 assert.doesNotMatch(growthUi,/Comparativa orientativa con tarjetas de papel/);
-for(const label of ["Fidelización y recompensas","Tu escaparate digital","Campañas, promociones y juegos","Clientes, analítica y reportes","Equipos, cadenas y franquicias","Carta disponible en varios idiomas","WiFi de invitados con control de acceso","Juegos con premios","Rendimiento de campañas","Reportes globales y comparativas por sucursal"])assert.ok(growthUi.includes(label),label+" must remain in the public comparison");
+for(const label of ["Lealtad y recompensas","Tu escaparate digital","Campañas, promociones y juegos","Clientes, analítica y reportes","Equipos, cadenas y franquicias","Carta disponible en varios idiomas","Juegos con premios","Rendimiento de campañas","Reportes globales y comparativas por sucursal"])assert.ok(growthUi.includes(label),label+" must remain in the public comparison");
 assert.match(growthUi,/groups\.map\(group=>/);
 assert.match(landingUi,/loi-operations-grid/);
 assert.match(landingUi,/publicBusinessDemoHref\(lang\)/);
