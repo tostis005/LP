@@ -1846,6 +1846,77 @@ export const seoLandings:SeoLanding[]=[
     ]
   },
   {
+    "slug": "wifi-clientes-negocio",
+    "title": "Cómo ofrecer WiFi a tus clientes y mejorar su experiencia",
+    "description": "Facilita el acceso a una red WiFi de invitados desde la ficha digital de tu comercio, con información por establecimiento.",
+    "eyebrow": "WiFi para clientes",
+    "lead": "Evita que el equipo tenga que repetir la contraseña en cada visita. Muestra los datos de la red de invitados en la ficha de tu negocio.",
+    "kind": "coffee",
+    "visual": "wifi",
+    "example": "Pulsa para mostrar una contraseña ficticia de una red de ejemplo. La demostración no conecta tu dispositivo ni revela credenciales reales.",
+    "benefits": [
+      [
+        "Menos interrupciones",
+        "Facilita consultar el nombre y la contraseña de invitados."
+      ],
+      [
+        "Información por local",
+        "Configura la red correspondiente a cada establecimiento."
+      ],
+      [
+        "Experiencia integrada",
+        "Reúne la información junto a la ficha y las recompensas."
+      ]
+    ],
+    "sections": [
+      [
+        "Utiliza una red separada para invitados",
+        "Configura la red de invitados en tu router o infraestructura de red. No compartas la contraseña de la red interna donde funcionan la caja o los dispositivos de trabajo. Revisa la seguridad con quien administra tu conexión."
+      ],
+      [
+        "Publica únicamente las credenciales de invitados",
+        "Kreyvi permite configurar el nombre de red y la contraseña de invitados por establecimiento y mostrarlos en la ficha cuando está habilitado. El cliente puede consultar los datos y seleccionar la red desde los ajustes de su dispositivo."
+      ],
+      [
+        "Mantén la información actualizada",
+        "Si cambias la contraseña en el router, actualiza la ficha. Kreyvi facilita compartir los datos, pero no crea una red, no administra el router ni garantiza cobertura. Evita condicionar el acceso a aceptar comunicaciones comerciales."
+      ]
+    ],
+    "steps": [
+      [
+        "Configura tu red",
+        "Utiliza una red de invitados independiente."
+      ],
+      [
+        "Añade los datos",
+        "Introduce el nombre y la contraseña en Kreyvi."
+      ],
+      [
+        "Comprueba el acceso",
+        "Revisa la información desde la ficha del local."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Kreyvi instala o administra el router?",
+        "No. Facilita mostrar los datos de la red de invitados existente."
+      ],
+      [
+        "¿Puedo configurar distintas redes por sucursal?",
+        "Sí. La configuración se gestiona por establecimiento."
+      ],
+      [
+        "¿El cliente se conecta automáticamente?",
+        "Consulta los datos y elige la red en los ajustes del dispositivo."
+      ]
+    ],
+    "related": [
+      "ficha-digital-comercio",
+      "fidelizacion-cafeterias",
+      "fidelizacion-cadenas-franquicias"
+    ]
+  },
+  {
     "slug": "estrategias-para-fidelizar-clientes",
     "category": "guide",
     "title": "10 estrategias para conseguir que tus clientes vuelvan",
