@@ -1,3 +1,5 @@
+import {OwnerLaunchPreview} from "@/components/OwnerLaunchPreview";
+import {LaunchFaq} from "@/components/LaunchFaq";
 import {PUBLIC_BUSINESS_SECTORS} from "@/lib/public-business-sectors";
 import Link from "next/link";
 import {ArrowRight,ArrowUpRight,Bell,Check,Download} from "lucide-react";
@@ -24,17 +26,17 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      <div className="loi-hero-copy">
       <span className="loi-overline">{t.hero.eyebrow}</span>
       <h1>{t.hero.title} <em>{t.hero.accent}<svg className="loi-hero-underline" viewBox="0 0 300 16" fill="none" aria-hidden="true" preserveAspectRatio="none"><path d="M3 12 Q145 -3 297 8" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round"/></svg></em></h1>
-      <p>{lang==="en"?"Turn shoppers into regulars and help new customers discover your business. All from one platform.":"Convierte compradores en clientes habituales y consigue que nuevas personas descubran tu negocio. Todo desde una sola plataforma."}</p>
+      <p>{lang==="en"?"Create your loyalty program in under 5 minutes. Just a QR code and your team’s phone, without connecting your POS.":"Crea tu programa de lealtad en menos de 5 minutos. Solo necesitas un QR y el celular de tu equipo, sin conectar tu caja o POS."}</p>
       <div className="loi-hero-actions">
-       <Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-main">{lang==="en"?"Request a demo":"Solicitar demo"} <ArrowUpRight size={19}/></Link>
+       <Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-main">{lang==="en"?"Book a demo":"Agendar demo"} <ArrowUpRight size={19}/></Link>
        <Link href="#demo" className="loi-button loi-button-light">{lang==="en"?"Try a loyalty card":"Prueba una tarjeta"} <ArrowRight size={18}/></Link>
-       <a href="/mi-loyally?instalar=1" className="loi-button loi-button-install"><Download size={18}/><BrandText value={lang==="en"?"Kreyvi on my phone":"Kreyvi en mi móvil"}/></a>
+       <a href="/mi-loyally?instalar=1" className="loi-button loi-button-install"><Download size={18}/><BrandText value={lang==="en"?"Kreyvi on my phone":"Kreyvi en mi celular"}/></a>
       </div>
       <div className="loi-hero-foot"><Check size={16}/><span>{t.hero.footBold}</span></div>
      </div>
      <div className="loi-hero-showcase" aria-label={t.hero.previewLabel}>
       <div className="loi-hero-orbit orbit-a" aria-hidden="true"/><div className="loi-hero-orbit orbit-b" aria-hidden="true"/>
-      <div className="loi-showcase-caption">{t.hero.previewLabel}</div>
+      <div className="loi-showcase-caption">{lang==="en"?"Example data":"Datos de ejemplo"}</div>
       <div className="loi-showcase-phone">
        <div className="loi-phone-status"><span>9:41</span><span>●●●</span></div>
        <div className="loi-phone-heading"><span>{t.hero.myCard}</span><span className="loi-phone-mini-icon"><KreyvIcon name="favoritos" size={17}/></span></div>
@@ -67,11 +69,12 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      </div>
      <div className="loi-product-actions">
       <div className="loi-compact-steps">{t.how.items.map((step,i)=><article key={step.title}><span>0{i+1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></article>)}</div>
-      <Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-main">{lang==="en"?"Request a demo":"Solicitar demo"} <ArrowUpRight size={18}/></Link>
+      <Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-main">{lang==="en"?"Book a demo":"Agendar demo"} <ArrowUpRight size={18}/></Link>
      </div>
     </div>
    </section>
 
+   <OwnerLaunchPreview lang={lang}/>
    <BusinessGrowth lang={lang} section="crecimiento"/>
 
    <section className="loi-section loi-operations" id="panel-negocio">
@@ -80,7 +83,7 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
      <div className="loi-operations-grid">
       <article id="comunidad" className="loi-operation-card">
        <div className="loi-operation-heading"><span className="loi-operation-icon"><KreyvIcon name="comercio" size={23}/></span><h3>{lang==="en"?"Attract and showcase":"Atrae y da visibilidad"}</h3></div>
-       <p>{lang==="en"?"Get discovered on the map. Show your menu, photos, social links, hours and guest Wi-Fi in your profile.":"Gana visibilidad en el mapa y muestra tu carta, fotos, redes sociales, horarios y WiFi."}</p>
+       <p>{lang==="en"?"Get discovered on the map. Show your menu, photos, social links, and hours in your profile.":"Gana visibilidad en el mapa y muestra tu carta, fotos, redes sociales, y horarios."}</p>
        <div className="loi-operation-detail">{lang==="en"?"All your customers' favourite cards in one app.":"Las tarjetas de tus clientes, en una sola app."}</div>
       </article>
       <article className="loi-operation-card">
@@ -99,11 +102,11 @@ export function LandingHome({lang="es"}:{lang?:LandingLanguage}){
    </section>
 
    <div className="loi-get-started">
-    <BusinessGrowth lang={lang} section="preguntas"/>
+    <LaunchFaq lang={lang} short/>
     <div className="loi-business-install"><InstallGuide lang={lang}/></div>
    </div>
 
-   <section className="loi-final-section" id="empezar"><div className="container"><div className="loi-final-card"><div><span className="loi-overline">{t.final.eyebrow}</span><h2>{t.final.first}<br/><em>{t.final.second}</em></h2><p>{lang==="en"?"Tell us about your business and discover how Kreyvi can help you attract customers and keep them coming back.":"Cuéntanos cómo es tu negocio y descubre cómo Kreyvi puede ayudarte a captar clientes y conseguir que vuelvan."}</p><div className="loi-final-actions"><Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-cream">{lang==="en"?"Request a demo":"Solicitar demo"} <ArrowUpRight size={19}/></Link><Link href={publicBusinessContactHref(lang)} className="loi-final-secondary">{lang==="en"?"Request access":"Solicitar acceso"} <ArrowRight size={17}/></Link><Link href="/acceder" className="loi-final-secondary">{t.final.secondary} <ArrowRight size={17}/></Link></div></div><div className="loi-final-deco" aria-hidden="true"><KreyvIcon name="premios" size={170}/><KreyvIcon name="recompensa" size={58}/></div></div></div></section>
+   <section className="loi-final-section" id="empezar"><div className="container"><div className="loi-final-card"><div><span className="loi-overline">{t.final.eyebrow}</span><h2>{t.final.first}<br/><em>{t.final.second}</em></h2><p>{lang==="en"?"Tell us about your business and discover how Kreyvi can help you attract customers and keep them coming back.":"Cuéntanos cómo es tu negocio y descubre cómo Kreyvi puede ayudarte a captar clientes y conseguir que vuelvan."}</p><div className="loi-final-actions"><Link href={publicBusinessDemoHref(lang)} className="loi-button loi-button-cream">{lang==="en"?"Book a demo":"Agendar demo"} <ArrowUpRight size={19}/></Link><Link href={publicBusinessContactHref(lang)} className="loi-final-secondary">{lang==="en"?"Request access":"Solicitar acceso"} <ArrowRight size={17}/></Link><Link href="/acceder" className="loi-final-secondary">{t.final.secondary} <ArrowRight size={17}/></Link></div></div><div className="loi-final-deco" aria-hidden="true"><KreyvIcon name="premios" size={170}/><KreyvIcon name="recompensa" size={58}/></div></div></div></section>
   </main>
   <PublicFooter lang={lang} page="business"/>
  </div>;

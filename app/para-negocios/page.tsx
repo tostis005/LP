@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {publicMetadata} from "@/lib/public-metadata";
 import {LandingHome} from "@/components/LandingHome";
 import "../landing.css";
 import {LandingLanguageSync} from "@/components/LandingLanguageSync";
@@ -13,13 +14,7 @@ async function language(searchParams:Props["searchParams"]):Promise<LandingLangu
 }
 export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
  const lang=await language(searchParams);
- return lang==="en"?{
-  title:"Kreyvi — Give customers a reason to come back",
-  description:"Turn every visit into lasting customer relationships. Loyalty experiences and thoughtful rewards for local businesses.",
- }:{
-  title:"Kreyvi — Haz que tus clientes vuelvan",
-  description:"Convierte cada visita en una relación duradera. Fidelización y recompensas cercanas para negocios locales.",
- };
+ return publicMetadata("/para-negocios",lang,lang==="en"?"Kreyvi | Turn visits into regular customers":"Kreyvi | Convierte visitas en clientes frecuentes",lang==="en"?"Create a digital loyalty program for your business without connecting your POS.":"Crea un programa de lealtad digital para tu negocio sin conectar tu caja o POS.");
 }
 export default async function BusinessLanding({searchParams}:Props){
  const lang=await language(searchParams);

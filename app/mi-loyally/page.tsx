@@ -1,4 +1,5 @@
 "use client";
+import {AppLaunchPreview} from "@/components/AppLaunchPreview";
 import {InternationalPhoneInput} from "@/components/InternationalPhoneInput";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {PublicHeader} from "@/components/PublicHeader";
@@ -73,7 +74,7 @@ export default function MiLoyally(){
     await installPrompt.prompt();
     const {outcome}=await installPrompt.userChoice;
     setInstallPrompt(null);
-    if(outcome==="accepted"){setMessage("¡Perfecto! Abre Kreyvi desde el icono de tu móvil.");setShowInstall(false);return;}
+    if(outcome==="accepted"){setMessage("¡Perfecto! Abre Kreyvi desde el icono de tu celular.");setShowInstall(false);return;}
    }catch{ /* Manual instructions remain available. */ }
   }
   setShowInstall(true);
@@ -105,14 +106,14 @@ export default function MiLoyally(){
  }
  const en=lang==="en";
  const intro=mode==="signup"?(en?"Create your account":"Crea tu espacio"):mode==="forgot"?(en?"Recover your access":"Recupera tu acceso"):(en?"Welcome to Kreyvi":"Bienvenido a Kreyvi");
- if(!ready||standalone)return <KreyviLoading label="Preparando tu espacio"/>;
+ if(standalone)return <KreyviLoading label="Preparando tu espacio"/>;
  return <div className="loyal-app-public"><LandingLanguageSync lang={lang}/><PublicHeader lang={lang} page="app"/><main className="loyal-app-entry">
   <div className="loyal-app-entry-inner">
 
    <div className="loyal-app-hero">
     <span className="loyal-app-eyebrow">{lang==="en"?"EVERY VISIT COUNTS":"CADA VISITA CUENTA"}</span>
     <h1>{lang==="en"?"Your favorite places.":"Tus lugares favoritos."}<br/><em>{lang==="en"?"Your next rewards.":"Tus próximos premios."}</em></h1>
-    <p>{lang==="en"?"All your stamps, cards and rewards, always with you.":"Todos tus sellos, tarjetas y sorpresas, siempre contigo."}</p><button type="button" className="loyal-app-add" onClick={addToHome}><Smartphone size={19}/> {lang==="en"?"Add to my phone":"Añadir a mi móvil"}</button>
+    <p>{lang==="en"?"All your stamps, cards and rewards, always with you.":"Tus sellos, puntos y cashback de todos tus lugares favoritos, en un solo lugar."}</p><button type="button" className="loyal-app-add" onClick={addToHome}><Smartphone size={19}/> {lang==="en"?"Add to my phone":"Añadir a mi celular"}</button>
     <div className="loyal-app-visual" aria-hidden="true">
      <div className="loyal-app-card-backing"></div>
      <div className="loyal-app-card"><StampCard {...CARD_DESIGNS[0].preview} locale={lang} name={lang==="en"?"Your favorite café":"Mi cafetería favorita"} reward={lang==="en"?"A coffee on us":"Tu próximo café gratis"} total={8} earned={5}/></div>
@@ -157,12 +158,12 @@ export default function MiLoyally(){
      <ol className="loyal-app-sheet-steps">
       <li><span>1</span><p>{en?"Open this page in ":"Abre esta pantalla en "}<strong>Chrome</strong>.</p></li>
       <li><span>2</span><p>Toca el menú <strong>⋮</strong> y <strong>{en?"Install app":"Instalar aplicación"}</strong>.</p></li>
-      <li><span>3</span><p>{en?"Open Kreyvi from the new icon on your phone.":"Abre Kreyvi desde el icono que aparecerá en tu móvil."}</p></li>
+      <li><span>3</span><p>{en?"Open Kreyvi from the new icon on your phone.":"Abre Kreyvi desde el icono que aparecerá en tu celular."}</p></li>
      </ol>
      <button type="button" className="loyal-app-sheet-action" onClick={addToHome}>Añadir Kreyvi <ArrowRight size={17}/></button>
     </>:<p className="loyal-app-sheet-hint">{en?"Open this page on your iPhone or Android to add Kreyvi to your home screen.":"Abre esta página desde tu iPhone o Android para tener Kreyvi en tu pantalla de inicio."}</p>}
     <button type="button" className="loyal-app-sheet-secondary" onClick={()=>setShowInstall(false)}><Check size={15}/> Entendido</button>
    </div>
   </div>}
- </main><PublicFooter lang={lang} page="app"/></div>;
+ </main><AppLaunchPreview lang={lang}/><PublicFooter lang={lang} page="app"/></div>;
 }
