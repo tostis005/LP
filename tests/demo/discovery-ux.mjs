@@ -113,7 +113,7 @@ assert.equal(presentation.isPreviewReward("Un café gratis"),false);
 assert.doesNotMatch(readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8"),/Programa de ejemplo\. No representa una oferta del comercio/);
 
 for(const path of ["../../components/WalletCardFace.tsx","../../components/StampCard.tsx","../../components/LoyaltyCard.tsx","../../components/PublicJoinCard.tsx","../../lib/program-presentation.ts"]){assert.doesNotMatch(readFileSync(new URL(path,import.meta.url),"utf8"),/Vista previa/);}
-assert.match(readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8"),/Recompensas sin validez comercial hasta su confirmación/);
+assert.doesNotMatch(readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8"),/Recompensas sin validez comercial hasta su confirmación/);
 
 assert.match(discover,/<PublicJoinCard key=\{publicCard.slug/);
 assert.match(discover,/setPublicCard\(\{slug:listingSlug\(selected\),location:selected.id\}\)/);
