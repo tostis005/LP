@@ -14,7 +14,7 @@ export async function GET(request:Request){
  try{
   const params=validateAuthorization(new URL(request.url).searchParams);
   const actor=await actorFromRequest(request);
-  if(!actor)return page('<h1>Conecta tu CRM de KREYVI</h1><p>Abre KREYVI en otra pestaña e inicia sesión como administrador. Después vuelve a esta pantalla y recárgala.</p><p><a href="https://kreyvi.com/acceder" target="_blank" rel="noopener noreferrer">Acceder a KREYVI</a></p>',401);
+  if(!actor)return page('<h1>Conecta tu CRM de KREYVI</h1><p>Abre KREYVI en otra pestaña e inicia sesión como administrador. Después vuelve a esta pantalla y recárgala.</p><p><a href="'+crmOAuth.issuer+'/acceder" target="_blank" rel="noopener noreferrer">Acceder a KREYVI</a></p>',401);
   await requireCrmAdmin(actor);
   const hidden=Object.entries(params).map(([key,value])=>'<input type="hidden" name="'+key+'" value="'+escape(value)+'">').join("");
   return page('<h1>Autorizar ChatGPT para KREYVI</h1><p>Conectas tu cuenta de administrador a la investigación comercial de Tecate.</p><ul><li>Consultar hasta 25 establecimientos pendientes y las estadísticas.</li><li>Registrar datos comerciales publicados y su fuente.</li><li>Sin envío de correos, acceso a clientes ni facturación.</li></ul><p>El acceso caduca en una hora y puedes revocarlo desde el CRM.</p><form method="post" action="/api/crm-connect/authorize">'+hidden+'<button name="decision" value="deny">Cancelar</button><button name="decision" value="allow">Autorizar</button></form>');
