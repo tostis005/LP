@@ -712,16 +712,15 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .workspace-customer .customer-wallet-controls button:hover:not(:disabled){background:var(--color-brand-100)}
 .workspace-customer .customer-wallet-tab{box-shadow:0 2px 6px #3d0f1b1a,0 6px 14px -6px #3d0f1b30}
 .workspace-customer .customer-wallet-tab.is-front{box-shadow:0 3px 8px #3d0f1b1a,0 10px 20px -8px #3d0f1b40}
-/* One mobile navigation palette in browser and installed PWA. */
-.loyalty-global-bottom-nav.loyalty-nav-customer{background:var(--color-brand);border-top:1px solid var(--color-brand-900);box-shadow:none}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link{background:transparent;color:var(--color-on-brand);border-radius:9px}
+/* Shared light customer navigation: browser and installed PWA. */
+.loyalty-global-bottom-nav.loyalty-nav-customer{background:#fffefd;border-top:1px solid var(--color-bg-2);box-shadow:none}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link{background:transparent;color:var(--color-text-2);border-radius:8px}
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active,
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:hover{background:var(--color-brand-900);color:var(--color-on-brand)}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:before{top:3px;bottom:auto;background:var(--color-accent-300)}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{background:var(--color-brand-500);color:var(--color-on-brand)}
-@media(hover:none) and (pointer:coarse){
- .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{background:transparent;color:var(--color-on-brand)}
-}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:hover{background:transparent;color:var(--color-brand)}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:before{top:auto;bottom:2px;background:var(--color-accent)}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{background:transparent;color:var(--color-brand)}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link span:not(.kreyv-nav-unread){font-weight:600}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active span:not(.kreyv-nav-unread){font-weight:700}
 @media(max-width:360px){.workspace-customer .customer-first-layout .customer-home-top .customer-home-compact h2{font-size:23px}}
 
 /* Accessible map navigation on touch screens and desktop. */
@@ -756,6 +755,7 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .workspace-customer .customer-wallet-add>.external-add-link:disabled{opacity:.5;cursor:default}
 .workspace-customer .customer-wallet-add>.external-add-link:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px}
 .workspace-customer .customer-native-header{border-bottom-color:#f0ede8}
+.loyalty-global-bottom-nav.loyalty-nav-customer{border-top-color:#f0ede8}
 
 .directory-catalog-card{display:block;width:100%;text-decoration:none;color:inherit;border-radius:12px}.directory-catalog-card:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px}
 

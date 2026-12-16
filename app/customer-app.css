@@ -403,23 +403,23 @@ body:has(.workspace-customer){background:var(--color-bg)}
 }
 .customer-map-stage .leaflet-popup-tip{background:#fffdf9}
 
-/* Menú de cliente: misma paleta burdeos en todos los modos. */
+/* Menú flotante de la aplicación: superficie blanca y estado activo vinotinto. */
 .loyalty-global-bottom-nav.loyalty-nav-customer{
- border:1px solid var(--color-brand-900);background:var(--color-brand);
+ border:1px solid #e2d5cb;background:#fffdf9f7;
  box-shadow:0 13px 42px #3d0f1b1f
 }
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link{
- color:var(--color-on-brand);font-size:11px
+ color:#5f5355;font-size:11px
 }
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active{
- background:var(--color-brand-900);color:var(--color-on-brand)
+ background:var(--color-brand-100);color:var(--color-brand)
 }
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:hover{
- background:var(--color-brand-500);color:var(--color-on-brand)
+ background:var(--color-accent-100);color:var(--color-brand)
 }
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link span{font-size:11px;font-weight:750}
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:focus-visible{
- outline:2px solid var(--color-accent-300);outline-offset:-2px
+ outline:2px solid var(--color-brand);outline-offset:-2px
 }
 
 /* Perfil, notificaciones y avisos vuelven a fondos claros. */
@@ -893,10 +893,10 @@ body:has(.customer-cached-space) .loyalty-global-bottom-nav,body:has(.customer-c
 .loyalty-global-bottom-nav .mobile-bottom-link:focus:not(:focus-visible){outline:none}
 @media (hover:none) and (pointer:coarse){
  .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{
-  background:transparent;color:var(--color-on-brand)
+  background:transparent;color:#5f5355
  }
  .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:hover{
-  background:var(--color-brand-900);color:var(--color-on-brand)
+  background:var(--color-brand-100);color:var(--color-brand)
  }
  .loyalty-global-bottom-nav .mobile-bottom-link:active{opacity:.78}
 }

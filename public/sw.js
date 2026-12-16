@@ -1,5 +1,5 @@
 /* KREYVI PWA: shell público y recursos estáticos; no se guardan respuestas privadas de API. */
-const CACHE="kreyv-offline-v32-unified";
+const CACHE="kreyv-offline-v33-light-nav";
 const PUSH_ICON="/kreyv-notification-icon-v2-192.png?v=k5";
 const PUSH_BADGE="/kreyv-notification-badge-v2-96.png?v=k5";
 self.addEventListener("install",event=>{

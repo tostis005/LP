@@ -250,7 +250,7 @@ try{
   }else{
    assert.equal(metrics.side,"none",name+" mobile sidebar");
    await page.locator(".loyalty-nav-customer").waitFor({state:"visible",timeout:15000});
-   assert.equal(await page.locator(".loyalty-nav-customer").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)",name+" shared wine navigation");
+   assert.equal(await page.locator(".loyalty-nav-customer").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 254, 253)",name+" shared light navigation");
    const insets=await page.evaluate(()=>({body:parseFloat(getComputedStyle(document.body).paddingBottom),content:parseFloat(getComputedStyle(document.querySelector(".workspace-content")).paddingBottom)}));
    assert.equal(insets.body,0,name+" must not reserve the navigation twice");
    if(!await page.locator(".customer-wallet-home").count())assert.ok(insets.content>=64&&insets.content<=105,name+" excess bottom padding: "+JSON.stringify(insets));
@@ -334,7 +334,8 @@ try{
   await installed.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
   const nav=installed.locator(".loyalty-nav-customer");
   await nav.waitFor({state:"visible",timeout:15000});
-  assert.equal(await nav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)");
+  assert.equal(await nav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 254, 253)");
+  assert.equal(await nav.locator(".mobile-bottom-link.active").evaluate(el=>getComputedStyle(el).color),"rgb(94, 26, 43)");
   assert.equal(await nav.locator(".mobile-bottom-link").count(),5);
   await installed.screenshot({path:"artifacts/customer-responsive/installed-wallet-390.png"});
  }finally{await installed.close();}
