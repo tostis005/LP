@@ -38,7 +38,7 @@ assert.doesNotMatch(business,/business-settings-hub/);
 assert.match(business,/teamView==="list"/);
 assert.match(business,/Añadir persona/);
 assert.match(business,/team-invite-form/);
-assert.match(business,/onSubmit=\{teamView==="reset"\?resetTeamPassword:invite\}/);
+assert.match(business,/onSubmit=\{teamView==="location"\?saveStaffLocation:teamView==="reset"\?resetTeamPassword:invite\}/);
 assert.doesNotMatch(join,/showMarketingPrompt|No, solo mi tarjeta|Sí, recibir ofertas/,"No repeated consent nudge after enrollment");
 assert.match(join,/router.replace\("\/app"/,"Join goes directly to the saved card");
 assert.match(access,/platform_marketing_opt_in:marketingOptIn/);
