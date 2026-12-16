@@ -169,3 +169,8 @@ assert.match(catalogProfile,/"instagram","Instagram"/);
 assert.match(catalogProfile,/"custom","YouTube"/);
 assert.ok(polloLocoVenue.links.includes("https://www.instagram.com/elpollolocomx/"));
 assert.ok(polloLocoVenue.links.includes("https://www.elpolloloco.com.mx/"));
+
+assert.match(info,/center=\{\[pins\[0\]\.lat,pins\[0\]\.lng\]\} fitAll/,"Business card maps automatically frame all branch locations");
+assert.match(map,/if\(fitAll&&points\.length>1&&node\.clientWidth>0&&node\.clientHeight>0\)/);
+assert.match(map,/map\.fitBounds\(latLngBounds\(points\),\{paddingTopLeft:/);
+assert.match(map,/\{!fitAll&&<Recenter/,"Do not override branch bounds with the first branch center");
