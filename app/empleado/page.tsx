@@ -1,4 +1,5 @@
 "use client";
+import {BranchPicker,AssignedBranch} from "@/components/BranchPicker";
 import {growth} from "@/lib/client/growth";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {useSearchParams} from "next/navigation";
@@ -18,7 +19,7 @@ function StaffMain({account}:{account:Account}){
  const params=useSearchParams(),[input,setInput]=useState(""),[card,setCard]=useState<Found|null>(null),[receipt,setReceipt]=useState(""),[stamps,setStamps]=useState(1),[amount,setAmount]=useState(""),[cash,setCash]=useState(""),[busy,setBusy]=useState(false),[scanner,setScanner]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [rewards,setRewards]=useState<RewardChoice[]>([]),[chosen,setChosen]=useState(""),[currency,setCurrency]=useState("MXN");
  const [milestones,setMilestones]=useState<MilestoneDetails>(emptyMilestones);
- const [storeLocations,setStoreLocations]=useState<{id:string;name:string;city:string}[]>([]),[storeLocation,setStoreLocation]=useState("");
+ const [storeLocations,setStoreLocations]=useState<{id:string;name:string;city:string}[]>([]),[storeLocation,setStoreLocation]=useState(""),[fixedLocation,setFixedLocation]=useState(false);
  const [queue,setQueue]=useState(()=>awards(account.user.id));
  const [pendingToken,setPendingToken]=useState("");
  const [coupon,setCoupon]=useState<{token:string;title:string;prize:string;milestone?:boolean}|null>(null),[couponSubtotal,setCouponSubtotal]=useState("");
@@ -38,7 +39,7 @@ function StaffMain({account}:{account:Account}){
   if(url.searchParams.has("code")||url.searchParams.has("reward")){url.searchParams.delete("code");url.searchParams.delete("reward");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}
  }
  function resetCard(){
-  lookupVersion.current++;activeToken.current="";setCoupon(null);setLooking(false);setPendingToken("");setScanner(false);setCard(null);setInput("");setReceipt("");setAmount("");setCash("");setChosen("");setRewards([]);setMilestones(emptyMilestones);setStoreLocations([]);setStoreLocation("");setStamps(1);setError("");clearLink();
+  lookupVersion.current++;activeToken.current="";setCoupon(null);setLooking(false);setPendingToken("");setScanner(false);setCard(null);setInput("");setReceipt("");setAmount("");setCash("");setChosen("");setRewards([]);setMilestones(emptyMilestones);setStoreLocations([]);setStoreLocation("");setFixedLocation(false);setStamps(1);setError("");clearLink();
  }
  function closeClient(){if(operationBusy.current||confirmed)return;resetCard();setSuccess("");window.scrollTo({top:0,behavior:"instant"});requestAnimationFrame(()=>scanButton.current?.focus({preventScroll:true}));}
  function complete(message:string){
@@ -53,6 +54,8 @@ function StaffMain({account}:{account:Account}){
   setLooking(false);
   if(!businesses.length){setError("No hay permisos de caja guardados. Vuelve a acceder cuando el servicio esté disponible.");return;}
   if(!b){if(businessId){setError("No hay reglas guardadas para este establecimiento.");return;}setPendingToken(token);return;}
+  const stores=b.locations||[];if(b.locationId&&!stores.some(l=>l.id===b.locationId)){setError("Tu sucursal asignada no está disponible. Conecta para actualizar tu acceso.");return;}
+  setStoreLocations(stores);setStoreLocation(b.locationId||(stores.length===1?stores[0].id:""));setFixedLocation(!!b.locationId||stores.length===1);
   const program=b.program!;setPendingToken("");activeToken.current=token;setCurrency(displayCurrency(b.currency));setRewards([]);setMilestones(emptyMilestones);setAmount("");setReceipt("");setCash("");setChosen("");setStamps(1);
   setCard({provisional:true,membership_id:token,business_id:b.id,business_name:b.name,customer_name:"Tarjeta escaneada",program_type:program.type,balance:0,reward_label:program.reward_label,reward_cost:program.reward_cost,require_purchase_amount:program.type!=="stamps"||!!program.require_purchase_amount,require_ticket_reference:program.require_ticket_reference,max_stamps_per_action:program.max_stamps_per_action});
  }
@@ -71,17 +74,20 @@ function StaffMain({account}:{account:Account}){
   if(version!==lookupVersion.current)return;
   if(error){setLooking(false);if(!voucherUrl&&error.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token);return}setError(error.message);setCard(null)}else if(!data?.length){setLooking(false);setError("Tarjeta no encontrada o sin permiso para este negocio.");setCard(null)}else {
    const found=data[0] as Found;
-   const [limit,choices,business,context,ms,stores]=await Promise.all([
+   const [limit,choices,business,context,ms,stores,assignment]=await Promise.all([
     db().from("loyalty_programs").select("max_stamps_per_action,require_purchase_amount,require_ticket_reference").eq("business_id",found.business_id).maybeSingle(),
     db().rpc("available_rewards",{p_business:found.business_id}),
     db().from("businesses").select("currency").eq("id",found.business_id).maybeSingle(),
-    db().rpc("staff_card_context",{p_membership:found.membership_id}),db().rpc("stamp_milestone_details",{p_membership:found.membership_id}),db().from("business_locations").select("id,name,city").eq("business_id",found.business_id).eq("visible",true).order("name")
+    db().rpc("staff_card_context",{p_membership:found.membership_id}),db().rpc("stamp_milestone_details",{p_membership:found.membership_id}),db().from("business_locations").select("id,name,city").eq("business_id",found.business_id).eq("visible",true).order("name"),db().from("business_members").select("location_id").eq("business_id",found.business_id).eq("user_id",account.user.id).eq("active",true).maybeSingle()
    ]);
    if(version!==lookupVersion.current)return;
    if(!voucherUrl&&limit.error?.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token,found.business_id);return;}
    setLooking(false);activeToken.current=token;
    setMilestones(ms.data||emptyMilestones);
-   const storesList=(stores.data||[]) as {id:string;name:string;city:string}[];setStoreLocations(storesList);setStoreLocation(storesList.length===1?storesList[0].id:"");
+   if(stores.error||assignment.error){setError("No se pudo comprobar la sucursal. Inténtalo de nuevo.");return;}
+   const storesList=(stores.data||[]) as {id:string;name:string;city:string}[];const assigned=assignment.data?.location_id as string|null|undefined;
+   if(assigned&&!storesList.some(l=>l.id===assigned)){setError("Tu sucursal asignada no está disponible. Consulta con el responsable.");return;}
+   setStoreLocations(storesList);setStoreLocation(assigned||(storesList.length===1?storesList[0].id:""));setFixedLocation(!!assigned||storesList.length===1);
    setCurrency(displayCurrency(business.data?.currency));
    setRewards((choices.data||[]) as RewardChoice[]);setChosen("");if(choices.error)setError(choices.error.message);
    const ctx=(context.data||[])[0] as {customer_label:string;joined_at:string;verified_visits:number;earned_total:number;staff_notes:StaffNote[]}|undefined;
@@ -149,7 +155,7 @@ function StaffMain({account}:{account:Account}){
    <div className="staff-client-top"><h2 ref={clientHeading} tabIndex={-1}>Tarjeta del cliente</h2><button type="button" className="staff-close" aria-label="Cerrar tarjeta" disabled={busy} onClick={closeClient}><X size={24}/></button></div>
    {error&&<div className="alert error" role="alert">{error}</div>}
    {success&&<div className="alert success" role="status"><Check size={18}/>{success}</div>}
-   {storeLocations.length>1&&<label className="staff-location-picker">Sucursal de la operación<select value={storeLocation} onChange={e=>setStoreLocation(e.target.value)}><option value="">Selecciona un establecimiento</option>{storeLocations.map(l=><option key={l.id} value={l.id}>{l.name} · {l.city}</option>)}</select></label>}
+   {fixedLocation&&storeLocations.find(l=>l.id===storeLocation)?<AssignedBranch location={storeLocations.find(l=>l.id===storeLocation)!}/>:storeLocations.length>1&&<BranchPicker locations={storeLocations} value={storeLocation} onChange={setStoreLocation} label="Sucursal de la operación" disabled={busy}/>}
    <div className="staff-customer-summary">
     <div className="staff-customer-header"><span>CLIENTE</span><strong>{card.provisional?"Tarjeta escaneada":customerDisplayName(card.customer_name)}</strong><small>{card.business_name}</small></div>
     <div className="staff-customer-stats">
