@@ -13,7 +13,7 @@ try{
    (SELECT jsonb_array_length(e.document->'gallery') FROM public.business_profile_extras e WHERE e.business_id=b.id) photos
    FROM public.businesses b WHERE b.slug IN ('showcase-tijuana-mantequilla-cacho','showcase-tijuana-saketori-ya','showcase-tijuana-ziba-mediterraneo') ORDER BY b.slug`)).rows;
  assert.equal(zibaris.length,3);
- for(const [i,expected] of [[0,[4,3,20,3]],[1,[3,2,27,4]],[2,[2,1,11,4]]]){const b=zibaris[i];assert.ok(b.active&&b.public_listing&&b.shared_locations);assert.deepEqual([b.locations,b.pins,b.dishes,b.photos],expected);}
+ for(const [i,expected] of [[0,[4,4,23,3]],[1,[3,3,32,4]],[2,[2,2,11,4]]]){const b=zibaris[i];assert.ok(b.active&&b.public_listing&&b.shared_locations);assert.deepEqual([b.locations,b.pins,b.dishes,b.photos],expected);}
  const chain=(await db.query("SELECT b.id,b.shared_locations,p.type,p.reward_cost,(SELECT count(*)::int FROM public.business_locations l WHERE l.business_id=b.id) locations FROM public.businesses b JOIN public.loyalty_programs p ON p.business_id=b.id WHERE b.slug='showcase-el-pollo-loco'")).rows[0];
  assert.equal(chain.shared_locations,true);assert.equal(chain.locations,46);assert.equal(chain.type,"stamps");assert.equal(chain.reward_cost,8);
  assert.equal((await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases WHERE business_id=$1",[chain.id])).rows[0].n,47);
