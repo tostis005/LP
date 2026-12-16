@@ -36,8 +36,8 @@ export async function sendWebPush(item:PushDelivery){
  const payload=JSON.stringify({
   title:item.offer_id?item.business_name:item.business_name+" · "+item.title,
   body:item.offer_id?item.title+"\n"+item.body_text:item.body_text,
-  icon:"/kreyv-notification-icon-v2-192.png",
-  badge:"/kreyv-notification-badge-v2-96.png",
+  icon:"/kreyv-notification-icon-v2-192.png?v=k4",
+  badge:"/kreyv-notification-badge-v2-96.png?v=k4",
   url:item.reward_token?"/app/premios?premio="+encodeURIComponent(item.reward_token):item.offer_id?"/app/novedades/"+item.offer_id:item.membership_id?"/app?card="+encodeURIComponent(item.membership_id):"/app",
   tag:"loyally-"+item.delivery_id
  });

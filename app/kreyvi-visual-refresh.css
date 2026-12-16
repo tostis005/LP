@@ -5,11 +5,11 @@
  --kreyvi-header-wave:none;
  --kreyvi-header-height:64px;
  --kreyvi-wave-height:164px;
- --kreyvi-header-logo-width:145px;
+ --kreyvi-header-logo-width:111px;
  --kreyvi-header-logo-height:42px;
 }
 @media(min-width:701px){
- :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:165px;--kreyvi-header-logo-height:48px;--kreyvi-wave-height:210px}
+ :root{--kreyvi-header-height:72px;--kreyvi-header-logo-width:127px;--kreyvi-header-logo-height:48px;--kreyvi-wave-height:210px}
 }
 /* Plain theme canvas for every authenticated workspace and card detail. */
 .workspace:is(.workspace-customer,.workspace-business,.workspace-staff,.workspace-admin) .workspace-main,

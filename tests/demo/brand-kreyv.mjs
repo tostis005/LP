@@ -25,6 +25,7 @@ for(const pal of ["vino-mostaza","tinta-maiz"])for(const variant of ["claro","os
  const file="public/brand/kreyv-pegada-"+pal+"-"+variant+".svg";
  assert.match(logo,new RegExp("kreyv-pegada-"+pal+"-"+variant+"\\.svg"));
  assert.match(read(file),/<svg/);
+ assert.doesNotMatch(read(file),/<(?:circle|path|g)\b/,"La marca visible debe contener solo el nombre");
  assert.match(read(file),/>Kr<tspan[^>]*>ey<\/tspan>vi<\/text>/);
 }
 for(const file of ["public/kreyv-mark-v3.svg","public/kreyv-favicon-v3.svg","public/icon.svg","public/icon-192.png","public/icon-512.png","public/apple-touch-icon.png"]){

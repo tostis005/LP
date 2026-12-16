@@ -9,10 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
   theme_color:BRAND_THEME==="tinta-maiz"?"#1D2340":"#5E1A2B",
   categories:["shopping","lifestyle"],
   icons:[
-   {src:"/kreyv-mark-v3.svg",sizes:"any",type:"image/svg+xml",purpose:"any"},
-   {src:"/kreyv-mark-v3-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
-   {src:"/kreyv-mark-v3-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
-   {src:"/kreyv-mark-v3-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}
+   {src:"/kreyv-mark-v3.svg?v=k4",sizes:"any",type:"image/svg+xml",purpose:"any"},
+   {src:"/kreyv-mark-v3-192.png?v=k4",sizes:"192x192",type:"image/png",purpose:"any"},
+   {src:"/kreyv-mark-v3-512.png?v=k4",sizes:"512x512",type:"image/png",purpose:"any"},
+   {src:"/kreyv-mark-v3-512.png?v=k4",sizes:"512x512",type:"image/png",purpose:"maskable"}
   ]
  };
 }

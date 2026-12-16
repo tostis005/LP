@@ -81,7 +81,7 @@ export function InstallGuide({lang="es"}:{lang?:LandingLanguage}){
     <p className="loi-install-note"><BrandText value={t.helper}/></p>
    </div>
    <div className="loi-install-card loi-install-app-preview">
-    <div className="loi-install-app-top"><span className="loi-install-app-icon"><img src="/kreyv-mark-v3.svg" alt=""/></span><strong><BrandText value="Kreyvi"/></strong><span className="loi-install-app-love"><KreyvIcon name="recompensa" size={24}/></span></div>
+    <div className="loi-install-app-top"><strong><BrandText value="Kreyvi"/></strong><span className="loi-install-app-love"><KreyvIcon name="recompensa" size={24}/></span></div>
     <span className="loi-install-app-caption"><BrandText value={t.phoneLabel}/></span>
     <div className="loi-marketing-card loi-marketing-card-beauty"><PublicExampleCard kind="beauty" lang={lang}/></div>
     <div className="loi-install-app-nav"><span><KreyvIcon name="mis-tarjetas" size={17}/>{t.badges[0]}</span><span><KreyvIcon name="premios" size={17}/>{t.badges[2]}</span><span><KreyvIcon name="sellos" size={17}/>{t.badges[1]}</span></div>

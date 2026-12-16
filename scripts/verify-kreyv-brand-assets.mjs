@@ -12,7 +12,10 @@ for(const [name,[w,h]] of Object.entries(pngs)){
 }
 for(const name of ["public/kreyv-mark-v3.svg","public/kreyv-favicon-v3.svg","public/icon.svg"]){
  const svg=read(name).toString("utf8");
- assert.match(svg,/stroke="#5E1A2B"/);
+ assert.match(svg,/fill="#5E1A2B"/);
+ assert.match(svg,/id="kreyvi-symbol"/);
+ assert.match(svg,/fill="#FFFFFF"/);
+ assert.doesNotMatch(svg,/<circle\b/);
  assert.match(svg,/fill="#D9A23A"/);
 }
 const layout=read("app/layout.tsx").toString("utf8"),manifest=read("app/manifest.ts").toString("utf8"),sw=read("public/sw.js").toString("utf8");
@@ -21,7 +24,7 @@ assert.match(layout,/kreyv-apple-touch-v3.png/);
 assert.match(manifest,/kreyv-mark-v3-512.png/);
 const sender=read("lib/server/web-push.ts").toString("utf8");
 for(const code of [sw,sender]){
- assert.match(code,/kreyv-notification-icon-v2-192\.png/,"La notificación debe usar la lupa y estrella a color sin fondo.");
+ assert.match(code,/kreyv-notification-icon-v2-192\.png/,"La notificación debe usar la K a color.");
  assert.match(code,/kreyv-notification-badge-v2-96\.png/,"Android necesita un badge pequeño monocromo y transparente.");
 }
 const badge=await sharp(read("public/kreyv-notification-badge-v2-96.png")).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -37,5 +40,5 @@ for(let i=0;i<badge.data.length;i+=4){
 }
 assert.ok(transparent>1000&&visible>100,"El badge debe tener fondo transparente y la silueta visible.");
 const notificationIcon=await sharp(read("public/kreyv-notification-icon-v2-192.png")).metadata();
-assert.equal(notificationIcon.hasAlpha,true,"El icono a color debe ser transparente para evitar cuadrados.");
-console.log("OK: iconos Kreyv y push (color transparente y badge blanco con canal alfa) válidos.");
+assert.equal(notificationIcon.hasAlpha,true,"El icono a color debe conservar esquinas transparentes.");
+console.log("OK: K de Kreyvi, icono a color y badge blanco con canal alfa válidos.");

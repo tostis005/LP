@@ -22,12 +22,12 @@ export const metadata: Metadata = {
   metadataBase:new URL("https://kreyviapp.com"),
   title: BRAND_NAME + " — Tus lugares favoritos, tus próximos premios",
   description: "Todas tus tarjetas de fidelización, sellos y recompensas en un solo lugar.",
-  manifest:"/manifest.webmanifest?v=kreyvi-v3",
+  manifest:"/manifest.webmanifest?v=kreyvi-k4",
   appleWebApp:{capable:true,statusBarStyle:"default",title:BRAND_NAME},
   icons:{
-   icon:[{url:"/kreyv-favicon-v3.svg",type:"image/svg+xml"},{url:"/kreyv-favicon-v3-48.png",sizes:"48x48",type:"image/png"}],
-   shortcut:"/kreyv-favicon-v3.svg",
-   apple:"/kreyv-apple-touch-v3.png"
+   icon:[{url:"/kreyv-favicon-v3.svg?v=k4",type:"image/svg+xml"},{url:"/kreyv-favicon-v3-48.png?v=k4",sizes:"48x48",type:"image/png"}],
+   shortcut:"/kreyv-favicon-v3.svg?v=k4",
+   apple:"/kreyv-apple-touch-v3.png?v=k4"
   },
 };
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {
