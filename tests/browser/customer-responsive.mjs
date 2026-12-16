@@ -306,8 +306,9 @@ try{
  const loadingStatus=page.locator(".customer-loading-shell .workspace-content>.kreyvi-loading");
  const loadingBox=await loadingStatus.boundingBox();
  assert.ok(loadingBox&&Math.abs(loadingBox.x+loadingBox.width/2-195)<2&&Math.abs(loadingBox.y+loadingBox.height/2-422)<50,"Loading centered within mobile content: "+JSON.stringify(loadingBox));
- assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").count(),3);
- assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)");
+ assert.equal(await loadingStatus.locator(".kreyvi-loading-motion i").count(),0);
+ await loadingStatus.locator(".kreyvi-loading-brand").waitFor({state:"visible"});
+ assert.equal(await loadingStatus.locator(".kreyvi-loading-wine").isVisible(),true);
  await page.screenshot({path:"artifacts/customer-responsive/loading-390.png"});
  await page.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
  await page.waitForFunction(()=>!document.querySelector(".customer-wallet-deck.is-preparing-artwork"),{},{timeout:45000});

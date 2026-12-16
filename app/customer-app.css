@@ -368,7 +368,7 @@ body:has(.workspace-customer){background:var(--color-bg)}
  background:var(--color-accent-100);color:var(--color-brand-900)
 }
 .customer-map-ownership.owned{
- background:var(--color-brand-900);color:var(--color-on-brand)
+ background:var(--color-brand-100);color:var(--color-brand)
 }
 .customer-map-business-reward{color:var(--color-text);font-size:15px;font-weight:700}
 .customer-map-primary-action{background:var(--color-brand);color:#fff}
