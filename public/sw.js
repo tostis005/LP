@@ -1,7 +1,7 @@
 /* KREYVI PWA: shell público y recursos estáticos; no se guardan respuestas privadas de API. */
-const CACHE="kreyv-offline-v29-k4";
-const PUSH_ICON="/kreyv-notification-icon-v2-192.png?v=k4";
-const PUSH_BADGE="/kreyv-notification-badge-v2-96.png?v=k4";
+const CACHE="kreyv-offline-v30-k5";
+const PUSH_ICON="/kreyv-notification-icon-v2-192.png?v=k5";
+const PUSH_BADGE="/kreyv-notification-badge-v2-96.png?v=k5";
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(async cache=>{
   const shell=await fetch("/offline",{cache:"reload",credentials:"omit"});
@@ -10,7 +10,7 @@ self.addEventListener("install",event=>{
   const paths=[...new Set([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("/_next/static/")))];
   await cache.addAll(paths);
   await cache.put("/offline",shell);
-  await Promise.allSettled(["/brand/kreyv-pegada-vino-mostaza-claro.svg?v=k4","/brand/kreyv-pegada-vino-mostaza-oscuro.svg?v=k4","/brand/kreyv-pegada-tinta-maiz-claro.svg?v=k4","/brand/kreyv-pegada-tinta-maiz-oscuro.svg?v=k4"].map(p=>cache.add(p)));
+  await Promise.allSettled(["/brand/kreyv-pegada-vino-mostaza-claro.svg?v=k5","/brand/kreyv-pegada-vino-mostaza-oscuro.svg?v=k5","/brand/kreyv-pegada-tinta-maiz-claro.svg?v=k5","/brand/kreyv-pegada-tinta-maiz-oscuro.svg?v=k5"].map(p=>cache.add(p)));
   // Tener los símbolos de marca incluso cuando Chrome muestre una notificación sin la app abierta.
   await Promise.allSettled([cache.add(PUSH_ICON),cache.add(PUSH_BADGE)]);
  }).then(()=>self.skipWaiting()));

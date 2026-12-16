@@ -2,18 +2,20 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import {readFileSync,statSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url));
-const pngs={"kreyv-mark-v3-192.png":[192,192],"kreyv-mark-v3-512.png":[512,512],"kreyv-apple-touch-v3.png":[180,180],"kreyv-favicon-v3-48.png":[48,48],"icon-192.png":[192,192],"icon-512.png":[512,512],"apple-touch-icon.png":[180,180],"kreyv-notification-icon-v2-192.png":[192,192],"kreyv-notification-badge-v2-96.png":[96,96]};
+const pngs={"kreyv-favicon-v3-16.png":[16,16],"kreyv-favicon-v3-32.png":[32,32],"kreyv-mark-v3-192.png":[192,192],"kreyv-mark-v3-512.png":[512,512],"kreyv-apple-touch-v3.png":[180,180],"kreyv-favicon-v3-48.png":[48,48],"icon-192.png":[192,192],"icon-512.png":[512,512],"apple-touch-icon.png":[180,180],"kreyv-notification-icon-v2-192.png":[192,192],"kreyv-notification-badge-v2-96.png":[96,96]};
 for(const [name,[w,h]] of Object.entries(pngs)){
  const buf=read("public/"+name);
  assert.equal(buf.subarray(0,8).toString("hex"),"89504e470d0a1a0a","PNG corrupto: "+name);
  assert.equal(buf.readUInt32BE(16),w,"Ancho incorrecto: "+name);
  assert.equal(buf.readUInt32BE(20),h,"Alto incorrecto: "+name);
- assert.ok(buf.length>300,"PNG vacío: "+name);
+ assert.ok(buf.length>(w<=32?100:300),"PNG vacío: "+name);
 }
 for(const name of ["public/kreyv-mark-v3.svg","public/kreyv-favicon-v3.svg","public/icon.svg"]){
  const svg=read(name).toString("utf8");
  assert.match(svg,/fill="#5E1A2B"/);
  assert.match(svg,/id="kreyvi-symbol"/);
+ assert.match(svg,/viewBox="0 0 340 340"/);
+ assert.match(svg,/preserveAspectRatio="xMidYMid meet"/);
  assert.match(svg,/fill="#FFFFFF"/);
  assert.doesNotMatch(svg,/<circle\b/);
  assert.match(svg,/fill="#D9A23A"/);
@@ -42,3 +44,28 @@ assert.ok(transparent>1000&&visible>100,"El badge debe tener fondo transparente 
 const notificationIcon=await sharp(read("public/kreyv-notification-icon-v2-192.png")).metadata();
 assert.equal(notificationIcon.hasAlpha,true,"El icono a color debe conservar esquinas transparentes.");
 console.log("OK: K de Kreyvi, icono a color y badge blanco con canal alfa válidos.");
+
+// Validate the actual rasterized symbol, not just the PNG canvas. All variants must
+// preserve the same geometry and be optically centered at small display sizes.
+const sources=["kreyv-mark-v3.svg","kreyv-favicon-v3.svg","kreyvi-notification-badge.svg"];
+const geometry=s=>[...s.matchAll(/<path fill="[^"]+" d="([^"]+)"/g)].map(m=>m[1]);
+const reference=geometry(read("public/"+sources[0]).toString("utf8"));
+assert.equal(reference.length,2);
+for(const name of sources)assert.deepEqual(geometry(read("public/"+name).toString("utf8")),reference,"Mismatched K paths: "+name);
+for(const name of ["kreyv-favicon-v3-16.png","kreyv-favicon-v3-32.png","kreyv-favicon-v3-48.png","kreyv-notification-icon-v2-192.png","kreyv-notification-badge-v2-96.png","kreyv-mark-v3-512.png"]){
+ const {data,info}=await sharp(read("public/"+name)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ let x0=info.width,y0=info.height,x1=-1,y1=-1,white=0,gold=0;
+ for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++){
+  const p=(y*info.width+x)*4,[r,g,b,a]=data.subarray(p,p+4);
+  const w=r>220&&g>220&&b>220, z=r>160&&g>100&&g<210&&b<110;
+  if(a>160&&(w||z)){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);if(w)white++;if(z)gold++;}
+ }
+ assert.ok(white>0,"White K missing: "+name);
+ if(!name.includes("badge"))assert.ok(gold>0,"Gold foot missing: "+name);
+ const ratio=(x1-x0+1)/(y1-y0+1);
+ assert.ok(ratio>.70&&ratio<1.10,"Squashed K: "+name+" "+ratio);
+ assert.ok(Math.abs((x0+x1)/2-(info.width-1)/2)<info.width*.10,"Horizontal center: "+name);
+ assert.ok(Math.abs((y0+y1)/2-(info.height-1)/2)<info.height*.10,"Vertical center: "+name);
+ assert.ok(x0>=1&&y0>=1&&x1<info.width-1&&y1<info.height-1,"Clipped K: "+name);
+}
+console.log("OK: same centered K geometry at 16, 32, 48, 96, 192 and 512 px.");

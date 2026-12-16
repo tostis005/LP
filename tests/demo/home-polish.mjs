@@ -63,7 +63,8 @@ for(const kind of stampKinds)assert.ok(icons[kind],"Missing interactive stamp ic
 assert.match(builder,/DEMO_STAMPS\.map/);
 assert.match(builder,/<StampMark kind=\{item.kind\}/);
 const install=read("components/InstallGuide.tsx");
-assert.match(install,/<img src="\/kreyv-mark-v3.svg" alt=""/);
+assert.doesNotMatch(install, /kreyv-mark-v3\.svg|loi-install-app-icon/, "No system icon in the web installation preview");
+assert.match(install, /<BrandText value="Kreyvi"\/>/, "Keep the wordmark in the preview");
 assert.match(install,/<PublicExampleCard kind="beauty"/);
 assert.doesNotMatch(install,/>L<\/span>/,"No Loyally placeholder in phone mockup");
 const css=read("app/landing.css");

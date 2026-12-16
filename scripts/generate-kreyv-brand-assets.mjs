@@ -7,11 +7,11 @@ const app=await readFile(path.join(dir,"kreyv-mark-v3.svg"));
 const favicon=await readFile(path.join(dir,"kreyv-favicon-v3.svg"));
 const badge=await readFile(path.join(dir,"kreyvi-notification-badge.svg"));
 // Icono grande a color: K blanca con pata mostaza sobre vino; el badge de Android usa solo alfa.
-await sharp(favicon,{density:384}).resize(192,192).png({compressionLevel:9}).toFile(path.join(dir,"kreyv-notification-icon-v2-192.png"));
-await sharp(badge,{density:384}).resize(96,96).png({compressionLevel:9}).toFile(path.join(dir,"kreyv-notification-badge-v2-96.png"));
+await sharp(favicon,{density:384}).resize(192,192,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}}).png({compressionLevel:9}).toFile(path.join(dir,"kreyv-notification-icon-v2-192.png"));
+await sharp(badge,{density:384}).resize(96,96,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}}).png({compressionLevel:9}).toFile(path.join(dir,"kreyv-notification-badge-v2-96.png"));
 // Fondo opaco y símbolo dentro de la zona segura de la máscara adaptativa.
 for(const [name,size] of [["kreyv-mark-v3-192.png",192],["kreyv-mark-v3-512.png",512],["kreyv-apple-touch-v3.png",180],["icon-192.png",192],["icon-512.png",512],["apple-touch-icon.png",180]]){
- await sharp(app,{density:512}).resize(size,size).png({compressionLevel:9}).toFile(path.join(dir,name));
+ await sharp(app,{density:512}).resize(size,size,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}}).png({compressionLevel:9}).toFile(path.join(dir,name));
 }
-await sharp(favicon,{density:384}).resize(48,48).png({compressionLevel:9}).toFile(path.join(dir,"kreyv-favicon-v3-48.png"));
+for(const size of [16,32,48])await sharp(favicon,{density:384}).resize(size,size,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}}).png({compressionLevel:9}).toFile(path.join(dir,`kreyv-favicon-v3-${size}.png`));
 console.log("Kreyvi: favicon, iconos PWA y notificaciones generados desde la K oficial.");
