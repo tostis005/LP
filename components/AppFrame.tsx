@@ -15,7 +15,7 @@ import {CachedCustomerSpace} from "@/components/CachedCustomerSpace";
 import {saveAccount,offlineAccount,clearOfflineAccount,awards,syncAwards} from "@/lib/client/offline";
 import type {Program} from "@/lib/types";
 import {syncExistingPushSubscription} from "@/lib/client/push-sync";
-export type BusinessRole = { business_id:string; role:"owner"|"manager"|"employee"; active:boolean; businesses:{id:string;name:string;slug:string;currency?:string} | null };
+export type BusinessRole = { business_id:string; role:"owner"|"manager"|"employee"; active:boolean; location_id?:string|null; businesses:{id:string;name:string;slug:string;currency?:string} | null };
 export type Account = { user: User; businesses: BusinessRole[]; admin: boolean; refresh: () => void };
 type Area = "customer" | "business" | "staff" | "admin";
 const menus: Record<Area,{href:string;label:string;icon:ReactNode}[]> = {
@@ -56,7 +56,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
   async function load(){
    let saved=offlineAccount();const canUseCache=area==="customer"&&saved?.area==="customer";
    const useStaffCache=()=>{if(!live||area!=="staff"||saved?.area!=="staff"||!saved.businesses.some(b=>b.revision&&b.program))return false;
-    setUser({id:saved.id,user_metadata:{full_name:saved.name}});setRoles(saved.businesses.filter(b=>b.program&&b.revision).map(b=>({business_id:b.id,role:"employee",active:true,businesses:{id:b.id,name:b.name,slug:""}})));setAdmin(false);setError("");setStaffCached(true);setLoading(false);return true;};
+    setUser({id:saved.id,user_metadata:{full_name:saved.name}});setRoles(saved.businesses.filter(b=>b.program&&b.revision).map(b=>({business_id:b.id,role:"employee",active:true,location_id:b.locationId,businesses:{id:b.id,name:b.name,slug:""}})));setAdmin(false);setError("");setStaffCached(true);setLoading(false);return true;};
    if(!navigator.onLine&&useStaffCache())return;
    if(canUseCache&&!navigator.onLine){if(live){setCached(true);setLoading(false);}return;}
    if(!configured()){if(live){setError("No podemos abrir tu cuenta ahora mismo. Inténtalo de nuevo.");setLoading(false)}return}
@@ -71,7 +71,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
     if(area==="customer")void syncExistingPushSubscription(auth.data.user.id);
     if(auth.data.user.email_verified!==false&&(area!=="staff"||saved?.area!=="staff"))try { await db().rpc("claim_invitations"); } catch { /* invitaciones opcionales */ }
     const [members,admins]=await Promise.all([
-      db().from("business_members").select("business_id,role,active,businesses(id,name,slug,currency)").eq("user_id",auth.data.user.id).eq("active",true),
+      db().from("business_members").select("business_id,role,active,location_id,businesses(id,name,slug,currency)").eq("user_id",auth.data.user.id).eq("active",true),
       db().from("platform_admins").select("user_id").eq("user_id",auth.data.user.id).maybeSingle()
     ]);
     if(members.error) throw members.error;
@@ -83,8 +83,8 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
      if(area==="customer"&&!admins.data&&rs.length===0)saveAccount({id:u.id,area:"customer",at:Date.now(),businesses:[],name:u.user_metadata?.full_name});
      else if(area==="staff"&&rs.some(r=>r.role==="employee")){
       if(typeof navigator.storage?.persist==="function")void navigator.storage.persist().catch(()=>false);
-      const staff=rs.filter(r=>r.role==="employee"),[p,access]=await Promise.all([db().from("loyalty_programs").select("*").in("business_id",staff.map(r=>r.business_id)),db().rpc("staff_offline_access")]);
-      if(!p.error&&!access.error&&live)saveAccount({id:u.id,area:"staff",at:Date.now(),name:u.user_metadata?.full_name,businesses:staff.map(r=>({id:r.business_id,name:r.businesses?.name||"Negocio",currency:r.businesses?.currency,program:(p.data as Program[]||[]).find(x=>x.business_id===r.business_id),revision:((access.data||[]) as {business_id:string;revision:string}[]).find(x=>x.business_id===r.business_id)?.revision}))});
+      const staff=rs.filter(r=>r.role==="employee"),[p,access,stores]=await Promise.all([db().from("loyalty_programs").select("*").in("business_id",staff.map(r=>r.business_id)),db().rpc("staff_offline_access"),db().from("business_locations").select("id,business_id,name,city").in("business_id",staff.map(r=>r.business_id)).eq("visible",true).limit(500)]);
+      if(!p.error&&!access.error&&!stores.error&&live)saveAccount({id:u.id,area:"staff",at:Date.now(),name:u.user_metadata?.full_name,businesses:staff.map(r=>({id:r.business_id,name:r.businesses?.name||"Negocio",currency:r.businesses?.currency,locationId:r.location_id,locations:((stores.data||[]) as {id:string;business_id:string;name:string;city:string}[]).filter(l=>l.business_id===r.business_id),program:(p.data as Program[]||[]).find(x=>x.business_id===r.business_id),revision:((access.data||[]) as {business_id:string;revision:string}[]).find(x=>x.business_id===r.business_id)?.revision}))});
       // StaffMain synchronizes the queue and refreshes its visible status.
      }else clearOfflineAccount();
      if(live){setUser(u);setRoles(rs);setAdmin(!!admins.data);setError("");setCached(false);setStaffCached(false);setLoading(false)}
@@ -118,7 +118,7 @@ export function AppFrame({ area, title, subtitle, children }: {area:Area;title:s
  const merchantName=merchantRoles.length===1?merchantRoles[0].businesses?.name||"Mi negocio":"Mi cuenta";
  return <div className={"workspace workspace-"+area+(walletHome?" customer-wallet-home":"")}>
   {sidebar}
-  <div className="workspace-main">{area==="customer"&&<CustomerNativeHeader/>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div><div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":area==="staff"?"Escáner":"Mi cuenta"}</div><div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary aria-label="Mi cuenta"><span className="merchant-account-name">{merchantName}</span><span className="merchant-account-avatar" aria-hidden="true">{merchantName.trim().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join("")}</span><ChevronRight size={15}/></summary><div className="business-account-dropdown">
+  <div className="workspace-main">{area==="customer"&&<CustomerNativeHeader/>}<header className="workspace-header"><div className="mobile-brand"><Brand href="/entrar"/></div>{area!=="staff"&&<div className="workspace-header-label">{area==="admin"?"Administración":area==="business"?"Negocios":"Mi cuenta"}</div>}<div className="workspace-user">{area==="customer"&&<CustomerInboxBell/>}{area==="business"?<details className="business-account-menu"><summary aria-label="Mi cuenta"><span className="merchant-account-name">{merchantName}</span><span className="merchant-account-avatar" aria-hidden="true">{merchantName.trim().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join("")}</span><ChevronRight size={15}/></summary><div className="business-account-dropdown">
   <Link href="/negocio/settings"><Store size={17}/> Datos del negocio</Link>
   
   {roles.some(r=>r.role==="owner")&&<Link href="/negocio/facturacion"><CreditCard size={17}/> Facturación y pagos</Link>}
