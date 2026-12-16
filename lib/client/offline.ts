@@ -4,7 +4,7 @@ import {logoImageUrl,stampImageUrl} from "@/lib/asset-images";
 import type {MilestoneDetails} from "@/lib/milestones";
 import type {Business,Membership,Program} from "@/lib/types";
 export type OfflineCard=Membership&{businesses:Business};
-export type OfflineAccount={id:string;area:"customer"|"staff";at:number;name?:string;businesses:{id:string;name:string;program?:Program;currency?:string;revision?:string}[]};
+export type OfflineAccount={id:string;area:"customer"|"staff";at:number;name?:string;businesses:{id:string;name:string;program?:Program;currency?:string;revision?:string;locationId?:string|null;locations?:{id:string;name:string;city:string}[]}[]};
 export type Snapshot={id:string;at:number;cards:OfflineCard[];programs:Program[];milestones?:Record<string,MilestoneDetails>;movements?:{id:string;business_id:string;kind:string;amount_delta:number;created_at:string}[]};
 export type Award={id:string;actor:string;business:string;location?:string;token:string;at:number;amount:number;stamps:number;ticket:string|null;revision:string;error?:string};
 const prefix="kreyvi-offline-v1:", accountKey=prefix+"account",snapshotKey=prefix+"cards",queuePrefix=prefix+"award:",confirmedPrefix=prefix+"confirmed:";
@@ -19,6 +19,8 @@ export function awards(actor:string):Award[]{try{return Object.keys(localStorage
 export function queueAward(input:Omit<Award,"id"|"at"|"error"|"revision">){const a=offlineAccount();if(!a||a.area!=="staff"||a.id!==input.actor||!a.businesses.some(b=>b.id===input.business))throw Error("Conecta y verifica tu sesión antes de registrar compras.");
  const b=a.businesses.find(b=>b.id===input.business),p=b?.program;
  if(!b?.revision||!p)throw Error("Conecta para verificar permisos y reglas del establecimiento.");
+ if(b.locationId&&input.location!==b.locationId)throw Error("Conecta para actualizar tu sucursal asignada.");
+ if(!b.locationId&&b.locations&&b.locations.length>1&&!input.location)throw Error("Selecciona la sucursal de esta operación.");
  const now=Date.now(),ticket=input.ticket?.trim()||null;
  if(!Number.isInteger(input.stamps)||input.stamps<1||(p.type==="stamps"&&input.stamps>p.max_stamps_per_action))throw Error("Sellos fuera del límite.");
  if(!Number.isInteger(input.amount)||input.amount<0||input.amount>p.max_ticket_cents||((p.type!=="stamps"||p.require_purchase_amount)&&input.amount<1))throw Error("Importe no válido.");
