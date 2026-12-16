@@ -15,9 +15,10 @@ export type DirectoryPin=Omit<Location,"businesses">&{
  /** Demo-only neighborhood count, not an individual business coordinate. */
  groupCount?:number;
 };
-function ResizeMap(){
+function ResizeMap({locations,fitAll=false}:{locations:DirectoryPin[];fitAll?:boolean}){
  const map=useMap();
- useEffect(()=>{const node=map.getContainer();let frame=0;const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>map.invalidateSize({pan:false,debounceMoveend:true}))};const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);resize();return()=>{observer?.disconnect();cancelAnimationFrame(frame)}},[map]);
+ const signature=JSON.stringify(locations.map(p=>[p.lat,p.lng]));
+ useEffect(()=>{const points=JSON.parse(signature) as [number,number][];const node=map.getContainer();let frame=0;const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{map.invalidateSize({pan:false,debounceMoveend:true});if(fitAll&&points.length>1&&node.clientWidth>0&&node.clientHeight>0){map.fitBounds(latLngBounds(points),{paddingTopLeft:[40,60],paddingBottomRight:[65,25],maxZoom:16,animate:false});}})};const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;observer?.observe(node);resize();return()=>{observer?.disconnect();cancelAnimationFrame(frame)}},[map,fitAll,signature]);
  return null;
 }
 function Recenter({center,zoom}:{center:[number,number];zoom:number}){
@@ -64,7 +65,7 @@ function MapTools({locations,center,zoom}:{locations:DirectoryPin[];center:[numb
  function fit(){if(locations.length>1)map.fitBounds(latLngBounds(locations.map(p=>[p.lat,p.lng] as [number,number])),{padding:[35,35],maxZoom:16,animate:false});else map.setView(locations.length?[locations[0].lat,locations[0].lng]:center,zoom,{animate:false});}
  return <div className="directory-map-tools" role="group" aria-label="Controles del mapa" onClick={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()}><button type="button" aria-label="Acercar mapa" title="Acercar mapa" disabled={level>=map.getMaxZoom()} onClick={()=>map.zoomIn()}><Plus size={21}/></button><button type="button" aria-label="Alejar mapa" title="Alejar mapa" disabled={level<=map.getMinZoom()} onClick={()=>map.zoomOut()}><Minus size={21}/></button><button type="button" aria-label="Ver todos los negocios en el mapa" title="Ver todos los negocios" onClick={fit}><Maximize2 size={18}/></button></div>;
 }
-export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss,zoom,onViewportChange}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void;zoom?:number;onViewportChange?:(bounds:MapViewport)=>void}){
+export default function DirectoryMap({locations,center,onSelect,selectedId,onDismiss,zoom,onViewportChange,fitAll=false}:{locations:DirectoryPin[];center:[number,number];onSelect?:(pin:DirectoryPin)=>void;selectedId?:string|null;onDismiss?:()=>void;zoom?:number;fitAll?:boolean;onViewportChange?:(bounds:MapViewport)=>void}){
  const initialZoom=zoom??(locations.length===1?16:13);
  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
  const [attempt,setAttempt]=useState(0);
@@ -83,9 +84,9 @@ export default function DirectoryMap({locations,center,onSelect,selectedId,onDis
   </filter>
  </defs></svg><MapContainer key={attempt} center={center} zoom={initialZoom} fadeAnimation={false} zoomAnimation={false} scrollWheelZoom={true} touchZoom={true} doubleClickZoom={true} zoomControl={false} minZoom={3} maxZoom={19} style={{height:"100%",width:"100%",borderRadius:18}}>
   <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" eventHandlers={tileEvents}/>
-  <ResizeMap/>
+  <ResizeMap locations={locations} fitAll={fitAll}/>
   <MapTools locations={locations} center={center} zoom={initialZoom}/>
-  <Recenter center={center} zoom={initialZoom}/>
+  {!fitAll&&<Recenter center={center} zoom={initialZoom}/>}
   <DismissOnMapClick onDismiss={onDismiss}/>
   <ViewportReporter onViewportChange={onViewportChange}/>
   <Pins locations={locations} onSelect={onSelect} selectedId={selectedId}/>
