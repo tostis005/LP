@@ -21,12 +21,21 @@ for(const token of ["brand","accent","bg","text","text-2","success","pin-have","
 assert.match(tokens,/\[data-theme="tinta-maiz"\]/);
 assert.match(tokens,/Bricolage\+Grotesque/);
 assert.match(tokens,/Figtree/);
+const getKPaths=svg=>[...svg.matchAll(/<path fill="[^"]+" d="([^"]+)"/g)].map(m=>m[1]);
+const approvedK=getKPaths(read("public/kreyv-mark-v3.svg"));
+assert.equal(approvedK.length,2);
 for(const pal of ["vino-mostaza","tinta-maiz"])for(const variant of ["claro","oscuro"]){
  const file="public/brand/kreyv-pegada-"+pal+"-"+variant+".svg";
  assert.match(logo,new RegExp("kreyv-pegada-"+pal+"-"+variant+"\\.svg"));
  assert.match(read(file),/<svg/);
- assert.doesNotMatch(read(file),/<(?:circle|path|g)\b/,"La marca visible debe contener solo el nombre");
- assert.match(read(file),/>Kr<tspan[^>]*>ey<\/tspan>vi<\/text>/);
+ const svg=read(file);
+ assert.deepEqual(getKPaths(svg),approvedK,"La K integrada debe coincidir con el icono de app");
+ assert.equal((svg.match(/id="kreyvi-symbol"/g)||[]).length,1,"Una sola K integrada, sin duplicar el isotipo");
+ assert.doesNotMatch(svg,/<circle\b/);
+ assert.match(svg,/>r<tspan[^>]*>ey<\/tspan>vi<\/text>/);
+ assert.match(svg,/font-family="Bricolage Grotesque, sans-serif"/);
+ const accent=pal==="vino-mostaza"?"#D9A23A":"#F0B429";
+ assert.ok(svg.includes(`<path fill="${accent}"`)&&svg.includes(`<tspan fill="${accent}">ey</tspan>`),"Pata de K y ey conservan el mismo mostaza");
 }
 for(const file of ["public/kreyv-mark-v3.svg","public/kreyv-favicon-v3.svg","public/icon.svg","public/icon-192.png","public/icon-512.png","public/apple-touch-icon.png"]){
  const size=statSync(new URL("../../"+file,import.meta.url)).size;assert.ok(size>200,"Missing real PWA icon: "+file);

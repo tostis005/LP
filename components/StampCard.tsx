@@ -41,7 +41,7 @@ export function StampCard({name,color,reward,total,earned,icon,imageUrl,logoUrl,
   </div>
   <div className="stamp-visual-side">
    <span className="stamp-visual-pill stamp-visual-brand" style={{backgroundColor:"rgba(255,255,255,.88)",border:"1px solid rgba(255,255,255,.64)",boxShadow:"0 1px 3px rgba(0,0,0,.06)",display:"inline-flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",maxWidth:"100%",padding:"3px 6px"}}>
-    <img src={BRAND_THEME==="tinta-maiz"?"/brand/kreyv-pegada-tinta-maiz-claro.svg?v=k5":"/brand/kreyv-pegada-vino-mostaza-claro.svg?v=k5"} alt={BRAND_NAME} width={62} height={16} style={{display:"block",width:"62px",maxWidth:"100%",height:"auto",objectFit:"contain"}}/>
+    <img src={BRAND_THEME==="tinta-maiz"?"/brand/kreyv-pegada-tinta-maiz-claro.svg?v=wordmark-k6":"/brand/kreyv-pegada-vino-mostaza-claro.svg?v=wordmark-k6"} alt={BRAND_NAME} width={62} height={16} style={{display:"block",width:"62px",maxWidth:"100%",height:"auto",objectFit:"contain"}}/>
    </span>
    {programType&&<span className="stamp-program-label" data-program-type={programType}><ProgramIcon size={12} aria-hidden="true"/><span>{cardProgramLabel(programType,locale)}{(informational||unconfirmed)&&<small>{locale==="en"?"Personal goal":"Objetivo personal"}</small>}</span></span>}
    {/* Compact card preview; the dedicated customer scan view preserves the full four-module quiet zone. */}
