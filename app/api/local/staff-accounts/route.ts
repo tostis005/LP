@@ -15,6 +15,10 @@ export async function POST(request:Request){
    return Response.json({ok:true},{headers:{"Cache-Control":"no-store"}});
   }
   await asActor(actor,async c=>{if(!(await c.query("SELECT public.is_business_manager($1::uuid) OR public.is_platform_admin() AS allowed",[business])).rows[0]?.allowed)throw new ApiError("No autorizado.",403)});
+  if(action==="location"){
+   await asActor(actor,c=>c.query("SELECT public.set_staff_location($1::uuid,$2::uuid,$3::uuid)",[business,id(x.user),x.location==null?null:id(x.location)]));
+   return Response.json({ok:true},{headers:{"Cache-Control":"no-store"}});
+  }
   if(action==="reset"){
    const hash=await hashPassword(password(x.password));
    await asActor(actor,c=>c.query("SELECT public.reset_managed_business_staff($1::uuid,$2::uuid,$3)",[business,id(x.user),hash]));
@@ -24,7 +28,10 @@ export async function POST(request:Request){
   const alias=String(x.alias||"").trim().toLowerCase().replace(/@equipo\.kreyvi\.invalid$/,""),name=String(x.name||"").trim(),role=x.role;
   if(!/^[a-z0-9][a-z0-9._-]{2,63}$/.test(alias)||name.length<2||name.length>120||!["employee","manager"].includes(role))throw new ApiError("Revisa el nombre, usuario y tipo de acceso.");
   const hash=await hashPassword(password(x.password)),invitation=x.invitation==null?null:id(x.invitation);
-  const saved=await asActor(actor,async c=>(await c.query("SELECT public.provision_business_staff($1::uuid,$2,$3,$4,$5,$6::uuid) AS saved",[business,alias,name,role,hash,invitation])).rows[0].saved);
+  const location=x.location==null?null:id(x.location);
+  if(role!=="employee"&&location!==null)throw new ApiError("Los responsables tienen acceso global.");
+  const saved=await asActor(actor,async c=>{const saved=(await c.query("SELECT public.provision_business_staff($1::uuid,$2,$3,$4,$5,$6::uuid) AS saved",[business,alias,name,role,hash,invitation])).rows[0].saved;
+   if(role==="employee"&&location!==null)await c.query("SELECT public.set_staff_location($1::uuid,$2::uuid,$3::uuid)",[business,saved.id,location]);return saved;});
   return Response.json({ok:true,saved},{status:201,headers:{"Cache-Control":"no-store"}});
  }catch(e){return responseError(e)}
 }
