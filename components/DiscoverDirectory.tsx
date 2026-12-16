@@ -41,7 +41,7 @@ export function DiscoverDirectory({account}:{account:Account}){
  const [publicCard,setPublicCard]=useState<{slug:string;location:string}|null>(null);
  const closePublicCard=useCallback(()=>setPublicCard(null),[]);
  const [filter,setFilter]=useState(""),[category,setCategory]=useState("Todos"),[rewardType,setRewardType]=useState("Todos"),[selectedId,setSelectedId]=useState<string|null>(null),[filtersOpen,setFiltersOpen]=useState(false);
- const [center,setCenter]=useState<[number,number]>([25.6866,-100.3161]),[hasLocation,setHasLocation]=useState(false);
+ const [center,setCenter]=useState<[number,number]>([32.5149,-117.0382]),[hasLocation,setHasLocation]=useState(false);
  const [viewport,setViewport]=useState<MapViewport|null>(null),[showAll,setShowAll]=useState(false);
  const onViewportChange=useCallback((next:MapViewport)=>{setViewport(next);setShowAll(false)},[]);
  const [error,setError]=useState(""),[loading,setLoading]=useState(true),[directoryFailed,setDirectoryFailed]=useState(false);
@@ -95,7 +95,7 @@ export function DiscoverDirectory({account}:{account:Account}){
  // Una pulsación en un marcador no debe recentrar el mapa y perder la posición del usuario.
  const firstLocated=filtered.find(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lng));
  const searchAcross=!hasLocation&&!filter.trim()&&category==="Todos"&&rewardType==="Todos";
- const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:searchAcross?[25.6866,-100.3161]:firstLocated?[firstLocated.lat,firstLocated.lng]:[25.6866,-100.3161],[hasLocation,center,searchAcross,firstLocated?.lat,firstLocated?.lng]);
+ const mapCenter=useMemo<[number,number]>(()=>hasLocation?center:searchAcross?[32.5149,-117.0382]:firstLocated?[firstLocated.lat,firstLocated.lng]:[32.5149,-117.0382],[hasLocation,center,searchAcross,firstLocated?.lat,firstLocated?.lng]);
  const selected=selectedId?filtered.find(entry=>entry.id===selectedId)||null:null;
  const selectedPhoto=selected?qualityCardPhoto(selected.businesses.slug,selected.businesses.card_photo_url||showcaseCardPhoto(selected.businesses.slug,selected.businesses.card_background)||cardBackgroundUrl(selected.businesses.card_background)):undefined;
  const selectedCard=selected?myCards[selected.business_id]:null;
