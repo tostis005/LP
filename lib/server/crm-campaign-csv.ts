@@ -57,9 +57,10 @@ export function decideCampaign(entries:Entry[],existing:Existing[],excluded:Set<
  });
 }
 
-export async function campaignCsv(c:PoolClient,text:string,mode:"preview"|"apply",selected:unknown,expectedPlan:unknown){
+export async function campaignCsv(c:PoolClient,text:string,mode:"preview"|"apply",selected:unknown,expectedPlan:unknown,libraryFilename?:string){
  const entries=parseCampaignCsv(text),apply=mode==="apply";
  if(apply)for(const lock of ["kreyvi-crm-web-business","kreyvi-crm-osm-import","kreyvi-denue-import","crm-sendcorex-send"])await c.query("SELECT pg_advisory_xact_lock(hashtext($1))",[lock]);
+ if(apply&&libraryFilename&&(await c.query("SELECT 1 FROM public.crm_import_runs WHERE filename=$1 AND report->>'sha256'=$2",[libraryFilename,createHash("sha256").update(text).digest("hex")])).rowCount)throw new ApiError("Esta versión ya se ha importado.",409);
  const ids=entries.map(v=>v.id),handles=entries.map(v=>v.ig).filter(Boolean),emails=entries.map(v=>v.email).filter(Boolean);
  const existing=(await c.query<Existing>(String.raw`SELECT id,name,source,source_id,instagram,email,public_email,status,closed_at FROM public.crm_prospects
  WHERE (source='WEB' AND source_id=ANY($1::text[])) OR lower(trim(email))=ANY($2::text[]) OR lower(trim(public_email))=ANY($2::text[])
@@ -70,6 +71,7 @@ export async function campaignCsv(c:PoolClient,text:string,mode:"preview"|"apply
  const batch=entries[0].batch;
  if(!apply)return {decisions,plan,batch};
  if(expectedPlan!==plan)throw new ApiError("El CRM cambió. Vuelve a analizar el CSV.",409);
+ if(selected==="all"&&libraryFilename)selected=decisions.filter(d=>d.action!=="skip").map(({row,action,id})=>({row,action,id}));
  if(!Array.isArray(selected)||!selected.length||selected.length>entries.length)throw new ApiError("Selecciona los contactos a importar.");
  const chosen=new Set<number>();
  for(const s of selected){
@@ -94,6 +96,6 @@ export async function campaignCsv(c:PoolClient,text:string,mode:"preview"|"apply
   }
  }
  const report={kind:"csv_campaign",sha256:createHash("sha256").update(text).digest("hex"),prospect_ids:members,total:entries.length,created,updated,skipped:entries.length-members.length};
- const result=await c.query("INSERT INTO public.crm_import_runs(source,filename,report) VALUES('WEB',$1,$2::jsonb) RETURNING id",[batch,JSON.stringify(report)]);
+ const result=await c.query("INSERT INTO public.crm_import_runs(source,filename,report) VALUES('WEB',$1,$2::jsonb) RETURNING id",[libraryFilename||batch,JSON.stringify(report)]);
  return {...report,batch,batchId:result.rows[0].id};
 }

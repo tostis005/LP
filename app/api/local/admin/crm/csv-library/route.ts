@@ -4,12 +4,14 @@ import {parseContactCsv,contactBatch} from "@/lib/server/crm-contact-batch";
 import {compatibleDenueImport,decodeDenue} from "@/lib/server/denue";
 import {osmFilename,parseOsmCsv,importOsm} from "@/lib/server/crm-osm";
 import {caracasFilename,parseCaracasCsv,importCaracas} from "@/lib/server/crm-caracas-import";
+import {campaignCsv} from "@/lib/server/crm-campaign-csv";
 import {internationalBatch,importInternationalBatch} from "@/lib/server/crm-international-batch";
 import {createHash} from "node:crypto";
 import type {PoolClient} from "pg";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store"};
+const campaignFilename="Thalamus-Fidel-Wallet-V24-Clientes-finales.csv";
 async function admin<T>(request:Request,fn:(c:PoolClient)=>Promise<T>){
  const actor=await actorFromRequest(request);
  if(!actor)throw new ApiError("Inicia sesión.",401);
@@ -51,6 +53,17 @@ export async function POST(request:Request){
    const v=JSON.parse(raw);
    if(!v||typeof v.filename!=="string"||typeof v.sha256!=="string"||!/^[a-f0-9]{64}$/.test(v.sha256)||!["preview","apply"].includes(v.mode))throw new ApiError("Solicitud inválida.");
    if(v.mode==="apply"&&(v.confirm!==true||typeof v.plan!=="string"||!/^[a-f0-9]{64}$/.test(v.plan)))throw new ApiError("Confirma la vista previa de esta versión.");
+   if(v.filename===campaignFilename){
+    const staged=(await c.query("SELECT filename,sha256,data FROM public.crm_staged_csv WHERE filename=$1",[v.filename])).rows[0];
+    if(!staged||staged.sha256!==v.sha256||createHash("sha256").update(staged.data).digest("hex")!==v.sha256)throw new ApiError("El archivo ha cambiado. Actualiza la biblioteca.",409);
+    const csv=new TextDecoder("utf-8",{fatal:true}).decode(staged.data);
+    if(v.mode==="apply")return Response.json(await campaignCsv(c,csv,"apply","all",v.plan,v.filename),{headers});
+    const data=await campaignCsv(c,csv,"preview",undefined,undefined,v.filename);
+    if(!("decisions" in data)||!data.decisions)throw new ApiError("No se pudo analizar el lote.");
+    const counts={update:0,create:0,skip:0},reasons:Record<string,number>={};
+    for(const d of data.decisions){counts[d.action]++;if(d.action==="skip")reasons[d.reason]=(reasons[d.reason]||0)+1;}
+    return Response.json({...data,total:data.decisions.length,counts,reasons},{headers});
+   }
    if(v.filename===internationalBatch||osmFilename(v.filename)||caracasFilename(v.filename)){
     const staged=(await c.query("SELECT filename,sha256,data FROM public.crm_staged_csv WHERE filename=$1",[v.filename])).rows[0];
     if(!staged||staged.sha256!==v.sha256)throw new ApiError("El archivo ha cambiado. Actualiza la biblioteca.",409);
