@@ -250,6 +250,7 @@ try{
   }else{
    assert.equal(metrics.side,"none",name+" mobile sidebar");
    await page.locator(".loyalty-nav-customer").waitFor({state:"visible",timeout:15000});
+   assert.equal(await page.locator(".loyalty-nav-customer").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)",name+" shared wine navigation");
    const insets=await page.evaluate(()=>({body:parseFloat(getComputedStyle(document.body).paddingBottom),content:parseFloat(getComputedStyle(document.querySelector(".workspace-content")).paddingBottom)}));
    assert.equal(insets.body,0,name+" must not reserve the navigation twice");
    if(!await page.locator(".customer-wallet-home").count())assert.ok(insets.content>=64&&insets.content<=105,name+" excess bottom padding: "+JSON.stringify(insets));
@@ -285,10 +286,10 @@ try{
   const sample=()=>{
    const node=document.querySelector(".workspace-customer .workspace-content>.kreyvi-loading.compact, .workspace-customer .customer-wallet-artwork-loader>.kreyvi-loading.compact");
    if(node){
-    const text=node.querySelector(".kreyvi-loading-caption");
+    const text=node.querySelector(".kreyvi-loading-brand");
     if(text&&getComputedStyle(text).display!=="none"){
      const r=text.getBoundingClientRect(),phase=node.closest(".customer-loading-shell")?"session":node.closest(".customer-wallet-artwork-loader")?"artwork":"data";
-     window.__loadingPositions.push({phase,x:r.x+r.width/2,y:r.y});
+     window.__loadingPositions.push({phase,x:r.x+r.width/2,y:r.y+r.height/2});
     }
    }
    requestAnimationFrame(sample);
@@ -312,12 +313,30 @@ try{
  await page.waitForFunction(()=>!document.querySelector(".customer-wallet-deck.is-preparing-artwork"),{},{timeout:45000});
  const positions=await page.evaluate(()=>window.__loadingPositions);
  assert.ok(positions.some(p=>p.phase==="session")&&positions.some(p=>p.phase==="artwork"),"Exercise session and delayed artwork loaders");
- assert.ok(Math.max(...positions.map(p=>p.x))-Math.min(...positions.map(p=>p.x))<=2,"Loading caption must not move horizontally: "+JSON.stringify(positions.slice(-8)));
- assert.ok(Math.max(...positions.map(p=>p.y))-Math.min(...positions.map(p=>p.y))<=2,"Loading caption must not jump between phases: "+JSON.stringify(positions.slice(-8)));
+ assert.ok(Math.max(...positions.map(p=>p.x))-Math.min(...positions.map(p=>p.x))<=2,"Loading wordmark must not move horizontally: "+JSON.stringify(positions.slice(-8)));
+ assert.ok(Math.max(...positions.map(p=>p.y))-Math.min(...positions.map(p=>p.y))<=2,"Loading wordmark must not jump between phases: "+JSON.stringify(positions.slice(-8)));
  businesses[0].card_background=null;
  await context.unroute("**/brand/card-designs/showcase-brunch-club.svg");
  const after=await page.locator(".workspace-customer .customer-native-header .brand").boundingBox();
  assert.ok(before&&after&&["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<2),"Logo moves while loading: "+JSON.stringify({before,after}));
+ // Exercise the installed launch path with the same mobile viewport and account.
+ const installed=await context.newPage();
+ try{
+  await installed.setViewportSize({width:390,height:844});
+  await installed.addInitScript(()=>{
+   Object.defineProperty(navigator,"standalone",{configurable:true,get:()=>true});
+   const real=window.matchMedia.bind(window);
+   window.matchMedia=query=>query==="(display-mode: standalone)"?new Proxy(real(query),{get(target,key){if(key==="matches")return true;const value=Reflect.get(target,key,target);return typeof value==="function"?value.bind(target):value;}}):real(query);
+  });
+  await installed.goto(origin+"/entrar",{waitUntil:"domcontentloaded"});
+  await installed.waitForURL(origin+"/app",{timeout:45000});
+  await installed.locator(".customer-wallet-stack").waitFor({state:"visible",timeout:45000});
+  const nav=installed.locator(".loyalty-nav-customer");
+  await nav.waitFor({state:"visible",timeout:15000});
+  assert.equal(await nav.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(94, 26, 43)");
+  assert.equal(await nav.locator(".mobile-bottom-link").count(),5);
+  await installed.screenshot({path:"artifacts/customer-responsive/installed-wallet-390.png"});
+ }finally{await installed.close();}
  // Open the actual card modal on a phone and desktop, not just the wallet grid.
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});

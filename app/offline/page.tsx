@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {KreyviLoading} from "@/components/KreyviLoading";
 import {CachedCustomerSpace} from "@/components/CachedCustomerSpace";
 import StaffPage from "@/app/empleado/page";
 import {offlineAccount,type OfflineAccount} from "@/lib/client/offline";
@@ -24,7 +25,7 @@ export default function Offline(){
   return()=>{live=false;window.removeEventListener("online",recover);window.removeEventListener("focus",recover);document.removeEventListener("visibilitychange",recover);window.clearInterval(timer)};
  },[ready,account]);
 
- if(!ready)return <main className="empty-page">Preparando tu espacio…</main>;
+ if(!ready)return <KreyviLoading label="Preparando tu espacio"/>;
  if(account?.area==="customer")return <CachedCustomerSpace recover/>;
  if(account?.area==="staff")return <StaffPage/>;
  return <main className="empty-page"><h1>Bienvenido a KREYVI</h1><p>Accede a tu cuenta para ver tus tarjetas.</p><a className="button button-dark" href="/entrar">Iniciar sesión</a></main>;

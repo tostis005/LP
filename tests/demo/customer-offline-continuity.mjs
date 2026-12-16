@@ -19,3 +19,10 @@ assert.match(shell,/if\(!ready\|\|account\)return/,"Recover the login even when 
 assert.match(shell,/window.location.replace\("\/entrar"\)/);
 assert.match(shell,/href="\/entrar">Iniciar sesión/);
 assert.match(read("components/PwaSetup.tsx"),/addEventListener\("visibilitychange",update\)/);
+
+assert.match(shell,/<KreyviLoading label="Preparando tu espacio"\/>/);
+const pwa=read("components/PwaSetup.tsx");
+assert.match(pwa,/addEventListener\("controllerchange",controllerChanged\)/);
+assert.match(pwa,/\["\/entrar","\/app"\]\.includes\(location.pathname\)/);
+assert.match(pwa,/window\.location\.reload\(\)/);
+assert.match(sw,/fetch\("\/offline",\{cache:"no-store"/);

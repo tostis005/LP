@@ -29,7 +29,7 @@ const css=read("app/customer-app.css");
 assert.match(css,/equilibrio visual 2026/);
 assert.match(css,/body:has\(\.workspace-customer\)\{background:var\(--color-bg\)\}/);
 assert.match(css,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:saturate/);
-assert.match(css,/\.loyalty-global-bottom-nav\.loyalty-nav-customer\{\s*border:1px solid #e2d5cb;background:#fffdf9f7/);
+assert.match(css,/\.loyalty-global-bottom-nav\.loyalty-nav-customer\{\s*border:1px solid var\(--color-brand-900\);background:var\(--color-brand\)/);
 assert.match(css,/\.workspace-customer \.qr-modal\{\s*background:var\(--color-bg\)/);
 assert.match(css,/\.workspace-customer \.customer-profile-only/);
 const home=read("app/app/page.tsx"),map=read("components/DiscoverDirectory.tsx");
@@ -327,11 +327,12 @@ assert.match(refresh,/\.customer-map-stage \.leaflet-tile-pane\{\s*filter:graysc
 console.log("OK: shared loading header, aligned actions and warm map without a new navigation layout.");
 
 // Loading remains in the content region; the larger indicator and map tint are isolated.
-assert.match(refresh,/kreyvi-loading-motion\{\s*display:flex;order:0;align-items:center/);
-assert.match(refresh,/\.kreyvi-loading-motion i\{\s*display:block;width:13px;height:13px;border-radius:50%;background:currentColor/);
-assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-motion" aria-hidden="true"><i\/><i\/><i\/>/);
+assert.match(refresh,/kreyvi-loading-brand\{\s*display:block;width:min\(200px,62vw\)/);
+assert.doesNotMatch(refresh,/kreyvi-loading-motion|kreyvi-loading-caption/);
+assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-brand"/);
+assert.doesNotMatch(read("components/KreyviLoading.tsx"),/kreyvi-loading-motion|kreyvi-loading-caption/);
+assert.match(read("app/role-app.css"),/animation:kreyvi-logo-breathe/);
 assert.match(refresh,/kreyvi-loading\{\s*display:flex;flex-direction:column;align-items:center;justify-content:center/);
-assert.match(read("components/KreyviLoading.tsx"),/className="kreyvi-loading-caption"/);
 assert.ok(refresh.includes('filter:url("#kreyvi-map-cream-wine")'));
 assert.match(read("components/DirectoryMap.tsx"),/id="kreyvi-map-cream-wine"/);
 assert.doesNotMatch(refresh,/filter:url\("\/brand\/kreyvi-map-palette/);
@@ -347,7 +348,7 @@ assert.match(home, /<CustomerCardDeck cards=\{visibleCards\}/);
 assert.match(home, /className="customer-wallet-add"><button type="button" className="external-add-link"[^>]*onClick=\{\(\)=>setAddingExternal\(true\)\}/);
 assert.ok(home.indexOf('className="customer-wallet-add"')>home.indexOf("<CustomerCardDeck cards="));
 assert.match(refresh, /\.customer-wallet-add>\.external-add-link\{[^}]*min-height:44px/);
-assert.match(refresh, /\.loyalty-global-bottom-nav\.loyalty-nav-customer\{background:#fffefd/);
+assert.match(refresh, /\.loyalty-global-bottom-nav\.loyalty-nav-customer\{background:var\(--color-brand\)/);
 assert.match(read("components/CustomerCardDeck.tsx"),/bottom-top-10-actionReserve/);
 assert.match(read("lib/card-images.ts"),/cafe-noma-latte\.webp/);
 assert.ok(JSON.parse(read("lib/showcase-photos.json"))["cafe-noma-latte"].source.includes("photo-1721277000438-488066df7ac8"));
@@ -359,7 +360,7 @@ assert.match(home,/if\(loading\|\|rewardState.loading\|\|!personalReady\)return 
 assert.match(home,/<RewardsShortcut \{\.\.\.rewardState\}\/>/);
 assert.match(refresh,/body:has\(\.loyalty-nav-customer\)\{padding-bottom:0\}/);
 assert.match(refresh,/padding-bottom:calc\(80px \+ env\(safe-area-inset-bottom,0px\)\)/);
-console.log("OK: stable initial wallet, wine-only loading dots and one bottom inset.");
+console.log("OK: stable initial wallet, shared animated wordmark and one bottom inset.");
 
 // The unowned public card is a full-screen detail, not a second branded landing page.
 assert.match(publicProfile,/public-card-fullscreen workspace-customer/);

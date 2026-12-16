@@ -249,12 +249,11 @@
  .workspace-customer .qr-modal.customer-card-detail-panel .customer-card-header-actions{gap:5px}
 }
 /* The same brand header remains visible while the wallet loads.
-   Only the content area displays a minimal, monochrome motion indicator. */
+   The content area displays the same animated wordmark in every mode. */
 .workspace.workspace-customer.customer-loading-shell .workspace-main{
  background:var(--kreyvi-header-wave) right top / min(100%,980px) var(--kreyvi-wave-height) no-repeat,var(--color-bg);
 }
 .workspace-customer.customer-loading-shell .workspace-title{display:none}
-.kreyvi-loading .kreyvi-loading-caption,.kreyvi-loading .kreyvi-loading-motion{display:none}
 .workspace-customer .workspace-content .kreyvi-loading.compact,
 .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;
@@ -267,30 +266,7 @@
 }
 .workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-brand,
 .workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-brand{
- display:none;
-}
-.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-caption,
-.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-caption{
- display:block;order:1;color:var(--color-brand);font-family:var(--font-body);
- font-size:14px;font-weight:700;line-height:1.3;letter-spacing:.01em;text-align:center;
-}
-.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-motion,
-.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-motion{
- display:flex;order:0;align-items:center;justify-content:center;gap:9px;width:72px;height:40px;
- color:var(--color-brand);
-}
-.kreyvi-loading-motion i{
- display:block;width:13px;height:13px;border-radius:50%;background:currentColor;
- animation:kreyvi-loading-dot 1.15s ease-in-out infinite;
-}
-.kreyvi-loading-motion i:nth-child(2){animation-delay:.13s}
-.kreyvi-loading-motion i:nth-child(3){animation-delay:.26s}
-@keyframes kreyvi-loading-dot{
- 0%,65%,100%{transform:translateY(0) scale(.84);opacity:.4}
- 30%{transform:translateY(-8px) scale(1.04);opacity:1}
-}
-@media(prefers-reduced-motion:reduce){
- .kreyvi-loading-motion i{animation:none;opacity:1}
+ display:block;width:min(200px,62vw);flex:none;
 }
 @media(max-width:900px){
  .workspace-customer.customer-loading-shell .workspace-content{padding:10px clamp(16px,4vw,32px) 78px;max-width:800px}
@@ -676,14 +652,6 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
  display:flex;flex-direction:column;align-items:center;justify-content:center;
  background:transparent;z-index:20;pointer-events:none;
 }
-.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-caption,
-.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-caption{
- font-size:17px;line-height:1.2;letter-spacing:.005em;margin:0;
-}
-.workspace-customer .workspace-content .kreyvi-loading.compact .kreyvi-loading-motion,
-.workspace-customer.customer-loading-shell .workspace-content>.kreyvi-loading .kreyvi-loading-motion{
- height:29px;flex:none;
-}
 .workspace-customer .customer-wallet-artwork-loader{
  position:static;inset:auto;
 }
@@ -744,14 +712,16 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .workspace-customer .customer-wallet-controls button:hover:not(:disabled){background:var(--color-brand-100)}
 .workspace-customer .customer-wallet-tab{box-shadow:0 2px 6px #3d0f1b1a,0 6px 14px -6px #3d0f1b30}
 .workspace-customer .customer-wallet-tab.is-front{box-shadow:0 3px 8px #3d0f1b1a,0 10px 20px -8px #3d0f1b40}
-.loyalty-global-bottom-nav.loyalty-nav-customer{background:#fffefd;border-top:1px solid var(--color-bg-2);box-shadow:none}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link{background:transparent;color:var(--color-text-2);border-radius:8px}
+/* One mobile navigation palette in browser and installed PWA. */
+.loyalty-global-bottom-nav.loyalty-nav-customer{background:var(--color-brand);border-top:1px solid var(--color-brand-900);box-shadow:none}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link{background:transparent;color:var(--color-on-brand);border-radius:9px}
 .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active,
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:hover{background:transparent;color:var(--color-brand)}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:before{top:auto;bottom:2px;background:var(--color-accent)}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{background:transparent;color:var(--color-brand)}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link span:not(.kreyv-nav-unread){font-weight:600}
-.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active span:not(.kreyv-nav-unread){font-weight:700}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:hover{background:var(--color-brand-900);color:var(--color-on-brand)}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link.active:before{top:3px;bottom:auto;background:var(--color-accent-300)}
+.loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{background:var(--color-brand-500);color:var(--color-on-brand)}
+@media(hover:none) and (pointer:coarse){
+ .loyalty-global-bottom-nav.loyalty-nav-customer .mobile-bottom-link:not(.active):hover{background:transparent;color:var(--color-on-brand)}
+}
 @media(max-width:360px){.workspace-customer .customer-first-layout .customer-home-top .customer-home-compact h2{font-size:23px}}
 
 /* Accessible map navigation on touch screens and desktop. */
@@ -786,7 +756,6 @@ body:has(.loyalty-nav-customer){padding-bottom:0}
 .workspace-customer .customer-wallet-add>.external-add-link:disabled{opacity:.5;cursor:default}
 .workspace-customer .customer-wallet-add>.external-add-link:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px}
 .workspace-customer .customer-native-header{border-bottom-color:#f0ede8}
-.loyalty-global-bottom-nav.loyalty-nav-customer{border-top-color:#f0ede8}
 
 .directory-catalog-card{display:block;width:100%;text-decoration:none;color:inherit;border-radius:12px}.directory-catalog-card:focus-visible{outline:2px solid var(--color-accent-600);outline-offset:3px}
 

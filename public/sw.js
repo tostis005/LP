@@ -1,10 +1,10 @@
 /* KREYVI PWA: shell público y recursos estáticos; no se guardan respuestas privadas de API. */
-const CACHE="kreyv-offline-v31-k6";
+const CACHE="kreyv-offline-v32-unified";
 const PUSH_ICON="/kreyv-notification-icon-v2-192.png?v=k5";
 const PUSH_BADGE="/kreyv-notification-badge-v2-96.png?v=k5";
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(async cache=>{
-  const shell=await fetch("/offline",{cache:"reload",credentials:"omit"});
+  const shell=await fetch("/offline",{cache:"no-store",credentials:"omit"});
   if(!shell.ok)throw Error("Offline shell");
   const html=await shell.clone().text();
   const paths=[...new Set([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(p=>p.startsWith("/_next/static/")))];
