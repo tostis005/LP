@@ -651,7 +651,7 @@ BEGIN
   INSERT INTO public.business_slug_aliases(alias,business_id) VALUES(r->>'alias',bid) ON CONFLICT DO NOTHING;
   IF NOT EXISTS(SELECT 1 FROM public.loyalty_programs WHERE business_id=bid) THEN
    INSERT INTO public.loyalty_programs(business_id,type,reward_label,reward_cost,cashback_bps,points_per_euro,max_stamps_per_action)
-    VALUES(bid,'stamps',r->>'reward',(r->>'cost')::integer,0,1,1);
+    VALUES(bid,'stamps',r->>'reward',(r->>'cost')::integer,500,1,1);
   END IF;
   FOR l IN SELECT value FROM jsonb_array_elements(r->'locations') LOOP
    lid:=NULL;
