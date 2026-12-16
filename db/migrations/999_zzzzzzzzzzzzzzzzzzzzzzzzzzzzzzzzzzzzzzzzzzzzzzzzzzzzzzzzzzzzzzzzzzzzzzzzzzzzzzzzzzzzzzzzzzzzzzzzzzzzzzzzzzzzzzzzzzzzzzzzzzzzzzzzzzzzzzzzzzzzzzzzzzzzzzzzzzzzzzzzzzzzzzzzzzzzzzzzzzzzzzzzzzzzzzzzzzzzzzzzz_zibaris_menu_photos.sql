@@ -3,8 +3,8 @@
 -- Ziba: dish-specific illustrative references, not photographs of the restaurant's own preparations.
 UPDATE public.businesses SET description='Cocina japonesa contemporánea que combina sushi, ramen y donburi con una cuidada selección musical y un ambiente de inspiración japonesa.' WHERE slug='showcase-tijuana-saketori-ya';
 DO $zibaris_photos$
-DECLARE b record; category jsonb; dish jsonb; entry jsonb; categories jsonb; items jsonb; changed boolean; doc jsonb;
-DECLARE photos jsonb := $photos$[
+DECLARE b record; category jsonb; dish jsonb; entry jsonb; categories jsonb; items jsonb; changed boolean;
+ photos jsonb := $photos$[
   {
     "slug": "showcase-tijuana-mantequilla-cacho",
     "id": "f6000000-0000-4000-8000-000000000008",
