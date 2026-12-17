@@ -82,13 +82,13 @@ BEGIN
 END $$;
 
 CREATE FUNCTION public.staff_redeem_voucher(p_token uuid) RETURNS integer
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_catalog AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_catalog AS $$
 DECLARE v public.reward_vouchers%rowtype;
 BEGIN
  SELECT * INTO v FROM public.reward_vouchers WHERE token=p_token;
  IF public.has_point_reward_tiers(v.business_id) OR v.point_reward_option_id IS NOT NULL THEN RAISE EXCEPTION 'Selecciona el premio indicado en el QR'; END IF;
  RETURN public.staff_redeem_voucher_fixed(p_token);
-END $;
+END $$;
 REVOKE ALL ON FUNCTION public.staff_redeem_voucher(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.staff_redeem_voucher(uuid) TO authenticated;
 
