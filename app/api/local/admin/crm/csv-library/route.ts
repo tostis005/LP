@@ -11,7 +11,7 @@ import type {PoolClient} from "pg";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store"};
-const campaignFilename="Thalamus-Fidel-Wallet-V24-Clientes-finales.csv";
+const campaignFilenames=new Set(["Thalamus-Fidel-Wallet-V24-Clientes-finales.csv","crm-torna-punchpass-20261217.csv"]);
 async function admin<T>(request:Request,fn:(c:PoolClient)=>Promise<T>){
  const actor=await actorFromRequest(request);
  if(!actor)throw new ApiError("Inicia sesión.",401);
@@ -53,7 +53,7 @@ export async function POST(request:Request){
    const v=JSON.parse(raw);
    if(!v||typeof v.filename!=="string"||typeof v.sha256!=="string"||!/^[a-f0-9]{64}$/.test(v.sha256)||!["preview","apply"].includes(v.mode))throw new ApiError("Solicitud inválida.");
    if(v.mode==="apply"&&(v.confirm!==true||typeof v.plan!=="string"||!/^[a-f0-9]{64}$/.test(v.plan)))throw new ApiError("Confirma la vista previa de esta versión.");
-   if(v.filename===campaignFilename){
+   if(campaignFilenames.has(v.filename)){
     const staged=(await c.query("SELECT filename,sha256,data FROM public.crm_staged_csv WHERE filename=$1",[v.filename])).rows[0];
     if(!staged||staged.sha256!==v.sha256||createHash("sha256").update(staged.data).digest("hex")!==v.sha256)throw new ApiError("El archivo ha cambiado. Actualiza la biblioteca.",409);
     const csv=new TextDecoder("utf-8",{fatal:true}).decode(staged.data);
