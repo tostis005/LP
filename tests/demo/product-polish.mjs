@@ -29,7 +29,7 @@ assert.match(admin,/<AddressPicker address=\{newLocAddress\}/);
 assert.match(scanner,/queueAward\(/);
 assert.match(read("lib/client/offline.ts"),/staff_sync_award/);
 assert.match(read("db/migrations/999_zz_offline_awards.sql"),/public\.apply_staff_award\(/);
-assert.match(scanner,/available_rewards/);
+assert.match(scanner,/reward_catalog_choices/);
 assert.match(scanner,/displayCurrency\(business.data\?\.currency\)/);
 assert.doesNotMatch(scanner,/Valor habitual:/);
 assert.match(card,/QRCodeSVG value=\{qrUrl\}/);

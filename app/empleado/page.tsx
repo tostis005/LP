@@ -12,7 +12,7 @@ import {db} from "@/lib/supabase";
 import {queueAward,submitAward,awards,syncAwards,removeAward,offlineAccount,serverTemporarilyUnavailable,markServerUnavailable} from "@/lib/client/offline";
 import {dateShort,normalizeToken,normalizeManualCardCode,formatManualCardCode,units,customerDisplayName} from "@/lib/format";
 import {displayCurrency} from "@/lib/currency";
-type RewardChoice={id:string;label:string;retail_cents:number|null};
+type RewardChoice={id:string;label:string;retail_cents:number|null;points_cost?:number|null};
 type StaffNote={rule_id:string;name:string;target:number;expires_at:string;instruction:string;redeemed:boolean};
 type Found={provisional?:boolean;require_ticket_reference?:boolean;membership_id:string;business_id:string;business_name:string;customer_name:string;program_type:"stamps"|"points"|"cashback";balance:number;reward_label:string;reward_cost:number;voucher_id?:string;max_stamps_per_action?:number;require_purchase_amount?:boolean;joined_at?:string;visits?:number;earned_total?:number;staff_notes?:StaffNote[]};
 function StaffMain({account}:{account:Account}){
@@ -83,7 +83,7 @@ function StaffMain({account}:{account:Account}){
    const found=data[0] as Found;
    const [limit,choices,business,context,ms,stores,assignment]=await Promise.all([
     db().from("loyalty_programs").select("max_stamps_per_action,require_purchase_amount,require_ticket_reference").eq("business_id",found.business_id).maybeSingle(),
-    db().rpc("available_rewards",{p_business:found.business_id}),
+    db().rpc("reward_catalog_choices",{p_business:found.business_id}),
     db().from("businesses").select("currency").eq("id",found.business_id).maybeSingle(),
     db().rpc("staff_card_context",{p_membership:found.membership_id}),db().rpc("stamp_milestone_details",{p_membership:found.membership_id}),db().from("business_locations").select("id,name,city").eq("business_id",found.business_id).eq("visible",true).order("name"),db().from("business_members").select("location_id").eq("business_id",found.business_id).eq("user_id",account.user.id).eq("active",true).maybeSingle()
    ]);
@@ -96,7 +96,7 @@ function StaffMain({account}:{account:Account}){
    if(assigned&&!storesList.some(l=>l.id===assigned)){setError("Tu sucursal asignada no está disponible. Consulta con el responsable.");return;}
    setStoreLocations(storesList);setStoreLocation(assigned||(storesList.length===1?storesList[0].id:""));setFixedLocation(!!assigned||storesList.length===1);
    setCurrency(displayCurrency(business.data?.currency));
-   setRewards((choices.data||[]) as RewardChoice[]);setChosen("");if(choices.error)setError(choices.error.message);
+   const options=(choices.data||[]) as RewardChoice[];const selected=found.voucher_id&&found.program_type==="points"?options.find(o=>o.label===found.reward_label&&o.points_cost===found.reward_cost):undefined;setRewards(selected?[selected]:options);setChosen(selected?.id||"");if(choices.error)setError(choices.error.message);
    const ctx=(context.data||[])[0] as {customer_label:string;joined_at:string;verified_visits:number;earned_total:number;staff_notes:StaffNote[]}|undefined;
    setAmount("");setReceipt("");setCash("");
    setCard({...found,require_ticket_reference:!!limit.data?.require_ticket_reference,require_purchase_amount:found.program_type!=="stamps"||!!limit.data?.require_purchase_amount,customer_name:ctx?.customer_label||found.customer_name,max_stamps_per_action:Number(limit.data?.max_stamps_per_action)||100,
@@ -189,10 +189,10 @@ function StaffMain({account}:{account:Account}){
   {card.program_type==="stamps"&&card.require_purchase_amount&&<label>Importe de la compra ({currency})<input required type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Ej. 85.00"/><small>Obligatorio para registrar la compra.</small></label>}
   <label>Número del ticket ({card.require_ticket_reference?"obligatorio":"opcional"})<input required={card.require_ticket_reference} value={receipt} onChange={e=>setReceipt(e.target.value)} placeholder="Ej. T-2026-0015"/><small>Evita asignar dos veces puntos al mismo ticket si se registra la referencia.</small></label>
   <button className="button button-dark button-full" disabled={busy||!!card.voucher_id||(card.require_ticket_reference&&!receipt.trim())||(card.require_purchase_amount&&(!Number.isFinite(Number(amount))||Number(amount)<=0))||(card.program_type==="stamps"&&!(stamps>=1&&stamps<=(card.max_stamps_per_action||100)))} onClick={()=>transact("earn")}><Plus size={17}/> {busy?"Guardando...":card.program_type==="stamps"?"Asignar "+stamps+(stamps===1?" sello":" sellos"):card.program_type==="points"?"Asignar puntos":"Asignar cashback"}</button></>}
-  {!card.provisional&&(card.voucher_id||card.program_type==="cashback"||card.balance>=card.reward_cost)&&<div className="redeem-box staff-reward-focus"><h3>{card.voucher_id?"Canjear premio con QR de un solo uso":"Canjear recompensa"}</h3><p>{card.reward_label}</p>
-  {rewards.length>0&&<div><strong>Selecciona la promoción o producto que se entrega</strong><div className="reward-choice-grid">{rewards.map(o=><button type="button" key={o.id} onClick={()=>setChosen(o.id)} className={"reward-choice"+(chosen===o.id?" selected":"")} aria-pressed={chosen===o.id}><strong>{o.label}</strong></button>)}</div></div>}
+  {!card.provisional&&(card.voucher_id||card.program_type==="cashback"||(card.program_type==="points"&&rewards.some(o=>o.points_cost!=null&&card.balance>=o.points_cost))||card.balance>=card.reward_cost)&&<div className="redeem-box staff-reward-focus"><h3>{card.voucher_id?"Canjear premio con QR de un solo uso":"Canjear recompensa"}</h3><p>{card.reward_label}</p>
+  {rewards.length>0&&<div><strong>Selecciona la promoción o producto que se entrega</strong><div className="reward-choice-grid">{rewards.map(o=><button type="button" key={o.id} disabled={card.program_type==="points"&&o.points_cost!=null&&card.balance<o.points_cost} onClick={()=>setChosen(o.id)} className={"reward-choice"+(chosen===o.id?" selected":"")} aria-pressed={chosen===o.id}><strong>{o.label}</strong>{card.program_type==="points"&&o.points_cost!=null&&<small>{o.points_cost.toLocaleString("es-MX")} puntos</small>}</button>)}</div></div>}
   {card.program_type==="cashback"&&!card.voucher_id&&<label>Saldo a utilizar ({currency})<input type="number" min=".01" step=".01" value={cash} onChange={e=>setCash(e.target.value)} placeholder="5.00"/></label>}
-  <button disabled={busy||(rewards.length>0&&!chosen)||(card.program_type!=="cashback"&&card.balance<card.reward_cost)} onClick={()=>transact("redeem")} className="button button-dark button-full"><Gift size={18}/> Canjear recompensa</button></div>}
+  <button disabled={busy||(rewards.length>0&&!chosen)||(card.program_type!=="cashback"&&card.balance<(card.program_type==="points"?(rewards.find(o=>o.id===chosen)?.points_cost??card.reward_cost):card.reward_cost))} onClick={()=>transact("redeem")} className="button button-dark button-full"><Gift size={18}/> Canjear recompensa</button></div>}
   </div></section>:
   <section className="staff-scan-home" aria-label="Escanear tarjeta">
    <div className="staff-scan-heading"><h2>Escanear tarjeta</h2><p>{businessNames.length===1?businessNames[0]:"Acerca el QR del cliente"}</p></div>

@@ -508,7 +508,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    </div>
    <div className="info-callout"><ShieldCheck size={18}/> Cada visita queda registrada con la fecha y el empleado que la atendió, para que puedas consultar el historial y corregir errores.</div>
    <button disabled={busy} className="button button-dark">Guardar programa <Check size={17}/></button></div></form>}
-    {tab==="card"&&cardArea==="rewards"&&<><RewardCatalog businessId={selected} currency={currency} options={rewardOptions} onSaved={reload}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
+    {tab==="card"&&cardArea==="rewards"&&<><RewardCatalog businessId={selected} currency={currency} options={rewardOptions} onSaved={reload} points={prog.type==="points"}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
    {tab==="team"&&<div className="team-section">
     {teamView==="list"?<>
      <div className="team-page-header team-modern-heading"><div><h2>Empleados y accesos</h2><p>Gestiona las personas y los permisos del negocio.</p></div>
