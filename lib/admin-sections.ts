@@ -2,6 +2,7 @@ export const adminSections = {
   "negocios": { tab: "business", title: "Negocios", short: "Negocios", icon: "comercio" },
   "usuarios": { tab: "users", title: "Usuarios", short: "Usuarios", icon: "perfil" },
   "solicitudes": { tab: "leads", title: "Solicitudes", short: "Solicitudes", icon: "campanas" },
+  "vendedores": { tab: "sales", title: "Vendedores", short: "Ventas", icon: "perfil" },
   "crm": { tab: "crm", title: "CRM comercial", short: "CRM", icon: "buscar" },
   "marketing": { tab: "campaigns", title: "Marketing de plataforma", short: "Marketing", icon: "campanas" },
   "facturacion": { tab: "invoices", title: "Facturación campañas", short: "Facturación", icon: "mi-tarjeta" },
