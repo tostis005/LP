@@ -380,3 +380,37 @@ for(const view of ["rows","metrics","batch_preview"]){
 assert.match(crmUi,/Importación CSV/);
 assert.match(crmUi,/setColumnFilters\(\{campaign_batch:id\}\)/);
 console.log("CRM campaign CSV: optional country/email, duplicate and exclusion handling, exact persisted membership shared by rows, metrics and batch preview.");
+
+assert.doesNotMatch(crmUi,/previewBatch\(|batchPermitted|Preparar envío/);
+assert.match(crmUi,/onClick=\{\(\)=>void sendBatch\(\)\}/);
+assert.match(crmUi,/sendFilteredBatch\(batchParams\.toString\(\),setBatchNotice/);
+assert.match(crmRoute,/statement_timeout='20s'/);
+assert.match(individualRoute,/skipped:true/);
+const {sendFilteredBatch}=load(read("lib/crm-direct-send.ts"),{},{AbortController,setTimeout,clearTimeout,fetch});
+const selected=[{id:"1",name:"Uno",email:"one@example.test"},{id:"2",name:"Dos",email:"two@example.test"},{id:"3",name:"Tres",email:"three@example.test"}];
+const batchCalls=[],progress=[];
+const fakeFetch=async(url,init)=>{
+ batchCalls.push({url,init});
+ if(url.includes("?"))return Response.json({recipients:selected});
+ const message=JSON.parse(init.body);
+ assert.equal(message.permitted,true);
+ if(message.id==="2")return Response.json({error:"Excluido",skipped:true},{status:409});
+ return Response.json({queued:true});
+};
+const batchResult=await sendFilteredBatch("view=batch_preview&country_code=MX&limit=3",x=>progress.push(x),()=>false,fakeFetch);
+assert.equal(batchResult.total,3);assert.equal(batchResult.accepted,2);assert.equal(batchResult.skipped,1);assert.equal(batchResult.stopped,"");
+assert.equal(batchCalls.length,4);assert.match(batchCalls[0].url,/country_code=MX&limit=3/);
+assert.ok(progress.some(message=>message.includes("Enviando a Tres")));
+let sendCalls=0;
+const providerError=await sendFilteredBatch("view=batch_preview",()=>{},()=>false,async(url)=>{
+ if(url.includes("?"))return Response.json({recipients:selected});
+ sendCalls++;return Response.json({error:"Límite temporal"},{status:429});
+});
+assert.equal(sendCalls,1);assert.match(providerError.stopped,/Límite temporal/);
+const stopped=await sendFilteredBatch("view=batch_preview",()=>{},()=>true,fakeFetch);
+assert.equal(stopped.accepted,0);assert.equal(stopped.cancelled,true);
+const empty=await sendFilteredBatch("view=batch_preview",()=>{},()=>false,async()=>Response.json({recipients:[]}));
+assert.equal(empty.total,0);assert.equal(empty.selected,true);
+const selectionFailed=await sendFilteredBatch("view=batch_preview",()=>{},()=>false,async()=>Response.json({error:"Tiempo de espera"},{status:503}));
+assert.equal(selectionFailed.selected,false);assert.equal(selectionFailed.accepted,0);
+console.log("CRM direct batch: one action, exact filters, skipped recipients, progress, cancellation and provider failures.");

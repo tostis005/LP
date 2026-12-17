@@ -8,6 +8,9 @@ export const dynamic="force-dynamic";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validEmail=/^[^\s@,;<>?#&]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 
+// These rejections are known to occur before reservation or a provider call.
+class RecipientUnavailable extends ApiError{}
+
 export async function POST(request:Request){
  try{
   checkOrigin(request);
@@ -25,13 +28,13 @@ export async function POST(request:Request){
    // Share the same reservation lock and suppression list as the existing campaigns.
    await c.query("SELECT pg_advisory_xact_lock(hashtext('crm-sendcorex-send'))");
    const row=(await c.query("SELECT id,name,status,closed_at,email,public_email FROM public.crm_prospects WHERE id=$1::uuid FOR UPDATE",[v.id])).rows[0];
-   if(!row)throw new ApiError("No se encontró el negocio.",404);
-   if(row.closed_at||!["qualified","pending_review"].includes(row.status))throw new ApiError("El negocio no está disponible para un primer contacto.",409);
-   const email=String(row.public_email||row.email||"").trim().toLowerCase(),name=String(row.name||"");
-   if(!validEmail.test(email)||email!==v.email.trim().toLowerCase()||name!==v.name)throw new ApiError("Los datos del negocio cambiaron o el correo no es válido. Actualiza la ficha.",409);
+   if(!row)throw new RecipientUnavailable("No se encontró el negocio.",404);
+   if(row.closed_at||!["qualified","pending_review"].includes(row.status))throw new RecipientUnavailable("El negocio no está disponible para un primer contacto.",409);
+   const email=(String(row.public_email||"").trim()||String(row.email||"").trim()).toLowerCase(),name=String(row.name||"");
+   if(!validEmail.test(email)||email!==v.email.trim().toLowerCase()||name!==v.name)throw new RecipientUnavailable("Los datos del negocio cambiaron o el correo no es válido. Actualiza la ficha.",409);
    const template="general";
    for(const address of new Set([email,...[row.email,row.public_email].map(x=>String(x||"").trim().toLowerCase()).filter(Boolean)])){
-    if((await c.query("SELECT public.crm_email_blocked_for_first_contact($1) AS blocked",[address])).rows[0]?.blocked)throw new ApiError("La dirección está excluida o ya tiene un contacto o intento previo. Consulta el historial.",409);
+    if((await c.query("SELECT public.crm_email_blocked_for_first_contact($1) AS blocked",[address])).rows[0]?.blocked)throw new RecipientUnavailable("La dirección está excluida o ya tiene un contacto o intento previo. Consulta el historial.",409);
    }
    const mailbox=(await c.query("SELECT email FROM public.crm_mailbox WHERE id=true")).rows[0];
    const domain=String(mailbox?.email||"").trim().toLowerCase().split("@")[1];
@@ -51,5 +54,8 @@ export async function POST(request:Request){
   if(data?.queued!==true)throw new ApiError("Sendcorex no confirmó la cola. Consulta el historial antes de repetir.",502);
   await asActor(actor,async c=>{await c.query("SELECT public.crm_record_contacted_email($1)",[email]);});
   return Response.json({queued:true,attempt,template,message_uid:data?.message_uid??null},{headers:{"Cache-Control":"no-store"}});
- }catch(e){return responseError(e);}
+ }catch(e){
+  if(e instanceof RecipientUnavailable)return Response.json({error:e.message,skipped:true},{status:e.status,headers:{"Cache-Control":"no-store"}});
+  return responseError(e);
+ }
 }

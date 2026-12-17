@@ -69,6 +69,16 @@ try{
  await add("batch06",null,"pending_review","León",batchA);
  await add("batch07",tag+"-closed@example.test","pending_review","León");
  await c.query("UPDATE public.crm_prospects SET closed_at=now() WHERE source_id=$1",[tag+"batch07"]);
+ // Exclusions on either address, historical attempts and all outbound history
+ // must match the authoritative per-recipient suppression function.
+ const optedOut=tag+"-opted-out@example.test",blockedAlias=tag+"-alias@example.test",attempted=tag+"-outbound@example.test";
+ await c.query("INSERT INTO public.crm_email_exclusions(email) VALUES($1)",[optedOut]);
+ await add("batch08",null,"pending_review","León",optedOut);
+ await add("batch09",optedOut,"pending_review","León",blockedAlias);
+ await add("blockedOtherCity",tag+"-other-status@example.test","discarded","Puebla");
+ await add("batch10",tag+"-other-status@example.test","pending_review","León");
+ await c.query("INSERT INTO public.crm_mail_history(mailbox,source,external_id,correspondent,direction,occurred_at,delivery_status) VALUES($1,'logs',$2,$3,'outbound',now(),'failed')",[tag+"@example.test",tag+"-failed-log",attempted]);
+ await add("batch11",attempted,"pending_review","León");
  const filter=["source_id LIKE $1","city=$2"],args=[tag+"batch%","León"];
  const asc=await selectBatchRecipients(c,filter,args,"lower(name)","ASC",2);
  assert.deepEqual(asc.map(r=>r.name),["batch01","batch03"]);
