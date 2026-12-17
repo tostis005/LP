@@ -23,7 +23,7 @@ try{
 
  for(const [i,expected] of [[0,[4,4,23,3]],[1,[3,3,32,4]],[2,[2,2,11,4]]]){const b=zibaris[i];assert.ok(b.active&&b.public_listing&&b.shared_locations);assert.deepEqual([b.locations,b.pins,b.dishes,b.photos],expected);}
  const chain=(await db.query("SELECT b.id,b.shared_locations,p.type,p.reward_cost,(SELECT count(*)::int FROM public.business_locations l WHERE l.business_id=b.id) locations FROM public.businesses b JOIN public.loyalty_programs p ON p.business_id=b.id WHERE b.slug='showcase-el-pollo-loco'")).rows[0];
- assert.equal(chain.shared_locations,true);assert.equal(chain.locations,46);assert.equal(chain.type,"stamps");assert.equal(chain.reward_cost,8);
+ assert.equal(chain.shared_locations,true);assert.equal(chain.locations,46);assert.equal(chain.type,"points");assert.equal(chain.reward_cost,300);
  assert.equal((await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases WHERE business_id=$1",[chain.id])).rows[0].n,47);
  const missing=await db.query("SELECT count(*)::int AS n FROM public.business_slug_aliases a JOIN public.businesses b ON b.id=a.business_id WHERE NOT EXISTS(SELECT 1 FROM public.loyalty_programs p WHERE p.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_menus m WHERE m.business_id=b.id) OR NOT EXISTS(SELECT 1 FROM public.business_profile_extras e WHERE e.business_id=b.id)");
  assert.equal(missing.rows[0].n,0);

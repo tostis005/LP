@@ -42,5 +42,21 @@ try{
  await actor(staff);await q("SELECT public.growth_staff($1,true)",[token]);await deny("SELECT public.growth_staff($1,true)",[token]);
  await q("RESET ROLE");await q("SET LOCAL ROLE lp_auth");assert.equal((await q("SELECT public.reward_expiry_reminder_allowed($1,'email',$2,NULL) AS ok",[last.delivery_id,customer+"@example.test"])).rows[0].ok,false);
  await actor(customer);assert.ok((await wallet()).prizes.some(x=>x.id===token&&x.status==="redeemed"));
- await q("ROLLBACK");console.log("OK: global wallet, customer isolation, game claims, one-use coupons and deduplicated expiry reminders");
+ await q("RESET ROLE");
+ const pointBusiness=randomUUID();
+ await q("INSERT INTO public.businesses(id,name,slug,active,public_listing) VALUES($1,\x27Points QA\x27,$2,true,true)",[pointBusiness,"points-"+pointBusiness]);
+ await q("INSERT INTO public.loyalty_programs(business_id,type,reward_cost,points_per_euro,min_seconds_between_awards) VALUES($1,\x27points\x27,300,1,0)",[pointBusiness]);
+ await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,\x27employee\x27)",[pointBusiness,staff]);
+ const low=(await q("INSERT INTO public.reward_options(business_id,label,points_cost) VALUES($1,\x27Agua\x27,300) RETURNING id",[pointBusiness])).rows[0].id;
+ const high=(await q("INSERT INTO public.reward_options(business_id,label,points_cost) VALUES($1,\x27Pollo\x27,1000) RETURNING id",[pointBusiness])).rows[0].id;
+ const pm=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id,balance,total_earned) VALUES($1,$2,1250,1250) RETURNING id,card_token",[pointBusiness,customer])).rows[0];
+ await actor(other);await deny("SELECT public.customer_select_point_reward($1,$2)",[pm.id,high]);
+ await actor(customer);const choices=(await q("SELECT * FROM public.reward_catalog_choices($1)",[pointBusiness])).rows;assert.deepEqual(choices.map(x=>x.points_cost),[300,1000]);
+ const pv=(await q("SELECT public.customer_select_point_reward($1,$2) AS v",[pm.id,high])).rows[0].v;
+ assert.ok((await wallet()).prizes.some(x=>x.id===pv.token&&x.status==="available"));
+ await actor(staff);await deny("SELECT public.staff_redeem_voucher_choice($1,$2)",[pv.token,low]);await deny("SELECT public.staff_redeem_voucher($1)",[pv.token]);
+ assert.equal((await q("SELECT public.staff_redeem_voucher_choice($1,$2) AS balance",[pv.token,high])).rows[0].balance,250);
+ await deny("SELECT public.staff_redeem_voucher_choice($1,$2)",[pv.token,high]);await deny("SELECT public.staff_redeem_card_choice($1,NULL,$2)",[pm.card_token,low]);
+ await q("RESET ROLE");assert.equal((await q("SELECT reward_label FROM public.reward_redemptions WHERE membership_id=$1",[pm.id])).rows[0].reward_label,"Pollo");
+ await q("ROLLBACK");console.log("OK: tiered points, exact debit, customer isolation, voucher replay protection; global wallet, customer isolation, game claims, one-use coupons and deduplicated expiry reminders");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}

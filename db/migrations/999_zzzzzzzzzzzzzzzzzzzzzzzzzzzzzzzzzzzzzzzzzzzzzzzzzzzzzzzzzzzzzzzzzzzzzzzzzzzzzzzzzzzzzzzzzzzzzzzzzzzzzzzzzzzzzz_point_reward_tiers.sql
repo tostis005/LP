@@ -1,19 +1,20 @@
 -- Tiered points rewards; preserve the existing fixed-cost flow for other programs.
 ALTER TABLE public.reward_options ADD COLUMN points_cost integer CHECK(points_cost BETWEEN 1 AND 100000000);
+ALTER TABLE public.reward_options ADD COLUMN image_url text CHECK(image_url IS NULL OR char_length(image_url)<=2048);
 ALTER TABLE public.reward_vouchers ADD COLUMN point_reward_option_id uuid REFERENCES public.reward_options(id) ON DELETE SET NULL;
 ALTER TABLE public.reward_vouchers ADD COLUMN point_expires_at timestamptz;
 
 CREATE FUNCTION public.has_point_reward_tiers(p_business uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,pg_catalog AS $$
  SELECT EXISTS(SELECT 1 FROM public.loyalty_programs p JOIN public.reward_options o ON o.business_id=p.business_id
- WHERE p.business_id=p_business AND p.type='points' AND o.active AND o.points_cost IS NOT NULL)
+ WHERE p.business_id=p_business AND p.type='points' AND o.points_cost IS NOT NULL)
 $$;
 REVOKE ALL ON FUNCTION public.has_point_reward_tiers(uuid) FROM PUBLIC,anon,authenticated;
 
 CREATE FUNCTION public.reward_catalog_choices(p_business uuid)
-RETURNS TABLE(id uuid,label text,retail_cents integer,points_cost integer)
+RETURNS TABLE(id uuid,label text,retail_cents integer,points_cost integer,tiered boolean,image_url text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,pg_catalog AS $$
- SELECT a.id,a.label,a.retail_cents,CASE WHEN p.type='points' THEN coalesce(o.points_cost,p.reward_cost) END
+ SELECT a.id,a.label,a.retail_cents,CASE WHEN p.type='points' THEN coalesce(o.points_cost,p.reward_cost) END,public.has_point_reward_tiers(p_business),o.image_url
  FROM public.available_rewards(p_business) a JOIN public.reward_options o ON o.id=a.id
  JOIN public.loyalty_programs p ON p.business_id=o.business_id
  ORDER BY CASE WHEN p.type='points' THEN coalesce(o.points_cost,p.reward_cost) END NULLS LAST,o.position,o.label
@@ -64,6 +65,8 @@ BEGIN
 END $$;
 
 -- Existing RPCs remain compatible. Their old implementations are internal only.
+ALTER FUNCTION public.staff_redeem_voucher(uuid) RENAME TO staff_redeem_voucher_fixed;
+REVOKE ALL ON FUNCTION public.staff_redeem_voucher_fixed(uuid) FROM PUBLIC,anon,authenticated,lp_api;
 ALTER FUNCTION public.staff_redeem_card(uuid,integer) RENAME TO staff_redeem_card_fixed;
 ALTER FUNCTION public.staff_redeem_card_choice(uuid,integer,uuid) RENAME TO staff_redeem_card_choice_fixed;
 ALTER FUNCTION public.staff_redeem_voucher_choice(uuid,uuid) RENAME TO staff_redeem_voucher_choice_fixed;
@@ -77,6 +80,17 @@ BEGIN
  IF public.has_point_reward_tiers(bid) THEN RAISE EXCEPTION 'Selecciona un premio del catálogo'; END IF;
  RETURN public.staff_redeem_card_fixed(p_token,p_cashback_cents);
 END $$;
+
+CREATE FUNCTION public.staff_redeem_voucher(p_token uuid) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_catalog AS $
+DECLARE v public.reward_vouchers%rowtype;
+BEGIN
+ SELECT * INTO v FROM public.reward_vouchers WHERE token=p_token;
+ IF public.has_point_reward_tiers(v.business_id) OR v.point_reward_option_id IS NOT NULL THEN RAISE EXCEPTION 'Selecciona el premio indicado en el QR'; END IF;
+ RETURN public.staff_redeem_voucher_fixed(p_token);
+END $;
+REVOKE ALL ON FUNCTION public.staff_redeem_voucher(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.staff_redeem_voucher(uuid) TO authenticated;
 
 CREATE FUNCTION public.redeem_point_option(p_membership uuid,p_reward uuid,p_voucher uuid DEFAULT NULL) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_catalog AS $$
@@ -161,6 +175,52 @@ BEGIN
  ('Medio Pollo Loco',14900,10,1800),('Combo individual de 2 piezas',19900,11,1800),
  ('Un Pollo Loco',29900,12,3000),('Combo familiar de 8 piezas',34900,13,3000)
  ) AS rewards(label,retail,pos,pts);
+ UPDATE public.reward_options o SET image_url=i.item->>'image_url'
+ FROM public.business_menus bm CROSS JOIN LATERAL jsonb_array_elements(bm.document->'categories') c(category)
+ CROSS JOIN LATERAL jsonb_array_elements(c.category->'items') i(item)
+ WHERE bm.business_id=bid AND o.business_id=bid AND o.active AND o.label=i.item->'translations'->'es'->>'name';
  UPDATE public.loyalty_transactions SET amount_delta=amount_delta*100 WHERE business_id=bid;
  UPDATE public.loyalty_memberships SET balance=balance*100,total_earned=total_earned*100 WHERE business_id=bid;
 END $seed$;
+
+-- A read model over existing canonical rewards. No copied balances or duplicated prizes.
+CREATE OR REPLACE FUNCTION public.customer_rewards_wallet() RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
+DECLARE u uuid:=auth.uid(); member_row record; prizes jsonb; games jsonb:='[]'::jsonb; available jsonb;
+BEGIN
+ IF u IS NULL THEN RAISE EXCEPTION 'Inicia sesión' USING ERRCODE='42501'; END IF;
+ SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.expires_at NULLS LAST,r.issued_at DESC),'[]'::jsonb) INTO prizes FROM (
+  SELECT v.token AS id,m.id AS membership,b.name AS business,b.slug,b.logo_url AS logo,'coupon'::text AS kind,
+   v.reward_label AS label,'Premio de fidelidad'::text AS title,'voucher'::text AS source,
+   CASE WHEN v.status='redeemed' THEN 'redeemed' WHEN v.status='issued' AND v.point_expires_at<=now() THEN 'expired' WHEN v.status='issued' AND b.active AND EXISTS(SELECT 1 FROM public.loyalty_programs pr WHERE pr.business_id=m.business_id AND ((v.point_reward_option_id IS NULL AND NOT public.has_point_reward_tiers(m.business_id) AND m.balance>=pr.reward_cost) OR EXISTS(SELECT 1 FROM public.reward_options o WHERE o.id=v.point_reward_option_id AND o.business_id=m.business_id AND o.active AND m.balance>=coalesce(o.points_cost,pr.reward_cost)))) THEN 'available' ELSE 'unavailable' END AS status,
+   v.issued_at,v.point_expires_at AS expires_at,v.redeemed_at
+  FROM public.reward_vouchers v JOIN public.loyalty_memberships m ON m.id=v.membership_id JOIN public.businesses b ON b.id=m.business_id
+  WHERE m.customer_id=u AND v.status IN ('issued','redeemed')
+  UNION ALL
+  SELECT e.token,m.id,b.name,b.slug,b.logo_url,c.kind,coalesce(e.prize_label,c.prize),c.title,'growth',
+   CASE WHEN e.redeemed_at IS NOT NULL THEN 'redeemed' WHEN e.expires_at<=now() THEN 'expired' WHEN b.active THEN 'available' ELSE 'unavailable' END,
+   e.created_at,e.expires_at,e.redeemed_at
+  FROM public.growth_entries e JOIN public.loyalty_memberships m ON m.id=e.membership_id JOIN public.businesses b ON b.id=m.business_id
+  JOIN public.growth_campaigns c ON c.id=e.campaign_id AND c.business_id=b.id
+  WHERE m.customer_id=u AND e.won AND e.bonus_kind='coupon'
+  UNION ALL
+  SELECT g.id,m.id,b.name,b.slug,b.logo_url,'coupon',g.label,'Premio por sello','milestone',
+   CASE WHEN t.id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.loyalty_transactions x WHERE x.reversal_of=t.id) THEN 'redeemed'
+    WHEN b.active AND m.total_earned>=g.threshold_total THEN 'available' ELSE 'unavailable' END,
+   g.issued_at,NULL::timestamptz,CASE WHEN NOT EXISTS(SELECT 1 FROM public.loyalty_transactions x WHERE x.reversal_of=t.id) THEN t.created_at ELSE NULL END
+  FROM public.stamp_milestone_grants g JOIN public.stamp_milestone_rules sr ON sr.id=g.rule_id AND sr.game_campaign_id IS NULL
+  JOIN public.loyalty_memberships m ON m.id=g.membership_id JOIN public.businesses b ON b.id=m.business_id
+  LEFT JOIN public.loyalty_transactions t ON t.id=g.transaction_id
+  WHERE m.customer_id=u
+ ) r WHERE r.status<>'unavailable';
+ FOR member_row IN SELECT lm.id,b.name,b.slug,b.logo_url FROM public.loyalty_memberships lm JOIN public.businesses b ON b.id=lm.business_id AND b.active WHERE lm.customer_id=u LOOP
+  SELECT coalesce(jsonb_agg(j||jsonb_build_object('membership',member_row.id,'business',member_row.name,'slug',member_row.slug,'logo',member_row.logo_url)),'[]'::jsonb) INTO available
+   FROM jsonb_array_elements(public.growth_customer(member_row.id,'list',NULL)) j
+   WHERE j->'entry'='null'::jsonb AND j->>'eligible'='true' AND j->>'kind' IN ('wheel','scratch','surprise','coupon','birthday','referral','challenge');
+  games:=games||available;
+ END LOOP;
+ RETURN jsonb_build_object('prizes',prizes,'experiences',games);
+END $$;
+REVOKE ALL ON FUNCTION public.customer_rewards_wallet() FROM PUBLIC,anon,lp_api,lp_auth;
+GRANT EXECUTE ON FUNCTION public.customer_rewards_wallet() TO authenticated;
+

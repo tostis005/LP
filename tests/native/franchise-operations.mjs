@@ -11,7 +11,7 @@ try{
  const wifi=(await q("SELECT * FROM public.public_location_wifi('showcase-el-pollo-loco')")).rows;
  assert.equal(wifi.length,46);assert.equal(new Set(wifi.map(w=>w.ssid)).size,46);assert.equal(wifi.some(w=>"password" in w),false);
  const rules=(await q("SELECT * FROM public.public_stamp_milestones('showcase-el-pollo-loco')")).rows;
- assert.deepEqual(rules.map(r=>[r.position,r.kind]),[[4,"wheel"],[6,"scratch"]]);
+ assert.deepEqual(rules,[]);
  const menu=(await q("SELECT document FROM public.business_menus WHERE business_id=$1",[chain])).rows[0].document;
  const products=menu.categories.flatMap(c=>c.items);assert.equal(products.length,27);assert.ok(products.every(p=>Number.isInteger(p.price_cents)&&p.price_cents>0));
  const admin=(await q("INSERT INTO auth.users(email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES('franchise-admin@example.invalid','test','{}',now()) RETURNING id")).rows[0].id;
@@ -62,5 +62,5 @@ try{
  assert.equal(Number((await q("SELECT public.refresh_pollo_sample_activity() AS n")).rows[0].n),0);
  assert.equal((await q("SELECT employee_id FROM public.loyalty_transactions WHERE ticket_ref='test-branch-1' AND business_id=$1",[chain])).rows[0].employee_id,staff);
  await q("ROLLBACK");
- console.log("OK: 46 independent guest networks, 27 priced dishes, two stamp games, shared customer and multi-branch report, protected management.");
+ console.log("OK: 46 independent guest networks, 27 priced dishes, points rewards, shared customer and multi-branch report, protected management.");
 }finally{await q("ROLLBACK").catch(()=>{});await db.end()}
