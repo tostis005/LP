@@ -14,6 +14,7 @@ import {AdminWaitlist} from "./AdminWaitlist";
 import {AdminMarketingUsers} from "./AdminMarketingUsers";
 import {DirectoryHead,DirectoryPager,useDirectoryTable} from "./DirectoryTable";
 import type {TableColumn} from "@/lib/table-directory";
+import {AdminSales} from "@/components/SalesWorkspace";
 import {AdminCrm} from "@/components/AdminCrm";
 type Biz={id:string;name:string;slug:string;currency:string;category:string|null;parent_business_id:string|null;active:boolean;public_listing:boolean;created_at:string};
 type Person={user_id:string;full_name:string;email:string;businesses:number;joined_at:string};
@@ -235,4 +236,4 @@ function AdminContent({account,tab}:{account:Account;tab:AdminTab}){
  {tab==="campaigns"&&<div className="admin-grid"><form onSubmit={saveDraft} className="panel-card"><div className="panel-icon"><Mail size={22}/></div><h2>Campañas de plataforma</h2><p className="muted">Prepara novedades sobre nuevos negocios. Solo podrá enviarse a usuarios con consentimiento cuando integremos un proveedor de email.</p><div className="form-stack"><label>Asunto<input value={subject} maxLength={180} required onChange={e=>setSubject(e.target.value)} placeholder="¡Nuevos sitios para descubrir!"/></label><label>Contenido<textarea required rows={8} value={body} onChange={e=>setBody(e.target.value)} placeholder="Escribe el mensaje..."/></label><button disabled={busy} className="button button-dark">Guardar borrador <FileText size={17}/></button></div></form><section className="panel-card"><h2>Borradores guardados</h2>{drafts.map(c=><div className="activity-row" key={c.id}><div className="activity-icon positive"><Mail size={18}/></div><div><strong>{c.subject}</strong><span>{dateShort(c.created_at)} · No enviado</span></div></div>)}{!drafts.length&&<p className="muted">Sin campañas todavía.</p>}</section></div>}
  </div></div></>;
 }
-export default function AdminWorkspace({section}:{section:AdminSection}){const config=adminSections[section];return <AppFrame area="admin" title={config.title} subtitle="">{a=><AdminContent key={section} account={a} tab={config.tab}/>}</AppFrame>}
+export default function AdminWorkspace({section}:{section:AdminSection}){const config=adminSections[section],tab=config.tab;return <AppFrame area="admin" title={config.title} subtitle="">{a=>tab==="sales"?<AdminSales/>:<AdminContent key={section} account={a} tab={config.tab}/>}</AppFrame>}

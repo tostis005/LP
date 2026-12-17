@@ -28,6 +28,8 @@ useEffect(()=>{async function route(){try{
  const [admins,members]=await Promise.all([db().from("platform_admins").select("user_id").eq("user_id",user.id).maybeSingle(),db().from("business_members").select("role").eq("user_id",user.id).eq("active",true)]);
  if(admins.error||members.error)throw Error("No se pudo comprobar el acceso.");
  if(admins.data){router.replace("/admin");return}
+ const sales=await fetch("/api/local/sales?view=self",{cache:"no-store"});if(!sales.ok)throw Error("No se pudo comprobar el perfil comercial.");
+ if((await sales.json()).seller){clearOfflineAccount();router.replace("/vendedor");return;}
  if(((members.data||[]) as {role:string}[]).some(x=>x.role==="owner"||x.role==="manager")){router.replace("/negocio");return}
  if(((members.data||[]) as {role:string}[]).some(x=>x.role==="employee")){router.replace("/empleado");return}
  router.replace("/app");

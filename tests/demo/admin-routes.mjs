@@ -17,12 +17,16 @@ for(const [slug,{tab}] of Object.entries(adminSections)){
  assert.ok(adminNavigation.some(item=>item.href==='/admin/'+slug));
  assert.ok(workspace.includes('tab==="'+tab+'"'));
 }
-assert.equal(Object.keys(adminSections).length,7);
+assert.equal(Object.keys(adminSections).length,8);
+assert.equal(adminSections.vendedores.tab,"sales");
+assert.match(workspace,/tab==="sales"\?<AdminSales\/>/);
+assert.match(read("app/vendedor/page.tsx"),/<SellerPortal\/>/);
+assert.match(read("app/entrar/page.tsx"),/router.replace\("\/vendedor"\)/);
 assert.equal(isAdminSection("no-existe"),false);
 assert.equal(isAdminSection("constructor"),false);
 assert.match(frame,/adminActiveHref\(pathname\)/);
 assert.match(frame,/area==="admin"\?admin/);
-console.log("Admin routes: seven independent sections, canonical entry, deep links and existing permissions.");
+console.log("Admin routes: eight independent sections, canonical entry, deep links and existing permissions.");
 
 assert.doesNotMatch(workspace,/workspace-section-menu/);
 assert.match(frame,/admin:adminNavigation\.map/);
