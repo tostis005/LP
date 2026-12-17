@@ -151,6 +151,8 @@ const rpcMap:Record<string,Spec>={
  staff_sync_award:{args:[["p_operation","uuid"],["p_actor","uuid"],["p_business","uuid"],["p_token","uuid"],["p_purchase_cents","integer"],["p_stamps","integer"],["p_ticket_ref","text"],["p_captured_at","timestamptz"],["p_revision","uuid"]],returns:"scalar"},
  public_business_card_assets:{args:[["p_slug","text"]],returns:"table"},
  available_rewards:{args:[["p_business","uuid"]],returns:"table"},
+ reward_catalog_choices:{args:[["p_business","uuid"]],returns:"table"},
+ customer_select_point_reward:{args:[["p_membership","uuid"],["p_reward","uuid"]],returns:"scalar"},
  business_default_reward_cost:{args:[["p_business","uuid"]],returns:"table"},
  business_save_default_reward_cost:{args:[["p_business","uuid"],["p_cost","integer"]],returns:"scalar"},
  customer_card_history:{args:[["p_membership","uuid"],["p_limit","integer"],["p_offset","integer"]],returns:"table"},
