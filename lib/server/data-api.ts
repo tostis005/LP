@@ -175,6 +175,8 @@ const rpcMap:Record<string,Spec>={
  join_program:{args:[["p_business","uuid"]],returns:"scalar"},
  join_program_with_notifications:{args:[["p_business","uuid"],["p_opted_in","boolean"]],returns:"scalar"},
  customer_set_all_notifications:{args:[["p_opted_in","boolean"]],returns:"scalar"},
+ staff_resolve_manual_card:{args:[["p_code","text"]],returns:"scalar"},
+ business_find_manual_card:{args:[["p_business","uuid"],["p_code","text"]],returns:"scalar"},
  staff_lookup_card:{args:[["p_token","uuid"]],returns:"table"},
  staff_lookup_voucher:{args:[["p_token","uuid"]],returns:"table"},
  staff_redeem_voucher:{args:[["p_token","uuid"]],returns:"scalar"},

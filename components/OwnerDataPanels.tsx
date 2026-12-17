@@ -3,7 +3,7 @@ import {reportPeriodLabel,type ReportRange} from "@/lib/report-period";
 import {useEffect,useMemo,useState} from "react";
 import {BarChart3,Download,Search,Users} from "lucide-react";
 import {db} from "@/lib/supabase";
-import {units,dateShort,customerDisplayName} from "@/lib/format";
+import {units,dateShort,customerDisplayName,normalizeManualCardCode,formatManualCardCode} from "@/lib/format";
 import type {ProgramType} from "@/lib/types";
 export type EmployeeActivity={user_id:string;employee_name:string;operations:number;awarded_units:number;redemptions:number;sales_cents:number;priced_operations:number};
 type Staff={user_id:string;full_name:string;email:string;active:boolean};
@@ -101,6 +101,8 @@ function TransactionRows({t,expanded,toggle,formatBalance,currency,busy,reverse,
 }
 export function CustomerPanel({businessId,customers,formatBalance,privateEmail,demoStatus,showMoney,currency}:{showMoney:boolean;currency:string;businessId:string;customers:Customer[];formatBalance:(n:number)=>string;privateEmail:(s:string)=>string;demoStatus:(c:Customer)=>boolean|null}){
  type Finance={user_id:string;sales_cents:number;priced_purchases:number;unpriced_purchases:number;reward_cost_cents:number;priced_rewards:number;unpriced_rewards:number};
+ const [codeInput,setCodeInput]=useState(""),[searchedCode,setSearchedCode]=useState(""),[matchedCustomer,setMatchedCustomer]=useState<string|null>(null),[codeError,setCodeError]=useState(""),[codeBusy,setCodeBusy]=useState(false);
+ async function findCard(){const code=normalizeManualCardCode(codeInput);if(!code){setCodeError("Introduce un código de tarjeta válido.");return;}setCodeBusy(true);setCodeError("");try{const result=await db().rpc("business_find_manual_card",{p_business:businessId,p_code:code});if(result.error){setCodeError(result.error.message);return;}setSearchedCode(formatManualCardCode(code));setMatchedCustomer(typeof result.data==="string"?result.data:null);setFrom("");setTo("");setVisit("");setMarketing("");setPage(0);}finally{setCodeBusy(false)}}
  const [finance,setFinance]=useState<Finance[]>([]),[financeError,setFinanceError]=useState("");
  useEffect(()=>{let live=true;setFinance([]);setFinanceError("");if(showMoney)db().rpc("business_customer_financials",{p_business:businessId}).then(r=>{if(live){if(r.error)setFinanceError(r.error.message);else setFinance((r.data||[]) as Finance[])}});return()=>{live=false}},[showMoney,businessId]);
  const byUser=new Map(finance.map(r=>[r.user_id,r]));
@@ -124,7 +126,7 @@ export function CustomerPanel({businessId,customers,formatBalance,privateEmail,d
   const joined=Date.parse(c.joined_at);const last=visits.get(c.user_id)?.last_visit;
   const old=last?Date.parse(last)<now-30*86400000:joined<now-30*86400000;
   const displayedConsent=c.marketing_ok||(demoStatus(c)??false);
-  return (!from||joined>=Date.parse(beginning(from)!))&&(!to||joined<Date.parse(endExclusive(to)!))&&
+  return (!searchedCode||c.user_id===matchedCustomer)&&(!from||joined>=Date.parse(beginning(from)!))&&(!to||joined<Date.parse(endExclusive(to)!))&&
    (!visit||visit==="repeat"&&Number(c.visits)>=2||visit==="inactive"&&activityReady&&old||visit==="active"&&activityReady&&!!last&&!old||visit==="never"&&activityReady&&!last)&&(!marketing||marketing==="yes"&&displayedConsent||marketing==="no"&&!displayedConsent);
  }).sort((a,b)=>Date.parse(b.joined_at)-Date.parse(a.joined_at));
  const pageSize=25;const currentPage=Math.min(page,Math.max(0,Math.ceil(filtered.length/pageSize)-1));
@@ -137,7 +139,9 @@ export function CustomerPanel({businessId,customers,formatBalance,privateEmail,d
    <p className="muted">{mode==="total"?"Clientes registrados hasta el final de cada periodo.":"Nuevos clientes inscritos en cada periodo."}</p>
   </section>
   <section className="panel-card"><div className="content-heading"><h3>Listado de clientes</h3><span className="table-pill">{filtered.length} clientes</span></div>
-   <div className="owner-data-filters">
+   <form className="owner-data-filters" onSubmit={e=>{e.preventDefault();void findCard()}}><label>Código de tarjeta<input value={codeInput} onChange={e=>setCodeInput(e.target.value)} autoCapitalize="characters" spellCheck={false} placeholder="Ej. A7B2-9C4D-E5F6"/></label><button className="button button-outline button-sm" type="submit" disabled={codeBusy||!codeInput.trim()}>{codeBusy?"Buscando…":"Buscar tarjeta"}</button>{searchedCode&&<button className="button button-outline button-sm" type="button" disabled={codeBusy} onClick={()=>{setCodeInput("");setSearchedCode("");setMatchedCustomer(null);setCodeError("");setPage(0)}}>Quitar búsqueda</button>}</form>
+    {codeError&&<p className="alert error" role="alert">{codeError}</p>}{searchedCode&&<p className="muted" role="status">{matchedCustomer?"Tarjeta "+searchedCode:"No se encontró una tarjeta con ese código en este negocio."}</p>}
+    <div className="owner-data-filters">
     <label>Alta desde<input type="date" value={from} onChange={e=>{setFrom(e.target.value);setPage(0)}}/></label>
     <label>Alta hasta<input type="date" value={to} onChange={e=>{setTo(e.target.value);setPage(0)}}/></label>
     <label>Actividad<select value={visit} onChange={e=>{setVisit(e.target.value);setPage(0)}}><option value="">Todos</option><option value="repeat">2 o más visitas</option><option value="active" disabled={!activityReady}>Visita en 30 días</option><option value="inactive" disabled={!activityReady}>Sin visitas en 30 días</option><option value="never" disabled={!activityReady}>Nunca ha visitado</option></select></label>

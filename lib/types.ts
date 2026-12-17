@@ -10,7 +10,7 @@ export type Program = {
   max_stamps_per_action: number; max_ticket_cents: number; min_seconds_between_awards: number;
   max_daily_awards_per_employee: number; require_ticket_reference: boolean; require_purchase_amount?: boolean;
 };
-export type Membership = { id: string; customer_id: string; business_id: string; card_token: string;
+export type Membership = { id: string; customer_id: string; business_id: string; card_token: string; manual_code?: string;
   balance: number; total_earned: number; created_at: string; customer_favorite?: boolean; customer_hidden?: boolean; businesses?: Business; };
 export type Location = { id: string; business_id: string; name: string; address: string; city: string;
   country: string; lat: number; lng: number; published_hours?:string|null; coordinate_precision?:string|null; visible?:boolean; businesses?: Business; };

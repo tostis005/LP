@@ -18,7 +18,7 @@ import {animateCardDetail,cardCloseDuration} from "@/lib/client/card-detail-tran
 import {Download, Maximize2, QrCode, X, Star, EyeOff, Eye, CheckCircle2, Gift, MapPin, ArrowUpRight, ChevronDown, Bell, Stamp, History, Store} from "lucide-react";
 import type {Business,Program,Membership,Location} from "@/lib/types";
 import {programPromise,displayRewardLabel,isPreviewReward} from "@/lib/program-presentation";
-import {money,units} from "@/lib/format";
+import {money,units,formatManualCardCode} from "@/lib/format";
 import {db} from "@/lib/supabase";
 import {emptyMilestones,type MilestoneDetails,type MilestoneRule} from "@/lib/milestones";
 import {MerchantCard} from "@/components/StampCard";
@@ -202,6 +202,8 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  const origin="https://kreyviapp.com";
  const qrUrl=origin+"/t/"+(deviceToken||membership.card_token);
  const exportQrUrl=origin+"/t/"+membership.card_token;
+ const manualCode=formatManualCardCode(membership.manual_code||"");
+ const manualCodeLabel=manualCode?<div className="customer-card-manual-code" style={{display:"grid",gap:4,textAlign:"center",margin:"12px auto"}}><small>Código de tarjeta · sin escanear</small><strong style={{fontFamily:"monospace",letterSpacing:".06em",fontSize:"1.1rem",userSelect:"all"}}>{manualCode}</strong></div>:null;
  const rewardQrUrl=voucher?origin+"/p/"+voucher.token:"";
  const cardVisual=<MerchantCard business={business} program={program} balance={membership.balance} milestones={milestones.rules}/>;
  const detailVisual=<MerchantCard business={business} program={program} balance={membership.balance} milestones={currentMilestones.rules} animateEarned/>;
@@ -224,6 +226,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
    <span className="qr-box">{deviceQrPending?<span role="status" style={{display:"grid",placeItems:"center",aspectRatio:"1",padding:12}}>Preparando QR…</span>:<QRCodeSVG value={qrUrl} size={200} level="M" marginSize={2}/>}</span>
    <span className="qr-enlarge-hint"><Maximize2 size={16}/> <span>Mostrar QR</span></span>
   </button>
+ {manualCodeLabel}
  {/* The export uses a separate standards-compliant QR, not the compact preview. */}
  <span hidden data-card-qr={membership.id}><QRCodeSVG value={exportQrUrl} size={582} level="M" marginSize={4}/></span>
  <button type="button" className="button button-outline download-card-action" onClick={downloadCard}><Download size={17}/> Guardar imagen con QR</button>
@@ -252,7 +255,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  {consentError&&<div className="alert error">{consentError}</div>}
  <Link className="customer-card-notifications-action button button-outline button-full" href={"/app/ajustes?business="+encodeURIComponent(business.id)} onClick={()=>closeCard(true)}><Bell size={18}/> Gestionar notificaciones de esta tarjeta</Link>
  </div></div></div></div>}
- {open&&expandedQr&&<ScanCodeDialog title={business.name} heading="TU TARJETA" live={!!pulse} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance"><div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
+ {open&&expandedQr&&<ScanCodeDialog title={business.name} heading="TU TARJETA" live={!!pulse} onClose={()=>setExpandedQr(null)} extra={expandedQr==="card"&&<div className="qr-live-balance">{manualCodeLabel}<div className="qr-live-balance-summary" aria-live={pulse?"off":"polite"}>{program?.type==="stamps"&&program.reward_cost>0?Math.min(membership.balance,program.reward_cost)+" de "+program.reward_cost+" sellos":units(membership.balance,program?.type,business.currency)}</div>{feedback}{pulse&&program?.type==="stamps"&&program.reward_cost<=12&&<StampGrid total={program.reward_cost} earned={membership.balance} kind={business.stamp_icon} imageUrl={business.stamp_image_url} color={business.stamp_color} milestones={currentMilestones.rules} animateFrom={pulse.from}/>}</div>}>
     <QRCodeSVG value={qrUrl} size={480} level="M" marginSize={4}/>
  </ScanCodeDialog>}
  </>;

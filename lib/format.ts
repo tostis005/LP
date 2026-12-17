@@ -26,3 +26,7 @@ export function customerDisplayName(value?:string|null){
  const initial=Array.from(parts[1])[0];
  return parts[0]+" "+initial.toLocaleUpperCase()+".";
 }
+
+/** A manual card code is independent of the QR token. Accept case and optional separators. */
+export function normalizeManualCardCode(raw:string){const code=raw.trim().replace(/[\s-]/g,"").toUpperCase();return /^[A-F0-9]{12}$/.test(code)?code:""}
+export function formatManualCardCode(raw:string){const code=normalizeManualCardCode(raw);return code?code.match(/.{4}/g)!.join("-"):""}

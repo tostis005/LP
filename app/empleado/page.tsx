@@ -10,7 +10,7 @@ import {AppFrame,type Account} from "@/components/AppFrame";
 import {emptyMilestones,type MilestoneDetails} from "@/lib/milestones";
 import {db} from "@/lib/supabase";
 import {queueAward,submitAward,awards,syncAwards,removeAward,offlineAccount,serverTemporarilyUnavailable,markServerUnavailable} from "@/lib/client/offline";
-import {dateShort,normalizeToken,units,customerDisplayName} from "@/lib/format";
+import {dateShort,normalizeToken,normalizeManualCardCode,formatManualCardCode,units,customerDisplayName} from "@/lib/format";
 import {displayCurrency} from "@/lib/currency";
 type RewardChoice={id:string;label:string;retail_cents:number|null};
 type StaffNote={rule_id:string;name:string;target:number;expires_at:string;instruction:string;redeemed:boolean};
@@ -65,9 +65,16 @@ function StaffMain({account}:{account:Account}){
   const milestoneToken=raw.match(/^kreyvi:milestone:([a-f0-9-]{36})$/i)?.[1];
   const couponToken=milestoneToken||raw.match(/^kreyvi:coupon:([a-f0-9-]{36})$/i)?.[1];
   if(couponToken){setCouponSubtotal("");setCard(null);activeToken.current="";setScanner(false);setLooking(true);setError("");setSuccess("");if(!navigator.onLine||serverTemporarilyUnavailable()){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");return;}try{const r=await growth<{title:string;prize:string}>({scope:milestoneToken?"staff_milestone":"staff",action:"lookup",token:couponToken});if(version===lookupVersion.current)setCoupon({...r,token:couponToken,milestone:!!milestoneToken})}catch(e){if(version===lookupVersion.current)setError((e as Error).message)}finally{if(version===lookupVersion.current)setLooking(false)}return;}
-  const token=voucherUrl?.[1]||normalizeToken(raw);setError("");setSuccess("");setMilestones(emptyMilestones);setCard(null);activeToken.current="";setScanner(false);
-  if(!token){setError("El código QR o identificador no es válido.");return}
-  setInput(token);setLooking(true);
+  const manualCode=!voucherUrl?normalizeManualCardCode(raw):"";let token=voucherUrl?.[1]||normalizeToken(raw);setError("");setSuccess("");setMilestones(emptyMilestones);setCard(null);activeToken.current="";setScanner(false);
+  if(!token&&!manualCode){setError("El código de tarjeta o QR no es válido.");return}
+  setInput(manualCode?formatManualCardCode(manualCode):token);setLooking(true);
+  if(manualCode){
+   if(!navigator.onLine||serverTemporarilyUnavailable()){setLooking(false);setError("Conéctate a internet para buscar por código de tarjeta.");return;}
+   const resolved=await db().rpc("staff_resolve_manual_card",{p_code:manualCode});
+   if(version!==lookupVersion.current)return;
+   if(resolved.error||typeof resolved.data!=="string"||!normalizeToken(resolved.data)){setLooking(false);setError(resolved.error?.message||"Tarjeta no encontrada o sin permiso para este negocio.");return;}
+   token=resolved.data;
+  }
   if(!navigator.onLine||serverTemporarilyUnavailable()){if(voucherUrl){setLooking(false);setError("El canje necesita validación del servidor. Inténtalo cuando esté disponible.");}else openProvisional(token);return;}
   let {data,error}=voucherUrl?await db().rpc("staff_lookup_voucher",{p_token:token}):await db().rpc("staff_lookup_card",{p_token:token});
   if(!voucherUrl&&!error&&(!data||!data.length)){const voucher=await db().rpc("staff_lookup_voucher",{p_token:token});if(!voucher.error&&voucher.data?.length){data=voucher.data;error=null;}}
@@ -193,7 +200,7 @@ function StaffMain({account}:{account:Account}){
    {success&&<div className="alert success" role="status">{success}</div>}
    {pendingToken&&<section className="panel-card form-stack"><h3>Selecciona el establecimiento</h3>{cachedBusinesses().map(b=><button key={b.id} className="button button-outline" onClick={()=>openProvisional(pendingToken,b.id)}>{b.name}</button>)}<button className="button button-outline" onClick={closeClient}>Cancelar</button></section>}
    {looking?<div className="staff-scan-target staff-scan-loading" role="status"><LoaderCircle size={48}/><strong>Buscando tarjeta…</strong><button type="button" className="staff-close" onClick={closeClient} aria-label="Cancelar búsqueda"><X size={23}/></button></div>:scanner?<div className="camera-frame staff-live-camera"><video ref={video} autoPlay muted playsInline/><div className="staff-camera-guide" aria-hidden="true"/><button type="button" className="staff-close" aria-label="Cerrar cámara" onClick={stopCamera}><X size={24}/></button><span>Coloca el QR dentro del recuadro</span></div>:<button ref={scanButton} type="button" className="staff-scan-target" onClick={startCamera}><span className="staff-scan-icon"><ScanLine size={86} strokeWidth={1.5}/></span><strong>Escanear</strong><small>Toca para abrir la cámara</small></button>}
-   {!scanner&&!looking&&<><details className="staff-manual-entry"><summary><Keyboard size={19}/> Introducir código manualmente</summary><form onSubmit={e=>{e.preventDefault();void lookup(input)}} className="form-stack"><label>Enlace o identificador de tarjeta<input value={input} onChange={e=>setInput(e.target.value)} placeholder="Pega el enlace o UUID"/></label><button className="button button-outline button-full" disabled={!input.trim()} type="submit">Buscar tarjeta</button></form></details>
+   {!scanner&&!looking&&<><details className="staff-manual-entry"><summary><Keyboard size={19}/> Introducir código manualmente</summary><form onSubmit={e=>{e.preventDefault();void lookup(input)}} className="form-stack"><label>Código de tarjeta<input value={input} onChange={e=>setInput(e.target.value)} placeholder="Ej. A7B2-9C4D-E5F6" autoCapitalize="characters" autoCorrect="off" spellCheck={false}/></label><button className="button button-outline button-full" disabled={!input.trim()} type="submit">Buscar tarjeta</button></form></details>
    
    {queue.length>0&&<details className="staff-pending-queue"><summary>Compras pendientes ({queue.length})</summary>{queue.map(a=><p key={a.id}>{a.ticket||new Date(a.at).toLocaleString()} · {a.error||"Pendiente"} {a.error&&<button type="button" onClick={()=>{if(confirm("¿Descartar la compra rechazada?")){removeAward(a);setQueue(awards(account.user.id))}}}>Descartar</button>}</p>)}</details>}</>}
   </section>}
