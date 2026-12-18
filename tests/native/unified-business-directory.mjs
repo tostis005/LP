@@ -48,6 +48,7 @@ try{
  assert.equal(arturoMenu.categories.length,8);
  const arturoProducts=arturoMenu.categories.flatMap(c=>c.items);
  assert.equal(arturoProducts.length,43);assert.equal(new Set(arturoProducts.map(i=>i.id)).size,43);
+ assert.equal(new Set(arturoProducts.map(i=>i.image_url)).size,43,"Each actual Arturo's product must retain its own official photo");
  const arturoByName=new Map(arturoProducts.map(i=>[i.translations.es.name,i]));
  for(const [name,price] of [["Arepitas",89],["Mayo Crunch",399],["Tenders 4",400],["1 Pepsi Lata",299],["Tina",199],["Banquetazo",3299]])assert.equal(arturoByName.get(name)?.price_cents,price);
  assert.match(arturoByName.get("Arepitas").translations.es.description,/regular, grande y familiar/);

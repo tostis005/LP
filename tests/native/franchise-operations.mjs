@@ -20,13 +20,31 @@ try{
  await q("INSERT INTO public.platform_admins(user_id) VALUES($1)",[admin]);
  await q("INSERT INTO public.business_members(business_id,user_id,role,active) VALUES($1,$2,'employee',true)",[chain,staff]);
  await q("SELECT set_config('request.jwt.claim.sub',$1,true),set_config('kreyvi.operation_location',$2,true)",[staff,locs[0]]);
- const mid=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id,signup_location_id",[chain,customer])).rows[0];
+ const mid=(await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) RETURNING id,signup_location_id,manual_code,card_token",[chain,customer])).rows[0];
  assert.equal(mid.signup_location_id,locs[0]);
+ assert.match(mid.manual_code,/^[A-HJ-NP-Z2-9]{4}$/);
+ // The short code is unique; repeating enrollment cannot change the card or its QR.
+ await q("INSERT INTO public.loyalty_memberships(business_id,customer_id) VALUES($1,$2) ON CONFLICT (business_id,customer_id) DO NOTHING",[chain,customer]);
+ const sameCard=(await q("SELECT id,manual_code,card_token FROM public.loyalty_memberships WHERE id=$1",[mid.id])).rows[0];
+ assert.deepEqual(sameCard,{id:mid.id,manual_code:mid.manual_code,card_token:mid.card_token});
+ const audit=(await q("SELECT count(*)::int AS total,count(DISTINCT manual_code)::int AS unique_codes,count(*) FILTER (WHERE manual_code !~ '^[A-HJ-NP-Z2-9]{4}$')::int AS invalid FROM public.loyalty_memberships")).rows[0];
+ assert.equal(audit.total,audit.unique_codes);assert.equal(audit.invalid,0);
+ // Simulate the preserved code on a membership issued before the migration.
+ await q("UPDATE public.loyalty_memberships SET legacy_manual_code='A1B2C3D4E5F6' WHERE id=$1",[mid.id]);
+ await q("SET LOCAL ROLE authenticated");
+ assert.equal((await q("SELECT public.staff_resolve_manual_card($1) AS token",[mid.manual_code.toLowerCase()])).rows[0].token,mid.card_token);
+ assert.equal((await q("SELECT public.staff_resolve_manual_card('a1b2-c3d4-e5f6') AS token")).rows[0].token,mid.card_token);
+ assert.equal((await q("SELECT public.staff_resolve_manual_card('OI01') AS token")).rows[0].token,null);
+ assert.equal((await q("SELECT public.business_find_manual_card($1,$2) AS customer",[chain,mid.manual_code])).rows[0].customer,null);
+ assert.equal((await q("SELECT has_function_privilege('authenticated','public.allocate_short_manual_card_code()','EXECUTE') AS allowed")).rows[0].allowed,false);
+ await q("RESET ROLE");
  await q("INSERT INTO public.loyalty_transactions(business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,created_at) VALUES($1,$2,$3,'earn',1,29900,'test-branch-1',now()-interval '2 days')",[chain,mid.id,staff]);
  await q("SELECT set_config('kreyvi.operation_location',$1,true)",[locs[1]]);
  await q("INSERT INTO public.loyalty_transactions(business_id,membership_id,employee_id,kind,amount_delta,purchase_cents,ticket_ref,created_at) VALUES($1,$2,$3,'earn',1,14900,'test-branch-2',now()-interval '1 day')",[chain,mid.id,staff]);
  await q("UPDATE public.loyalty_memberships SET balance=2,total_earned=2 WHERE id=$1",[mid.id]);
  await q("SET LOCAL ROLE authenticated");await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[admin]);
+ assert.equal((await q("SELECT public.business_find_manual_card($1,$2) AS customer",[chain,mid.manual_code])).rows[0].customer,customer);
+ assert.equal((await q("SELECT public.business_find_manual_card($1,'A1B2-C3D4-E5F6') AS customer",[chain])).rows[0].customer,customer);
  const report=async(ids)=>(await q("SELECT public.business_location_report($1,30,$2::jsonb) AS r",[chain,ids===null?null:JSON.stringify(ids)])).rows[0].r;
  assert.equal((await report([locs[0]])).totals.visits,1);assert.equal((await report([locs[1]])).totals.stamps,1);
  const scoped=async(ids)=>(await q("SELECT public.business_franchise_dashboard($1,30,$2::jsonb) AS r",[chain,JSON.stringify(ids)])).rows[0].r;
@@ -45,6 +63,8 @@ try{
  await q("SELECT public.location_wifi_manage($1,$2::jsonb)",[locs[0],JSON.stringify({enabled:true,ssid:"Guest test",password:"test-password"})]);
  assert.equal((await q("SELECT public.public_location_wifi_password('showcase-el-pollo-loco',$1) AS c",[locs[0]])).rows[0].c.ssid,"Guest test");
  await q("SELECT set_config('request.jwt.claim.sub',$1,true)",[customer]);
+ assert.equal((await q("SELECT public.staff_resolve_manual_card($1) AS token",[mid.manual_code])).rows[0].token,null);
+ assert.equal((await q("SELECT public.business_find_manual_card($1,$2) AS customer",[chain,mid.manual_code])).rows[0].customer,null);
  await q("SAVEPOINT unauthorized");await assert.rejects(q("SELECT public.business_location_report($1,30,NULL)",[chain]));await q("ROLLBACK TO unauthorized");
  await q("SAVEPOINT unauthorized_wifi");await assert.rejects(q("SELECT public.location_wifi_manage($1,NULL)",[locs[0]]));await q("ROLLBACK TO unauthorized_wifi");
  await q("RESET ROLE");
