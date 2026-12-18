@@ -250,8 +250,10 @@ jobs:
           npx tsc --target ES2022 --module commonjs --esModuleInterop --skipLibCheck --strict --rootDir lib/server --outDir .crm-connector-test lib/server/crm-oauth.ts lib/server/crm-research.ts lib/server/crm-contact-batch.ts lib/server/crm-directory-metrics.ts
           node tests/native/crm-connector.mjs
           rm -rf .crm-connector-test
-      - name: Verificar aislamiento de roles
-        run: node tests/native/smoke.mjs
+      - name: Verificar aislamiento de roles y stand QR/NFC
+        run: |
+          node tests/native/smoke.mjs
+          node tests/native/physical-stand.mjs
       - name: Verificar permisos geográficos de marketing
         run: node tests/native/crm-marketing-scopes.mjs
       - name: Validar permisos del historial comercial y solicitudes de demo

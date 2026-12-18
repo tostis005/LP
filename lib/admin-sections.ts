@@ -6,6 +6,7 @@ export const adminSections = {
   "crm": { tab: "crm", title: "CRM comercial", short: "CRM", icon: "buscar" },
   "marketing": { tab: "campaigns", title: "Marketing de plataforma", short: "Marketing", icon: "campanas" },
   "facturacion": { tab: "invoices", title: "Facturación campañas", short: "Facturación", icon: "mi-tarjeta" },
+  "qr-nfc": { tab: "stands", title: "QR y NFC", short: "QR/NFC", icon: "qr" },
   "informes": { tab: "reports", title: "Informes", short: "Informes", icon: "recompensa" },
 } as const;
 export type AdminSection = keyof typeof adminSections;
