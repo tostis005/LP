@@ -207,7 +207,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  const qrUrl=origin+"/t/"+(deviceToken||membership.card_token);
  const exportQrUrl=origin+"/t/"+membership.card_token;
  const manualCode=formatManualCardCode(membership.manual_code||"");
- const manualCodeLabel=manualCode?<div className="customer-card-manual-code" style={{display:"grid",gap:4,textAlign:"center",margin:"12px auto"}}><small>Código de tarjeta · sin escanear</small><strong style={{fontFamily:"monospace",letterSpacing:".06em",fontSize:"1.1rem",userSelect:"all"}}>{manualCode}</strong></div>:null;
+ const manualCodeLabel=manualCode?<div className="customer-card-manual-code" style={{display:"grid",gap:4,textAlign:"center",margin:"12px auto"}}><small>Código de tarjeta · sin escanear</small><strong style={{fontFamily:"monospace",letterSpacing:".12em",fontSize:manualCode.length===4?"1.5rem":"1.1rem",userSelect:"all"}}>{manualCode}</strong></div>:null;
  const rewardQrUrl=voucher?origin+"/p/"+voucher.token:"";
  const cardVisual=<MerchantCard business={business} program={program} balance={membership.balance} milestones={milestones.rules}/>;
  const detailVisual=<MerchantCard business={business} program={program} balance={membership.balance} milestones={currentMilestones.rules} animateEarned/>;
