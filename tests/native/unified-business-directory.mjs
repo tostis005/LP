@@ -40,10 +40,19 @@ try{
    CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') c
    CROSS JOIN LATERAL jsonb_array_elements(c->'items') i WHERE b.slug LIKE 'showcase-caracas-%'`)).rows[0];
  assert.equal(caracasMenu.dishes,484);assert.equal(caracasMenu.complete,484);assert.equal(caracasMenu.estimated,222);
- const arturos=(await db.query("SELECT b.id,b.shared_locations,p.type,p.reward_cost,b.active,b.public_listing,(SELECT count(*)::int FROM public.business_locations l WHERE l.business_id=b.id AND l.visible AND l.lat IS NOT NULL AND l.lng IS NOT NULL AND l.city='Caracas') locations FROM public.businesses b JOIN public.loyalty_programs p ON p.business_id=b.id WHERE b.slug='showcase-arturos'")).rows[0];
- assert.equal(arturos.active,true);assert.equal(arturos.public_listing,true);assert.equal(arturos.shared_locations,true);assert.equal(arturos.locations,21);assert.equal(arturos.type,"stamps");assert.equal(arturos.reward_cost,8);
+ const arturos=(await db.query("SELECT b.id,b.shared_locations,p.type,p.reward_cost,p.points_per_euro,p.require_purchase_amount,b.currency,b.active,b.public_listing,(SELECT count(*)::int FROM public.business_locations l WHERE l.business_id=b.id AND l.visible AND l.lat IS NOT NULL AND l.lng IS NOT NULL AND l.city='Caracas') locations FROM public.businesses b JOIN public.loyalty_programs p ON p.business_id=b.id WHERE b.slug='showcase-arturos'")).rows[0];
+ assert.equal(arturos.active,true);assert.equal(arturos.public_listing,true);assert.equal(arturos.shared_locations,true);assert.equal(arturos.locations,21);assert.equal(arturos.type,"points");assert.equal(arturos.reward_cost,200);assert.equal(Number(arturos.points_per_euro),10);assert.equal(arturos.require_purchase_amount,true);assert.equal(arturos.currency,"USD");
  assert.equal((await db.query("SELECT count(*)::int n FROM public.business_slug_aliases WHERE business_id=$1",[arturos.id])).rows[0].n,22);
  assert.equal((await db.query("SELECT count(*)::int n FROM public.business_menus m CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') c CROSS JOIN LATERAL jsonb_array_elements(c->'items') i WHERE m.business_id=$1 AND i->>'image_url' IS NOT NULL AND (i->>'price_cents')::int>0",[arturos.id])).rows[0].n,27);
+ const arturoRewards=(await db.query(`SELECT points_cost,count(*)::int AS n FROM public.reward_options WHERE business_id=$1 AND active GROUP BY points_cost ORDER BY points_cost`,[arturos.id])).rows;
+ assert.deepEqual(arturoRewards,[[200,1],[300,3],[450,3],[600,9],[900,6],[1300,3],[2000,1],[3000,1]].map(([points_cost,n])=>({points_cost,n})));
+ const arturoRewardMenu=(await db.query(`SELECT count(*)::int AS n FROM public.reward_options o
+   JOIN public.business_menus m ON m.business_id=o.business_id
+   CROSS JOIN LATERAL jsonb_array_elements(m.document->'categories') c
+   CROSS JOIN LATERAL jsonb_array_elements(c->'items') i
+   WHERE o.business_id=$1 AND o.active AND o.label=i#>>'{translations,es,name}'
+   AND o.retail_cents=(i->>'price_cents')::int AND o.image_url=i->>'image_url'`,[arturos.id])).rows[0].n;
+ assert.equal(arturoRewardMenu,27);
  const user=(await db.query("INSERT INTO auth.users(email,password_hash,raw_user_meta_data,email_confirmed_at) VALUES('unify-test@example.invalid','test','{}',now()) RETURNING id")).rows[0].id;
  await db.query("SET LOCAL ROLE authenticated");await db.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[user]);
  const oldAlias=(await db.query("SELECT public.resolve_business_slug('showcase-el-pollo-loco-nl033') AS slug")).rows[0].slug;assert.equal(oldAlias,"showcase-el-pollo-loco");
@@ -56,6 +65,10 @@ try{
  const arturoCards=JSON.stringify([{id:"showcase-arturos",favorite:true},{id:"showcase-arturos-sambil",favorite:true}]);
  assert.equal((await db.query("SELECT public.import_legacy_saved_cards($1::jsonb) n",[arturoCards])).rows[0].n,1);
  assert.equal((await db.query("SELECT public.import_legacy_saved_cards($1::jsonb) n",[arturoCards])).rows[0].n,0);
+ const arturoMember=(await db.query("SELECT business_id,customer_favorite,balance FROM public.loyalty_memberships WHERE customer_id=$1 AND business_id=$2",[user,arturos.id])).rows;
+ assert.equal(arturoMember.length,1);assert.equal(arturoMember[0].customer_favorite,true);assert.equal(arturoMember[0].balance,0);
+ const arturoChoices=(await db.query("SELECT * FROM public.reward_catalog_choices($1)",[arturos.id])).rows;
+ assert.equal(arturoChoices.length,27);assert.ok(arturoChoices.every(o=>o.tiered&&o.points_cost>=200&&o.image_url));
  await db.query("RESET ROLE");await db.query("ROLLBACK");
- console.log("OK: 102 PostgreSQL businesses, 167 locations, shared franchise programs, and idempotent wallet migration.");
+ console.log("OK: 103 PostgreSQL businesses, 174 locations, shared franchise programs, and idempotent wallet migration.");
 }finally{await db.end()}
