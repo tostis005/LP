@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {CheckCircle2,Gift,Lock,QrCode} from "lucide-react";
 import {QRCodeSVG} from "qrcode.react";
 import {db} from "@/lib/supabase";
+import {retryArturosOfficialPhoto} from "@/lib/asset-images";
 import {ScanCodeDialog} from "@/components/ScanCodeDialog";
 
 type Choice={id:string;label:string;points_cost:number|null;tiered:boolean;image_url:string|null};
@@ -93,7 +94,7 @@ export function PointRewardTiers({businessId,membershipId,balance,rate,currency,
     <div className="point-rewards-tier-heading"><h4>{unlocked?<CheckCircle2 size={18}/>:<Lock size={16}/>} {format(t)} puntos</h4><small>{unlocked?"Disponible":"Faltan "+format(t-balance)+" pts"}</small></div>
     <div className="point-rewards-grid">{options.filter(o=>o.points_cost===t).map(o=><div className="point-rewards-item" key={o.id}>
      <button type="button" className="point-rewards-choice" onClick={()=>void choose(o)} disabled={busy||!unlocked||!tiered} aria-label={(unlocked&&tiered?"Canjear ":"")+o.label+" por "+format(t)+" puntos"}>
-      <span className="point-rewards-photo">{o.image_url?<img src={o.image_url} alt="" loading="lazy"/>:<Gift size={30}/>}</span>
+      <span className="point-rewards-photo">{o.image_url?<img src={o.image_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{retryArturosOfficialPhoto(e.currentTarget,o.image_url)}}/>:<Gift size={30}/>}</span>
       <strong>{o.label}</strong>
       {unlocked&&<span className="point-rewards-action">{busy&&requested===o.id?"Preparando QR…":tiered?"Canjear":"Disponible en caja"}</span>}
      </button>
