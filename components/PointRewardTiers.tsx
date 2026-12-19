@@ -90,11 +90,11 @@ export function PointRewardTiers({businessId,membershipId,balance,rate,currency,
   {tiered&&<p className="point-rewards-note">Elige tu premio. Los puntos solo se descuentan cuando se confirma el canje en caja.</p>}
   {tiers.map(t=>{
    const unlocked=balance>=t;
-   return <section key={t} className="point-rewards-tier">
+   return <section key={t} className={"point-rewards-tier"+(!unlocked?" is-locked":"")}>
     <div className="point-rewards-tier-heading"><h4>{unlocked?<CheckCircle2 size={18}/>:<Lock size={16}/>} {format(t)} puntos</h4><small>{unlocked?"Disponible":"Faltan "+format(t-balance)+" pts"}</small></div>
     <div className="point-rewards-grid">{options.filter(o=>o.points_cost===t).map(o=><div className="point-rewards-item" key={o.id}>
-     <button type="button" className="point-rewards-choice" onClick={()=>void choose(o)} disabled={busy||!unlocked||!tiered} aria-label={(unlocked&&tiered?"Canjear ":"")+o.label+" por "+format(t)+" puntos"}>
-      <span className="point-rewards-photo">{o.image_url?<img src={o.image_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{retryArturosOfficialPhoto(e.currentTarget,o.image_url)}}/>:<Gift size={30}/>}</span>
+     <button type="button" className={"point-rewards-choice"+(!unlocked?" is-locked":"")} onClick={()=>void choose(o)} disabled={busy||!unlocked||!tiered} aria-label={unlocked?(tiered?"Canjear ":"")+o.label+" por "+format(t)+" puntos":"Premio bloqueado: "+o.label+" por "+format(t)+" puntos. Faltan "+format(t-balance)+" puntos."}>
+      <span className="point-rewards-photo">{o.image_url?<img src={o.image_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{retryArturosOfficialPhoto(e.currentTarget,o.image_url)}}/>:<Gift size={30}/>} {!unlocked&&<span className="point-rewards-lock" aria-hidden="true"><Lock size={19} strokeWidth={2.25}/></span>}</span>
       <strong>{o.label}</strong>
       {unlocked&&<span className="point-rewards-action">{busy&&requested===o.id?"Preparando QR…":tiered?"Canjear":"Disponible en caja"}</span>}
      </button>

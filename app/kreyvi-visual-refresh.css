@@ -878,8 +878,15 @@ body:has(.public-card-fullscreen) .loyalty-global-bottom-nav{display:none!import
 .point-rewards-choice:disabled{cursor:default;opacity:1}
 .point-rewards-choice:focus-visible,.point-rewards-qr-button:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px}
 .point-rewards-choice:not(:disabled):hover{border-color:var(--color-brand)}
-.point-rewards-photo{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:#fff;color:var(--color-brand)}
+.point-rewards-photo{position:relative;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:#fff;color:var(--color-brand)}
 .point-rewards-photo img{display:block;width:100%;height:100%;object-fit:contain}
+/* Unaffordable prizes remain recognizable, but never look ready to redeem. */
+.point-rewards-choice.is-locked{background:var(--color-bg,#f5f5f5);background:color-mix(in srgb,var(--color-surface,#fff) 88%,#888);color:var(--color-text-2);border-color:var(--color-bg-2)}
+.point-rewards-tier.is-locked .point-rewards-tier-heading h4 svg{color:var(--color-text-2)}
+.point-rewards-choice.is-locked .point-rewards-photo{background:#e8e8e8}
+.point-rewards-choice.is-locked .point-rewards-photo>img,.point-rewards-choice.is-locked .point-rewards-photo>svg{filter:grayscale(1);opacity:.72}
+.point-rewards-lock{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(24,24,24,.82);color:white;box-shadow:0 1px 5px #0003;pointer-events:none}
+.point-rewards-lock svg{display:block;flex:none}
 .point-rewards-choice>strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 .point-rewards-action{display:flex;align-items:center;justify-content:center;text-align:center;min-height:38px;margin-top:auto;padding:5px 6px;border-radius:7px;background:var(--color-brand-100);color:var(--color-brand);font-size:12px;font-weight:750;line-height:1.2}
 .point-rewards-choice:disabled .point-rewards-action{opacity:.7}
