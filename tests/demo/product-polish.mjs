@@ -84,3 +84,13 @@ assert.match(read("lib/asset-images.ts"),/delivery\.arturos\.com\.ve\/_next\/ima
 assert.match(read("components/BusinessMenu.tsx"),/retryArturosOfficialPhoto\(e\.currentTarget,dish\.image_url\)/);
 assert.match(read("components/PointRewardTiers.tsx"),/retryArturosOfficialPhoto\(e\.currentTarget,o\.image_url\)/);
 console.log("OK: 4-character card identifiers, legacy manual lookup and official Arturo's photo fallback.");
+
+const pointRewards=read("components/PointRewardTiers.tsx");
+const pointStyles=read("app/kreyvi-visual-refresh.css");
+assert.match(pointRewards,/const unlocked=balance>=t/);
+assert.match(pointRewards,/point-rewards-choice"\+\(!unlocked\?" is-locked":""\)/);
+assert.match(pointRewards,/!unlocked&&<span className="point-rewards-lock" aria-hidden="true"><Lock/);
+assert.match(pointRewards,/disabled=\{busy\|\|!unlocked\|\|!tiered\}/);
+assert.match(pointStyles,/\.point-rewards-choice\.is-locked[^\n]*filter:grayscale\(1\)/);
+assert.match(pointStyles,/\.point-rewards-lock\{position:absolute;top:50%;left:50%/);
+console.log("OK: unaffordable point rewards display grayscale art and a lock, unlocked rewards preserve their normal appearance.");
