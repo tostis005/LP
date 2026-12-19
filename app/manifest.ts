@@ -8,11 +8,12 @@ export default function manifest(): MetadataRoute.Manifest {
   background_color:BRAND_THEME==="tinta-maiz"?"#F7F2E8":"#F5EFE6",
   theme_color:BRAND_THEME==="tinta-maiz"?"#1D2340":"#5E1A2B",
   categories:["shopping","lifestyle"],
+  // Keep the app id stable so Chrome updates the existing installation.
+  // Use explicit, versioned PNG files for desktop and Android, not cached SVG fallbacks.
   icons:[
-   {src:"/kreyv-mark-v3.svg?v=k5",sizes:"any",type:"image/svg+xml",purpose:"any"},
-   {src:"/kreyv-mark-v3-192.png?v=k5",sizes:"192x192",type:"image/png",purpose:"any"},
-   {src:"/kreyv-mark-v3-512.png?v=k5",sizes:"512x512",type:"image/png",purpose:"any"},
-   {src:"/kreyv-mark-v3-512.png?v=k5",sizes:"512x512",type:"image/png",purpose:"maskable"}
+   {src:"/kreyvi-install-k6-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
+   {src:"/kreyvi-install-k6-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
+   {src:"/kreyvi-install-k6-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}
   ]
  };
 }
