@@ -14,6 +14,8 @@ const rewards={prizes:businesses.slice(0,3).map((b,i)=>({id:uuid(70+i),membershi
 let walletResponse=rewards;
 let emptyCard=false;
 let publicCardTest=false;
+let pointCardBalance=null;
+const pointChoices=[{id:uuid(111),label:"Café disponible",points_cost:200,tiered:true,image_url:"/brand/card-photos/cafe-noma-latte-w360.webp"},{id:uuid(112),label:"Café especial",points_cost:300,tiered:true,image_url:"/brand/card-photos/cafe-noma-latte-w360.webp"},{id:uuid(113),label:"Regalo sorpresa",points_cost:450,tiered:true,image_url:null}];
 const browser=await chromium.launch({headless:true});
 await mkdir("artifacts/customer-responsive",{recursive:true});
 try{
@@ -182,8 +184,8 @@ try{
   else if(path.endsWith("/admin/marketing-users"))response={marketing:false};
   else if(path.endsWith("/query")){
    let data=[];
-   if(input.table==="loyalty_memberships")data=publicCardTest?null:memberships;
-   if(input.table==="loyalty_programs")data=programs;
+   if(input.table==="loyalty_memberships")data=publicCardTest?null:pointCardBalance===null?memberships:memberships.map((m,i)=>i===0?{...m,balance:pointCardBalance,total_earned:pointCardBalance}:m);
+   if(input.table==="loyalty_programs")data=pointCardBalance===null?programs:programs.map((p,i)=>i===0?{...p,type:"points",reward_cost:200,points_per_euro:10}:p);
    if(input.table==="business_locations")data=locations;
    if(input.table==="businesses")data=businesses;
    if(input.table==="profiles")data={full_name:user.user_metadata.full_name,birth_date:"1990-01-01",gender:"other"};
@@ -193,6 +195,7 @@ try{
   }else if(path.endsWith("/rpc")){
    let data=[];
    if(input.name==="customer_external_cards")data={id:null,cards:[]};
+   if(input.name==="reward_catalog_choices"&&pointCardBalance!==null)data=pointChoices;
    if(input.name==="stamp_milestone_details")data={rules:[{position:2,label:"Café gratis"},{position:4,label:"Postre gratis"}],grants:[{id:uuid(71),position:2,label:"Café gratis",available:true,redeemed:false},{id:uuid(72),position:4,label:"Postre gratis",available:true,redeemed:false}]};
    if(emptyCard&&input.name==="stamp_milestone_details")data={rules:[],grants:[]};
    if(input.name==="customer_card_history"&&!emptyCard)data=[{id:uuid(83),kind:"earn",amount_delta:1,created_at:now}];
@@ -379,6 +382,38 @@ try{
   await page.screenshot({path:"artifacts/customer-responsive/card-detail-"+width+".png",fullPage:true});
   await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
  }
+ // Real points cards: available photos stay in colour, locked photos have an overlay.
+ for(const [width,balance] of [[390,200],[1440,200],[390,300]]){
+  pointCardBalance=balance;
+  await page.setViewportSize({width,height:900});
+  await page.goto(origin+"/app",{waitUntil:"domcontentloaded"});
+  await page.locator(".customer-wallet-stack .customer-wallet-tab.is-front").first().click({timeout:45000});
+  const detail=page.locator(".customer-card-detail-panel");
+  const pointRewards=detail.getByRole("region",{name:"Premios por puntos"});
+  await pointRewards.waitFor({state:"visible",timeout:45000});
+  await pointRewards.locator(".point-rewards-choice").first().waitFor({state:"visible"});
+  assert.equal(await pointRewards.locator(".point-rewards-choice").count(),3);
+  assert.equal(await pointRewards.locator(".point-rewards-choice.is-locked").count(),balance===200?2:1);
+  for(const prize of pointChoices){
+   const choice=pointRewards.locator(".point-rewards-choice").filter({hasText:prize.label});
+   const unlocked=balance>=prize.points_cost;
+   const photo=choice.locator(".point-rewards-photo");
+   const icon=photo.locator(".point-rewards-lock");
+   assert.equal(await choice.isEnabled(),unlocked,prize.label+" availability");
+   assert.equal(await icon.count(),unlocked?0:1,prize.label+" lock overlay");
+   const picture=photo.locator(prize.image_url?"img":":scope > svg");
+   assert.equal(await picture.evaluate(el=>getComputedStyle(el).filter),unlocked?"none":"grayscale(1)",prize.label+" colour");
+   if(!unlocked){
+    assert.ok((await choice.getAttribute("aria-label")).includes("Faltan "+(prize.points_cost-balance)+" puntos"));
+    const bounds=await photo.evaluate(el=>{const p=el.getBoundingClientRect(),l=el.querySelector(".point-rewards-lock").getBoundingClientRect();return {dx:Math.abs(p.x+p.width/2-l.x-l.width/2),dy:Math.abs(p.y+p.height/2-l.y-l.height/2),w:l.width,h:l.height}});
+    assert.ok(bounds.dx<=1&&bounds.dy<=1&&bounds.w>=30&&bounds.h>=30,"Lock must be centered on each photo");
+   }
+  }
+  await pointRewards.screenshot({path:"artifacts/customer-responsive/point-rewards-"+width+"-"+balance+".png"});
+  await detail.getByRole("button",{name:"Cerrar",exact:true}).click();
+ }
+ pointCardBalance=null;
+ console.log("OK: available point rewards retain colour; locked prizes use grayscale and a visible lock, including rewards without photos.");
  // Public, unowned cards have the same detail header without the global logo or navigation.
  for(const width of [390,1440]){
   publicCardTest=true;
