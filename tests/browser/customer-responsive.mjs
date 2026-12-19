@@ -15,7 +15,8 @@ let walletResponse=rewards;
 let emptyCard=false;
 let publicCardTest=false;
 let pointCardBalance=null;
-const pointChoices=[{id:uuid(111),label:"Café disponible",points_cost:200,tiered:true,image_url:"/brand/card-photos/cafe-noma-latte-w360.webp"},{id:uuid(112),label:"Café especial",points_cost:300,tiered:true,image_url:"/brand/card-photos/cafe-noma-latte-w360.webp"},{id:uuid(113),label:"Regalo sorpresa",points_cost:450,tiered:true,image_url:null}];
+const pointTestPhoto="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120"><rect width="160" height="120" fill="#fdcf5e"/><circle cx="80" cy="60" r="44" fill="#ab273e"/></svg>');
+const pointChoices=[{id:uuid(111),label:"Café disponible",points_cost:200,tiered:true,image_url:pointTestPhoto},{id:uuid(112),label:"Café especial",points_cost:300,tiered:true,image_url:pointTestPhoto},{id:uuid(113),label:"Regalo sorpresa",points_cost:450,tiered:true,image_url:null}];
 const browser=await chromium.launch({headless:true});
 await mkdir("artifacts/customer-responsive",{recursive:true});
 try{
@@ -402,6 +403,7 @@ try{
    assert.equal(await choice.isEnabled(),unlocked,prize.label+" availability");
    assert.equal(await icon.count(),unlocked?0:1,prize.label+" lock overlay");
    const picture=photo.locator(prize.image_url?"img":":scope > svg");
+   if(prize.image_url){await picture.scrollIntoViewIfNeeded();assert.ok(await picture.evaluate(async el=>{await el.decode();return el.complete&&el.naturalWidth>0}),"Colour fixture must load before checking the filter");}
    assert.equal(await picture.evaluate(el=>getComputedStyle(el).filter),unlocked?"none":"grayscale(1)",prize.label+" colour");
    if(!unlocked){
     assert.ok((await choice.getAttribute("aria-label")).includes("Faltan "+(prize.points_cost-balance)+" puntos"));
@@ -426,6 +428,8 @@ try{
   assert.equal(await page.locator(".loyalty-global-bottom-nav").count(),0,"No global navigation in a public card");
   const rect=await detail.locator(".customer-card-detail-header").boundingBox();
   assert.ok(rect&&rect.y<32,"Detail starts at the top of the screen");
+  // Reset the pointer after closing the previous modal; :hover uses a solid wave fill.
+  await page.mouse.move(1,300);
   const buttons=await detail.locator(".customer-card-header-actions>button").evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,y:r.y}}));
   assert.equal(buttons.length,2,"Share and close");
   assert.ok(buttons.every(r=>Math.abs(r.w-44)<1&&Math.abs(r.h-44)<1&&Math.abs(r.y-buttons[0].y)<1));
