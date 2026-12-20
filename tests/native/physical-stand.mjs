@@ -17,7 +17,7 @@ try{
   await q("INSERT INTO public.loyalty_programs(business_id,type) VALUES($1,'stamps')",[id]);
  }
  await q("INSERT INTO public.business_members(business_id,user_id,role) VALUES($1,$2,'owner')",[one,owner]);
- await actor(null);assert.equal(await resolve(code),null);assert.equal(await resolve("UNKNOWN"),null);
+ await actor(null);assert.equal(await resolve(code),"showcase-arturos","The printed QR must open the shared Arturo’s card after migrations.");assert.equal(await resolve("UNKNOWN"),null);
  await q("SAVEPOINT deny");await assert.rejects(()=>q("SELECT * FROM public.physical_stands"),e=>e.code==="42501");await q("ROLLBACK TO SAVEPOINT deny");await q("RELEASE SAVEPOINT deny");
  await actor(admin);assert.equal((await q("UPDATE public.physical_stands SET business_id=$1 WHERE code=$2",[one,code])).rowCount,1);
  await actor(null);assert.equal(await resolve(code),slug1);
@@ -28,5 +28,5 @@ try{
  await actor(null);assert.equal(await resolve(code),null,"Unpublished destinations must not be exposed.");
  await actor(admin);await q("UPDATE public.physical_stands SET business_id=NULL WHERE code=$1",[code]);
  await actor(null);assert.equal(await resolve(code),null);
- await q("ROLLBACK");console.log("OK: standby code, dynamic reassignment, RLS, public access and unpublished destinations.");
+ await q("ROLLBACK");console.log("OK: Arturo’s initial QR destination, dynamic reassignment, RLS, public access and unpublished destinations.");
 }finally{await q("ROLLBACK").catch(()=>{});c.release();await pool.end()}
