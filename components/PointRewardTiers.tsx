@@ -5,10 +5,52 @@ import {QRCodeSVG} from "qrcode.react";
 import {db} from "@/lib/supabase";
 import {retryArturosOfficialPhoto} from "@/lib/asset-images";
 import {ScanCodeDialog} from "@/components/ScanCodeDialog";
+import {programPromise,type PublicProgram} from "@/lib/program-presentation";
 
 type Choice={id:string;label:string;points_cost:number|null;tiered:boolean;image_url:string|null};
 export type PointVoucher={token:string;reward_label:string;point_expires_at?:string|null};
 const format=(value:number)=>value.toLocaleString("es-MX");
+const tierValues=(options:Choice[])=>Array.from(new Set(options.flatMap(o=>o.points_cost==null?[]:[o.points_cost]))).sort((a,b)=>a-b);
+function PointRewardGrid({options,balance=0,preview=false,onChoose,busy=false,requested=null,error=""}:{options:Choice[];balance?:number;preview?:boolean;onChoose?:(option:Choice)=>Promise<void>;busy?:boolean;requested?:string|null;error?:string}){
+ const tiers=tierValues(options),tiered=options.some(o=>o.tiered);
+ return <>{tiers.map(t=>{
+   const unlocked=!preview&&balance>=t;
+   return <section key={t} className={"point-rewards-tier"+(!unlocked?" is-locked":"")}>
+    <div className="point-rewards-tier-heading"><h4>{unlocked?<CheckCircle2 size={18}/>:<Lock size={16}/>} {format(t)} puntos</h4><small>{unlocked?"Disponible":preview?"Bloqueado":"Faltan "+format(t-balance)+" pts"}</small></div>
+    <div className="point-rewards-grid">{options.filter(o=>o.points_cost===t).map(o=><div className="point-rewards-item" key={o.id}>
+     <button type="button" className={"point-rewards-choice"+(!unlocked?" is-locked":"")} onClick={onChoose?()=>void onChoose(o):undefined} disabled={preview||busy||!unlocked||!tiered} aria-label={unlocked?(tiered?"Canjear ":"")+o.label+" por "+format(t)+" puntos":"Premio bloqueado: "+o.label+" por "+format(t)+" puntos."+(preview?" Añade o abre tu tarjeta para canjearlo.":" Faltan "+format(t-balance)+" puntos.")}>
+      <span className="point-rewards-photo">{o.image_url?<img src={o.image_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{retryArturosOfficialPhoto(e.currentTarget,o.image_url)}}/>:<Gift size={30}/>} {!unlocked&&<span className="point-rewards-lock" aria-hidden="true"><Lock size={19} strokeWidth={2.25}/></span>}</span>
+      <strong>{o.label}</strong>
+      {unlocked&&<span className="point-rewards-action">{busy&&requested===o.id?"Preparando QR…":tiered?"Canjear":"Disponible en caja"}</span>}
+     </button>
+     {error&&requested===o.id&&<p className="alert error" role="alert">{error}</p>}
+    </div>)}</div>
+   </section>
+  })}</>
+}
+ 
+/** The public card uses the same catalogue layout but never requests a voucher. */
+export function PublicPointRewardTiers({slug,program,hasCard=false}:{slug:string;program:PublicProgram;hasCard?:boolean}){
+ const [options,setOptions]=useState<Choice[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState("");
+ useEffect(()=>{
+  let live=true;setOptions([]);setLoading(true);setError("");
+  db().rpc("public_point_reward_choices",{p_slug:slug}).then(({data,error})=>{
+   if(!live)return;
+   if(error)setError("No se pudieron cargar los premios. Inténtalo de nuevo más tarde.");
+   else setOptions((data||[]) as Choice[]);
+   setLoading(false);
+  }).catch(()=>{if(live){setError("No se pudieron cargar los premios. Inténtalo de nuevo más tarde.");setLoading(false)}});
+  return()=>{live=false};
+ },[slug]);
+ return <section className="customer-card-accordion point-rewards" aria-label="Premios por puntos">
+  <header className="point-rewards-header"><span className="panel-icon"><Gift size={20}/></span><h3>Premios por puntos</h3></header>
+  {loading?<p role="status" className="point-rewards-note">Cargando premios…</p>:error?<p role="alert" className="point-rewards-note">{error}</p>:options.length>0?<>
+   <p className="point-rewards-note">{hasCard?"Abre tu tarjeta para consultar tu saldo y canjear los premios.":"Añade la tarjeta y acumula puntos para desbloquear estos premios."}</p>
+   <PointRewardGrid options={options} preview/>
+  </>:<p className="point-rewards-note">{programPromise(program)}</p>}
+ </section>
+}
+
 
 export function PointRewardTiers({businessId,membershipId,balance,rate,currency,voucher,origin,onSelected,onMode}:{businessId:string;membershipId:string;balance:number;rate:number;currency:string;voucher:PointVoucher|null;origin:string;onSelected:(v:PointVoucher)=>void;onMode:(tiered:boolean)=>void}){
  const [options,setOptions]=useState<Choice[]>([]);
@@ -40,7 +82,7 @@ export function PointRewardTiers({businessId,membershipId,balance,rate,currency,
  useEffect(()=>{if(expanded&&(!active||active.token!==expanded))setExpanded(null)},[active,expanded]);
 
  const tiered=options.some(o=>o.tiered);
- const tiers=Array.from(new Set(options.flatMap(o=>o.points_cost==null?[]:[o.points_cost]))).sort((a,b)=>a-b);
+ const tiers=tierValues(options);
  const next=tiers.find(t=>t>balance);
  const previous=tiers.filter(t=>t<=balance).at(-1)??0;
  const progress=next==null?100:Math.max(0,Math.min(100,(balance-previous)/(next-previous)*100));
@@ -88,20 +130,7 @@ export function PointRewardTiers({businessId,membershipId,balance,rate,currency,
   {loading&&<p role="status" className="point-rewards-note">Cargando premios…</p>}
   {catalogError&&<p role="alert" className="alert error">{catalogError}</p>}
   {tiered&&<p className="point-rewards-note">Elige tu premio. Los puntos solo se descuentan cuando se confirma el canje en caja.</p>}
-  {tiers.map(t=>{
-   const unlocked=balance>=t;
-   return <section key={t} className={"point-rewards-tier"+(!unlocked?" is-locked":"")}>
-    <div className="point-rewards-tier-heading"><h4>{unlocked?<CheckCircle2 size={18}/>:<Lock size={16}/>} {format(t)} puntos</h4><small>{unlocked?"Disponible":"Faltan "+format(t-balance)+" pts"}</small></div>
-    <div className="point-rewards-grid">{options.filter(o=>o.points_cost===t).map(o=><div className="point-rewards-item" key={o.id}>
-     <button type="button" className={"point-rewards-choice"+(!unlocked?" is-locked":"")} onClick={()=>void choose(o)} disabled={busy||!unlocked||!tiered} aria-label={unlocked?(tiered?"Canjear ":"")+o.label+" por "+format(t)+" puntos":"Premio bloqueado: "+o.label+" por "+format(t)+" puntos. Faltan "+format(t-balance)+" puntos."}>
-      <span className="point-rewards-photo">{o.image_url?<img src={o.image_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{retryArturosOfficialPhoto(e.currentTarget,o.image_url)}}/>:<Gift size={30}/>} {!unlocked&&<span className="point-rewards-lock" aria-hidden="true"><Lock size={19} strokeWidth={2.25}/></span>}</span>
-      <strong>{o.label}</strong>
-      {unlocked&&<span className="point-rewards-action">{busy&&requested===o.id?"Preparando QR…":tiered?"Canjear":"Disponible en caja"}</span>}
-     </button>
-     {error&&requested===o.id&&<p className="alert error" role="alert">{error}</p>}
-    </div>)}</div>
-   </section>
-  })}
+  <PointRewardGrid options={options} balance={balance} onChoose={choose} busy={busy} requested={requested} error={error}/>
   {active&&expanded===active.token&&<ScanCodeDialog title={active.reward_label} heading="TU PREMIO" live onClose={closeQr} extra={<div className="point-rewards-dialog-extra"><span className="point-rewards-time">Válido durante {timeLabel}</span></div>} help="Muestra este QR en caja. Tus puntos se descontarán únicamente cuando se confirme el canje.">
    <QRCodeSVG value={origin+"/p/"+active.token} size={480} level="M" marginSize={4}/>
   </ScanCodeDialog>}

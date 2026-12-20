@@ -152,6 +152,7 @@ const rpcMap:Record<string,Spec>={
  public_business_card_assets:{args:[["p_slug","text"]],returns:"table"},
  available_rewards:{args:[["p_business","uuid"]],returns:"table"},
  reward_catalog_choices:{args:[["p_business","uuid"]],returns:"table"},
+ public_point_reward_choices:{args:[["p_slug","text"]],returns:"table"},
  customer_select_point_reward:{args:[["p_membership","uuid"],["p_reward","uuid"]],returns:"scalar"},
  business_default_reward_cost:{args:[["p_business","uuid"]],returns:"table"},
  business_save_default_reward_cost:{args:[["p_business","uuid"],["p_cost","integer"]],returns:"scalar"},

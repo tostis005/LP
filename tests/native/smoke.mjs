@@ -28,6 +28,13 @@ try{
   await test("anon puede consultar programas públicos sin ver clientes",async()=>{
    const r=await client.query("SELECT * FROM public.public_business_details('sin-negocio') LIMIT 1");
    if(r.rows.length!==0)throw Error("La ficha no debe revelar negocios inexistentes");
+   const rewards=await client.query("SELECT * FROM public.public_point_reward_choices('showcase-arturos')");
+   if(!rewards.rows.length||rewards.rows.some(o=>!o.label||o.points_cost<=0))throw Error("Falta el catálogo público de puntos de Arturo’s");
+   if(Object.keys(rewards.rows[0]).sort().join(",")!=="id,image_url,label,points_cost,tiered")throw Error("El catálogo público expone campos inesperados");
+   const missing=await client.query("SELECT * FROM public.public_point_reward_choices('sin-negocio')");
+   if(missing.rows.length)throw Error("El catálogo no debe revelar negocios inexistentes");
+   const perms=await client.query("SELECT has_function_privilege('anon','public.customer_select_point_reward(uuid,uuid)','EXECUTE') AS redeem");
+   if(perms.rows[0].redeem)throw Error("Un visitante no puede generar un premio");
   });
   await client.query("ROLLBACK");
   await client.query("BEGIN");

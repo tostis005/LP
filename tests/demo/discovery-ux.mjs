@@ -141,3 +141,11 @@ assert.doesNotMatch(discover,/Sujeta a confirmación del comercio/);
 assert.doesNotMatch(discover,/hasIllustrativeRewards|Algunas recompensas son ilustrativas y no tienen validez comercial/);
 assert.doesNotMatch(discover,/pendiente de confirmaci[oó]n/i);
 for(const path of ["../../components/LoyaltyCard.tsx","../../components/PublicJoinCard.tsx","../../components/WalletCardFace.tsx","../../components/StampCard.tsx"]){assert.doesNotMatch(readFileSync(new URL(path,import.meta.url),"utf8"),/pendiente de confirmaci[oó]n|Recompensas sin validez comercial hasta su confirmaci[oó]n/i); }
+
+// Public points previews use the same locked catalogue without redemption.
+const pointRewards=readFileSync(new URL("../../components/PointRewardTiers.tsx",import.meta.url),"utf8");
+assert.match(join,/<PublicPointRewardTiers slug=\{business.slug\}/);
+assert.match(pointRewards,/rpc\("public_point_reward_choices",\{p_slug:slug\}\)/);
+assert.match(pointRewards,/<PointRewardGrid options=\{options\} preview\/>/);
+assert.match(pointRewards,/const unlocked=!preview&&balance>=t/);
+assert.match(pointRewards,/disabled=\{preview\|\|busy\|\|!unlocked\|\|!tiered\}/);

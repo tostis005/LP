@@ -1,6 +1,7 @@
 "use client";
 import {ShareBusinessButton} from "@/components/ShareBusinessButton";
 import {CustomerBusinessInfo,CustomerStampRewards} from "@/components/LoyaltyCard";
+import {PublicPointRewardTiers} from "@/components/PointRewardTiers";
 import {growth} from "@/lib/client/growth";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {useEffect,useState,useRef} from "react";
@@ -154,7 +155,7 @@ export function PublicJoinCard({slug,preferredLocation,onClose}:{slug:string;pre
       </div>}
      </section>}
      {joined&&membershipId&&!isBusinessAccount&&<div className="catalog-card-management">{confirmRemove?<div className="customer-card-hide-confirm"><strong>¿Quitar esta tarjeta de Mis tarjetas?</strong><p>Conservarás tu saldo e historial.</p><div><button type="button" className="button button-outline" disabled={busy} onClick={()=>setConfirmRemove(false)}>Cancelar</button><button type="button" className="button button-dark" disabled={busy} onClick={()=>void changeDisplay({hidden:true})}>Quitar tarjeta</button></div></div>:<button type="button" className="customer-card-hide-action" disabled={busy} onClick={()=>setConfirmRemove(true)}><EyeOff size={17}/> Quitar de Mis tarjetas</button>}</div>}{joined&&error&&<p role="alert" className="alert error">{error}</p>}
-     <CustomerStampRewards program={program||undefined} rules={milestones}/>
+     {program.type==="points"?<PublicPointRewardTiers slug={business.slug} program={program} hasCard={joined&&!isBusinessAccount}/>:<CustomerStampRewards program={program||undefined} rules={milestones}/>}
      </div>
      <div className="public-card-secondary">
      <CustomerBusinessInfo key={business.id} business={business} program={program||undefined} publicLocations={locations} hasCard={!isBusinessAccount&&joined} preferredLocation={preferredLocation}/>
