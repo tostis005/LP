@@ -87,10 +87,11 @@ console.log("OK: 4-character card identifiers, legacy manual lookup and official
 
 const pointRewards=read("components/PointRewardTiers.tsx");
 const pointStyles=read("app/kreyvi-visual-refresh.css");
-assert.match(pointRewards,/const unlocked=balance>=t/);
+assert.match(pointRewards,/const unlocked=!preview&&balance>=t/,"Public previews are always locked; owned cards require enough points");
 assert.match(pointRewards,/point-rewards-choice"\+\(!unlocked\?" is-locked":""\)/);
 assert.match(pointRewards,/!unlocked&&<span className="point-rewards-lock" aria-hidden="true"><Lock/);
-assert.match(pointRewards,/disabled=\{busy\|\|!unlocked\|\|!tiered\}/);
+assert.match(pointRewards,/disabled=\{preview\|\|busy\|\|!unlocked\|\|!tiered\}/,"Visitors cannot redeem");
+assert.match(pointRewards,/<PointRewardGrid options=\{options\} preview\/>/,"Public cards display the locked catalogue");
 assert.match(pointStyles,/\.point-rewards-choice\.is-locked[^\n]*filter:grayscale\(1\)/);
 assert.match(pointStyles,/\.point-rewards-lock\{position:absolute;top:50%;left:50%/);
 console.log("OK: unaffordable point rewards display grayscale art and a lock, unlocked rewards preserve their normal appearance.");
