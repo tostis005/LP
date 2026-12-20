@@ -18,7 +18,11 @@ export function programPromise(p?:PublicProgram|null):string{
  const reward=displayRewardLabel(p.reward_label,"una recompensa especial");
  const cost=Number(p.reward_cost)>0?Math.max(1,Math.floor(Number(p.reward_cost))):null;
  if(p.type==="stamps")return (cost?"Cada "+cost+" sellos, "+reward:"Acumula sellos para conseguir: "+reward);
- if(p.type==="points")return (cost?"Canjea "+cost+" puntos por "+reward:"Acumula puntos para conseguir: "+reward);
+ if(p.type==="points"){
+  // Tiered catalogues already express the minimum in their reward label.
+  if(/^(?:elige|escoge|selecciona)\s+(?:tu|un|una)\s+(?:premio|recompensa)\s+desde\b/i.test(reward))return reward;
+  return cost?"Canjea "+cost+(cost===1?" punto por ":" puntos por ")+reward:"Acumula puntos para conseguir: "+reward;
+ }
  const percentage=Math.max(0,Number(p.cashback_bps)||0)/100;
  return (percentage>0?"Recupera el "+new Intl.NumberFormat("es-ES",{maximumFractionDigits:2}).format(percentage)+" % de tus compras como saldo":"Recupera parte de tus compras como saldo");
 }

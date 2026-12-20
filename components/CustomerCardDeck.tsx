@@ -75,8 +75,8 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
  const details=(card:Card)=>milestones[card.id]||emptyMilestones;
  const lastDeepLink=useRef("");
  useEffect(()=>{
-  const open=(id:string)=>{const i=items.findIndex(c=>c.id===id);if(i>=0){cancel();setTransitionFrom(undefined);update(i);setOpenId(id);}};
-  const id=new URLSearchParams(window.location.search).get("card");if(id&&id!==lastDeepLink.current){lastDeepLink.current=id;open(id);}
+  const open=(id:string)=>{const i=items.findIndex(c=>c.id===id);if(i<0)return false;cancel();setTransitionFrom(undefined);update(i);setOpenId(id);return true;};
+  const id=new URLSearchParams(window.location.search).get("card");if(id&&id!==lastDeepLink.current&&open(id))lastDeepLink.current=id;
   const listener=(e:Event)=>open((e as CustomEvent<string>).detail);
   window.addEventListener("kreyv:open-card",listener);return()=>window.removeEventListener("kreyv:open-card",listener);
  },[cards,external]);

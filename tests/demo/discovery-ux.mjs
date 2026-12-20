@@ -44,6 +44,16 @@ assert.ok(!/M21 33v9/.test(icons.STAMP_DRAWINGS.hair),"Old face silhouette remov
 const presentation=load("../../lib/program-presentation.ts");
 assert.equal(presentation.programPromise({type:"stamps",reward_cost:8,reward_label:"Un café gratis"}),"Cada 8 sellos, Un café gratis");
 assert.equal(presentation.programPromise({type:"points",reward_cost:100,reward_label:"Un descuento"}),"Canjea 100 puntos por Un descuento");
+assert.equal(presentation.programPromise({type:"points",reward_cost:200,reward_label:"Elige tu premio desde 200 puntos"}),"Elige tu premio desde 200 puntos");
+assert.equal(presentation.programPromise({type:"points",reward_cost:300,reward_label:"Elige tu premio desde 300 puntos"}),"Elige tu premio desde 300 puntos");
+assert.equal(presentation.programPromise({type:"points",reward_cost:1,reward_label:"Un café gratis"}),"Canjea 1 punto por Un café gratis");
+const {existingCustomerCardPath}=load("../../lib/public-url.ts");
+const membership={id:"owned-card",customer_hidden:false};
+assert.equal(existingCustomerCardPath(membership,{modal:false,businessAccount:false}),"/app?card=owned-card");
+assert.equal(existingCustomerCardPath(null,{modal:false,businessAccount:false}),null);
+assert.equal(existingCustomerCardPath({...membership,customer_hidden:true},{modal:false,businessAccount:false}),null);
+assert.equal(existingCustomerCardPath(membership,{modal:true,businessAccount:false}),null);
+assert.equal(existingCustomerCardPath(membership,{modal:false,businessAccount:true}),null);
 assert.match(presentation.programPromise({type:"cashback",cashback_bps:500}),/5 %/);
 assert.doesNotMatch(presentation.programPromise({type:"stamps",reward_label:"Café gratis"}),/8/);
 const map=readFileSync(new URL("../../components/DirectoryMap.tsx",import.meta.url),"utf8");
@@ -75,6 +85,10 @@ assert.match(business,/stamp_color:color/);
 assert.match(business,/biz\.stamp_image_url\?<div className="card-upload-choice"/);
 
 const join=readFileSync(new URL("../../components/PublicJoinCard.tsx",import.meta.url),"utf8");
+assert.match(join,/existingCustomerCardPath\(m\.data,\{modal,businessAccount:/);
+assert.match(join,/router\.replace\(cardPath\);\s*return;/,"An owned card opens without another click");
+const deck=readFileSync(new URL("../../components/CustomerCardDeck.tsx",import.meta.url),"utf8");
+assert.match(deck,/id!==lastDeepLink\.current&&open\(id\)\)lastDeepLink\.current=id/,"Deep links are only consumed once the saved card actually exists.");
 assert.doesNotMatch(join,/join-marketing-choice|join-phone-field/);
 assert.match(join,/p_opted_in:true/,"New card channels are enabled by default");
 assert.match(join,/join_program_with_notifications/,"A single card opt-in authorizes all named channels");

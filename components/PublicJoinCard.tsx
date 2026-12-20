@@ -13,6 +13,7 @@ import type {Business,Location,Program} from "@/lib/types";
 import {db,configured} from "@/lib/supabase";
 import {cacheCardDisplay} from "@/lib/client/offline";
 import {isLegacyFixture} from "@/lib/showcase-directory";
+import {existingCustomerCardPath} from "@/lib/public-url";
 type PublicProgram=Pick<Program,"type"|"reward_label"|"reward_cost"|"cashback_bps"|"points_per_euro">;
 type Offer={business_id:string;business_name:string;description:string|null;accent_color:string;reward_label:string;program_type:Program["type"];reward_cost:number;cashback_bps:number;points_per_euro:number;category:string|null;logo_url:string|null;card_text:string|null;card_text_color:string;stamp_color:string;stamp_icon:string;public_listing:boolean;locations_json:Location[];currency?:Business["currency"];card_title_font?:string};
 export function PublicJoinCard({slug,preferredLocation,onClose}:{slug:string;preferredLocation?:string;onClose?:()=>void}){
@@ -72,10 +73,19 @@ export function PublicJoinCard({slug,preferredLocation,onClose}:{slug:string;pre
     db().from("business_members").select("id").eq("user_id",u.data.user.id).eq("active",true).limit(1),
     db().from("platform_admins").select("user_id").eq("user_id",u.data.user.id).maybeSingle()
    ]);
-   if(alive){setJoined(!!m.data&&!m.data.customer_hidden);setFavorite(!!m.data?.customer_favorite);setMembershipId(m.data?.id||"");setExistingHidden(!!m.data?.customer_hidden);setExistingBalance(Number(m.data?.balance||0));setIsBusinessAccount(!!admin.data||!!roles.data?.length);}
+   if(!alive)return;
+   const businessAccount=!!admin.data||!!roles.data?.length;
+   const cardPath=existingCustomerCardPath(m.data,{modal,businessAccount:businessAccount||!!m.error||!!roles.error||!!admin.error});
+   if(cardPath){
+    // Already enrolled: do not show the public subscription screen or enroll again.
+    if(window.localStorage.getItem("lp_pending_join")===found.business_id)window.localStorage.removeItem("lp_pending_join");
+    router.replace(cardPath);
+    return;
+   }
+   setJoined(!!m.data&&!m.data.customer_hidden);setFavorite(!!m.data?.customer_favorite);setMembershipId(m.data?.id||"");setExistingHidden(!!m.data?.customer_hidden);setExistingBalance(Number(m.data?.balance||0));setIsBusinessAccount(businessAccount);
   }
   if(alive)setLoading(false);
- }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setMembershipId("");setExistingHidden(false);setExistingBalance(0);setFavorite(false);setConfirmRemove(false);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug]);
+ }setLoading(true);setOffer(null);setBusiness(null);setProgram(null);setMembershipId("");setExistingHidden(false);setExistingBalance(0);setFavorite(false);setConfirmRemove(false);setJoined(false);setSuccess(false);setError("");void load().catch(()=>{if(alive){setError("No hemos podido cargar la ficha.");setLoading(false);}});return()=>{alive=false}},[params.slug,modal,router]);
  async function changeDisplay(next:{favorite?:boolean;hidden?:boolean}){
   if(!membershipId||busy||isBusinessAccount)return;
   setBusy(true);setError("");
