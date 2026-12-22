@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import "./point-reward-calculator.mjs";
 const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 const reward=read("components/RewardCatalog.tsx");
 const analytics=read("components/BusinessAnalytics.tsx");
@@ -14,8 +15,8 @@ const migration=read("db/migrations/210_product_polish.sql");
 const deploy=read(".github/workflows/deploy.yml");
 
 assert.match(reward,/retail_cents:null,cost_cents:costCents/,"Optional internal cost for catalog rewards");
-assert.match(reward,/cost.trim\(\)===""\?null/,"Blank cost remains unknown");
-assert.doesNotMatch(reward,/Precio venta|Precio habitual|precio obligatorio/i);
+assert.match(reward,/parseRewardMoney\(cost\)/,"Blank cost remains unknown via the shared validated money parser");
+assert.match(reward,/\{pointReward\?<PointRewardCalculator/,"The retail price simulator is only available for point rewards");
 assert.match(reward,/view==="list"/,"Reward catalog returns to list");
 assert.match(reward,/setView\("list"\)/);
 assert.match(analytics,/Clientes recurrentes/);

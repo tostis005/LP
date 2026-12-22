@@ -1,0 +1,18 @@
+.point-reward-calculator{display:grid;gap:16px;padding:clamp(14px,3vw,22px);border:1px solid var(--color-bg-2);border-radius:16px;background:var(--color-bg);min-width:0}
+.point-reward-calculator-heading{display:flex;align-items:flex-start;gap:10px;color:var(--color-brand)}
+.point-reward-calculator-heading>svg{flex:none;margin-top:3px}
+.point-reward-calculator-heading h3{font-size:17px;margin:0 0 3px}
+.point-reward-calculator-heading p,.point-reward-feedback{font-size:12px;line-height:1.55;color:var(--color-text-2);margin:0}
+.point-reward-inputs label,.point-reward-margin label{min-width:0}
+.point-reward-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--color-text-2)}
+.point-reward-presets .button{margin:0;background:#fff}
+.point-reward-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.point-reward-results>div,.point-reward-margin-result{display:flex;flex-direction:column;gap:5px;min-width:0;padding:13px;border:1px solid var(--color-bg-2);border-radius:12px;background:#fff}
+.point-reward-results>div.point-reward-perceived{background:var(--color-brand-100);border-color:var(--color-brand-300)}
+.point-reward-results span,.point-reward-margin-result span{font-size:12px;font-weight:700;color:var(--color-text)}
+.point-reward-results strong,.point-reward-margin-result strong{font-size:clamp(19px,2.4vw,25px);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--color-brand);overflow-wrap:anywhere}
+.point-reward-results small,.point-reward-margin-result small{font-size:11px;line-height:1.45;color:var(--color-text-2)}
+.point-reward-margin{border-top:1px solid var(--color-bg-2);padding-top:12px;font-size:12px}
+.point-reward-margin summary{font-weight:700;color:var(--color-brand);cursor:pointer}
+.point-reward-margin[open] .form-two{margin-top:12px}
+.point-reward-margin .point-reward-feedback{margin-top:8px}
