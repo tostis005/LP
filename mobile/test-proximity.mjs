@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {metresBetween,nearbyDistance} from "../lib/client/native-proximity.ts";
+assert.equal(metresBetween(0,0,0,0),0);
+assert.ok(Math.abs(metresBetween(0,0,0,1)-111195)<2);
+assert.equal(metresBetween(0,0,91,0),Infinity);
+assert.equal(metresBetween(0,0,0,181),Infinity);
+assert.equal(metresBetween(NaN,0,0,0),Infinity);
+assert.equal(nearbyDistance({latitude:0,longitude:0,accuracy:20},0,0),0);
+assert.ok(Number.isFinite(nearbyDistance({latitude:0,longitude:0,accuracy:20},0,0.001)));
+assert.equal(nearbyDistance({latitude:0,longitude:0,accuracy:101},0,0),Infinity);
+assert.equal(nearbyDistance({latitude:0,longitude:0,accuracy:100},0,0.002),Infinity);
+assert.equal(nearbyDistance({latitude:0,longitude:0,accuracy:0},0,0.003),Infinity);
+console.log("Proximity: distance, invalid coordinates and accuracy tested.");
