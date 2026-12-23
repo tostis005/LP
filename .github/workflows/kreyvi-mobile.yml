@@ -1,0 +1,121 @@
+name: Kreyvi Mobile
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mobile/kreyvi-store-apps]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/kreyvi-mobile.yml"
+      - "lib/client/native-proximity.ts"
+      - "components/NearbyOwnedReminder.tsx"
+      - "components/NativeLocationPreferences.tsx"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kreyvi-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      KREYVI_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Prepare optional Android upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE" ]; then
+            echo "No upload key configured: testing APK and unsigned AAB only."
+            exit 0
+          fi
+          test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          umask 077
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/kreyvi-upload.jks"
+          echo "KREYVI_KEYSTORE_PATH=$RUNNER_TEMP/kreyvi-upload.jks" >> "$GITHUB_ENV"
+          echo "KREYVI_KEYSTORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KREYVI_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "KREYVI_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build Android APK and AAB
+        working-directory: mobile/android
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
+      - name: Verify package exists and archive
+        run: |
+          set -euo pipefail
+          mkdir -p mobile/dist
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/dist/Kreyvi-test.apk
+          if [ -n "${KREYVI_KEYSTORE_PATH:-}" ]; then
+            jarsigner -verify mobile/android/app/build/outputs/bundle/release/app-release.aab
+            cp mobile/android/app/build/outputs/bundle/release/app-release.aab mobile/dist/Kreyvi-release-signed.aab
+          else
+            cp mobile/android/app/build/outputs/bundle/release/app-release.aab mobile/dist/Kreyvi-release-unsigned.aab
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kreyvi-Android
+          path: mobile/dist/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Delete temporary signing file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kreyvi-upload.jks"
+
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Xcode SDK
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^26\.'
+      - run: brew install xcodegen
+      - name: Generate project
+        working-directory: mobile/ios
+        run: |
+          bash generate-icon.sh
+          xcodegen generate
+      - name: Build for iOS Simulator (not signed for App Store)
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Kreyvi.xcodeproj -scheme Kreyvi -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/kreyvi-ios" CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/kreyvi-simulator"
+          ditto "$RUNNER_TEMP/kreyvi-ios/Build/Products/Debug-iphonesimulator/Kreyvi.app" "$RUNNER_TEMP/kreyvi-simulator/Kreyvi.app"
+          ditto -c -k --keepParent "$RUNNER_TEMP/kreyvi-simulator/Kreyvi.app" "$RUNNER_TEMP/Kreyvi-iOS-simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kreyvi-iOS-simulator
+          path: ${{ runner.temp }}/Kreyvi-iOS-simulator.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  proximity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test proximity logic
+        run: node --experimental-strip-types mobile/test-proximity.mjs
+      - name: Install and typecheck LP
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
