@@ -1,5 +1,6 @@
 "use client";
 import {useInstallStamp} from "@/lib/client/install-stamp";
+import {NearbyOwnedReminder} from "@/components/NearbyOwnedReminder";
 import {CustomerProfileReminder} from "@/components/CustomerProfileReminder";
 import {RewardsShortcut,useRewards} from "@/components/RewardsWallet";
 import {KreyviLoading} from "@/components/KreyviLoading";
@@ -134,6 +135,7 @@ function CustomerHome({account}:{account:Account}){
   <div className="customer-home-shortcuts"><RewardsShortcut {...rewardState}/>{hiddenCards.length>0&&<button className="customer-hidden-compact" type="button" aria-label={"Tarjetas retiradas ("+hiddenCards.length+")"} onClick={()=>setHiddenOpen("list")}><EyeOff size={16}/><span>{hiddenCards.length}</span></button>}<CustomerProfileReminder account={account}/></div>
   </div>
   {error&&<div className="alert error" role="alert">{error} <button type="button" className="inline-action" onClick={()=>void load()}>Reintentar</button> · <a href="/offline">Ver tarjetas guardadas</a></div>}
+  <NearbyOwnedReminder user={account.user.id} cards={visibleCards}/>
   {notice&&<p className="customer-display-notice" role="status">{notice}</p>}
   {installNotice&&<p className="customer-display-notice" role="status">{installNotice}</p>}
   {visibleCards.length===0&&personal.length===0?<div className="empty-state"><div className="empty-symbol"><Compass size={28}/></div><h3>{hiddenCards.length?"No tienes tarjetas visibles":"Aún no tienes tarjetas"}</h3><p>{hiddenCards.length?"Puedes recuperar tus tarjetas desde Tarjetas retiradas, sin perder tu saldo.":"Busca un negocio y añade su tarjeta para empezar a acumular recompensas."}</p><Link className="button button-dark" href="/app/descubrir">Buscar negocios <ArrowUpRight size={17}/></Link></div>:<CustomerCardDeck cards={visibleCards} programs={programs} milestones={milestones} offerCounts={offerCounts} external={personal} user={account.user.id} externalSelected={externalSelected} onExternalOpened={()=>setExternalSelected(null)} onExternalChanged={setPersonal}/>}
