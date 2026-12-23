@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       KREYVI_VERSION_CODE: ${{ github.run_number }}
     steps:
@@ -32,6 +32,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK 36
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Prepare optional Android upload key
@@ -107,7 +108,7 @@ jobs:
           retention-days: 30
 
   proximity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -117,5 +118,5 @@ jobs:
         run: node --experimental-strip-types mobile/test-proximity.mjs
       - name: Install and typecheck LP
         run: |
-          npm ci --no-audit --no-fund
+          npm install --no-audit --no-fund
           npm run typecheck
