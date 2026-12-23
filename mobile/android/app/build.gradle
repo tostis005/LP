@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.kreyviapp.kreyvi'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.kreyviapp.kreyvi'
+        minSdk 26
+        targetSdk 36
+        versionCode (System.getenv('KREYVI_VERSION_CODE') ?: '1').toInteger()
+        versionName (System.getenv('KREYVI_VERSION_NAME') ?: '1.0.0')
+    }
+    signingConfigs {
+        if (System.getenv('KREYVI_KEYSTORE_PATH')) {
+            release {
+                storeFile file(System.getenv('KREYVI_KEYSTORE_PATH'))
+                storePassword System.getenv('KREYVI_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KREYVI_KEY_ALIAS')
+                keyPassword System.getenv('KREYVI_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KREYVI_KEYSTORE_PATH')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
