@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
+import {nearbyEnabled} from "@/lib/client/native-proximity";
 import {KreyviLoading} from "@/components/KreyviLoading";
 import {migrateSavedCards} from "@/lib/client/migrate-saved-cards";
 import {isLegacyFixture} from "@/lib/showcase-directory";
@@ -74,6 +75,16 @@ export function DiscoverDirectory({account}:{account:Account}){
   navigator.geolocation.getCurrentPosition(p=>{setCenter([p.coords.latitude,p.coords.longitude]);setHasLocation(true);setError("")},
    ()=>setError("No hemos podido conocer tu ubicación. Seguimos mostrando los negocios disponibles."),{enableHighAccuracy:false,timeout:8000});
  }
+ // Only after the explicit opt-in in Settings, and only while this screen is visible.
+ useEffect(()=>{
+  if(!nearbyEnabled(account.user.id)||!navigator.geolocation)return;
+  let live=true;
+  const refresh=()=>{if(document.visibilityState!=="visible"||!nearbyEnabled(account.user.id))return;
+   navigator.geolocation.getCurrentPosition(p=>{if(live&&document.visibilityState==="visible"){setCenter([p.coords.latitude,p.coords.longitude]);setHasLocation(true);}},()=>{}, {enableHighAccuracy:false,timeout:10000,maximumAge:15000});
+  };
+  refresh();document.addEventListener("visibilitychange",refresh);
+  return()=>{live=false;document.removeEventListener("visibilitychange",refresh);};
+ },[account.user.id]);
  useEffect(()=>{setSelectedId(null)},[filter,category,rewardType]);
  const categories=["Todos",...BUSINESS_CATEGORIES.map(x=>x.name).filter(x=>entries.some(e=>e.businesses?.category===x))];
  const programByBusiness=useMemo(()=>new Map(programs.map(p=>[p.business_id,p])),[programs]);
