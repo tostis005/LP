@@ -1,7 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Award,CheckCircle2} from "lucide-react";
-import {readableCardText} from "@/lib/customer-card-contrast";
 import {membershipProgress,type MembershipLevels} from "@/lib/membership-levels";
 import "./membership-levels.css";
 
@@ -22,9 +21,11 @@ export function MembershipProgress({membershipId,config,earned,attained,currency
  if(!progress)return null;
  const {current,next,remaining,percent}=progress;
  return <section className="membership-progress" aria-label="Nivel de membresía">
-  <div className="membership-level-heading"><span className="membership-progress-icon" style={{background:current.color}}><Award size={22} color={readableCardText(current.color,"#fff")}/></span><div><small>Tu nivel</small><strong>{current.name}</strong></div></div>
+  <div className="membership-summary">
+   <strong><Award size={16} aria-hidden="true"/>Nivel {current.name}</strong>
+   <small>{fmt(current.rate)} {current.rate===1?"punto":"puntos"} por 1 {currency}</small>
+  </div>
   {celebration&&<div className="membership-celebration" role="status"><CheckCircle2 size={18}/>{celebration}</div>}
-  <p>Ganas <b>{fmt(current.rate)} puntos</b> por cada 1 {currency} de compra.</p>
-  {next?<><div className="membership-progress-label"><span>{current.name}</span><b>{next.name}</b></div><div className="membership-progress-track" role="progressbar" aria-label="Progreso de membresía" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)}><span style={{width:percent+"%",background:current.color}}/></div><p>Te faltan <b>{fmt(remaining)} puntos históricos</b> para desbloquear {next.name} y ganar {fmt(next.rate)} puntos por cada 1 {currency}.</p></>:<p><b>¡Has alcanzado el nivel máximo!</b></p>}
+  {next?<><div className="membership-progress-track" role="progressbar" aria-label="Progreso de membresía" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)}><span style={{width:percent+"%",background:current.color}}/></div><p>Te {remaining===1?"falta":"faltan"} <b>{fmt(remaining)} {remaining===1?"punto":"puntos"}</b> para {next.name} · {fmt(next.rate)} {next.rate===1?"punto":"puntos"} por 1 {currency}</p></>:<p><b>¡Has alcanzado el nivel máximo!</b></p>}
  </section>;
 }
