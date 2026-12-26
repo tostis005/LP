@@ -66,7 +66,7 @@ assert.match(auth,/birthDate:|birth_date:birthDate/);
 assert.match(read("lib/supabase.ts"),/birth_date:data.options\?\.data\?\.birth_date/);
 assert.match(read("db/migrations/999_zzzzzzzzzzzzzzzzzz_signup_profile_details.sql"),/UPDATE public.profiles/);
 assert.match(join,/p_opted_in:true/);
-assert.match(join,/Puedes desactivarlos en Ajustes/);
+assert.doesNotMatch(join,/No te pierdas las promociones y regalos de este negocio|Puedes desactivarlos en Ajustes/,"Keep the previously requested removal of the promotional copy");
 
 assert.match(join,/lp_pending_join/,"Preserve the explicit join action through login");
 assert.match(access,/return_to:safeJoinTarget\(loginTarget\)/,"Preserve the business in verification links");
