@@ -78,17 +78,28 @@ jobs:
 
       - name: Publicar únicamente Loyally en Contabo
         env:
+          KREYVI_FCM_SERVICE_ACCOUNT: ${{ secrets.KREYVI_FCM_SERVICE_ACCOUNT }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
           PORT="${VPS_SSH_PORT:-22}"
-          ssh -i "$HOME/.ssh/id_deploy" -p "$PORT" \
-            -o IdentitiesOnly=yes -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
-            -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" "bash -se -- $GITHUB_SHA" <<'REMOTE'
+          {
+          python3 - <<'PY'
+          import base64,json,os,sys
+          raw=os.environ.get('KREYVI_FCM_SERVICE_ACCOUNT','').strip()
+          if raw:
+              try:
+                  key=json.loads(raw)
+                  if key.get('project_id')!='kreyvi' or key.get('type')!='service_account' or not key.get('private_key') or not key.get('client_email'):
+                      raise ValueError()
+              except Exception:
+                  sys.exit('Credencial Firebase incorrecta')
+          print('export KREYVI_FCM_B64='+base64.b64encode(raw.encode()).decode())
+          PY
+          if [ "$?" -ne 0 ]; then exit 1; fi
+          cat <<'REMOTE'
           set -euo pipefail
           cd /opt/lp
           test -f .env.production || { echo "ERROR: falta /opt/lp/.env.production"; exit 1; }
@@ -141,6 +152,7 @@ jobs:
               exit 1
             fi
             COMPOSE=(sudo -n docker compose)
+            if [[ -n "${KREYVI_FCM_B64:-}" ]]; then COMPOSE=(sudo -n --preserve-env=KREYVI_FCM_B64 docker compose); fi
           fi
           # Generación inicial VAPID dentro del VPS. Nunca pasa por GitHub Secrets
           # ni se imprime en los logs. Respeta futuras desactivaciones explícitas.
@@ -195,6 +207,11 @@ jobs:
                 exit 1
               fi
               PUBLIC_SMOKE_MODE=quick bash scripts/check-public-pages.sh "$SITE"
+              if [[ -n "${KREYVI_FCM_B64:-}" ]]; then
+                "${COMPOSE[@]}" --env-file .env.production exec -T web node --input-type=module - < scripts/check-android-fcm.mjs
+              else
+                echo "FCM no configurado"
+              fi
               echo "Kreyv responde correctamente: home ES/EN, negocio, campañas, Wallet y Web Push HTTPS activo."
               exit 0
             fi
@@ -205,3 +222,4 @@ jobs:
           "${COMPOSE[@]}" --env-file .env.production logs --tail 100 web
           exit 1
           REMOTE
+          } | ssh -i "$HOME/.ssh/id_deploy" -p "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" "bash -se -- $GITHUB_SHA"
