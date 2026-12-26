@@ -7,7 +7,7 @@ export type MetricRow={metric:string;current_value:number;previous_value:number}
 export type RankingRow={reward_label:string;redemptions:number;retail_cents:number;cost_cents:number;unpriced:number};
 export type GrowthRow={bucket_start:string;new_customers:number;habitual_customers:number;awarded_units:number;average_units:number;verified_visits:number};
 type Props={businessId:string;currency:string;showMoney:boolean;metrics:MetricRow[];summary:MetricRow[];growth:GrowthRow[];ranking:RankingRow[];days:number;range?:ReportRange|null;
- onDays:(days:number)=>void;repeatCustomers:number;totalCustomers:number;programType?:string;maxStampsPerAction?:number;hideHeading?:boolean;branchScoped?:boolean};
+ onDays:(days:number)=>void;repeatCustomers:number;totalCustomers:number;programType?:string;maxStampsPerAction?:number;hideHeading?:boolean;branchScoped?:boolean;sample?:boolean};
 const integer=(n:number)=>n.toLocaleString("es-MX");
 function Change({value,previous}:{value:number;previous:number}){
  if(previous===0)return <small className="owner-kpi-delta neutral">{value===0?"Sin variación":"Sin periodo anterior"}</small>;
@@ -50,7 +50,7 @@ function MiniChart({title,description,rows,field}:{title:string;description:stri
   {!rows.length&&<p className="muted">Todavía no hay datos disponibles.</p>}
  </section>;
 }
-export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary,growth,ranking,days,range,onDays,repeatCustomers,totalCustomers,programType,maxStampsPerAction,hideHeading=false,branchScoped=false}:Props){
+export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary,growth,ranking,days,range,onDays,repeatCustomers,totalCustomers,programType,maxStampsPerAction,hideHeading=false,branchScoped=false,sample=false}:Props){
  const lookup=(key:string,previous=false)=>Number(summary.find(x=>x.metric===key)?.[previous?"previous_value":"current_value"]||0);
  const legacy=(key:string)=>Number(metrics.find(x=>x.metric===key)?.current_value||0);
  const unit=programType==="stamps"?"sellos":programType==="points"?"puntos":"saldo";
@@ -88,7 +88,7 @@ export function BusinessAnalytics({businessId,currency,showMoney,metrics,summary
    <article className="owner-kpi"><span>Ventas por cada {currency} invertido en premios</span><strong>{complete&&cost>0?(sales/cost).toFixed(2)+"×":"—"}</strong><small>Ratio descriptivo, no ROI incremental</small></article>
    </div>{(missingSales>0||missingCosts>0)&&<p className="muted merchant-missing-data">Histórico incompleto: {integer(missingSales)} compras sin importe y {integer(missingCosts)} premios sin coste. No se estiman valores desconocidos.</p>}
    <p className="muted">No representa facturación total, beneficio ni retorno causal: faltan margen comercial, otros costes y ventas que habrían ocurrido sin el programa.</p></section>}
-  <CampaignPerformance businessId={businessId} days={days} range={range} currency={currency} showMoney={showMoney} globalScope={branchScoped}/>
+  {!sample&&<CampaignPerformance businessId={businessId} days={days} range={range} currency={currency} showMoney={showMoney} globalScope={branchScoped}/>}
   <div className="owner-growth-grid">
    <MiniChart title="Nuevos clientes" description="Altas por periodo" rows={growth} field="new_customers"/>
    <MiniChart title="Clientes habituales activos" description="Con compras recurrentes" rows={growth} field="habitual_customers"/>

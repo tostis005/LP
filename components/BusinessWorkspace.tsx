@@ -1,4 +1,5 @@
 "use client";
+import {ArturosSample} from "@/components/ArturosSample";
 import {BranchPicker} from "@/components/BranchPicker";
 import {AwardIntervalInput,MAX_AWARD_INTERVAL} from "@/components/AwardIntervalInput";
 import {KreyviLoading} from "@/components/KreyviLoading";
@@ -120,6 +121,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
  const [biz,setBiz]=useState<Business|null>(null),[prog,setProg]=useState<Program|null>(null),[customers,setCustomers]=useState<Customer[]>([]),[staff,setStaff]=useState<Employee[]>([]),[invites,setInvites]=useState<{id:string;email:string;role:string;created_at:string}[]>([]),[locations,setLocations]=useState<Location[]>([]),[drafts,setDrafts]=useState<Draft[]>([]);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const [defaultRewardCost,setDefaultRewardCost]=useState("");
+  const [realArturos,setRealArturos]=useState(false);
+  const sampleAvailable=biz?.id===selected&&biz.slug==="showcase-arturos";
   const [reportLocations,setReportLocations]=useState<string[]|null>(null);
   const [periodDays,setPeriodDays]=useState(30),[metrics,setMetrics]=useState<MetricRow[]>([]),[growthSummary,setGrowthSummary]=useState<MetricRow[]>([]),[growth,setGrowth]=useState<GrowthRow[]>([]),[ranking,setRanking]=useState<RankingRow[]>([]),[rewardOptions,setRewardOptions]=useState<RewardOption[]>([]);
  const [activity,setActivity]=useState<EmployeeActivity[]>([]);
@@ -212,7 +215,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
   setLoading(false);
  },[selected,periodDays,marketingChannel,tab,dataArea,adminMode]);
  useEffect(()=>{reload()},[reload]);
- useEffect(()=>{setReportLocations(null);setReportRange(null)},[selected]);
+ useEffect(()=>{setReportLocations(null);setReportRange(null);setRealArturos(false)},[selected]);
 
  function success(s:string){setNotice(s);setError("");showActionToast(s)}
  async function saveBusiness(fields:Partial<Business>){
@@ -565,6 +568,8 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
      </nav>
      {dataArea==="summary"&&<>
       <ReportLocationFilter locations={locations} days={periodDays} onDays={n=>{setReportRange(null);setPeriodDays(n)}} range={reportRange} onRange={setReportRange} chosen={reportLocations} onChosen={setReportLocations}/>
+      {sampleAvailable&&<div className="info-callout" style={{flexWrap:"wrap",alignItems:"center"}}><strong>{realArturos?"Datos reales":"Demostración de Arturo’s · Datos simulados"}</strong><button type="button" className="button button-outline button-sm" onClick={()=>setRealArturos(v=>!v)}>{realArturos?"Ver demostración":"Ver datos reales"}</button></div>}
+      {sampleAvailable&&!realArturos?<ArturosSample locations={locations.filter(l=>l.business_id===selected)} chosen={reportLocations} days={effectiveDays} range={reportRange} program={prog}/>:<>
       {!useScopedReport||franchiseReport.data?<BusinessAnalytics businessId={selected} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} metrics={useScopedReport&&franchiseReport.data?franchiseReport.data.metrics:metrics} growth={useScopedReport&&franchiseReport.data?franchiseReport.data.growth:growth} summary={useScopedReport&&franchiseReport.data?franchiseReport.data.summary:growthSummary} ranking={useScopedReport&&franchiseReport.data?franchiseReport.data.ranking:ranking} days={effectiveDays} range={reportRange} onDays={setPeriodDays} repeatCustomers={repeatCount} totalCustomers={useScopedReport&&franchiseReport.data?franchiseReport.data.totalCustomers:customers.length} programType={programType} maxStampsPerAction={prog.max_stamps_per_action} hideHeading branchScoped={reportLocations!==null}/>:<section className="panel-card">{franchiseReport.error?<p role="alert">{franchiseReport.error} <button type="button" className="button button-outline button-sm" onClick={franchiseReport.retry}>Reintentar</button></p>:<p role="status">Cargando informes de las sucursales seleccionadas…</p>}</section>}
       {locations.length>1&&<FranchiseReports report={franchiseReport.data?.branch??null} error={franchiseReport.error} retry={franchiseReport.retry} currency={currency} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} programType={programType}/>}
       <BusinessActivityHeatmap key={selected+":"+effectiveDays+":"+JSON.stringify(reportLocations)+":"+JSON.stringify(reportRange)} business={selected} days={effectiveDays} range={reportRange} currency={currency} programType={prog.type} showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} locations={reportLocations}/>
@@ -572,6 +577,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
       {reportLocations!==null&&<div className="report-global-heading"><h3>Informes generales de la franquicia</h3><p>Estos datos pertenecen al programa compartido y no están vinculados a una sucursal concreta.</p></div>}
       <BusinessProfileReports key={selected} business={selected} days={effectiveDays} range={reportRange}/>
       <GrowthReports business={selected} days={effectiveDays} range={reportRange}/>
+      </>}
      </>}
      {dataArea==="transactions"&&<TransactionsPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} key={selected} businessId={selected} staff={staff} formatBalance={formatBalance} currency={currency}/>}
      {dataArea==="customers"&&<CustomerPanel showMoney={prog.type!=="stamps"||!!prog.require_purchase_amount} currency={currency} key={selected} businessId={selected} customers={customers} formatBalance={formatBalance} privateEmail={privateEmail}
