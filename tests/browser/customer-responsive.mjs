@@ -602,6 +602,57 @@ try{
   assert.ok(fields.delta<=1&&fields.heightDelta<=1&&fields.inside&&fields.scroll<=width+2,"Aligned purchase wait controls: "+JSON.stringify(fields));
   await adminPage.screenshot({path:"artifacts/customer-responsive/owner-rules-"+width+".png",fullPage:true});
  }
+ // Changing the points program must not collapse a column or stretch the scan fields.
+ await adminPage.locator(".program-type").filter({hasText:"Puntos por importe gastado"}).click();
+ const rules=adminPage.locator(".program-form"),rate=rules.locator(".program-rule-points input").first();
+ const toggle=rules.locator("#membership-levels-enabled");
+ await toggle.waitFor({state:"visible"});
+ await rate.fill("10");
+ const ruleWidths=[320,390,768,1024,1440], disabledLayout=new Map();
+ async function ruleGeometry(){
+  return rules.evaluate(el=>{
+   const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+   const fields=el.querySelector(".program-rule-fields"),membership=el.querySelector(".membership-settings"),scan=el.querySelector(".scan-settings-group");
+   const points=[...el.querySelectorAll(".program-rule-points input")].map(rect),scanRows=[...scan.querySelectorAll(".kreyvi-setting-row")].map(rect);
+   const tierRows=[...membership.querySelectorAll(".membership-level-box")].map(box=>({box:rect(box),inputs:[...box.querySelectorAll("input")].map(rect)}));
+   const bounds=rect(el),content=rect(fields);
+   return {bounds,content,membership:rect(membership),scan:rect(scan),points,scanRows,tierRows,viewport:innerWidth,scroll:document.documentElement.scrollWidth,inputsFit:[...el.querySelectorAll("input,select")].every(input=>{const r=rect(input);return r.left>=content.left-1&&r.right<=content.right+1;})};
+  });
+ }
+ for(const width of ruleWidths){
+  await adminPage.setViewportSize({width,height:900});
+  disabledLayout.set(width,await ruleGeometry());
+ }
+ await toggle.check();
+ assert.ok(await rate.evaluate(input=>input.readOnly),"Base rate stays visible but cannot conflict with the initial level");
+ const levelRate=rules.locator(".membership-level-rate input").first();
+ await levelRate.fill("11");
+ assert.equal(await rate.inputValue(),"11","Base rate reflects the initial membership level");
+ for(let i=0;i<5;i++)await rules.getByRole("button",{name:"Añadir nivel",exact:true}).click();
+ assert.equal(await rules.locator(".membership-level-box").count(),6);
+ for(const width of ruleWidths){
+  await adminPage.setViewportSize({width,height:900});
+  const after=await ruleGeometry(),before=disabledLayout.get(width);
+  assert.ok(after.bounds.left>=-1&&after.bounds.right<=width+1&&after.scroll<=width+2&&after.inputsFit,"Responsive rules overflow at "+width+": "+JSON.stringify(after));
+  assert.equal(after.points.length,2,"Both points fields remain visible");
+  after.points.forEach((point,i)=>{
+   assert.ok(Math.abs(point.left-before.points[i].left)<=1&&Math.abs(point.width-before.points[i].width)<=1,"Points columns stay stable at "+width);
+  });
+  assert.ok(Math.abs(after.membership.width-after.content.width)<=2&&Math.abs(after.scan.width-after.content.width)<=2&&after.scan.top>=after.membership.bottom-1,"Membership and scan settings occupy separate full-width rows at "+width);
+  assert.ok(Math.abs(after.scan.height-before.scan.height)<=2,"Scan settings do not stretch when levels are added at "+width);
+  if(width===1440){
+   assert.ok(Math.abs(after.points[0].top-after.points[1].top)<=1,"Points fields align on desktop");
+   assert.ok(after.scanRows.every(row=>row.height<100),"Scan setting rows remain compact on desktop");
+   assert.ok(after.tierRows.every(row=>row.inputs.every(input=>Math.abs(input.top-row.inputs[0].top)<=1)),"Each level has one aligned row of editable fields on desktop");
+  }
+  if(width<=390)assert.ok(after.points[1].top>=after.points[0].bottom,"Points fields stack on mobile");
+  assert.ok(after.tierRows.every(row=>row.inputs.every(input=>input.left>=row.box.left-1&&input.right<=row.box.right+1)),"All level fields fit their own card at "+width);
+  await adminPage.screenshot({path:"artifacts/customer-responsive/owner-rules-levels-"+width+".png",fullPage:true});
+ }
+ await toggle.uncheck();
+ assert.ok(await rate.isEditable(),"Base rate is editable again when membership levels are disabled");
+ assert.equal(await rate.inputValue(),"11","Disabling membership levels preserves the initial rate");
+ console.log("OK: points rules, six membership levels and compact scan fields at five viewport widths.");
  await cardNav.getByRole("link",{name:"Material",exact:true}).click();
  await adminPage.locator(".material-hub").waitFor({state:"visible",timeout:45000});
  await cardNav.waitFor({state:"visible"});

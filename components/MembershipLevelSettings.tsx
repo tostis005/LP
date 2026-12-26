@@ -26,11 +26,9 @@ export function MembershipLevelSettings({value,baseRate,currency,onChange}:{valu
      <div className="membership-level-heading"><span className="membership-level-color" style={{background:level.color}}/><strong>{i===0?"Nivel inicial":"Nivel "+(i+1)}</strong>
       {i>0&&i===levels.length-1&&<button type="button" className="button button-outline button-sm" aria-label={"Eliminar nivel "+(i+1)} onClick={()=>onChange({...config,levels:levels.slice(0,-1)})}><Trash2 size={16}/></button>}
      </div>
-     <label>Nombre<input required maxLength={50} value={level.name} onChange={e=>update(i,{name:e.target.value})}/></label>
-     <div className="form-two">
-      <label>Puntos históricos para acceder<input required type="number" min={i===0?0:(levels[i-1].threshold+1)} max={2147483647} step="1" disabled={i===0} value={Number.isFinite(level.threshold)?level.threshold:""} onChange={e=>update(i,{threshold:e.target.valueAsNumber})}/></label>
-      <label>Puntos por 1 {currency}<input required type="number" min={i===0?0.01:levels[i-1].rate} max="100" step=".01" value={Number.isFinite(level.rate)?level.rate:""} onChange={e=>update(i,{rate:e.target.valueAsNumber})}/></label>
-     </div>
+     <label className="membership-level-name">Nombre<input required maxLength={50} value={level.name} onChange={e=>update(i,{name:e.target.value})}/></label>
+     <label className="membership-level-threshold">Puntos históricos para acceder<input required type="number" min={i===0?0:(levels[i-1].threshold+1)} max={2147483647} step="1" disabled={i===0} value={Number.isFinite(level.threshold)?level.threshold:""} onChange={e=>update(i,{threshold:e.target.valueAsNumber})}/></label>
+     <label className="membership-level-rate">Puntos por 1 {currency}<input required type="number" min={i===0?0.01:levels[i-1].rate} max="100" step=".01" value={Number.isFinite(level.rate)?level.rate:""} onChange={e=>update(i,{rate:e.target.valueAsNumber})}/></label>
      <label className="membership-level-color-input">Color <input type="color" value={level.color} onChange={e=>update(i,{color:e.target.value})}/></label>
     </div>)}
    </div>
