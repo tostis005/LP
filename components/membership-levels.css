@@ -17,3 +17,17 @@
 .membership-progress-track span{display:block;height:100%;border-radius:inherit;transition:width .35s}
 .membership-celebration{display:flex;align-items:center;gap:8px;background:#ecfdf5;color:#166534;padding:9px;border-radius:8px;font-size:13px;font-weight:700}
 @media(max-width:600px){.membership-level-box .form-two{grid-template-columns:1fr}}
+
+.membership-guide summary{display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;cursor:pointer;color:var(--color-brand);font-size:13px;font-weight:600;list-style:none}
+.membership-guide summary::-webkit-details-marker{display:none}
+.membership-guide[open] summary svg{transform:rotate(180deg)}
+.membership-guide[open] .guide-show,.membership-guide:not([open]) .guide-hide{display:none}
+.membership-guide{min-width:0;margin:-4px 0 -6px}
+.membership-guide-list{max-height:14rem;overflow:auto;margin-bottom:6px}
+.membership-guide table{width:100%;table-layout:fixed;border-spacing:0;font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
+.membership-guide :is(th,td){padding:6px 4px;text-align:right;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.membership-guide :is(th,td):first-child{text-align:left;width:40%}
+.membership-guide thead th{position:sticky;top:0;background:var(--white);color:var(--muted);font-size:12px;font-weight:500}
+.membership-guide [aria-current]{background:var(--light);color:var(--color-brand);font-weight:700}
+.membership-guide i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.membership-guide tbody small{display:block;font-size:11px;color:inherit}
