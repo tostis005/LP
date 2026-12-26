@@ -27,7 +27,7 @@ assert.match(workspace,/tab==="card"&&cardArea==="rewards"/);
 assert.match(workspace,/onClick=\{\(\)=>chooseCardArea\("design"\)\}/);
 assert.match(workspace,/onClick=\{\(\)=>chooseCardArea\("rules"\)\}/);
 assert.match(workspace,/onClick=\{\(\)=>chooseCardArea\("rewards"\)\}/);
-assert.match(workspace,/RewardCatalog businessId=\{selected\}/);
+assert.match(workspace,/<RewardCatalog\b[^>]*\bbusinessId=\{selected\}/,"Reward catalogue stays scoped to the selected business");
 assert.doesNotMatch(join,/join-marketing-choice/,"No channel form during enrollment");
 assert.match(join,/p_opted_in:true/);
 assert.match(join,/join_program_with_notifications/,"One transaction saves the three channels");
