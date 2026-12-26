@@ -44,17 +44,17 @@ public class Main extends Activity {
  if(!test&&last.equals(endpoint+auth))return "";
  JSONObject payload=new JSONObject().put("action","android").put("endpoint",endpoint).put("keys",new JSONObject().put("p256dh",binding(token)).put("auth",auth));
  int status=post("preferences",cookie,payload);
- if(status==503)return "Falta activar Firebase en el servidor de Kreyvi.";if(status!=200)return "No se pudo vincular el dispositivo ("+status+").";
+ if(status==503)return "Los avisos no están disponibles ahora. Inténtalo más tarde.";if(status!=200)return "No se pudo vincular este teléfono. Inténtalo de nuevo.";
  last=endpoint+auth;
  if(!test)return "";
  status=post("test",cookie,new JSONObject().put("endpoint",endpoint));
  if(status==429)return "Espera antes de repetir la prueba.";
- return status==200?"Firebase aceptó el envío. Comprueba tus avisos.":"No se pudo enviar la prueba desde el servidor ("+status+").";
+ return status==200?"Prueba enviada. Comprueba tus avisos.":"No se pudo enviar la prueba. Inténtalo de nuevo.";
  }catch(Exception e){return "No se pudo conectar con Kreyvi.";}}
  void sync(boolean test){
  if(!active(this))return;
  com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task->{
- if(!task.isSuccessful()){if(test)msg("Firebase no pudo registrar este teléfono. Comprueba Google Play Services.");return;}
+ if(!task.isSuccessful()){if(test)msg("No se pudieron activar los avisos en este teléfono. Vuelve a intentarlo.");return;}
  new Thread(()->{String result=register(task.getResult(),test);if(test)runOnUiThread(()->msg(result));}).start();});}
  public static class Push extends com.google.firebase.messaging.FirebaseMessagingService{
  public void onNewToken(String token){if(active(this))register(token,false);}
@@ -74,7 +74,7 @@ public class Main extends Activity {
  void msg(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
  void test(){
  if(!active(this)){startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));return;}
- msg("Solicitando una prueba a Kreyvi…");sync(true);}
+ msg("Enviando prueba…");sync(true);}
  public void onCreate(Bundle b){super.onCreate(b);
  manager(this).createNotificationChannel(new NotificationChannel("news","Avisos de Kreyvi",4));
  SharedPreferences sp=getSharedPreferences("news",0);
@@ -116,7 +116,7 @@ public class Main extends Activity {
  if(valid(url)){
  if(url.startsWith(BASE+"/app/ajustes")){
  String label=active(Main.this)?"Probar notificación":"Permitir notificaciones";
- web.evaluateJavascript("(()=>{let root=document.querySelector('.customer-notification-settings');if(!root)return;let panel=root.querySelector('.customer-channel-settings ~ section.panel-card');if(!panel)return;panel.style.setProperty('display','none','important');let box=root.querySelector('#androidTest');if(!box){box=document.createElement('div');box.id='androidTest';box.className='panel-card';box.style.marginTop='22px';box.innerHTML='<h2>Avisos en Android</h2><p class=muted>Kreyvi enviará una notificación a este teléfono desde el servidor.</p><button type=button></button>';box.querySelector('button').className='button button-dark button-sm';box.querySelector('button').onclick=()=>prompt('kreyvi-native-test');panel.after(box)}box.querySelector('button').textContent='"+label+"'})()",null);}
+ web.evaluateJavascript("(()=>{let root=document.querySelector('.customer-notification-settings');if(!root)return;let panel=root.querySelector('.customer-channel-settings ~ section.panel-card');if(!panel)return;panel.style.setProperty('display','none','important');let box=root.querySelector('#androidTest');if(!box){box=document.createElement('div');box.id='androidTest';box.className='panel-card';box.style.marginTop='22px';box.innerHTML='<h2>Avisos en Android</h2><p class=muted>Recibe un aviso de prueba en este teléfono.</p><button type=button></button>';box.querySelector('button').className='button button-dark button-sm';box.querySelector('button').onclick=()=>prompt('kreyvi-native-test');panel.after(box)}box.querySelector('button').textContent='"+label+"'})()",null);}
  if(SystemClock.elapsedRealtime()>=next&&url.startsWith(BASE+"/app")){
  next=SystemClock.elapsedRealtime()+60000;CookieManager.getInstance().flush();sync(false);}
  }
