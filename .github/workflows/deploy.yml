@@ -207,6 +207,11 @@ jobs:
                 exit 1
               fi
               PUBLIC_SMOKE_MODE=quick bash scripts/check-public-pages.sh "$SITE"
+              if [[ -n "${KREYVI_FCM_B64:-}" ]]; then
+                "${COMPOSE[@]}" --env-file .env.production exec -T web node --input-type=module - < scripts/check-android-fcm.mjs
+              else
+                echo "FCM no configurado"
+              fi
               echo "Kreyv responde correctamente: home ES/EN, negocio, campañas, Wallet y Web Push HTTPS activo."
               exit 0
             fi
