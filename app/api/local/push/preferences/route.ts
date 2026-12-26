@@ -1,4 +1,4 @@
-import {androidConfigured,androidPrefix,androidToken} from "@/lib/server/android-push";
+import {iosPrefix,iosToken,androidConfigured,androidPrefix,androidToken} from "@/lib/server/android-push";
 import {actorFromRequest,asActor,authPool,checkOrigin,responseError,ApiError} from "@/lib/server/db";
 import {trustedPushEndpoint} from "@/lib/server/web-push";
 export const runtime="nodejs";
@@ -29,12 +29,12 @@ export async function POST(request:Request){
    action?:string;endpoint?:string;keys?:{p256dh?:string;auth?:string};
    business_id?:string;opted_in?:boolean;
   };
-  if(input.action==="subscribe"||input.action==="android"){
+  if(input.action==="subscribe"||input.action==="android"||input.action==="ios"){
    const endpoint=input.endpoint||"",p256dh=input.keys?.p256dh||"",auth=input.keys?.auth||"";
-   if(input.action==="android"){
-    if(!androidToken(endpoint))throw new ApiError("Dispositivo inválido.");
-    if(!androidConfigured())throw new ApiError("Firebase pendiente de configuración.",503);
-   }else if(endpoint.startsWith(androidPrefix))throw new ApiError("Usa el registro de Android.");
+   if(input.action==="android"||input.action==="ios"){
+    if(!(input.action==="ios"?iosToken(endpoint):androidToken(endpoint)))throw new ApiError("Dispositivo inválido.");
+    if(!androidConfigured())throw new ApiError("Avisos no disponibles temporalmente.",503);
+   }else if(endpoint.startsWith(androidPrefix)||endpoint.startsWith(iosPrefix))throw new ApiError("Usa el registro de la app.");
    if(!trustedPushEndpoint(endpoint)
     || !/^[A-Za-z0-9_-]{40,256}$/.test(p256dh)
     || !/^[A-Za-z0-9_-]{16,256}$/.test(auth))throw new ApiError("Suscripción push inválida.");

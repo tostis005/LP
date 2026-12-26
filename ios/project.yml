@@ -1,0 +1,27 @@
+name: Kreyvi
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.0.0
+targets:
+  Kreyvi:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Kreyvi]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kreyviapp.ios
+        MARKETING_VERSION: "1.3"
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: Escanea el QR de una tarjeta.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Encuentra negocios cercanos en el mapa.
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: Firebase
+        product: FirebaseMessaging
