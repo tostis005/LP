@@ -15,6 +15,7 @@ import {KreyviLoading} from "@/components/KreyviLoading";
 import {emptyMilestones,type MilestoneDetails} from "@/lib/milestones";
 import {WalletCardFace,walletCardAppearance} from "@/components/WalletCardFace";
 import {units} from "@/lib/format";
+import {membershipProgress} from "@/lib/membership-levels";
 import {wheelStep,wrapIndex,wheelSlots,wheelTransform,wheelDestination,wheelRadius} from "@/lib/customer-wheel";
 import type {Business,Membership,Program} from "@/lib/types";
 type Card=Membership&{businesses:Business};
@@ -144,7 +145,7 @@ export function CustomerCardDeck({cards,programs,milestones,offerCounts,external
     if(item.personal){const c=item.personal;return <button type="button" key={c.id} className={"customer-wallet-tab customer-wallet-external"+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:c.color,color:readableCardText(c.color,"#fff"),transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={c.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta personal de "+c.name}><ExternalCardFace card={c} compact/></button>}
     const card=item.native!,b=card.businesses,p=program(card),{color,text,hasPhoto}=walletCardAppearance(b);
     return <button type="button" key={card.id} className={"customer-wallet-tab"+(hasPhoto?" has-photo":"")+(index===current?" is-front":"")+(offset>.55?" is-below":"")} style={{backgroundColor:color,color:text,transform:"translate3d(0,calc(-50% + "+g.y+"px),"+g.z+"px) rotateX("+g.rotate+"deg) scale("+g.scale+")",zIndex:g.layer,opacity:g.opacity,pointerEvents:!desktop&&g.opacity<.05?"none":undefined}} data-wallet-card={card.id} onClick={e=>open(item,e.currentTarget)} tabIndex={desktop||index===current?0:-1} aria-label={"Abrir tarjeta de "+b.name}>
-     <WalletCardFace business={b} program={p} balance={card.balance} favorite={card.customer_favorite} milestones={details(card).rules} priority={!desktop||index<6} critical={!initialArtworkReady&&(!desktop||index<6)} animate/>
+     <WalletCardFace business={b} program={p} balance={card.balance} favorite={card.customer_favorite} milestones={details(card).rules} membershipLabel={p?.type==="points"?membershipProgress(p.membership_levels,card.total_earned,card.membership_level)?.current.name:undefined} priority={!desktop||index<6} critical={!initialArtworkReady&&(!desktop||index<6)} animate/>
      <span className="customer-wallet-lower-label"><span className="customer-wallet-logo">{b.logo_url?<img src={logoImageUrl(b.logo_url,96)} alt="" draggable={false}/>:<Gift size={18}/>}</span><strong style={{fontFamily:cardTitleFont(b.card_title_font)}}>{b.name}</strong><ArrowUpRight size={16}/></span>
     </button>;
    })}

@@ -96,3 +96,5 @@ assert.match(pointRewards,/<PointRewardGrid options=\{options\} preview\/>/,"Pub
 assert.match(pointStyles,/\.point-rewards-choice\.is-locked[^\n]*filter:grayscale\(1\)/);
 assert.match(pointStyles,/\.point-rewards-lock\{position:absolute;top:50%;left:50%/);
 console.log("OK: unaffordable point rewards display grayscale art and a lock, unlocked rewards preserve their normal appearance.");
+
+await import("./membership-levels.mjs");

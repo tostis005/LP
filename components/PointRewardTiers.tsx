@@ -125,7 +125,7 @@ export function PointRewardTiers({businessId,membershipId,balance,rate,currency,
   <div className="point-rewards-balance">
    <span>Puntos disponibles</span><strong>{format(balance)} <small>pts</small></strong>
    <p>Ganas {format(rateNumber)} {rateNumber===1?"punto":"puntos"} por cada {currency==="MXN"?"peso":currency} de compra.</p>
-   {tiers.length>0&&<><div className="point-rewards-progress" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+"%"}}/></div><p>{next!=null?<>Te faltan <b>{format(next-balance)} puntos</b> para el siguiente nivel.</>:"¡Tienes acceso a todos los niveles!"}</p></>}
+   {tiers.length>0&&<><div className="point-rewards-progress" role="progressbar" aria-label="Progreso al siguiente grupo de premios" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+"%"}}/></div><p>{next!=null?<>Te faltan <b>{format(next-balance)} puntos</b> para el siguiente grupo de premios.</>:"¡Tienes acceso a todos los grupos de premios!"}</p></>}
   </div>
   {loading&&<p role="status" className="point-rewards-note">Cargando premios…</p>}
   {catalogError&&<p role="alert" className="alert error">{catalogError}</p>}

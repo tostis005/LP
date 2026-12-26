@@ -38,6 +38,8 @@ import {GrowthOwner,GrowthReports} from "@/components/GrowthCampaigns";
 import {BusinessAutomationPanel} from "@/components/BusinessAutomationPanel";
 import {StampMilestoneSettings} from "@/components/StampMilestoneSettings";
 import {RewardCatalog,type RewardOption} from "@/components/RewardCatalog";
+import {MembershipLevelSettings} from "@/components/MembershipLevelSettings";
+import {activeMembershipLevels,membershipLevelsError,EMPTY_MEMBERSHIP_LEVELS} from "@/lib/membership-levels";
 import {RichMessageEditor} from "@/components/RichMessageEditor";
 import {InstallPromotionSetting} from "@/components/InstallPromotionSetting";
 import {KreyviSwitch} from "@/components/KreyviSwitch";
@@ -228,11 +230,15 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    (!Number.isSafeInteger(prog.min_seconds_between_awards)||prog.min_seconds_between_awards<0||prog.min_seconds_between_awards>MAX_AWARD_INTERVAL)){
    setError("Revisa el coste del premio y los límites de la tarjeta.");return;
   }
+  const membershipConfig=prog.membership_levels??EMPTY_MEMBERSHIP_LEVELS;
+  const config=prog.type==="points"?membershipConfig:{...membershipConfig,enabled:false};
+  const validation=membershipLevelsError(config);
+  if(validation){setError(validation);return;}
   setBusy(true);setError("");setNotice("");
   try{
    const {error,count}=await db().from("loyalty_programs").update({
     type:prog.type,reward_label:prog.reward_label,reward_cost:Number(prog.reward_cost),cashback_bps:Number(prog.cashback_bps),
-    points_per_euro:Number(prog.points_per_euro),max_stamps_per_action:Number(prog.max_stamps_per_action),
+    points_per_euro:Number(activeMembershipLevels(config)[0]?.rate??prog.points_per_euro),membership_levels:config,max_stamps_per_action:Number(prog.max_stamps_per_action),
     min_seconds_between_awards:Number(prog.min_seconds_between_awards),
     max_daily_awards_per_employee:Number(prog.max_daily_awards_per_employee),require_ticket_reference:prog.require_ticket_reference,require_purchase_amount:prog.type!=="stamps"||!!prog.require_purchase_amount,updated_at:new Date().toISOString()
    }).eq("id",prog.id);
@@ -499,7 +505,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    {tab==="card"&&cardArea==="rules"&&<form className="panel-card program-form" onSubmit={saveProgram}><BusinessSectionHeading icon={<Gift size={22}/>} title="Funcionamiento y límites" description="La modalidad no se puede cambiar si ya hay tarjetas inscritas."/><div className="program-type-grid">{([{id:"stamps",label:"Sellos",desc:"Cada compra suma sellos",icon:<Ticket/>},{id:"points",label:"Puntos",desc:"Puntos por importe gastado",icon:<StarIcon/>},{id:"cashback",label:"Saldo a favor",desc:"Recupera parte de tus compras",icon:<Wallet/>}] as const).map(x=><button type="button" key={x.id} className={"program-type"+(prog.type===x.id?" selected":"")} disabled={customers.length>0&&prog.type!==x.id} onClick={()=>setProg({...prog,type:x.id})}><span>{x.icon}</span><strong>{x.label}</strong><small>{x.desc}</small></button>)}</div><div className="form-stack">
    <label>Nombre de la recompensa<input value={prog.reward_label} required onChange={e=>setProg({...prog,reward_label:e.target.value})} placeholder="Café gratis"/></label>
    {prog.type==="stamps"&&<div className="form-two"><label>Sellos necesarios para canjear<input type="number" min={1} value={prog.reward_cost} onChange={e=>setProg({...prog,reward_cost:Number(e.target.value)})}/></label><label>Máx. sellos por operación<input type="number" min={1} max={100} value={prog.max_stamps_per_action} onChange={e=>setProg({...prog,max_stamps_per_action:Number(e.target.value)})}/></label></div>}
-   {prog.type==="points"&&<div className="form-two"><label>Puntos por cada unidad monetaria ({currency})<input type="number" min={0.01} max={100} step=".01" value={prog.points_per_euro} onChange={e=>setProg({...prog,points_per_euro:Number(e.target.value)})}/></label><label>Puntos para canjear<input type="number" min={1} value={prog.reward_cost} onChange={e=>setProg({...prog,reward_cost:Number(e.target.value)})}/></label></div>}
+   {prog.type==="points"&&<><div className="form-two">{!prog.membership_levels?.enabled&&<label>Puntos por cada unidad monetaria ({currency})<input type="number" min={0.01} max={100} step=".01" value={prog.points_per_euro} onChange={e=>setProg({...prog,points_per_euro:Number(e.target.value)})}/></label>}<label>Puntos para canjear<input type="number" min={1} value={prog.reward_cost} onChange={e=>setProg({...prog,reward_cost:Number(e.target.value)})}/></label></div><MembershipLevelSettings value={prog.membership_levels} baseRate={Number(prog.points_per_euro)} currency={currency} onChange={membership_levels=>setProg({...prog,membership_levels,points_per_euro:membership_levels.enabled&&Number.isFinite(membership_levels.levels[0]?.rate)?membership_levels.levels[0].rate:prog.points_per_euro})}/></>}
    {prog.type==="cashback"&&<label>Porcentaje que vuelve como saldo<input type="number" min={0.01} max={100} step=".01" value={prog.cashback_bps/100} onChange={e=>setProg({...prog,cashback_bps:Math.round(Number(e.target.value)*100)})}/><small>El saldo que gana el cliente se calcula automáticamente en cada compra.</small></label>}
    <fieldset className="scan-settings-group"><legend>Datos obligatorios al escanear</legend><p className="muted">Configura qué debe registrar el personal al asignar sellos, puntos o saldo. Los cambios se aplican al guardar el programa.</p><div className="check-control kreyvi-setting-row"><label htmlFor="require-ticket"><strong>Exigir número del ticket</strong><small>El personal debe introducir el número del ticket antes de asignar recompensas. Evita duplicar ventas.</small></label><KreyviSwitch id="require-ticket" checked={prog.require_ticket_reference} onChange={e=>setProg({...prog,require_ticket_reference:e.target.checked})}/></div><div className="check-control kreyvi-setting-row"><label htmlFor="require-purchase-amount"><strong>Exigir importe del ticket</strong><small>{prog.type==="stamps"?"Al activarlo, el personal debe introducir el importe de la compra; habilita los informes económicos.":"Obligatorio para calcular puntos o saldo."}</small></label><KreyviSwitch id="require-purchase-amount" checked={prog.type!=="stamps"||!!prog.require_purchase_amount} disabled={prog.type!=="stamps"} onChange={e=>setProg({...prog,require_purchase_amount:e.target.checked})}/></div></fieldset>
     {prog.type!=="cashback"&&<label>Coste interno de la recompensa principal ({currency}, opcional)<input type="number" min="0" max="1000000" step=".01" value={defaultRewardCost} onChange={e=>setDefaultRewardCost(e.target.value)} placeholder="Sin coste registrado"/><small>Lo que te cuesta entregar el premio. El catálogo permite definir un coste diferente por regalo. Solo visible para responsables.</small></label>}
@@ -508,7 +514,7 @@ export default function BusinessWorkspace({account,adminBusinessId}:{account:Acc
    </div>
    <div className="info-callout"><ShieldCheck size={18}/> Cada visita queda registrada con la fecha y el empleado que la atendió, para que puedas consultar el historial y corregir errores.</div>
    <button disabled={busy} className="button button-dark">Guardar programa <Check size={17}/></button></div></form>}
-    {tab==="card"&&cardArea==="rewards"&&<><RewardCatalog key={selected} businessId={selected} currency={currency} options={rewardOptions} onSaved={reload} points={prog.type==="points"} pointsRate={Number(prog.points_per_euro)} defaultPoints={Number(prog.reward_cost)}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
+    {tab==="card"&&cardArea==="rewards"&&<><RewardCatalog key={selected} businessId={selected} currency={currency} options={rewardOptions} onSaved={reload} points={prog.type==="points"} pointsRate={Number(prog.points_per_euro)} defaultPoints={Number(prog.reward_cost)} membershipLevels={activeMembershipLevels(prog.membership_levels)}/>{prog.type==="stamps"&&<StampMilestoneSettings key={selected} businessId={selected} total={prog.reward_cost} currency={currency} onChanged={setPreviewMilestones}/>}</>}
    {tab==="team"&&<div className="team-section">
     {teamView==="list"?<>
      <div className="team-page-header team-modern-heading"><div><h2>Empleados y accesos</h2><p>Gestiona las personas y los permisos del negocio.</p></div>

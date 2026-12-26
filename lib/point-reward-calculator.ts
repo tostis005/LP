@@ -36,6 +36,13 @@ export function pointsForCustomerPercent(retailCents:number|null,rate:number,tar
  return validRewardPoints(points)?points:null;
 }
 
+// Margin after funding the reward, expressed as % of qualifying revenue.
+// We cannot infer the margin of all purchases from the gift's retail price.
+export function marginAfterReward(costPercent:number|null,grossMarginPercent:number):number|null{
+ if(costPercent===null||!Number.isFinite(costPercent)||costPercent<0||!Number.isFinite(grossMarginPercent)||grossMarginPercent<0||grossMarginPercent>100)return null;
+ return grossMarginPercent-costPercent;
+}
+
 export function percentOfGrossMargin(costPercent:number|null,grossMarginPercent:number):number|null{
  if(costPercent===null||!Number.isFinite(costPercent)||costPercent<0||!Number.isFinite(grossMarginPercent)||grossMarginPercent<=0||grossMarginPercent>100)return null;
  const result=costPercent/grossMarginPercent*100;

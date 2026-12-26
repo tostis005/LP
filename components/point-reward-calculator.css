@@ -16,3 +16,14 @@
 .point-reward-margin summary{font-weight:700;color:var(--color-brand);cursor:pointer}
 .point-reward-margin[open] .form-two{margin-top:12px}
 .point-reward-margin .point-reward-feedback{margin-top:8px}
+
+.point-reward-level-comparison{display:grid;gap:12px}
+.point-reward-level-result{min-width:0;display:grid;gap:8px}
+.point-reward-level-result>header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0}
+.point-reward-level-result>header>strong{overflow-wrap:anywhere;min-width:0}
+.point-reward-level-result>header>small{margin-left:auto;color:var(--color-text-2)}
+.point-reward-level-dot{width:12px;height:12px;flex:none;border-radius:50%;border:1px solid #0002}
+.point-reward-results>div.point-reward-profit{background:#f0fdf4;border-color:#bbf7d0}
+.point-reward-results>div.point-reward-profit strong{color:#166534}
+.point-reward-results>div.point-reward-loss{background:#fff1f2;border-color:#fecdd3}
+.point-reward-results>div.point-reward-loss strong{color:#be123c}

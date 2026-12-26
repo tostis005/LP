@@ -3,6 +3,7 @@
 // Sesiones de recorrido del producto: los datos se mantienen EN ESTE NAVEGADOR.
 // Nunca se emite una sesión del servidor ni se envían estas operaciones a PostgreSQL.
 // Los componentes /admin, /negocio, /empleado y /app son los mismos que usan las cuentas reales.
+import {activeMembershipLevels,attainedLevelIndex,membershipLevelsError,membershipRate,type MembershipLevels} from "@/lib/membership-levels";
 export type DemoRole="administrador"|"gestor"|"empleado"|"cliente";
 type Row=Record<string,any>;
 type DemoState={tables:Record<string,Row[]>;assets:Record<string,string>};
@@ -196,7 +197,22 @@ class DemoQuery implements PromiseLike<DemoResult>{
    if(this.table==="reward_options"&&!["administrador","gestor"].includes(demoRole()||""))return fail("Solo los responsables pueden gestionar recompensas.");
   if(this.action==="update"){
    if(!this.conditions.length)return fail("Selecciona primero el registro.");
-   for(const row of rows)Object.assign(row,this.data);
+   if(this.table==="loyalty_programs"&&this.data&&Object.prototype.hasOwnProperty.call(this.data,"membership_levels")){
+    const config=(this.data as Row).membership_levels as MembershipLevels;
+    const error=membershipLevelsError(config);if(error)return fail(error);
+    for(const row of rows){
+     const members=state.tables.loyalty_memberships.filter(m=>m.business_id===row.business_id);
+     if(members.some(m=>(m.membership_level??0)>=Math.max(1,config.levels.length)))return fail("No puedes eliminar un nivel que algún cliente ya ha alcanzado.");
+    }
+   }
+   for(const row of rows){
+    Object.assign(row,this.data);
+    if(this.table==="loyalty_programs"&&row.type==="points"&&row.membership_levels?.enabled){
+     for(const m of state.tables.loyalty_memberships.filter(m=>m.business_id===row.business_id)){
+      m.membership_level=attainedLevelIndex(activeMembershipLevels(row.membership_levels),m.total_earned,m.membership_level??0);
+     }
+    }
+   }
   }else if(this.action==="delete"){
    if(!this.conditions.length)return fail("Selecciona primero el registro.");
    state.tables[this.table]=table.filter(row=>!rows.includes(row));
@@ -361,7 +377,7 @@ function rpc(name:string,args:Record<string,any>={}):Promise<DemoResult>{
     const m=membershipByToken();
     const p=m&&table.loyalty_programs.find(p=>p.business_id===m.business_id);
     if(!m||!p){result=fail("Tarjeta no encontrada.");break}
-    const delta=name==="staff_award_card"?(p.type==="stamps"?Number(args.p_stamps)||1:Math.floor(Number(args.p_purchase_cents||0)/100*(p.type==="points"?p.points_per_euro:p.cashback_bps/100))):-(p.type==="cashback"?Number(args.p_cashback_cents||0):p.reward_cost);
+    const delta=name==="staff_award_card"?(p.type==="stamps"?Number(args.p_stamps)||1:Math.floor(Number(args.p_purchase_cents||0)/100*(p.type==="points"?membershipRate(p.membership_levels,p.points_per_euro,m.total_earned,m.membership_level):p.cashback_bps/100))):-(p.type==="cashback"?Number(args.p_cashback_cents||0):p.reward_cost);
     if(delta===0||name==="staff_award_card"&&(delta<1||p.type==="stamps"&&delta>p.max_stamps_per_action)){
      result=fail("Cantidad de sellos fuera del límite configurado.");break;
     }
@@ -369,7 +385,7 @@ function rpc(name:string,args:Record<string,any>={}):Promise<DemoResult>{
     if(args.p_ticket_ref&&table.loyalty_transactions.some(t=>t.business_id===m.business_id&&t.ticket_ref===args.p_ticket_ref)){result=fail("El ticket ya se ha utilizado.");break}
      const option=(table.reward_options||[]).find(o=>o.id===args.p_reward_option&&o.business_id===m.business_id&&o.active);
      if(name==="staff_redeem_card_choice"&&(table.reward_options||[]).some(o=>o.business_id===m.business_id&&o.active)&&!option){result=fail("Selecciona una recompensa.");break}
-    m.balance+=delta;if(delta>0)m.total_earned+=delta;
+    m.balance+=delta;if(delta>0){m.total_earned+=delta;if(p.type==="points")m.membership_level=attainedLevelIndex(activeMembershipLevels(p.membership_levels),m.total_earned,m.membership_level??0);}
     const existing=table.reward_vouchers.find(v=>v.membership_id===m.id&&v.status==="issued");
     if(m.balance<p.reward_cost&&existing)existing.status="cancelled";
     if(m.balance>=p.reward_cost&&!existing)table.reward_vouchers.push({id:uuid(),token:uuid(),membership_id:m.id,business_id:m.business_id,reward_label:p.reward_label,status:"issued",issued_at:now()});

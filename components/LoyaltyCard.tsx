@@ -27,6 +27,8 @@ import {cacheCardDisplay} from "@/lib/client/offline";
 import {useBalancePulse} from "@/lib/client/balance-pulse";
 import {StampGrid} from "@/components/StampMarks";
 import {PointRewardTiers,type PointVoucher} from "@/components/PointRewardTiers";
+import {MembershipProgress} from "@/components/MembershipProgress";
+import {membershipRate} from "@/lib/membership-levels";
 import {StampMilestoneIcon} from "@/components/StampMilestoneIcon";
 const DirectoryMapView=dynamic(()=>import("@/components/DirectoryMap"),{ssr:false,loading:()=> <div className="kreyvi-map-placeholder"><KreyviLoading compact label="Preparando el mapa"/></div>});
 
@@ -225,6 +227,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <div className="customer-card-primary-column">
  <div ref={previewRef} className="loyally-modal-card-preview merchant-card-detail">{detailVisual}</div>
  {!expandedQr&&feedback}
+ {program?.type==="points"&&<MembershipProgress membershipId={membership.id} config={program.membership_levels} earned={membership.total_earned} attained={membership.membership_level} currency={business.currency||"MXN"}/>}
  <section className="customer-card-qr-section" aria-label="QR personal"><h3 className="customer-card-qr-title">QR de tu tarjeta</h3><p className="customer-card-qr-caption">{business.name} · Para registrar compras y acumular saldo</p>
   <button type="button" className="qr-enlarge-button" disabled={deviceQrPending} onClick={()=>setExpandedQr("card")} aria-label={"Mostrar QR en caja de "+business.name}>
    <span className="qr-box">{deviceQrPending?<span role="status" style={{display:"grid",placeItems:"center",aspectRatio:"1",padding:12}}>Preparando QR…</span>:<QRCodeSVG value={qrUrl} size={200} level="M" marginSize={2}/>}</span>
@@ -236,7 +239,7 @@ export function LoyaltyCard({membership,business,program,offersCount=0,compact=f
  <button type="button" className="button button-outline download-card-action" onClick={downloadCard}><Download size={17}/> Guardar imagen con QR</button>
 
  </section>
- {program?.type==="points"?<PointRewardTiers key={membership.id} businessId={business.id} membershipId={membership.id} balance={membership.balance} rate={program.points_per_euro} currency={business.currency||"MXN"} voucher={voucher} origin={origin} onSelected={v=>{voucherVersion.current++;setVoucher(v)}} onMode={setPointTierMode}/>:<CustomerStampRewards program={program} rules={currentMilestones.rules}/>}
+ {program?.type==="points"?<PointRewardTiers key={membership.id} businessId={business.id} membershipId={membership.id} balance={membership.balance} rate={membershipRate(program.membership_levels,program.points_per_euro,membership.total_earned,membership.membership_level)} currency={business.currency||"MXN"} voucher={voucher} origin={origin} onSelected={v=>{voucherVersion.current++;setVoucher(v)}} onMode={setPointTierMode}/>:<CustomerStampRewards program={program} rules={currentMilestones.rules}/>}
  <GrowthCustomer membership={membership.id} slug={business.slug} progressVersion={membership.total_earned} embedded hasOtherRewards={!!voucher||currentMilestones.grants.some(g=>g.available&&!g.redeemed)}>
  {currentMilestones.grants.filter(g=>g.available&&!g.redeemed).map(g=><PrizeQr key={g.id} value={"kreyvi:milestone:"+g.id} title={g.label}/>)}
  {voucher&&!voucher.point_expires_at&&!pointTierMode&&<PrizeQr value={rewardQrUrl} title={voucher.reward_label}/>}

@@ -1,0 +1,19 @@
+.membership-settings,.membership-progress{display:grid;gap:14px;min-width:0;border:1px solid var(--color-bg-2);border-radius:16px;padding:16px;margin:0;background:var(--color-bg)}
+.membership-settings legend{font-size:15px;font-weight:700;padding:0 6px}
+.membership-level-editor{display:grid;gap:12px}
+.membership-level-box{display:grid;gap:10px;border:1px solid var(--color-bg-2);border-radius:12px;background:#fff;padding:14px;min-width:0}
+.membership-level-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.membership-level-heading>strong{flex:1;overflow-wrap:anywhere}
+.membership-level-color{width:14px;height:14px;border:1px solid #0002;border-radius:50%;flex:none}
+.membership-level-color-input{display:flex!important;align-items:center;gap:10px}
+.membership-level-color-input input{width:52px!important;height:36px;padding:3px!important}
+.membership-progress{margin:12px 0;background:var(--color-bg);color:var(--color-text)}
+.membership-progress-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px}
+.membership-progress .membership-level-heading>div{display:grid;gap:3px;min-width:0}
+.membership-progress strong{font-size:19px;overflow-wrap:anywhere}
+.membership-progress small,.membership-progress p,.membership-progress-label{font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.membership-progress-label{display:flex;justify-content:space-between;gap:12px}
+.membership-progress-track{height:9px;border-radius:99px;background:var(--color-bg-2);overflow:hidden}
+.membership-progress-track span{display:block;height:100%;border-radius:inherit;transition:width .35s}
+.membership-celebration{display:flex;align-items:center;gap:8px;background:#ecfdf5;color:#166534;padding:9px;border-radius:8px;font-size:13px;font-weight:700}
+@media(max-width:600px){.membership-level-box .form-two{grid-template-columns:1fr}}

@@ -12,9 +12,10 @@ import {db} from "@/lib/supabase";
 import {queueAward,submitAward,awards,syncAwards,removeAward,offlineAccount,serverTemporarilyUnavailable,markServerUnavailable} from "@/lib/client/offline";
 import {dateShort,normalizeToken,normalizeManualCardCode,formatManualCardCode,units,customerDisplayName} from "@/lib/format";
 import {displayCurrency} from "@/lib/currency";
+import {membershipProgress} from "@/lib/membership-levels";
 type RewardChoice={id:string;label:string;retail_cents:number|null;points_cost?:number|null};
 type StaffNote={rule_id:string;name:string;target:number;expires_at:string;instruction:string;redeemed:boolean};
-type Found={provisional?:boolean;require_ticket_reference?:boolean;membership_id:string;business_id:string;business_name:string;customer_name:string;program_type:"stamps"|"points"|"cashback";balance:number;reward_label:string;reward_cost:number;voucher_id?:string;max_stamps_per_action?:number;require_purchase_amount?:boolean;joined_at?:string;visits?:number;earned_total?:number;staff_notes?:StaffNote[]};
+type Found={membershipLabel?:string;membershipRate?:number;provisional?:boolean;require_ticket_reference?:boolean;membership_id:string;business_id:string;business_name:string;customer_name:string;program_type:"stamps"|"points"|"cashback";balance:number;reward_label:string;reward_cost:number;voucher_id?:string;max_stamps_per_action?:number;require_purchase_amount?:boolean;joined_at?:string;visits?:number;earned_total?:number;staff_notes?:StaffNote[]};
 function StaffMain({account}:{account:Account}){
  const params=useSearchParams(),[input,setInput]=useState(""),[card,setCard]=useState<Found|null>(null),[receipt,setReceipt]=useState(""),[stamps,setStamps]=useState(1),[amount,setAmount]=useState(""),[cash,setCash]=useState(""),[busy,setBusy]=useState(false),[scanner,setScanner]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  const [rewards,setRewards]=useState<RewardChoice[]>([]),[chosen,setChosen]=useState(""),[currency,setCurrency]=useState("MXN");
@@ -81,11 +82,12 @@ function StaffMain({account}:{account:Account}){
   if(version!==lookupVersion.current)return;
   if(error){setLooking(false);if(!voucherUrl&&error.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token);return}setError(error.message);setCard(null)}else if(!data?.length){setLooking(false);setError("Tarjeta no encontrada o sin permiso para este negocio.");setCard(null)}else {
    const found=data[0] as Found;
-   const [limit,choices,business,context,ms,stores,assignment]=await Promise.all([
-    db().from("loyalty_programs").select("max_stamps_per_action,require_purchase_amount,require_ticket_reference").eq("business_id",found.business_id).maybeSingle(),
+   const [limit,choices,business,context,ms,stores,assignment,memberLevel]=await Promise.all([
+    db().from("loyalty_programs").select("max_stamps_per_action,require_purchase_amount,require_ticket_reference,membership_levels").eq("business_id",found.business_id).maybeSingle(),
     db().rpc("reward_catalog_choices",{p_business:found.business_id}),
     db().from("businesses").select("currency").eq("id",found.business_id).maybeSingle(),
-    db().rpc("staff_card_context",{p_membership:found.membership_id}),db().rpc("stamp_milestone_details",{p_membership:found.membership_id}),db().from("business_locations").select("id,name,city").eq("business_id",found.business_id).eq("visible",true).order("name"),db().from("business_members").select("location_id").eq("business_id",found.business_id).eq("user_id",account.user.id).eq("active",true).maybeSingle()
+    db().rpc("staff_card_context",{p_membership:found.membership_id}),db().rpc("stamp_milestone_details",{p_membership:found.membership_id}),db().from("business_locations").select("id,name,city").eq("business_id",found.business_id).eq("visible",true).order("name"),db().from("business_members").select("location_id").eq("business_id",found.business_id).eq("user_id",account.user.id).eq("active",true).maybeSingle(),
+    db().from("loyalty_memberships").select("total_earned,membership_level").eq("id",found.membership_id).maybeSingle()
    ]);
    if(version!==lookupVersion.current)return;
    if(!voucherUrl&&limit.error?.message==="No se pudo conectar con el servidor."){markServerUnavailable();openProvisional(token,found.business_id);return;}
@@ -98,8 +100,9 @@ function StaffMain({account}:{account:Account}){
    setCurrency(displayCurrency(business.data?.currency));
    const options=(choices.data||[]) as RewardChoice[];const selected=found.voucher_id&&found.program_type==="points"?options.find(o=>o.label===found.reward_label&&o.points_cost===found.reward_cost):undefined;setRewards(selected?[selected]:options);setChosen(selected?.id||"");if(choices.error)setError(choices.error.message);
    const ctx=(context.data||[])[0] as {customer_label:string;joined_at:string;verified_visits:number;earned_total:number;staff_notes:StaffNote[]}|undefined;
+   const level=found.program_type==="points"&&memberLevel.data?membershipProgress(limit.data?.membership_levels,Number(memberLevel.data.total_earned),Number(memberLevel.data.membership_level??0)):null;
    setAmount("");setReceipt("");setCash("");
-   setCard({...found,require_ticket_reference:!!limit.data?.require_ticket_reference,require_purchase_amount:found.program_type!=="stamps"||!!limit.data?.require_purchase_amount,customer_name:ctx?.customer_label||found.customer_name,max_stamps_per_action:Number(limit.data?.max_stamps_per_action)||100,
+   setCard({...found,membershipLabel:level?.current.name,membershipRate:level?.current.rate,require_ticket_reference:!!limit.data?.require_ticket_reference,require_purchase_amount:found.program_type!=="stamps"||!!limit.data?.require_purchase_amount,customer_name:ctx?.customer_label||found.customer_name,max_stamps_per_action:Number(limit.data?.max_stamps_per_action)||100,
     joined_at:ctx?.joined_at,visits:Number(ctx?.verified_visits||0),earned_total:Number(ctx?.earned_total||0),staff_notes:ctx?.staff_notes||[]});
    setStamps(1);
   }
@@ -164,7 +167,7 @@ function StaffMain({account}:{account:Account}){
    {success&&<div className="alert success" role="status"><Check size={18}/>{success}</div>}
    {fixedLocation&&storeLocations.find(l=>l.id===storeLocation)?<AssignedBranch location={storeLocations.find(l=>l.id===storeLocation)!}/>:storeLocations.length>1&&<BranchPicker locations={storeLocations} value={storeLocation} onChange={setStoreLocation} label="Sucursal de la operación" disabled={busy}/>}
    <div className="staff-customer-summary">
-    <div className="staff-customer-header"><span>CLIENTE</span><strong>{card.provisional?"Tarjeta escaneada":customerDisplayName(card.customer_name)}</strong><small>{card.business_name}</small></div>
+    <div className="staff-customer-header"><span>CLIENTE</span><strong>{card.provisional?"Tarjeta escaneada":customerDisplayName(card.customer_name)}</strong><small>{card.business_name}</small>{card.membershipLabel&&<small>Nivel {card.membershipLabel} · {card.membershipRate} pts/{currency}</small>}</div>
     <div className="staff-customer-stats">
      <div><small>Saldo actual</small><strong>{card.provisional?"—":units(card.balance,card.program_type,currency)}</strong></div>
      <div><small>Fecha de alta</small><strong>{card.joined_at?dateShort(card.joined_at):"—"}</strong></div>
