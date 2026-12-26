@@ -106,10 +106,14 @@ assert.match(adapter,/card_preview_type:previewType\(index\)/);
 assert.match(adapter,/const type=previewType\(index\)/);
 assert.match(read("components/StampCard.tsx"),/programType=\{program\?\.type\|\|business.card_preview_type\}/);
 assert.match(read("components/StampCard.tsx"),/data-program-type=\{programType\}/);
-assert.match(read("components/WalletCardFace.tsx"),/cardProgramLabel\(p\?\.type\|\|b.card_preview_type,locale\)/);
+const walletFoot=read("components/WalletCardFace.tsx").split('className="customer-wallet-card-foot"')[1]?.split("</span>\n")[0];
+assert.ok(walletFoot,"Wallet card footer is present");
+assert.doesNotMatch(walletFoot,/cardProgramLabel|wallet-program-label|displayRewardLabel|reward_label|Objetivo:|Goal:/);
+assert.match(walletFoot,/membershipLabel&&[\s\S]*\{membershipLabel\}/);
+assert.match(walletFoot,/alt="Kreyvi"/);
 assert.ok(rows.filter(v=>v.photos?.length).length>=68,"Expanded venue photography");
 assert.ok(rows.every(v=>(v.photos||[]).every(p=>p.url.startsWith("https://")&&p.alt)));
-console.log("OK: consistent programme labels on all card surfaces and expanded source-attributed photography.");
+console.log("OK: compact wallet footer, programme labels elsewhere and expanded source-attributed photography.");
 
 const wallet=read("app/app/page.tsx"),api=read("app/api/local/catalog-cards/route.ts");
 assert.match(join,/join_program_with_notifications/);
