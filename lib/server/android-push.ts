@@ -8,7 +8,7 @@ export function androidToken(endpoint:string){
  return /^[a-zA-Z0-9_:-]{32,1600}$/.test(token)?token:"";
 }
 function credentials(){
- const raw=process.env.KREYVI_FCM_SERVICE_ACCOUNT;
+ const raw=process.env.KREYVI_FCM_SERVICE_ACCOUNT||Buffer.from(process.env.KREYVI_FCM_B64||"","base64").toString("utf8");
  const file=process.env.KREYVI_FCM_CREDENTIALS_FILE;
  if(!raw&&!file)throw Error("FCM sin configurar");
  const key=JSON.parse(file?readFileSync(file,"utf8"):raw!);
