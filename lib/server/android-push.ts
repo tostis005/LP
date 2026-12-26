@@ -2,6 +2,8 @@ import {sign} from "node:crypto";
 import {readFileSync} from "node:fs";
 
 export const androidPrefix="https://fcm.googleapis.com/kreyvi-native/v1/";
+export const iosPrefix="https://fcm.googleapis.com/kreyvi-ios/v1/";
+export function iosToken(endpoint:string){return endpoint.startsWith(iosPrefix)?androidToken(androidPrefix+endpoint.slice(iosPrefix.length)):"";}
 export function androidToken(endpoint:string){
  if(!endpoint.startsWith(androidPrefix))return "";
  const token=endpoint.slice(androidPrefix.length);
@@ -33,11 +35,15 @@ async function accessToken(){
  cached={value:data.access_token,until:Date.now()+Math.max(0,Number(data.expires_in)-120)*1000};
  return cached.value;
 }
-export async function sendAndroid(token:string,data:Record<string,string>){
+export async function sendAndroid(token:string,data:Record<string,string>,ios=false){
  const res=await fetch("https://fcm.googleapis.com/v1/projects/kreyvi/messages:send",{
   method:"POST",redirect:"error",signal:AbortSignal.timeout(8000),
   headers:{Authorization:"Bearer "+await accessToken(),"Content-Type":"application/json"},
-  body:JSON.stringify({message:{token,data,android:{priority:"HIGH",ttl:"86400s"}}})
+  body:JSON.stringify({message:ios?{
+    token,data:{binding:data.binding,path:data.path,id:data.id},
+    apns:{headers:{"apns-push-type":"alert","apns-priority":"10","apns-expiration":String(Math.floor(Date.now()/1000)+86400)},
+      payload:{aps:{alert:{title:"Kreyvi",body:data.id.startsWith("test-")?"Notificación de prueba recibida.":"Tienes un nuevo aviso. Abre Kreyvi para consultarlo."},sound:"default"}}}
+  }:{token,data,android:{priority:"HIGH",ttl:"86400s"}}})
  });
  if(res.ok)return;
  if(res.status===401)cached=undefined;

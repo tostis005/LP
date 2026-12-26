@@ -1,4 +1,4 @@
-import {androidToken,sendAndroid} from "@/lib/server/android-push";
+import {iosToken,androidToken,sendAndroid} from "@/lib/server/android-push";
 import webpush from "web-push";
 import {ApiError} from "@/lib/server/db";
 
@@ -42,6 +42,8 @@ export async function sendWebPush(item:PushDelivery){
   url:item.reward_token?"/app/premios?premio="+encodeURIComponent(item.reward_token):item.offer_id?"/app/novedades/"+item.offer_id:item.membership_id?"/app?card="+encodeURIComponent(item.membership_id):"/app",
   tag:"loyally-"+item.delivery_id
  };
+ const apple=iosToken(item.endpoint);
+ if(apple)return sendAndroid(apple,{id:item.delivery_id,binding:item.auth,path:content.url},true);
  const token=androidToken(item.endpoint);
  if(token)return sendAndroid(token,{id:item.delivery_id,binding:item.auth,title:content.title,body:content.body.slice(0,600),path:content.url});
  const payload=JSON.stringify(content);
