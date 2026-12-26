@@ -1,0 +1,7 @@
+google-services.json
+*.jks
+*.keystore
+.gradle/
+build/
+local.properties
+src/main/res/drawable/icon.png

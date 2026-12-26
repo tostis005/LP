@@ -1,3 +1,4 @@
+import {androidToken,sendAndroid} from "@/lib/server/android-push";
 import webpush from "web-push";
 import {ApiError} from "@/lib/server/db";
 
@@ -33,14 +34,17 @@ export async function sendWebPush(item:PushDelivery){
  if(!pushConfigured())throw new ApiError("Web Push aún no está configurado.",503);
  if(!trustedPushEndpoint(item.endpoint))throw new Error("Proveedor push no permitido.");
  webpush.setVapidDetails(process.env.VAPID_SUBJECT!,process.env.VAPID_PUBLIC_KEY!,process.env.VAPID_PRIVATE_KEY!);
- const payload=JSON.stringify({
+ const content={
   title:item.offer_id?item.business_name:item.business_name+" · "+item.title,
   body:item.offer_id?item.title+"\n"+item.body_text:item.body_text,
   icon:"/kreyv-notification-icon-v2-192.png?v=k5",
   badge:"/kreyv-notification-badge-v2-96.png?v=k5",
   url:item.reward_token?"/app/premios?premio="+encodeURIComponent(item.reward_token):item.offer_id?"/app/novedades/"+item.offer_id:item.membership_id?"/app?card="+encodeURIComponent(item.membership_id):"/app",
   tag:"loyally-"+item.delivery_id
- });
+ };
+ const token=androidToken(item.endpoint);
+ if(token)return sendAndroid(token,{id:item.delivery_id,binding:item.auth,title:content.title,body:content.body.slice(0,600),path:content.url});
+ const payload=JSON.stringify(content);
  await webpush.sendNotification({endpoint:item.endpoint,keys:{p256dh:item.p256dh,auth:item.auth}},
   // Mantener el aviso hasta 24 h si Android retrasa la entrega por ahorro de batería.
   payload,{TTL:86400,urgency:item.delivery_id.startsWith("test-")?"high":item.membership_id||item.offer_id?"high":"normal",timeout:5000});
